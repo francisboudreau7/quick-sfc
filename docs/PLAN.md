@@ -523,19 +523,57 @@ Proposed before 4e. Each task says what goes wrong today (reproduced with `qsfc 
 - **Built 2026-11-27 (mockups docs/mockups/sim, diagram variant C "Buttons and values" approved):** Simulate (F5) runs the chart like the PLC (SPEC §9.3): Play / Step / Reset, ×1 / ×10, 50 / 100 / 200 ms scans. The diagram draws active steps (with their timer), each transition bar and condition part green or red, inputs as buttons (click: toggle, Shift+click: one scan), comparisons with their tag's value; clicking a transition whose steps are active fires it. Live tags replace the tag table (inputs, outputs, steps), the trace replaces the problems, the editor lights the active steps and actions. Minimal ST (assignments, IF, sugar, step members, `call` / `JSR`); other statements are skipped with a note. Logic checks W700–W704 (SPEC §9.2) and `-- else` (E224) are done. Open: a Run button in the Help playgrounds.
 
 ### Phase 5: Ladder routines (planned, not started)
-- **Syntax: Studio's neutral text**, one rung per `rung` line, an optional `"comment"`, the instructions on the same line or indented below it:
-  ```
-  ladder main
-    rung "Run the sequence"
-      XIC(auto_mode) XIO(fault) JSR(fill_seq,0);
-    rung XIC(start_btn) [OTE(lamp), TON(t1,?,?)];
-  ```
-  It maps 1:1 to the L5X `<Rung>` text (format verified by Test_Basic, L5X_GUIDE §5), so export, import and round trip are cheap, and it's the text students see in Studio. A friendlier syntax (`auto_mode & !fault -> JSR fill_seq`) can be added later as sugar.
-- Checks: known instructions and their argument counts (XIC XIO OTE OTL OTU ONS OSR OSF TON TOF RTO CTU CTD RES MOV ADD SUB MUL DIV EQU NEQ LES LEQ GRT GEQ JSR NOP …), balanced `[ , ]` branches, `;` at the end, unique ONS storage bits, tag types inferred from the instruction (XIC → BOOL, TON → TIMER, MOV → numeric).
-- Diagram: first a rung list (text, with the tags highlighted and click-to-jump); a drawn ladder (rails, contacts, coils, branches, instruction boxes) as a second step, reusing the routine tabs from Phase 3.5.
+Syntax decided 2026-11-28 after three rounds of mockups (docs/mockups/ladder: `index.html` four syntaxes, `b.html` variations of coils and boxes, `c.html` branches; chosen: **C2, bars everywhere**). The text follows the drawing: **left to right is in series, top to bottom is in parallel**.
+
+```
+ladder main
+rung | start_btn |  NOT stop_btn  ( motor )  "Start / stop with seal-in"
+     | motor     |
+rung rising start_btn  [ count := count + 1 ]
+rung part_in  [TON t1 2s]
+rung t1.done  (L lamp)
+rung reset_btn  | (U lamp)
+                | [RES t1]
+rung count >= 10  ( batch_done )
+rung auto AND NOT fault  "Pump, and the ready lamp"
+  | ( pump )
+  | ready  | ( ready_lamp )
+           | [TON t2 5s]
+rung [call fill_seq]
+```
+
+**5a · Language, export, import**
+- `ladder name` opens a routine (Studio `RLL`); `rung` opens each rung. An optional `"comment"` at the end of the rung line is the rung comment.
+- On a line, left to right is in series: contacts, then outputs. A `|` starts a row of a branch; the rows of one branch line up on the same column, under each other; a branch with something after it closes with `|` on its right (the closing bar is optional at the end of the rung). Branches nest. `OR` / `AND` / parentheses still work in the conditions and mean the same (`a OR b` is a two-row branch); import writes the bars.
+- Contacts: a tag (XIC), `NOT x` (XIO), comparisons `count >= 10` (GEQ, LES, EQU…), step and timer members (`t1.done` = `t1.DN`), `rising x` = XIC(x) ONS(x_ons), the storage bit created as a BOOL tag (import turns ONS back into `rising`).
+- Outputs: `( x )` OTE, `(L x)` OTL, `(U x)` OTU; boxes `[TON t 2s]`, `[TOF …]`, `[RTO …]`, `[CTU c 10]`, `[CTD …]`, `[RES t]`, `[x := expr]` (MOV, ADD, SUB… or CPT), `[call seq]` (JSR), any other Studio instruction as `[NAME arg, arg]` (passed through, arguments checked when the instruction is known).
+- Outputs side by side on one line are in series (`XIC(a)OTE(b)OTE(c)`, valid in Studio, same behavior); rows are a branch (`XIC(a)[OTE(b),OTE(c)]`). The export keeps whichever was written, the import writes whichever the L5X has: the file mirrors the L5X.
+- Escape hatch: `rung XIC(a) [XIO(b),XIC(c)] OTE(d);` (a rung body ending in `;` is Studio's neutral text, kept as is). The import writes it for anything that doesn't map exactly.
+- Tag types inferred from use (contact/coil → BOOL, `[TON t …]` → TIMER, `[CTU c …]` → COUNTER, `[x := …]` numeric). Diagnostics: a new E8xx / W8xx block (W7xx is taken by the logic checks) (misaligned or unclosed branch, output before a contact where Studio refuses it, unknown instruction, wrong argument count, a coil written in two rungs as W).
+- Format verified by Test_Basic (L5X_GUIDE §5): rungs numbered from 0, `;` at the end, `[ , ]` branches, `NOP();` for an empty rung.
+
+**5b · Drawn ladder** (like the SFC diagram, live): rails, contacts, coils, boxes, branches; rung numbers and comments; click a part to jump to its text and back; routine tabs as for SFC; print and SVG export. Layout from the mockup's renderer (series widths add up, branch rows stack).
+
+**5c · Simulation** (reuses Phase 4e): each scan runs the rungs top to bottom with the same tags, timers and trace; contacts and coils drawn green / red with power flow; inputs as buttons, as in the SFC diagram. Mixed programs: a ladder main calling SFC routines (`[call seq]`) runs them.
+
+**5d · Editor aids for the bar syntax** (all ten confirmed 2026-11-28):
+1. Auto-close: `(` → `( )`, `[` → `[ ]`, `|` → `|  |`, cursor inside; typing the closer steps over it.
+2. **Live alignment**: while you type in one row, the bars of the other rows of that branch move to stay lined up (no Tidy needed); Tidy still lines up the whole file.
+3. Enter on a branch row opens the next row with its `|` at the same column (and the closing bar lined up); Enter on an empty row leaves the branch.
+4. Tab / Shift+Tab move to the next / previous part of the rung (contact, branch row, output), like cells.
+5. Commands: Wrap in branch (Ctrl+B: the selected contacts become row 1 of a branch, row 2 is opened under it), Add rung below (Ctrl+Enter), move rung up / down (Alt+↑ / ↓), toggle a contact NO / NC (Ctrl+N).
+6. Visual: the rung column with rung numbers and shading every other rung (mockup b), faint vertical guides joining the bars of one branch, the matching bars highlighted when the cursor is on one.
+7. Completion: after `(` the coil kinds (`( )`, `(L )`, `(U )`); after `[` the instructions with their arguments as placeholders (`TON timer preset`), then the tags of the right type.
+8. Quick fixes: line up a misaligned branch, close an open branch, turn `a OR b` into a branch and back.
+9. Paste from Studio: neutral text pasted on a `rung` line (`XIC(a)[XIO(b),XIC(c)]OTE(d);`) is turned into bars.
+10. Hover a rung: its Studio text, as exported.
+
+**5e · Help and docs**: SPEC sections for ladder, the codes, cheat sheet block, Learning lessons (contacts and coils, seal-in, branches, timers and counters, a ladder main calling an SFC), Reference entries with playgrounds.
+
+- Test pack: rungs with branches, nested branches, input and output branches, timers, counters, ONS, JSR to an SFC; a mixed ladder + SFC + ST program; round trip of the STATION2 ladder rungs.
 - Reuse `l5x_sfc` (Python) only as a reference for the rung grammar and drawing rules; it is ported, not called.
-- Test pack: rungs with branches, nested branches, timers, ONS, JSR to an SFC; a mixed ladder + SFC + ST program.
-- Open questions to ask before starting: rung syntax details (one line vs. indented), whether to draw the ladder in the first step, the instruction set for the first version.
+- Order: 5a → 5b → 5d → 5c → 5e (each one shippable).
+- Open questions before 5a: `(L x)` / `(U x)` or `(set x)` / `(reset x)` in coils; box arguments separated by spaces (`[TON t1 2s]`) or commas.
 
 ### Later (not planned in detail)
 Several actions per step with all IEC qualifiers (Q10) · PLCopen XML **import and export** (platform-agnostic: Beremiz, OpenPLC, CODESYS) · GRAFCET-only features (§3.4) · editing the diagram graphically.

@@ -26,6 +26,9 @@ import { operandName, pinnedOperand } from "../model/ast.js";
 import { IO_ADDRESS_RE, TAG_PATH_RE } from "../model/ast.js";
 import { checkName } from "../parse/names.js";
 import { formatDuration } from "../render/ascii.js";
+import { formatRung, parseNeutral } from "../ladder/format.js";
+import { nodeText } from "../ladder/export.js";
+import { parseLadder } from "../ladder/parse.js";
 import { renameIdentifiers } from "../tags/rewrite.js";
 import { rebuild } from "../tidy/index.js";
 import { readSfc, type SfcChart, type SfcNode } from "../tidy/read.js";
@@ -171,7 +174,28 @@ interface StPart {
   lines: string[];
 }
 
-type Part = SfcPart | StPart;
+interface LadderPart {
+  kind: "ladder";
+  name: string;
+  rungs: Array<{ text: string; comment?: string }>;
+}
+
+type Part = SfcPart | StPart | LadderPart;
+
+/** Rungs of an RLL routine: neutral text and comment (L5X_GUIDE §5). */
+function rllRungs(el: ScanElement | undefined): Array<{ text: string; comment?: string }> {
+  if (!el) return [];
+  const num = (r: ScanElement) => Number(attr(r, "Number") ?? 0);
+  return scanDescendants(el, "Rung")
+    .sort((a, b) => num(a) - num(b))
+    .map((r) => {
+      const t = r.children.find((c) => c.name === "Text");
+      const c = r.children.find((x) => x.name === "Comment");
+      const text = t ? t.text.replace(/\s+/g, " ").trim() : "NOP();";
+      const comment = c?.text.replace(/\r\n/g, "\n").trim();
+      return comment ? { text, comment } : { text };
+    });
+}
 
 // ---- entry ------------------------------------------------------------------------------------
 
@@ -271,12 +295,15 @@ function importProgram(
       }
       parts.push({ kind: "sfc", name, chart, skeleton: rb.source });
       report.push({ name, type, imported: true });
+    } else if (type === "RLL") {
+      parts.push({ kind: "ladder", name, rungs: rllRungs(r.children.find((c) => c.name === "RLLContent")) });
+      report.push({ name, type, imported: true });
     } else {
-      skip(type === "RLL" ? "ladder routines come with Phase 5" : `qSFC has no ${type} routines`);
+      skip(`qSFC has no ${type} routines`);
     }
   }
   if (!parts.length) {
-    return { source: "", program: programName, routines: report, notes, errors: 0, controllerSfcTags: 0, error: "the program has no SFC or ST routine that can be imported" };
+    return { source: "", program: programName, routines: report, notes, errors: 0, controllerSfcTags: 0, error: "the program has no SFC, ST or ladder routine that can be imported" };
   }
   const usesNames = ordered.map((r) => attr(r, "Name") ?? "").filter((n) => skipped.has(key(n)));
   if (mainName && key(parts[0]!.name) !== key(mainName) && !skipped.has(key(mainName))) {
@@ -355,6 +382,7 @@ function importProgram(
   const codeTexts: string[] = [];
   for (const p of parts) {
     if (p.kind === "st") codeTexts.push(...p.lines);
+    else if (p.kind === "ladder") codeTexts.push(...p.rungs.map((g) => g.text));
     else for (const n of p.chart.nodes.values()) codeTexts.push(...n.text);
   }
   const code = codeTexts.join("\n");
@@ -460,6 +488,12 @@ function importProgram(
   const aliasBases = new Set(tags.flatMap((t) => (t.alias !== undefined ? [key(/^\w+/.exec(t.alias)?.[0] ?? "")] : [])));
   let unusedController = 0;
   const strayKeys = new Set([...strays].map(key));
+  // timers and counters of ladder boxes (`TON(t1,?,?)`): their preset goes in the box (SPEC §4.6)
+  const boxed = new Set<string>();
+  for (const p of parts) {
+    if (p.kind !== "ladder") continue;
+    for (const g of p.rungs) for (const m of g.text.matchAll(/\b(?:TON|TOF|RTO|CTU|CTD)\(\s*([A-Za-z_]\w*)\s*,\s*\?\s*,\s*\?\s*\)/gi)) boxed.add(key(m[1]!));
+  }
   for (const t of tags) {
     // the tag of an element of another routine, named by the code (`Step_016.Count`): declared,
     // so the export creates it (SPEC §7.3)
@@ -490,16 +524,21 @@ function importProgram(
       continue;
     }
     const type = t.dataType.toUpperCase();
-    if (!["BOOL", "DINT", "REAL", "TIMER"].includes(type) || t.complex) {
+    if ((type === "TIMER" || type === "COUNTER") && boxed.has(key(t.name)) && !t.complex) {
+      if (t.description || t.controller) tagLines.push(`tag ${t.name} : ${type}${t.description ? ` ${quote(t.description)}` : ""}`);
+      continue;
+    }
+    if (!["BOOL", "DINT", "REAL", "TIMER", "COUNTER"].includes(type) || t.complex) {
       warn(`tag ${t.name} : ${t.dataType} can't be declared in qSFC yet: its type will be inferred from its use`);
       continue;
     }
     // the initial value (SPEC §7.4): a TIMER's preset, else the tag's value
-    const raw = type === "TIMER" ? t.members.get("pre") : t.value;
+    const raw = type === "TIMER" || type === "COUNTER" ? t.members.get("pre") : t.value;
     const num = raw === undefined || raw === "" ? 0 : Number(raw);
     let value = "";
     if (!Number.isFinite(num) || (type === "TIMER" && (!Number.isInteger(num) || num < 0))) values.push(`${t.name} = ${raw}`);
     else if (num !== 0) value = type === "TIMER" ? ` ${formatDuration(num)}` : ` = ${type === "BOOL" ? (num ? 1 : 0) : raw}`;
+    if (type === "COUNTER" && !value && num !== 0) value = ` = ${raw}`;
     const used = ident(t.name).test(renamedCode);
     if (type === "BOOL" && !t.description && !value && used && !t.controller) {
       // created by its use (SPEC §7.1); a controller tag is always declared, for its scope
@@ -710,6 +749,11 @@ function generate(ctx: GenContext, plain: "all" | Set<string>): Generated {
     if (out.length) push("");
     const ord = { steps: [] as string[], transitions: [] as string[], lines: [] as string[] };
     order.push(ord);
+    if (p.kind === "ladder") {
+      push(`ladder ${p.name}`);
+      for (const g of p.rungs) for (const l of ladderRung(ctx, g)) push(l);
+      return;
+    }
     if (p.kind === "st") {
       push(`st ${p.name}`);
       p.lines.forEach((raw, i) => {
@@ -820,6 +864,30 @@ function codeLine(ctx: GenContext, raw: string, sugar: boolean, notes: ImportNot
   return line.replace(/\bJSR\(([A-Za-z_]\w*),0\)/g, (all, name: string, at: number) =>
     ctx.parts.some((p) => key(p.name) === key(name)) && !line.slice(0, at).includes("//") ? `call ${name}` : all,
   );
+}
+
+/**
+ * One rung in the bar syntax (SPEC §4.6), checked: the rung read back must give the same neutral
+ * text; else it is kept as Studio's text (`rung XIC(a)…;`), so the file mirrors the L5X.
+ */
+function ladderRung(ctx: GenContext, g: { text: string; comment?: string }): string[] {
+  const text = renameIdentifiers(g.text, ctx.rename);
+  const comment = g.comment?.replace(/\n+/g, " ");
+  const plain = [`rung ${text}${comment ? `  "${comment.replace(/(["\\])/g, "\\$1")}"` : ""}`];
+  const body = parseNeutral(text);
+  if (!body || text === "NOP();") return plain;
+  const preset = (tag: string, box: string): string | undefined => {
+    const t = ctx.tagByKey.get(key(tag));
+    const pre = Number(t?.members.get("pre") ?? 0);
+    if (!Number.isInteger(pre) || pre <= 0) return undefined;
+    return box === "CTU" || box === "CTD" ? String(pre) : formatDuration(pre);
+  };
+  const lines = formatRung(body, comment, { isRoutine: (n) => ctx.parts.some((p) => key(p.name) === key(n)), preset });
+  const diags: Parameters<typeof parseLadder>[1] = [];
+  const back = parseLadder(lines.map((raw, i) => ({ line: i + 1, raw })), diags);
+  const same = back.length === 1 && back[0]!.body && !diags.some((d) => d.severity === "error") &&
+    `${nodeText(back[0]!.body, (t) => t)};`.replace(/\s+/g, "").replace(/JSR\((\w+)\)/g, "JSR($1,0)").toLowerCase() === text.replace(/\s+/g, "").toLowerCase();
+  return same ? lines : plain;
 }
 
 function isBool(ctx: GenContext, name: string): boolean {

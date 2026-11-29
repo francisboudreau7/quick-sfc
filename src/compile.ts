@@ -26,10 +26,11 @@ import { renderAscii } from "./render/ascii.js";
 import { hiddenJumpLinks } from "./render/svg.js";
 import { writeProgramL5X, type L5XProgramOptions, type L5XRoutine } from "./l5x/index.js";
 import { wrapCondition } from "./l5x/wrap.js";
+import { rungText } from "./ladder/export.js";
 
 /** One routine of the compiled file, in file order (SPEC §4.5). */
 export interface CompiledRoutine {
-  kind: "sfc" | "st";
+  kind: "sfc" | "st" | "ladder";
   /** Final name: the header, or (header-less first routine) the file name made valid. */
   name: string;
   /** true when the name comes from the file name. */
@@ -145,7 +146,7 @@ function describeRoutines(program: ProgramNode, calls: CallRef[], source: string
 }
 
 function firstLine(node: RoutineNode): number {
-  if (node.kind === "st") return node.span.line;
+  if (node.kind === "st" || node.kind === "ladder") return node.span.line;
   if (node.span) return node.span.line;
   const el = node.chart.body[0];
   return el ? el.span.line : 1;
@@ -205,7 +206,9 @@ export function exportL5X(source: string, options: ExportOptions): ExportResult 
   const routines: L5XRoutine[] = result.routines.map((r) =>
     r.node.kind === "st"
       ? { kind: "st", name: r.name, lines: rewriteLines(r.node.body.map((l) => l.text), operands) }
-      : sfcForL5X(r.name, r.graph!, r.layout!, r.positions!, operands),
+      : r.node.kind === "ladder"
+        ? { kind: "ladder", name: r.name, rungs: ladderRungs(r.node, operands) }
+        : sfcForL5X(r.name, r.graph!, r.layout!, r.positions!, operands),
   );
   const l5xOptions: L5XProgramOptions = { programName: program };
   const uses = result.program.uses ?? [];
@@ -300,6 +303,17 @@ function rewriteSt(text: string, operands: Map<string, string>): string {
   return rewriteBoolLiterals(rewriteSfrSteps(rewriteStepRefs(rewriteCalls(text), operands), operands));
 }
 
+/**
+ * A ladder routine's rungs as exported (SPEC §4.6): neutral text, step members as operands
+ * (`fill.done` → `Step_001.DN`), `.done` of a timer or counter → `.DN`.
+ */
+function ladderRungs(node: Extract<RoutineNode, { kind: "ladder" }>, operands: Map<string, string>): Array<{ text: string; comment?: string }> {
+  return node.rungs.map((g) => {
+    const text = rewriteSt(rungText(g, (t) => t), operands).replace(/\.done\b/gi, ".DN");
+    return g.comment ? { text, comment: g.comment } : { text };
+  });
+}
+
 /** Rewrites a block of ST lines as one text, so a `(* ... *)` comment spanning lines is skipped. */
 function rewriteLines(lines: string[], operands: Map<string, string>): string[] {
   return lines.length ? rewriteSt(lines.join("\n"), operands).split("\n") : [];
@@ -326,7 +340,9 @@ export function exportedTexts(result: CompileResult): Array<{ name: string; grap
   return result.routines.map((r) =>
     r.node.kind === "st"
       ? { name: r.name, lines: rewriteLines(r.node.body.map((l) => l.text), operands) }
-      : { name: r.name, graph: rewriteGraph(r.graph!, operands) },
+      : r.node.kind === "ladder"
+        ? { name: r.name, lines: ladderRungs(r.node, operands).map((g) => g.text) }
+        : { name: r.name, graph: rewriteGraph(r.graph!, operands) },
   );
 }
 
@@ -352,6 +368,8 @@ export function showAscii(source: string, options: CompileOptions = {}): { text?
     if (r.graph && r.layout) lines.push("", renderAscii(r.graph, r.layout).trimEnd());
     else if (r.node.kind === "st") {
       lines.push("", ...(r.node.body.length ? r.node.body.map((l) => (l.text ? `  ${l.text}` : "")) : ["  (empty)"]));
+    } else if (r.node.kind === "ladder") {
+      lines.push("", ...(r.node.body.length ? r.node.body.map((l) => (l.text ? `  ${l.text}` : "")) : ["  (no rung)"]));
     }
     return lines.join("\n");
   });

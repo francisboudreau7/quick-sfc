@@ -142,6 +142,24 @@ export const PROBLEM_GROUPS: readonly ProblemGroup[] = [
     ],
   },
   {
+    title: "Ladder",
+    items: [
+      { code: "E800", what: "A line that isn't a rung.", fix: "Start it with `rung`.", example: L("ladder main", "x := 1;") },
+      { code: "E801", what: "A line under a rung that isn't a branch row.", fix: "Start it with `|` under the branch's first `|`.", example: L("ladder main", "rung a  ( b )", "   c") },
+      { code: "E802", what: "A one-row branch, or closing bars that don't line up.", fix: "Line the bars up (Tidy does it).", example: L("ladder main", "rung | a |  ( c )", "     | b  |") },
+      { code: "E803", what: "Text after a branch on a row other than its first.", fix: "Write it on the first row.", example: L("ladder main", "rung | a |  ( c )", "     | b |  ( d )") },
+      { code: "E804", what: "An unclosed `(` or `[`.", fix: "Close it.", example: L("ladder main", "rung a  [TON t1 2s") },
+      { code: "E805", what: "`NOT` before an output.", fix: "Negate conditions only.", example: L("ladder main", "rung NOT ( b )") },
+      { code: "E806", what: "`OR` between outputs.", fix: "Outputs in parallel are `|` rows.", example: L("ladder main", "rung ( a ) OR ( b )") },
+      { code: "E807", what: "A rung with no output at its end.", fix: "End it with a coil or a box.", example: L("ladder main", "rung a") },
+      { code: "E808", what: "A box with the wrong arguments.", fix: "Check the instruction's arguments.", example: L("ladder main", "rung a  [MOV x]") },
+      { code: "E809", what: "Two presets for one timer or counter.", fix: "Write the preset in one box.", example: L("ladder main", "rung a  [TON t1 2s]", "rung b  [TON t1 3s]") },
+      { code: "E810", what: "Something unexpected in a rung.", fix: "Check the rung.", example: L("ladder main", "rung >= 3  ( a )") },
+      { code: "E811", what: "`RES` on a tag that is no timer or counter.", fix: "Use it in a `[TON …]` box, or declare it.", example: L("ladder main", "rung a  [RES t9]") },
+      { code: "W800", what: "The same coil in two rungs.", fix: "Drive it from one rung, or latch it.", example: L("ladder main", "rung a  ( m )", "rung b  ( m )") },
+    ],
+  },
+  {
     title: "Export",
     items: [
       { code: "E501", what: "A bad PLC software revision (command line `--version`).", fix: "Like `32.01`.", example: L("init idle", "-- go -> idle"), exportOnly: true },

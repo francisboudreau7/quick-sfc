@@ -26,7 +26,7 @@ export interface PrintTagRow {
 
 export interface PrintRoutine {
   name: string;
-  kind: "sfc" | "st";
+  kind: "sfc" | "st" | "ladder";
   /** The diagram's SVG (SFC routines with a diagram, when diagrams are printed). */
   svg?: string;
   /** Why there is no diagram (an SFC routine whose chart has errors). */

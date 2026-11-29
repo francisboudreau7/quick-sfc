@@ -77,8 +77,8 @@ function run(program: ProgramNode, calls: readonly CallRef[], diags: Diagnostic[
       const label = routineLabel(r);
       const others = new Map([...stepRoutine].filter(([, routine]) => routine !== (label || "(first routine)")));
       diags.push(...validate(r.chart, { stepRoutine: others }));
-    } else if (r.body.length === 0 && r.name.text) {
-      diags.push(warning("W603", r.name.span, `ST routine \`${r.name.text}\` is empty`));
+    } else if (r.kind === "ladder" ? r.rungs.length === 0 : r.body.length === 0) {
+      if (r.name.text) diags.push(warning("W603", r.name.span, r.kind === "ladder" ? `ladder routine \`${r.name.text}\` has no rung` : `ST routine \`${r.name.text}\` is empty`));
     }
   }
 
@@ -143,8 +143,8 @@ function run(program: ProgramNode, calls: readonly CallRef[], diags: Diagnostic[
 function sfcControl(c: CallRef, target: RoutineNode | UsesEntry, stepRoutine: ReadonlyMap<string, string>, diags: Diagnostic[]): void {
   const fn = c.via.toUpperCase();
   const inFile = "kind" in target;
-  if (inFile && target.kind === "st") {
-    diags.push(error("E603", c.span, `\`${fn}\` needs an SFC routine; \`${c.name}\` is an ST routine`));
+  if (inFile && target.kind !== "sfc") {
+    diags.push(error("E603", c.span, `\`${fn}\` needs an SFC routine; \`${c.name}\` is ${target.kind === "st" ? "an ST" : "a ladder"} routine`));
     return;
   }
   const arg = c.arg;

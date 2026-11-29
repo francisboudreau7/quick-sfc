@@ -88,12 +88,21 @@ describe("STATION2: a program with controller tags, ladder routines and SFR/SFP 
   const r = importL5X(xml);
   const out = exportL5X(r.source, { fileName: "MainProgram.qsfc" });
 
-  it("imports and checks without errors; the ladder routines are on the uses line, MainRoutine is main", () => {
+  it("imports and checks without errors; the ladder routines in bars (Phase 5), the FBD one on uses", () => {
     expect(r.errors).toBe(0);
     expect(out.diagnostics.filter((d) => d.severity === "error")).toEqual([]);
-    expect(r.source).toMatch(/^uses MainRoutine \(main\), analog, ARRET_URGENCE, AUTO_MAN, front_montant_boutons, InTouch$/m);
+    expect(r.source).toMatch(/^uses analog$/m);
+    expect(r.source).toMatch(/^ladder MainRoutine\nrung \[call GEMMA\]$/m);
+    expect(r.source).toContain("rung | start_physique |  ( start )\n     | start_intouch  |\n");
+    expect(r.source).toContain("rung NOT e_stop  [SFR GEMMA s40]");
     expect(r.source).toContain("SFR(PRODUCTION_NORMALE,s0);");
-    expect(out.text).not.toContain("MainRoutineName");
+    expect(out.text).toContain('<Routine Name="MainRoutine" Type="RLL">');
+  });
+
+  it("exports the ladder rungs as Studio wrote them", () => {
+    const rungs = (x: string) => [...x.matchAll(/<Rung [^>]*>[\s\S]*?<Text>\s*<!\[CDATA\[([^\]]*(?:\][^\]]+)*)\]\]>/g)].map((m) => m[1]!.replace(/\s+/g, ""));
+    // the main routine comes first in the file: compare the rungs, not the routine order
+    expect(rungs(out.text!).sort()).toEqual(rungs(xml).sort());
   });
 
   it("reads the controller tags: values, presets, aliases (also of a step member)", () => {

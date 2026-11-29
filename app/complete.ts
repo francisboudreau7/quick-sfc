@@ -23,7 +23,7 @@ export interface TagLike {
 
 export interface RoutineInfo {
   name: string;
-  kind: "sfc" | "st";
+  kind: "sfc" | "st" | "ladder";
   /** The first routine of the file (SPEC §4.5). */
   main?: boolean;
 }
@@ -119,6 +119,7 @@ export const LINE_KEYWORDS: ReadonlyArray<Option> = [
   { label: "end", type: "keyword", detail: "end of a select / parallel block", boost: 1 },
   { label: "tag", type: "keyword", apply: "tag ", detail: "tag name [: TYPE] [\"description\"]" },
   { label: "sfc", type: "keyword", apply: "sfc ", detail: "sfc name: starts an SFC routine" },
+  { label: "ladder", type: "keyword", apply: "ladder ", detail: "ladder name: starts a ladder routine" },
   { label: "st", type: "keyword", apply: "st ", detail: "st name: starts an ST routine" },
   { label: "program", type: "keyword", apply: "program ", detail: "program name [\"title\"] (before the first routine)" },
   { label: "io", type: "keyword", detail: "io … end: name  Local:1:I.Data.0  [\"description\"] (alias tags)" },

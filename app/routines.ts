@@ -30,8 +30,9 @@ export function findRoutine<R extends Pick<CompiledRoutine, "name">>(routines: r
 
 /** "5 routines (2 SFC, 3 ST)" */
 export function routineSummary(routines: readonly Pick<CompiledRoutine, "kind">[]): string {
-  const sfc = routines.filter((r) => r.kind === "sfc").length;
-  return `${plural(routines.length, "routine")} (${sfc} SFC, ${routines.length - sfc} ST)`;
+  const n = (k: string) => routines.filter((r) => r.kind === k).length;
+  const ladder = n("ladder");
+  return `${plural(routines.length, "routine")} (${n("sfc")} SFC, ${n("st")} ST${ladder ? `, ${ladder} ladder` : ""})`;
 }
 
 /** Program name: the `program` header, else the main routine's name (SPEC §4.5). */
@@ -56,7 +57,7 @@ export interface TreeRow {
   prefix: string;
   name: string;
   /** undefined for a call of a routine that doesn't exist (E600). */
-  kind?: "sfc" | "st";
+  kind?: "sfc" | "st" | "ladder";
   /** Shown before (a cycle, or a routine called from several places): not expanded again. */
   again: boolean;
   /** SFC caller: the steps whose action makes the call. */
@@ -127,6 +128,11 @@ export function notCalledText(isMain: boolean): string {
 
 /** Number of ST lines of an ST routine (its body after dedent), as a sentence. */
 export function stLinesText(routine: CompiledRoutine, isMain: boolean): string {
+  if (routine.node.kind === "ladder") {
+    const r = routine.node.rungs.length;
+    const rungs = `${r === 0 ? "No rung yet." : `${plural(r, "rung")}.`} The ladder drawing comes with Phase 5b.`;
+    return isMain ? `Studio runs the main routine every scan. ${rungs}` : rungs;
+  }
   const n = routine.node.kind === "st" ? routine.node.body.length : 0;
   const lines = n === 0 ? "No ST lines yet." : `${plural(n, "line")} of ST.`;
   return isMain ? `Studio runs the main routine every scan. ${lines}` : lines;

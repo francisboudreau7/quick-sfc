@@ -16,7 +16,9 @@ export type L5XRoutine =
   /** `hiddenLinks`: graph links `from-to` written with Show="false" (hidden wires). */
   | { kind: "sfc"; name: string; graph: Graph; positions: L5XPositions; hiddenLinks?: ReadonlySet<string> }
   /** ST routine: body lines, already rewritten (`call` → `JSR`, step references → operands). */
-  | { kind: "st"; name: string; lines: string[] };
+  | { kind: "st"; name: string; lines: string[] }
+  /** Ladder routine (SPEC §4.6): each rung's neutral text (rewritten, ending with `;`) and comment. */
+  | { kind: "ladder"; name: string; rungs: Array<{ text: string; comment?: string }> };
 
 export interface L5XProgramOptions extends Omit<L5XOptions, "routineName"> {
   /** Default: the first routine. May be one of `outsideRoutines`. */
@@ -201,6 +203,27 @@ const timerTag = (name: string, desc?: string, pre = 0) =>
     null,
   );
 
+/** L5K `[control, PRE, ACC]` like TIMER. UNVERIFIED in Studio (Phase 5 test pack). */
+const counterTag = (name: string, desc?: string, pre = 0) =>
+  baseTag(
+    name,
+    "COUNTER",
+    data(
+      `[0,${pre},0]`,
+      structure("COUNTER", [
+        ["PRE", "DINT", pre, "Decimal"],
+        ["ACC", "DINT", 0, "Decimal"],
+        ["CU", "BOOL", 0, null],
+        ["CD", "BOOL", 0, null],
+        ["DN", "BOOL", 0, null],
+        ["OV", "BOOL", 0, null],
+        ["UN", "BOOL", 0, null],
+      ]),
+    ),
+    desc,
+    null,
+  );
+
 function sfcStepTag(name: string, pre: number, desc?: string): TagLines {
   const members: Member[] = [["Status", "DINT", "16#0000_0000", "Hex"]];
   for (const m of ["X", "FS", "SA", "LS", "DN", "OV", "AlarmEn", "AlarmLow", "AlarmHigh", "Reset", "PauseTimer"]) {
@@ -283,6 +306,8 @@ function userTag(t: TagInfo): TagLines {
       return sfcActionTag(t.name, 0);
     case "TIMER":
       return timerTag(t.name, t.description, t.initial);
+    case "COUNTER":
+      return counterTag(t.name, t.description, t.initial);
     default:
       throw new Error(`L5X: unsupported tag type ${String(t.type)} for ${t.name}`);
   }
@@ -418,6 +443,22 @@ function sfcRoutine(
   return routine;
 }
 
+/**
+ * Ladder routine (L5X_GUIDE §5, VERIFIED by Test_Basic): rungs numbered from 0, `<Comment>` before
+ * `<Text>`. A routine with no rung gets one `NOP();` rung, as Studio makes a new routine.
+ */
+function rllRoutine(name: string, rungs: Array<{ text: string; comment?: string }>): string[] {
+  const out = [`<Routine Name="${name}" Type="RLL">`, "<RLLContent>"];
+  const list = rungs.length ? rungs : [{ text: "NOP();" }];
+  list.forEach((r, i) => {
+    out.push(`<Rung Number="${i}" Type="N">`);
+    if (r.comment) out.push("<Comment>", cdata(r.comment), "</Comment>");
+    out.push("<Text>", cdata(r.text), "</Text>", "</Rung>");
+  });
+  out.push("</RLLContent>", "</Routine>");
+  return out;
+}
+
 /** ST routine. UNVERIFIED in Studio (test pack tp08): format taken from the ST of SFC actions. */
 function stRoutine(name: string, lines: string[]): string[] {
   return [`<Routine Name="${name}" Type="ST">`, ...stLines(lines.length ? lines : [""]), "</Routine>"];
@@ -451,7 +492,11 @@ export function writeProgramL5X(routines: L5XRoutine[], tags: TagInfo[], options
     hide: options.hideDescriptions ?? options.nameComments ?? true,
   };
   const routineLines = routines.flatMap((r) =>
-    r.kind === "sfc" ? sfcRoutine(r.name, r.graph, r.positions, counters, r.hiddenLinks) : stRoutine(r.name, r.lines),
+    r.kind === "sfc"
+      ? sfcRoutine(r.name, r.graph, r.positions, counters, r.hiddenLinks)
+      : r.kind === "ladder"
+        ? rllRoutine(r.name, r.rungs)
+        : stRoutine(r.name, r.lines),
   );
   const tagLines = counters.tagLines;
 

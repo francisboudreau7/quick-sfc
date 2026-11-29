@@ -52,7 +52,7 @@ export const TOKEN_STYLE: Readonly<Record<TokKind, string>> = {
 };
 
 export const QSFC_KEYWORDS = [
-  "program", "sfc", "st", "call", "tag", "init", "step", "select", "parallel", "end", "course", "author", "io", "uses", "controller",
+  "program", "sfc", "st", "ladder", "rung", "call", "tag", "init", "step", "select", "parallel", "end", "course", "author", "io", "uses", "controller",
 ] as const;
 
 export const ST_KEYWORDS = new Set([
@@ -233,6 +233,7 @@ export function lineKind(line: string): { kind: LineKind; start: number; word?: 
     case "program":
     case "sfc":
     case "st":
+    case "ladder":
       // `sfc tags a, b` in the controller block (SPEC §7.7) is a list, not a routine header
       if (word!.toLowerCase() === "sfc" && /^[ \t]+tags\b/i.test(t.slice(3))) return { kind: "tag", start, word };
       // Same rule as the parser: `st main` is a header, `st := 1;` is ST.
@@ -275,11 +276,11 @@ function isHeaderShape(rest: string): boolean {
 }
 
 /** Header line `program name`, `sfc name` or `st name` (SPEC §4.5): the keyword and the name. */
-export function headerOf(line: string): { keyword: "program" | "sfc" | "st"; name: string } | undefined {
+export function headerOf(line: string): { keyword: "program" | "sfc" | "st" | "ladder"; name: string } | undefined {
   const { kind, word, start } = lineKind(line);
   if (kind !== "header") return undefined;
   const name = /^[ \t]+([A-Za-z_]\w*)/.exec(line.slice(start + word!.length))?.[1] ?? "";
-  return { keyword: word!.toLowerCase() as "program" | "sfc" | "st", name };
+  return { keyword: word!.toLowerCase() as "program" | "sfc" | "st" | "ladder", name };
 }
 
 /** Action qualifiers (SPEC §4.3): supported ones first; P0 P1 SL SD DS give E110 for now. */
@@ -636,7 +637,7 @@ export function blocksAfter(line: string, stack: BlockStack): BlockStack {
   if (kind === "branch") return [...stack, "branch"];
   if (kind === "end") return stack.slice(0, -1);
   // a block left open (E206) closes at a routine header
-  if (kind === "header" && (w === "sfc" || w === "st")) return [];
+  if (kind === "header" && (w === "sfc" || w === "st" || w === "ladder")) return [];
   return stack;
 }
 

@@ -286,6 +286,33 @@ uses INIT, PRODUCTION_NORMALE, MainRoutine (main)
 
 ---
 
+### 4.6 Ladder routines [Phase 5a]
+`ladder name` opens a ladder routine (Studio `RLL`). Each rung starts with `rung`; the text follows the drawing: **left to right is in series, top to bottom is in parallel**.
+
+```
+ladder main
+rung | start_btn |  NOT stop_btn  ( motor )  "Start / stop with seal-in"
+     | motor     |
+rung rising start_btn  [count := count + 1]
+rung part_in  [TON t1 2s]
+rung t1.DN  (L lamp)
+rung reset_btn  | (U lamp)
+                | [RES t1]
+rung auto AND NOT fault
+  | ( pump )
+  | ready  | ( ready_lamp )
+           | [TON t2 5s]
+rung [call fill_seq]
+```
+
+- **Contacts** (conditions, as in transitions): a tag (XIC), `NOT x` (XIO), comparisons `count >= 10` (GEQ, GRT, LEQ, LES, EQU `=`, NEQ `<>`), members (`t1.DN`, a step's `fill.done`), `rising x` (XIC, then ONS with the storage bit `x_ons`, created as a BOOL tag). `AND` and juxtaposition are in series; `OR` and `( … )` work as in conditions (`a OR b` is a two-row branch); `NOT ( … )` is turned around (`NOT (a AND b)` = `NOT a OR NOT b`).
+- **Outputs**: `( x )` OTE, `(L x)` or `(set x)` OTL, `(U x)` or `(reset x)` OTU. Boxes: `[TON t 2s]` (TOF, RTO), `[CTU c 10]` (CTD), `[RES t]`, `[x := expr]` (MOV for a value, ADD / SUB / MUL / DIV for `a op b`, else CPT), `[call seq]` (JSR), any other instruction `[NAME a b]` (arguments separated by spaces, or by commas). Outputs side by side are in series (Studio allows it).
+- **Branches**: a `|` starts a row; the rows of one branch start on the same column, one under the other. A branch that something follows on its first row closes with `|` on the same column in every row. A branch may sit in a row (nested), and two branches may sit side by side on the same lines.
+- A rung ends with an output (every row of a branch at its end too). An optional `"comment"` at the end of the `rung` line is the rung comment.
+- Timers and counters: their tag is a TIMER / COUNTER (from the box); the preset goes in the tag's data and the rung says `TON(t1,?,?)` (L5X_GUIDE §5).
+- `rung XIC(a) [XIO(b),XIC(c)] OTE(d);` (ending with `;`): Studio's neutral text, kept as written. The import writes it for a rung the bar syntax can't give back exactly.
+- A blank or comment line ends a rung. `tag` lines may sit in the routine.
+
 ## 5. Branches
 
 The examples in this section are fragments of a chart, not complete files.
@@ -768,6 +795,24 @@ fill.qsfc:12:5: error E202: two steps in a row: 'fill' (line 10) and 'check'
 | W702 | the S action of `a` (on `lock`) is never reset: it keeps running after the step |
 | W703 | step `a` can never be left: its transition can't ever be true |
 | W704 | the `else` leg can never run: the other legs cover every case |
+
+**Ladder (E8xx / W8xx)** [Phase 5]
+
+| Code | Message (example) |
+|---|---|
+| E800 | a ladder routine is made of `rung` lines |
+| E801 | this line isn't part of a branch |
+| E802 | a branch needs at least two rows / the closing `\|` of this branch is not on the same column in every row |
+| E803 | what follows a branch goes on its first row |
+| E804 | `[` is never closed: add `]` |
+| E805 | `NOT` applies to conditions only |
+| E806 | `OR` joins conditions, not outputs |
+| E807 | a rung ends with an output: a coil `( x )` or a box like `[TON t1 2s]` |
+| E808 | `MOV` takes 2 arguments, not 1 |
+| E809 | `t1` has two presets (here and line 4) |
+| E810 | unexpected `>=` here |
+| E811 | `[RES t9]` resets a timer or a counter: `t9` is neither |
+| W800 | `m` is driven by rung 0 and rung 1 ( ) coils: each scan, the last rung wins |
 
 **Export (E5xx)**
 | Code | Message (example) |

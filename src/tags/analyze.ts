@@ -26,6 +26,7 @@ import {
 } from "../model/ast.js";
 import { type Diagnostic, type Span, error, sortDiagnostics, warning } from "../model/diagnostics.js";
 import type { TagInfo } from "../model/graph.js";
+import { COUNTER_BOXES, TIMER_BOXES, parts, type LNode } from "../ladder/model.js";
 import { type LineIn, type Scan, type Tok, scan } from "./lexer.js";
 
 const STEP_MEMBERS = [
@@ -246,6 +247,43 @@ export function analyzeTags(input: Chart | ProgramNode): TagAnalysis {
           ),
         );
       }
+    }
+  }
+
+  // ---- ladder (SPEC §4.6): a TON / CTU box makes its tag a TIMER / COUNTER; presets ----------
+  const structured = new Map<string, { type: "TIMER" | "COUNTER"; span: Span }>();
+  const presets = new Map<string, { value: number; span: Span }>();
+  const ladderBoxes = program.routines.flatMap((r) =>
+    r.kind === "ladder" ? r.rungs.flatMap((g) => (g.body ? [...parts(g.body)] : [])) : [],
+  );
+  for (const p of ladderBoxes) {
+    if (p.k !== "box" || !p.args[0]) continue;
+    const type = TIMER_BOXES.has(p.name) ? "TIMER" : COUNTER_BOXES.has(p.name) ? "COUNTER" : undefined;
+    if (!type) continue;
+    const a = p.args[0];
+    const k = key(a.text);
+    const prev = structured.get(k);
+    if (prev && prev.type !== type) {
+      diags.push(error("E404", a.span, `\`${a.text}\` is used as a ${type} here and as a ${prev.type} (line ${prev.span.line})`));
+    } else if (!prev) structured.set(k, { type, span: a.span });
+    if (p.preset === undefined) continue;
+    const pv = presets.get(k);
+    if (pv && pv.value !== p.preset) {
+      diags.push(
+        error("E809", p.args[1]!.span, `\`${a.text}\` has two presets (here and line ${pv.span.line})`,
+          "a timer or counter has one preset, kept in its tag: write it in one box only"),
+      );
+    } else if (!pv) presets.set(k, { value: p.preset, span: p.args[1]!.span });
+  }
+  for (const p of ladderBoxes) {
+    if (p.k !== "box" || p.name !== "RES" || !p.args[0]) continue;
+    const k = key(p.args[0].text);
+    const d = declType.get(k);
+    if (!structured.has(k) && d !== "TIMER" && d !== "COUNTER") {
+      diags.push(
+        error("E811", p.args[0].span, `\`[RES ${p.args[0].text}]\` resets a timer or a counter: \`${p.args[0].text}\` is neither`,
+          `use it in a box like \`[TON ${p.args[0].text} 2s]\`, or declare it: \`tag ${p.args[0].text} : TIMER\``),
+      );
     }
   }
 
@@ -694,7 +732,7 @@ export function analyzeTags(input: Chart | ProgramNode): TagAnalysis {
         return E_UNK();
       }
       if (member && member.kind === "member") {
-        if (!declType.has(k)) {
+        if (!declType.has(k) && !structured.has(k)) {
           diags.push(
             error("E402", spanOf(idTok), `type of \`${idTok.t}\` unknown (it has member \`.${member.tok.t}\`): add \`tag ${idTok.t} : TIMER\``, "declare the type with a `tag` line"),
           );
@@ -979,10 +1017,68 @@ export function analyzeTags(input: Chart | ProgramNode): TagAnalysis {
     }
   };
 
+  /** A ladder rung's tags: contacts and coils are BOOL, boxes as ST (SPEC §4.6). */
+  const ladderUnits = (body: LNode): void => {
+    const direct = (t: SourceText): void => {
+      getRec(key(t.text)).uses.push({ name: t.text, span: t.span });
+    };
+    for (const p of parts(body)) {
+      switch (p.k) {
+        case "no":
+        case "nc":
+        case "coil":
+          processUnit([toLines(p.tag)], true);
+          break;
+        case "cmp":
+          processUnit([toLines(p.text)], true);
+          break;
+        case "rising": {
+          processUnit([toLines(p.tag)], true);
+          const ref = { key: key(p.storage), name: p.storage, span: p.tag.span };
+          getRec(ref.key).uses.push({ name: p.storage, span: p.tag.span });
+          evid(ref, "BOOL");
+          break;
+        }
+        case "box": {
+          if (p.stmt) {
+            processUnit([{ text: `${p.stmt.text};`, line: p.stmt.span.line, col: p.stmt.span.col }], false);
+            break;
+          }
+          const [a0, a1] = p.args;
+          if (!a0) break;
+          if (TIMER_BOXES.has(p.name) || COUNTER_BOXES.has(p.name) || p.name === "RES") {
+            direct(a0);
+            break;
+          }
+          if (p.name === "JSR" || p.name === "SFR" || p.name === "SFP") {
+            const text = `${p.name}(${a0.text}${p.name === "JSR" ? ",0" : a1 ? `, ${a1.text}` : ""});`;
+            processUnit([{ text, line: a0.span.line, col: a0.span.col - p.name.length - 1 }], false);
+            break;
+          }
+          for (const a of p.args) {
+            if (/^-?\d/.test(a.text) || a.text === "?") continue;
+            processUnit([{ text: `F(${a.text});`, line: a.span.line, col: a.span.col - 2 }], false);
+          }
+          break;
+        }
+        default:
+          break;
+      }
+    }
+  };
+
   for (const r of program.routines) {
     if (r.kind === "st") {
       currentRoutine = r.name.text;
       if (r.body.length) processUnit(r.body.map(toLines), false, `routine \`${r.name.text}\``);
+      continue;
+    }
+    if (r.kind === "ladder") {
+      currentRoutine = r.name.text;
+      for (const g of r.rungs) {
+        if (g.body) ladderUnits(g.body);
+        else if (g.neutral) processUnit([toLines(g.neutral)], false, `routine \`${r.name.text}\``);
+      }
       continue;
     }
     currentRoutine = r.name?.text ?? "";
@@ -1045,7 +1141,20 @@ export function analyzeTags(input: Chart | ProgramNode): TagAnalysis {
     const D = declRec ? typedDecl(declRec) : undefined;
     const evs = members.flatMap((m) => m.ev).sort((a, b) => cmpSpan(a.span, b.span));
     let T: TagType = "BOOL";
-    if (D?.type) {
+    const S = members.map((m) => structured.get(m.key)).find((x) => x !== undefined);
+    if (S && D?.type && D.type !== S.type) {
+      diags.push(error("E404", S.span, `\`${D.name.text}\` is used as a ${S.type} here but declared as ${D.type} (line ${D.name.span.line})`, "fix the box or the `tag` line"));
+    }
+    if (S && !D?.type) {
+      T = S.type;
+      const bad = evs.find((e) => !e.weak);
+      if (bad) {
+        diags.push(
+          error("E404", bad.span, `\`${bad.tag}\` is a ${S.type} (line ${S.span.line}): it can't be used as ${bad.type}`,
+            `use a member, e.g. \`${bad.tag}.${S.type === "TIMER" ? "DN" : "DN"}\``),
+        );
+      }
+    } else if (D?.type) {
       T = D.type;
       const conflicts = (e: Ev): boolean => {
         if (T === "TIMER" || T === "SFC_STEP" || T === "SFC_ACTION") return true;
@@ -1176,6 +1285,11 @@ export function analyzeTags(input: Chart | ProgramNode): TagAnalysis {
     if (valued && r.io) {
       diags.push(error("E417", valued.valueSpan!, `\`${canonical}\` is an I/O point: its value comes from the module, it can't have one of its own`));
     } else if (valued?.initial !== undefined) info.initial = valued.initial;
+    const pre = presets.get(r.key);
+    if (pre && info.initial === undefined) info.initial = pre.value;
+    else if (pre && info.initial !== pre.value) {
+      diags.push(error("E809", pre.span, `\`${canonical}\` has a preset here and another on its \`tag\` line`, "keep one of the two"));
+    }
     infos.push(info);
   }
 

@@ -801,6 +801,7 @@ function svgReason(): string | undefined {
   if (!doc) return "Open a .qsfc file first";
   const active = activeRoutine();
   if (active?.kind === "st") return `${active.name} is an ST routine: it has no diagram. Open an SFC routine's tab to export its diagram`;
+  if (active?.kind === "ladder") return `${active.name} is a ladder routine: its drawing comes with Phase 5b. Open an SFC routine's tab to export its diagram`;
   if (!active?.graph) return "Fix the errors first: there is no diagram to export";
   return undefined;
 }
@@ -1486,7 +1487,7 @@ function activeView(): { index: number; active?: CompiledRoutine; shown?: Diagra
   const index = activeIndex();
   const active = index >= 0 ? result?.routines[index] : undefined;
   if (!doc) return { index, stale: false };
-  if (active?.kind === "st") return { index, active, stale: false };
+  if (active?.kind === "st" || active?.kind === "ladder") return { index, active, stale: false };
   const now = active && diagramOf(active);
   if (now) return { index, active, shown: now, stale: false };
   // Errors (or an empty text): the routine's last valid diagram, dimmed.
@@ -1542,9 +1543,9 @@ function renderTabs(routines: readonly CompiledRoutine[], index: number): void {
   }
 }
 
-function kindBadge(kind: "sfc" | "st"): HTMLElement {
-  const k = cell("span", kind.toUpperCase(), `kind kind-${kind}`);
-  k.setAttribute("aria-label", kind === "sfc" ? "SFC" : "ST");
+function kindBadge(kind: "sfc" | "st" | "ladder"): HTMLElement {
+  const k = cell("span", kind === "ladder" ? "LD" : kind.toUpperCase(), `kind kind-${kind}`);
+  k.setAttribute("aria-label", kind === "sfc" ? "SFC" : kind === "st" ? "ST" : "Ladder");
   return k;
 }
 
@@ -1579,12 +1580,12 @@ ui.routineTabs.addEventListener("keydown", (e) => {
 let stCodeOpen = true;
 
 function stCodeSection(r: CompiledRoutine): HTMLElement[] {
-  const body = r.node.kind === "st" ? r.node.body : [];
+  const body = r.node.kind === "st" || r.node.kind === "ladder" ? r.node.body : [];
   const head = document.createElement("button");
   head.type = "button";
   head.className = "st-code-toggle";
   head.setAttribute("aria-expanded", String(stCodeOpen));
-  head.append(cell("span", "ST code"), cell("span", "", "chev"));
+  head.append(cell("span", r.kind === "ladder" ? "Rungs" : "ST code"), cell("span", "", "chev"));
   head.title = stCodeOpen ? "Hide the ST" : "Show the ST";
   const toggle = (): void => {
     stCodeOpen = !stCodeOpen;
@@ -1622,7 +1623,7 @@ function renderStCard(r: CompiledRoutine, index: number): void {
   card.className = "st-card";
   const title = document.createElement("h2");
   title.className = "st-title";
-  title.append(kindBadge("st"), cell("b", r.name));
+  title.append(kindBadge(r.kind), cell("b", r.name));
   if (isMain) title.append(cell("span", "main routine", "badge"));
   card.append(title, cell("p", stLinesText(r, isMain), "muted"));
 
@@ -1672,7 +1673,8 @@ function renderStCard(r: CompiledRoutine, index: number): void {
 function renderDiagram(fit: boolean): void {
   const v = activeView();
   const { shown, stale } = v;
-  const st = v.active?.kind === "st";
+  // ST and ladder routines: a card with the code (the ladder drawing comes with Phase 5b)
+  const st = v.active?.kind === "st" || v.active?.kind === "ladder";
   renderTabs(result?.routines ?? [], v.index);
   shownIndex = v.index;
   // Position of the routine in the pane (an empty text keeps the first routine's last diagram).
@@ -1969,6 +1971,8 @@ function renderStatus(): void {
   ui.statusCounts.textContent =
     v.active?.kind === "st"
       ? `ST routine · ${plural(v.active.node.kind === "st" ? v.active.node.body.length : 0, "line")}`
+      : v.active?.node.kind === "ladder"
+        ? `ladder routine · ${plural(v.active.node.rungs.length, "rung")}`
       : c
         ? `${plural(c.steps, "step")} · ${plural(c.transitions, "transition")} · ${plural(c.branches, "branch", "branches")}`
         : v.stale

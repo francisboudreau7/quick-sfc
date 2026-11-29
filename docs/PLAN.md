@@ -542,7 +542,7 @@ rung auto AND NOT fault  "Pump, and the ready lamp"
 rung [call fill_seq]
 ```
 
-**5a · Language, export, import**
+**5a · Language, export, import** — built 2026-11-29 (SPEC §4.6, codes E800–E811 / W800, src/ladder, test/ladder; STATION2's ladder routines import and export rung for rung). Studio check pending: COUNTER tags and a ladder export not yet imported in Studio.
 - `ladder name` opens a routine (Studio `RLL`); `rung` opens each rung. An optional `"comment"` at the end of the rung line is the rung comment.
 - On a line, left to right is in series: contacts, then outputs. A `|` starts a row of a branch; the rows of one branch line up on the same column, under each other; a branch with something after it closes with `|` on its right (the closing bar is optional at the end of the rung). Branches nest. `OR` / `AND` / parentheses still work in the conditions and mean the same (`a OR b` is a two-row branch); import writes the bars.
 - Contacts: a tag (XIC), `NOT x` (XIO), comparisons `count >= 10` (GEQ, LES, EQU…), step and timer members (`t1.done` = `t1.DN`), `rising x` = XIC(x) ONS(x_ons), the storage bit created as a BOOL tag (import turns ONS back into `rising`).
@@ -573,7 +573,7 @@ rung [call fill_seq]
 - Test pack: rungs with branches, nested branches, input and output branches, timers, counters, ONS, JSR to an SFC; a mixed ladder + SFC + ST program; round trip of the STATION2 ladder rungs.
 - Reuse `l5x_sfc` (Python) only as a reference for the rung grammar and drawing rules; it is ported, not called.
 - Order: 5a → 5b → 5d → 5c → 5e (each one shippable).
-- Open questions before 5a: `(L x)` / `(U x)` or `(set x)` / `(reset x)` in coils; box arguments separated by spaces (`[TON t1 2s]`) or commas.
+- Decided 2026-11-28: coils accept both `(L x)` / `(U x)` and `(set x)` / `(reset x)` (import and Tidy write `L` / `U`); box arguments are separated by spaces, commas also accepted.
 
 ### Later (not planned in detail)
 Several actions per step with all IEC qualifiers (Q10) · PLCopen XML **import and export** (platform-agnostic: Beremiz, OpenPLC, CODESYS) · GRAFCET-only features (§3.4) · editing the diagram graphically.

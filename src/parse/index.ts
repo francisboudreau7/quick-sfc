@@ -26,6 +26,8 @@ import type {
 import { IO_ADDRESS_RE, key, TAG_PATH_RE } from "../model/ast.js";
 import { error, sortDiagnostics, type Diagnostic, type Span } from "../model/diagnostics.js";
 import { checkName, NAME_RE } from "./names.js";
+import { parseLadder, type RawLine } from "../ladder/parse.js";
+import type { LadderRoutineNode } from "../ladder/model.js";
 import { checkCdata, contentEnd, isWs, mask, parseDuration, readString, skipWs } from "./text.js";
 
 export { checkName, closest, editDistance, isKeyword, NAME_RE } from "./names.js";
@@ -54,7 +56,7 @@ export function parse(source: string): ParseResult {
   return { program: p.program, chart, diagnostics: sortDiagnostics(p.diags) };
 }
 
-const TAG_TYPES: readonly TagType[] = ["BOOL", "DINT", "REAL", "TIMER", "SFC_STEP", "SFC_ACTION"];
+const TAG_TYPES: readonly TagType[] = ["BOOL", "DINT", "REAL", "TIMER", "COUNTER", "SFC_STEP", "SFC_ACTION"];
 const QUALIFIERS = new Set(["n", "s", "r", "l", "d", "p", "p0", "p1", "sd", "ds", "sl"]);
 /** Supported today (SPEC §4.3); the others give E110. */
 const SUPPORTED: ReadonlySet<string> = new Set(["N", "S", "R", "L", "D", "P"]);
@@ -164,6 +166,9 @@ class Parser {
   /** Current ST routine. */
   private st: StRoutineNode | null = null;
   private stBuffer: BufferedLine[] = [];
+  /** Current ladder routine (SPEC §4.6) and its lines. */
+  private ladder: LadderRoutineNode | null = null;
+  private ladderBuffer: RawLine[] = [];
   private readonly lines: string[];
   private stack: Frame[] = [];
 
@@ -242,8 +247,10 @@ class Parser {
     }
     this.stack = [];
     this.flushSt();
+    this.flushLadder();
     this.sfc = null;
     this.st = null;
+    this.ladder = null;
     this.after = "it comes before the first step";
     this.orphanReported = false;
   }
@@ -262,7 +269,7 @@ class Parser {
       return;
     }
     if (word === "io" && headerShape) {
-      if (!this.st) this.structure("an `io` block");
+      if (!this.st && !this.ladder) this.structure("an `io` block");
       this.ioStart(n, raw, indent);
       return;
     }
@@ -278,13 +285,17 @@ class Parser {
       this.usesLine(n, raw, indent);
       return;
     }
-    if ((word === "sfc" || word === "st") && headerShape) {
+    if ((word === "sfc" || word === "st" || word === "ladder") && headerShape) {
       this.closeRoutine();
       this.header(n, raw, indent, word);
       return;
     }
     if (this.st) {
       this.stLine(n, raw, indent, t, word);
+      return;
+    }
+    if (this.ladder) {
+      this.ladderLine(n, raw, indent, t, word);
       return;
     }
     if (t.trim() === "") {
@@ -628,7 +639,7 @@ class Parser {
     return true;
   }
 
-  private header(n: number, raw: string, indent: number, kind: "sfc" | "st"): void {
+  private header(n: number, raw: string, indent: number, kind: "sfc" | "st" | "ladder"): void {
     const span = lineSpan(n, indent, contentEnd(raw));
     const name = this.headerName(n, raw, indent, kind, "routine");
     if (kind === "sfc") {
@@ -637,6 +648,11 @@ class Parser {
       this.program.routines.push(name ? { kind, name, chart, span } : { kind, chart, span });
       this.sfc = chart;
       this.after = "it follows the `sfc` header";
+    } else if (kind === "ladder") {
+      const routine: LadderRoutineNode = { kind, name: name ?? { text: "", span: { line: n, col: indent + 1 } }, rungs: [], body: [], span };
+      this.program.routines.push(routine);
+      this.ladder = routine;
+      this.ladderBuffer = [];
     } else {
       const routine: StRoutineNode = { kind, name: name ?? { text: "", span: { line: n, col: indent + 1 } }, body: [], span };
       this.program.routines.push(routine);
@@ -679,6 +695,43 @@ class Parser {
       return;
     }
     this.stBuffer.push({ line: n, raw, kind: "st" });
+  }
+
+  // ---- ladder routine body (SPEC §4.6) -------------------------------------
+
+  private ladderLine(n: number, raw: string, indent: number, t: string, word: string | undefined): void {
+    if (word === "tag") {
+      this.tag(n, raw, indent);
+      return;
+    }
+    const structural = t.startsWith("--") ? "transition" : word === "init" || word === "step" ? "step" : word === "select" || word === "parallel" ? `\`${word}\`` : undefined;
+    if (structural) {
+      this.diags.push(
+        error("E222", lineSpan(n, indent, raw.trimEnd().length),
+          `${structural} lines belong to an \`sfc\` routine; \`${this.ladder!.name.text}\` is a \`ladder\` routine`,
+          "start an SFC routine with `sfc name` before this line"),
+      );
+      return;
+    }
+    this.ladderBuffer.push({ line: n, raw });
+  }
+
+  private flushLadder(): void {
+    const routine = this.ladder;
+    if (!routine) return;
+    const lines = this.ladderBuffer;
+    // trailing blank lines are not part of the routine
+    while (lines.length && lines[lines.length - 1]!.raw.trim() === "") lines.pop();
+    routine.body = lines.map((l) => {
+      const ws = /^[ \t]*/.exec(l.raw)![0].length;
+      return { text: l.raw.trimEnd(), span: { line: l.line, col: 1, endLine: l.line, endCol: ws + 1 } };
+    });
+    routine.rungs = parseLadder(lines, this.diags);
+    for (const l of lines) {
+      checkCdata(l.raw, { line: l.line, col: 1 }, this.diags);
+      this.scanIdentifiers(l.raw);
+    }
+    this.ladderBuffer = [];
   }
 
   private flushSt(): void {
@@ -762,6 +815,12 @@ class Parser {
       case "SFC_ACTION":
         bad("an SFC_ACTION tag takes no value");
         return;
+      case "COUNTER": {
+        const v = /^\d+$/.test(text) ? Number(text) : NaN;
+        if (!Number.isInteger(v) || v > 2147483647) bad(`\`${text}\` is not a COUNTER preset: a whole number`);
+        else decl.initial = v;
+        return;
+      }
       case "SFC_STEP":
       case "TIMER": {
         const ms = parseDuration(text, span, this.diags);

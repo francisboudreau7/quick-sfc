@@ -160,7 +160,7 @@ export type Sequence = Element[];
  * `SFC_STEP` / `SFC_ACTION` only declare the tag of an element of another routine
  * (`tag Step_016 : SFC_STEP`, SPEC §7.3): an operand name, never a tag of the code.
  */
-export type TagType = "BOOL" | "DINT" | "REAL" | "TIMER" | "SFC_STEP" | "SFC_ACTION";
+export type TagType = "BOOL" | "DINT" | "REAL" | "TIMER" | "COUNTER" | "SFC_STEP" | "SFC_ACTION";
 
 export interface TagDecl {
   name: Name;
@@ -206,7 +206,10 @@ export interface StRoutineNode {
   span: Span;
 }
 
-export type RoutineNode = SfcRoutineNode | StRoutineNode;
+export type RoutineNode = SfcRoutineNode | StRoutineNode | LadderRoutineNode;
+
+export type { LadderRoutineNode } from "../ladder/model.js";
+import type { LadderRoutineNode } from "../ladder/model.js";
 
 /** One line of an `io … end` block (SPEC §7.6): `name  address  ["description"]`. */
 /** A routine named on a `uses` line (SPEC §4.5): in the program, but not in this file. */

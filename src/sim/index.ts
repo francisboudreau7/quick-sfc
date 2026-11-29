@@ -62,7 +62,7 @@ interface StepState {
 
 interface Routine {
   name: string;
-  kind: "sfc" | "st";
+  kind: "sfc" | "st" | "ladder";
   graph?: Graph;
   st?: Stmt[];
   started: boolean;

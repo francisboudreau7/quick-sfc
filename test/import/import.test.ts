@@ -81,20 +81,20 @@ describe("importL5X", () => {
   });
 
   it("names a routine it can't import on the uses line and keeps the calls to it (SPEC §4.5)", () => {
-    const xml = l5x(readFileSync("testpack/tp08_routines.qsfc", "utf8")).replace('<Routine Name="alarms" Type="ST">', '<Routine Name="alarms" Type="RLL">');
+    const xml = l5x(readFileSync("testpack/tp08_routines.qsfc", "utf8")).replace('<Routine Name="alarms" Type="ST">', '<Routine Name="alarms" Type="FBD">');
     const r = importL5X(xml);
     expect(r.errors).toBe(0);
-    expect(r.routines.find((x) => x.name === "alarms")).toMatchObject({ imported: false, type: "RLL" });
+    expect(r.routines.find((x) => x.name === "alarms")).toMatchObject({ imported: false, type: "FBD" });
     expect(r.source).toMatch(/^uses alarms$/m);
     expect(r.source).toContain("  JSR(alarms,0);");
-    expect(warnings(r).join("\n")).toContain("ladder routines come with Phase 5");
+    expect(warnings(r).join("\n")).toContain("qSFC has no FBD routines");
     const again = exportL5X(r.source, { fileName: "x.qsfc" });
     expect(again.diagnostics).toEqual([]);
     expect(again.text).toContain("JSR(alarms,0);");
   });
 
   it("keeps a main routine it can't import as the main one: uses main (main)", () => {
-    const xml = l5x(readFileSync("testpack/tp08_routines.qsfc", "utf8")).replace('<Routine Name="main" Type="ST">', '<Routine Name="main" Type="RLL">');
+    const xml = l5x(readFileSync("testpack/tp08_routines.qsfc", "utf8")).replace('<Routine Name="main" Type="ST">', '<Routine Name="main" Type="FBD">');
     const r = importL5X(xml);
     expect(r.source).toMatch(/^uses main \(main\)$/m);
     expect(warnings(r).join("\n")).not.toContain("becomes the main routine");

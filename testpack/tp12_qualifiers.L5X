@@ -384,7 +384,7 @@ Fill the tank]]>
 </STContent>
 </Body>
 </Action>
-<Action ID="4" Operand="Action_002" Qualifier="StoredUntilReset" IsBoolean="false" PresetUsesExpr="false">
+<Action ID="4" Operand="Action_002" Qualifier="Stored" IsBoolean="false" PresetUsesExpr="false">
 <Body>
 <STContent>
 <Line Number="0">

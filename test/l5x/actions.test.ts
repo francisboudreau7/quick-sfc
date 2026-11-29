@@ -76,7 +76,7 @@ describe("L5X: one <Action> per action", () => {
 
   it("writes every action in source order with its qualifier word", () => {
     const fill = actionsOf(stepEl(root, "Step_001"));
-    expect(fill.map((a) => a.attrs["Qualifier"])).toEqual(["NonStored", "StoredUntilReset", "TimeLimited", "TimeDelayed", "Pulse"]);
+    expect(fill.map((a) => a.attrs["Qualifier"])).toEqual(["NonStored", "Stored", "TimeLimited", "TimeDelayed", "Pulse"]);
     expect(actionsOf(stepEl(root, "Step_002")).map((a) => a.attrs["Qualifier"])).toEqual(["Reset", "NonStored"]);
     for (const a of fill) expect(a.attrs["PresetUsesExpr"]).toBe("false");
   });
@@ -84,7 +84,7 @@ describe("L5X: one <Action> per action", () => {
   it("uses the one qualifier table", () => {
     expect(QUALIFIER_NAMES).toEqual({
       N: "NonStored",
-      S: "StoredUntilReset",
+      S: "Stored",
       R: "Reset",
       L: "TimeLimited",
       D: "TimeDelayed",
@@ -152,7 +152,7 @@ describe("L5X: one <Action> per action", () => {
     expect(actionsOf(stepEl(r, "Step_000"))).toEqual([]);
     const a = actionsOf(stepEl(r, "Step_001"));
     expect(a.map((x) => [x.attrs["Operand"], x.attrs["Qualifier"], linesOf(x)])).toEqual([
-      ["Action_000", "StoredUntilReset", ["y := 1;"]],
+      ["Action_000", "Stored", ["y := 1;"]],
       ["Action_001", "TimeLimited", ["z [:=] 1;"]],
     ]);
     expect(blockText(descendants(actionTag(r, "Action_001"), "Data")[0]!)).toBe("[0,3000,0,0]");

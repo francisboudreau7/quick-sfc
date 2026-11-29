@@ -73,16 +73,29 @@ export function stepNameComment(name: string, description?: string): string {
 
 /**
  * The L5X word of each action qualifier (L5X_GUIDE §6.2), the one table used by the writer and
- * by Tidy. NonStored is VERIFIED (real imports). The others are UNVERIFIED: the guide's best
- * guess, checked by test pack tp12 (SPEC §4.3 [Verify]).
+ * by Tidy. NonStored is VERIFIED (real imports). The others are the words of Rockwell's L5X
+ * schema (RSLogix5000_V32.xsd, SFCActionQualifierEnum, checked 2026-11-29); still UNVERIFIED
+ * by a Studio import (test pack tp12). S was `StoredUntilReset` before: not a schema word.
  */
 export const QUALIFIER_NAMES: Readonly<Record<Qualifier, string>> = {
   N: "NonStored",
-  S: "StoredUntilReset", // UNVERIFIED
-  R: "Reset", // UNVERIFIED
-  L: "TimeLimited", // UNVERIFIED
-  D: "TimeDelayed", // UNVERIFIED
-  P: "Pulse", // UNVERIFIED
+  S: "Stored", // UNVERIFIED (schema word)
+  R: "Reset", // UNVERIFIED (schema word)
+  L: "TimeLimited", // UNVERIFIED (schema word)
+  D: "TimeDelayed", // UNVERIFIED (schema word)
+  P: "Pulse", // UNVERIFIED (schema word)
+};
+
+/**
+ * The schema's words for the qualifiers qSFC doesn't write yet (PLAN, Later: P0 P1 SL SD DS),
+ * so they are ready when it does, and the import can name them in its notes.
+ */
+export const OTHER_QUALIFIER_NAMES: Readonly<Record<string, string>> = {
+  P1: "PulseRisingEdge",
+  P0: "PulseFallingEdge",
+  SL: "StoredTimeLimited",
+  SD: "StoredTimeDelayed",
+  DS: "TimeDelayedStored",
 };
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];

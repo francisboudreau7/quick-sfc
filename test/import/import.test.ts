@@ -134,6 +134,17 @@ describe("importL5X", () => {
     expect(warnings(r).join("\n")).toContain("qualifier PulseFalling has no qSFC form yet");
   });
 
+  it("reads a stored action written Stored (schema word), S, or StoredUntilReset (qSFC before 2026-11-29)", () => {
+    const base = l5x(readFileSync("testpack/tp12_qualifiers.qsfc", "utf8"));
+    expect(base).toContain('Qualifier="Stored"');
+    for (const word of ["Stored", "S", "StoredUntilReset"]) {
+      const r = importL5X(base.replace('Qualifier="Stored"', `Qualifier="${word}"`));
+      expect(r.errors).toBe(0);
+      expect(r.source).toMatch(/\n {2}S\n {4}alarm_lamp := 1;/);
+      expect(warnings(r).join("\n")).not.toContain("has no qSFC form");
+    }
+  });
+
   it("lists the programs and imports the one asked for", () => {
     const one = l5x(SMALL);
     const prog = /<Program [\s\S]*<\/Program>/.exec(one)![0];

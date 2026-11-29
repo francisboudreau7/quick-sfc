@@ -182,13 +182,13 @@ These check that the coordinates qSFC computes still give a readable chart in St
 | Step | Actions, in this order (operand, qualifier in the L5X) |
 |---|---|
 | `idle` | `Action_000` **N** `NonStored`: `// idle`, `ready := 0; done_lamp := 0; // sugar: latch both off` (written `reset ready, done_lamp`) |
-| `fill` | `Action_001` **N** `NonStored`: `// fill - Fill the tank`, `valve [:=] 1; pump [:=] 1; ...` (written `on valve, pump`)<br>`Action_002` **S** `StoredUntilReset`: `alarm_lamp := 1;`<br>`Action_003` **L** `TimeLimited`, 5 s: `horn [:=] 1;`<br>`Action_004` **D** `TimeDelayed`, 2 s: `mixer [:=] 1;`<br>`Action_005` **P** `Pulse`: `count := count + 1;` |
+| `fill` | `Action_001` **N** `NonStored`: `// fill - Fill the tank`, `valve [:=] 1; pump [:=] 1; ...` (written `on valve, pump`)<br>`Action_002` **S** `Stored`: `alarm_lamp := 1;`<br>`Action_003` **L** `TimeLimited`, 5 s: `horn [:=] 1;`<br>`Action_004` **D** `TimeDelayed`, 2 s: `mixer [:=] 1;`<br>`Action_005` **P** `Pulse`: `count := count + 1;` |
 | `done` | `Action_006` **N** `NonStored`: `// done`, `ready := 1; done_lamp := 1; ...` (written `set ready, done_lamp`)<br>`Action_007` **R** `Reset`: `alarm_lamp := 0;` |
 
 The action time of L and D is written as the **PRE** of the action's tag (`Action_003` L5K `[0,5000,0,0]`, `Action_004` `[0,2000,0,0]`), with `PresetUsesExpr="false"` on the `<Action>`, like the step presets.
 
 Check:
-1. **Import**. If Studio refuses a qualifier word, copy the error text verbatim: only `NonStored` is verified (L5X_GUIDE §6.2); `StoredUntilReset`, `Reset`, `TimeLimited`, `TimeDelayed` and `Pulse` are our best guess.
+1. **Import**. If Studio refuses a qualifier word, copy the error text verbatim: only `NonStored` is verified (L5X_GUIDE §6.2); `Stored`, `Reset`, `TimeLimited`, `TimeDelayed` and `Pulse` are our best guess.
 2. **Each action shows its qualifier**: `fill` has five action boxes (N, S, L, D, P), `done` two (N, R). Open the properties of `Action_003` and `Action_004`: is the **preset 5000 / 2000 ms** (5 s / 2 s)? If Studio shows the time somewhere else (an expression, a field of its own), tell me where.
 3. **Verify** the program: 0 errors expected.
 4. **The R action [Verify], the most important question.** In IEC 61131-3 an R action *resets another action*: the S action `alarm_lamp := 1;` of `fill` should stop when `done` becomes active. We write the R action as an ordinary action of its own (`Action_007`, with its own ST). Please tell me what Studio does with it:

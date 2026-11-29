@@ -699,7 +699,13 @@ interface Generated {
   notes: ImportNote[];
 }
 
-const QUALIFIER_LETTER = new Map(Object.entries(QUALIFIER_NAMES).map(([q, word]) => [word.toLowerCase(), q] as const));
+const QUALIFIER_LETTER = new Map<string, string>([
+  ...Object.entries(QUALIFIER_NAMES).map(([q, word]) => [word.toLowerCase(), q] as const),
+  // Studio also accepts the letters themselves (schema: N, S, R, L, D, P); and qSFC before
+  // 2026-11-29 wrote S as StoredUntilReset
+  ...Object.keys(QUALIFIER_NAMES).map((q) => [q.toLowerCase(), q] as const),
+  ["storeduntilreset", "S"],
+]);
 
 /** `plain`: "all" = no sugar anywhere; else the owners that must stay plain. */
 function generate(ctx: GenContext, plain: "all" | Set<string>): Generated {

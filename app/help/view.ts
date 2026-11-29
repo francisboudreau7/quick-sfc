@@ -70,6 +70,8 @@ class Playground {
   private readonly strip = h("div", "help-pg-sim");
   private sim: Simulator | undefined;
   private simTimer: number | undefined;
+  /** The strip's parts while running, built once per run and updated each scan (so a press is never lost). */
+  private live: { clock: HTMLElement; tags: Map<string, HTMLElement> } | undefined;
 
   constructor(
     private source: string,
@@ -90,7 +92,23 @@ class Playground {
     body.append(this.codeHost, this.dia);
     this.strip.hidden = true;
     this.root.append(bar, body, this.strip, this.problems);
-    this.dia.addEventListener("click", (e) => this.diagramClick(e));
+    // pointerdown, not click: the diagram is redrawn each scan, and a click needs the same element
+    // under the mouse when it goes down and up
+    this.dia.addEventListener("pointerdown", (e) => {
+      if (e.button === 0) this.diagramClick(e);
+    });
+    this.strip.addEventListener("pointerdown", (e) => {
+      const b = (e.target as Element | null)?.closest<HTMLElement>("[data-tag]");
+      if (e.button !== 0 || !b || !this.sim) return;
+      e.preventDefault();
+      this.press(b.dataset["tag"]!, e.shiftKey);
+    });
+    this.strip.addEventListener("keydown", (e) => {
+      const b = (e.target as Element | null)?.closest<HTMLElement>("[data-tag]");
+      if (!b || !this.sim || (e.key !== "Enter" && e.key !== " ")) return;
+      e.preventDefault();
+      this.press(b.dataset["tag"]!, e.shiftKey);
+    });
     this.editor = deps.makeEditor(this.codeHost, {
       onChange: () => this.schedule(),
       onCursor: () => undefined,
@@ -172,9 +190,19 @@ class Playground {
     this.renderSim();
   }
 
+  /** An input button pressed: toggle (Shift: true for one scan). */
+  private press(tag: string, oneScan: boolean): void {
+    const s = this.sim;
+    if (!s) return;
+    if (oneScan) s.pulse(tag);
+    else s.toggle(tag);
+    this.renderSim();
+  }
+
   private stop(): void {
     window.clearInterval(this.simTimer);
     this.simTimer = undefined;
+    this.live = undefined;
     this.strip.hidden = true;
     this.strip.replaceChildren();
     if (!this.sim) return;
@@ -195,46 +223,66 @@ class Playground {
     const lines = activeLines(s, r.routines);
     this.editor.setSimLines(lines.steps, lines.actions);
     this.strip.hidden = false;
-    // a number field being typed in keeps its text
-    const focused = document.activeElement;
-    if (focused instanceof HTMLInputElement && this.strip.contains(focused)) return;
-    const parts: HTMLElement[] = [h("span", "help-pg-sim-clock", escapeHtml(`▶ ${clockText(s.time, s.scans)}`))];
     const tags = s.tagList();
+    if (!this.live) this.live = this.buildStrip(s, tags);
+    this.live.clock.textContent = `▶ ${clockText(s.time, s.scans)}`;
+    for (const t of tags) {
+      const el = this.live.tags.get(t.name);
+      if (!el) continue;
+      const v = typeof t.value === "boolean" ? (t.value ? "1" : "0") : fmtValue(t.value);
+      if (el instanceof HTMLInputElement) {
+        if (document.activeElement !== el) el.value = v; // a number being typed keeps its text
+        continue;
+      }
+      el.classList.toggle("on", t.value === true);
+      el.querySelector(".v")!.textContent = v;
+    }
+  }
+
+  /**
+   * The strip for one run: inputs (buttons, number fields) and outputs (each with its value:
+   * BOOL lit when on, numbers, timers and counters with their ACC). Updated in place each scan.
+   */
+  private buildStrip(s: Simulator, tags: ReturnType<Simulator["tagList"]>): NonNullable<Playground["live"]> {
+    const clock = h("span", "help-pg-sim-clock");
+    const map = new Map<string, HTMLElement>();
+    const parts: HTMLElement[] = [clock];
     const ins = tags.filter((t) => t.input);
-    const outs = tags.filter((t) => !t.input && t.type === "BOOL");
+    const outs = tags.filter((t) => !t.input);
     if (ins.length) parts.push(h("span", "help-pg-sim-label", "Inputs:"));
     for (const t of ins) {
       if (t.type === "BOOL") {
-        const b = button(`${t.name} ${t.value ? 1 : 0}`, `live-sw help-pg-sw${t.value ? " on" : ""}`);
+        const b = button("", "live-sw help-pg-sw");
+        b.dataset["tag"] = t.name;
         b.title = "Click to toggle, Shift+click for one scan";
-        b.addEventListener("click", (e) => {
-          if (e.shiftKey) s.pulse(t.name);
-          else s.toggle(t.name);
-          this.renderSim();
-        });
+        b.append(document.createTextNode(`${t.name} `), h("span", "v"));
+        map.set(t.name, b);
         parts.push(b);
       } else {
         const wrap = h("label", "help-pg-num", escapeHtml(t.name));
         const inp = document.createElement("input");
         inp.type = "number";
         inp.className = "live-num";
-        inp.value = String(t.value);
         inp.addEventListener("change", () => {
           s.setTag(t.name, Number(inp.value) || 0);
           inp.blur();
           this.renderSim();
         });
         wrap.append(inp);
+        map.set(t.name, inp);
         parts.push(wrap);
       }
     }
     if (outs.length) parts.push(h("span", "help-pg-sim-label", "Outputs:"));
     for (const t of outs) {
-      const o = h("span", "help-pg-out");
-      o.append(h("span", `live-lamp${t.value ? " on" : ""}`), document.createTextNode(t.name));
+      const o = h("span", `help-pg-out${t.type === "BOOL" ? " bool" : ""}`);
+      o.title = t.type === "TIMER" || t.type === "COUNTER" ? `${t.name}: its ACC` : t.name;
+      o.append(document.createTextNode(`${t.name} `), h("span", "v"));
+      map.set(t.name, o);
       parts.push(o);
     }
     this.strip.replaceChildren(...parts);
+    return { clock, tags: map };
   }
 
   /** While running: an input toggles (Shift: one scan), a transition whose steps are active fires. */
@@ -566,4 +614,9 @@ export function createHelp(root: HTMLElement, deps: HelpDeps): Help {
       return open;
     },
   };
+}
+
+/** A number as the strip shows it: whole numbers as is, others with two decimals. */
+function fmtValue(v: number): string {
+  return Number.isInteger(v) ? String(v) : v.toFixed(2);
 }

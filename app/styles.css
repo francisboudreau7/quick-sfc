@@ -1042,7 +1042,9 @@ th[aria-sort] .sort { color: var(--text); }
 .help-pg-sim-label, .help-pg-sim-note { color: var(--muted); }
 .help-pg-sw { font-weight: 600; }
 .help-pg-num { display: inline-flex; gap: 4px; align-items: center; font-family: var(--mono); }
-.help-pg-out { display: inline-flex; gap: 5px; align-items: center; font-family: var(--mono); }
+.help-pg-out { display: inline-flex; align-items: center; gap: 5px; font: 600 12px var(--mono); border: 1px dashed var(--border-strong); border-radius: 10px; padding: 1px 7px; color: var(--text); }
+.help-pg-out.bool { color: var(--sim-off); border-color: var(--sim-off); border-style: solid; }
+.help-pg-out.bool.on { background: var(--sim-on); border-color: var(--sim-on); color: var(--surface); box-shadow: 0 0 6px var(--sim-on); }
 .help-pg.sim-on .help-pg-note { visibility: hidden; }
 .help-pg-problems { list-style: none; margin: 0; padding: 4px 8px; border-top: 1px solid var(--border); font-size: 12.5px; max-height: 140px; overflow: auto; }
 .help-pg-problems li.ok { color: var(--ok); padding: 3px 4px; } .help-pg-problems li.ok::before { content: "✓ "; }

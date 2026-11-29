@@ -10,7 +10,7 @@ Test pack: **testpack/tp16_ladder** (`.qsfc`, `.L5X`, `.diagram.txt`) covers L1â
 
 | # | What | Where in the code | How to check |
 |---|---|---|---|
-| L1 | An RLL routine written by qSFC: `<RLLContent>`, rungs numbered from 0, `<Comment>` before `<Text>` (format from Test_Basic, but never written by qSFC itself) | `src/l5x/index.ts` `rllRoutine` | Import; open the routine; rung comments shown |
+| L1 | An RLL routine written by qSFC: `<RLLContent>`, rungs numbered from 0, `<Comment>` before `<Text>` (format from Test_Basic, but never written by qSFC itself) | `src/l5x/index.ts` `rllRoutine` | Import; open the routine; rung comments shown, a multi-line one (CRLF inside) on its lines |
 | L2 | A routine with no rung gets one `NOP();` rung | `rllRoutine` | Import `ladder empty` with no rung |
 | L3 | COUNTER tag: L5K `[0,PRE,0]`, members PRE ACC CU CD DN OV UN | `src/l5x/index.ts` `counterTag` | Import `[CTU c1 10]`; tag shows PRE = 10 |
 | L4 | TIMER preset from a box (`[TON t1 2s]` â†’ tag PRE 2000, rung `TON(t1,?,?)`) | `src/tags/analyze.ts` presets, `src/ladder/export.ts` | Import; TON shows Preset 2000 |

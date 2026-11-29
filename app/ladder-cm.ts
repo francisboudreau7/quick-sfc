@@ -25,7 +25,7 @@ import {
 const linesOf = (doc: Text): string[] => doc.toJSON();
 
 /** The ladder lines and rungs of the document, kept up to date. */
-export const ladderInfo = StateField.define<{ mask: boolean[]; rungs: Array<{ from: number; to: number; n: number }> }>({
+export const ladderInfo = StateField.define<{ mask: boolean[]; rungs: Array<{ from: number; to: number; top: number; n: number }> }>({
   create: (s) => {
     const lines = linesOf(s.doc);
     return { mask: ladderMask(lines), rungs: rungsOf(lines) };
@@ -51,7 +51,7 @@ function inLadder(state: EditorState, pos: number): boolean {
   return !!info?.mask[state.doc.lineAt(pos).number - 1];
 }
 
-function rungOf(state: EditorState, pos: number): { from: number; to: number } | undefined {
+function rungOf(state: EditorState, pos: number): { from: number; to: number; top: number } | undefined {
   const lines = linesOf(state.doc);
   return rungAt(lines, state.doc.lineAt(pos).number - 1);
 }
@@ -194,16 +194,16 @@ function moveRung(dir: 1 | -1) {
     const info = s.field(ladderInfo);
     const i = info.rungs.findIndex((g) => g.from === r.from);
     const other = info.rungs[i + dir];
-    // only within the routine, and next to it (no blank or comment line between)
-    if (!other || (dir === 1 ? other.from !== r.to + 1 : other.to !== r.from - 1)) return true;
+    // only within the routine, and next to it (no blank line between); a rung moves with its comment
+    if (!other || (dir === 1 ? other.top !== r.to + 1 : other.to !== r.top - 1)) return true;
     const lines = linesOf(s.doc);
     const a = dir === 1 ? r : other;
     const b = dir === 1 ? other : r;
-    const swapped = [...lines.slice(b.from, b.to + 1), ...lines.slice(a.from, a.to + 1)];
+    const swapped = [...lines.slice(b.top, b.to + 1), ...lines.slice(a.top, a.to + 1)];
     const line = s.doc.lineAt(head);
     const offset = head - line.from;
-    const newLine = dir === 1 ? line.number - 1 + (b.to - b.from + 1) : line.number - 1 - (other.to - other.from + 1);
-    const change = replaceLines(s.doc, a.from, b.to, swapped);
+    const newLine = dir === 1 ? line.number - 1 + (b.to - b.top + 1) : line.number - 1 - (other.to - other.top + 1);
+    const change = replaceLines(s.doc, a.top, b.to, swapped);
     const doc = s.update({ changes: change }).state.doc;
     view.dispatch({ changes: change, selection: { anchor: doc.line(newLine + 1).from + offset }, scrollIntoView: true, userEvent: "move.line" });
     return true;
@@ -250,7 +250,7 @@ function visuals(view: EditorView): DecorationSet {
   const head = s.selection.main.head;
   const curLine = s.doc.lineAt(head);
   for (const r of info.rungs) {
-    for (let i = r.from; i <= r.to; i++) {
+    for (let i = r.top; i <= r.to; i++) {
       const l = s.doc.line(i + 1);
       marks.push({ from: l.from, to: l.from, deco: r.n % 2 ? bandOdd : bandEven });
     }

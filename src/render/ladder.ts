@@ -6,7 +6,7 @@
  */
 import type { SourceText } from "../model/ast.js";
 import { parseNeutral } from "../ladder/format.js";
-import { endsWithOutput, isOutput, parts as partsOf, type LNode, type RungNode } from "../ladder/model.js";
+import { endsWithOutput, isOutput, parts as partsOf, rungTop, type LNode, type RungNode } from "../ladder/model.js";
 import { monoWidth, SVG_MONO, SVG_SANS, themeRules, type SvgLook } from "./svg.js";
 
 export interface LadderSvgOptions {
@@ -253,7 +253,7 @@ function boxAt(b: Extract<LNode, { k: "box" | "cmp" | "rising" }>, left: number,
 
 /** A whole ladder routine: its rungs, each rung's last line up to `endLine` (the routine's last line). */
 export function ladderRoutineSvg(rungs: readonly RungNode[], endLine: number, options: LadderSvgOptions = {}): string {
-  const last = rungs.map((_, i) => (rungs[i + 1]?.span.line ?? endLine + 1) - 1);
+  const last = rungs.map((_, i) => (rungs[i + 1] ? rungTop(rungs[i + 1]!) : endLine + 1) - 1);
   return renderLadderSvg(rungs, last, options);
 }
 
@@ -282,8 +282,11 @@ export function renderLadderSvg(rungs: readonly RungNode[], lastLines: readonly 
     const top = y;
     let parts = "";
     if (r.comment) {
-      parts += `<text class="ld-cmt" x="${L + 10}" y="${n(y + 13)}">${esc(r.comment)}</text>`;
-      y += 20;
+      const lines = r.comment.split("\n");
+      lines.forEach((l, k) => {
+        parts += `<text class="ld-cmt" x="${L + 10}" y="${n(y + 13 + k * 16)}">${esc(l)}</text>`;
+      });
+      y += 20 + (lines.length - 1) * 16;
     }
     const rowTop = y;
     const wy = rowTop + TOP;
@@ -300,7 +303,7 @@ export function renderLadderSvg(rungs: readonly RungNode[], lastLines: readonly 
       y = rowTop + ROW;
     }
     y += 6;
-    const from = r.span.line;
+    const from = rungTop(r);
     const to = lastLines[i] ?? from;
     body.push(
       `<g class="qsfc-rung" data-rung="${i}" data-from="${from}" data-to="${to}">` +

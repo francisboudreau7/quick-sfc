@@ -276,7 +276,7 @@ Optional, with your STATION2 project: `legacy/tests/STATION2_MainProgram.L5X` im
 Covers lines L1–L10 of `docs/STUDIO_CHECKS.md` in one program. The main routine `tp16_ladder` is a ladder routine; it calls the SFC routine `seq` and the ladder routine `empty_one` (which has no rung). Every rung has a comment saying which check it is.
 
 Check after the import (and **Verify**, expect 0 errors):
-- **Main routine** is `tp16_ladder` (a ladder routine), and each rung shows its comment above it (**L1**).
+- **Main routine** is `tp16_ladder` (a ladder routine), and each rung shows its comment above it; rung 1's comment has three lines (**L1**).
 - `empty_one` holds one rung, `NOP()` (**L2**).
 - Tag `c1` is a **COUNTER** with PRE = 10; `t1` a **TIMER** with PRE = 2000; the rungs show `TON(t1,?,?)` and `CTU(c1,?,?)` (**L3**, **L4**).
 - Rung 6 has two coils one after the other, `OTE(out_a)OTE(out_b)` (**L5**).

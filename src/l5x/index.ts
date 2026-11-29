@@ -452,7 +452,8 @@ function rllRoutine(name: string, rungs: Array<{ text: string; comment?: string 
   const list = rungs.length ? rungs : [{ text: "NOP();" }];
   list.forEach((r, i) => {
     out.push(`<Rung Number="${i}" Type="N">`);
-    if (r.comment) out.push("<Comment>", cdata(r.comment), "</Comment>");
+    // line breaks inside the comment use CRLF, like the rest of the file
+    if (r.comment) out.push("<Comment>", cdata(r.comment.replace(/\r\n|\r|\n/g, "\r\n")), "</Comment>");
     out.push("<Text>", cdata(r.text), "</Text>", "</Rung>");
   });
   out.push("</RLLContent>", "</Routine>");

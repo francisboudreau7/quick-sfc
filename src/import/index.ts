@@ -26,7 +26,7 @@ import { operandName, pinnedOperand } from "../model/ast.js";
 import { IO_ADDRESS_RE, TAG_PATH_RE } from "../model/ast.js";
 import { checkName } from "../parse/names.js";
 import { formatDuration } from "../render/ascii.js";
-import { formatRung, parseNeutral } from "../ladder/format.js";
+import { formatRung, parseNeutral, withComment } from "../ladder/format.js";
 import { nodeText } from "../ladder/export.js";
 import { parseLadder } from "../ladder/parse.js";
 import { renameIdentifiers } from "../tags/rewrite.js";
@@ -872,8 +872,8 @@ function codeLine(ctx: GenContext, raw: string, sugar: boolean, notes: ImportNot
  */
 function ladderRung(ctx: GenContext, g: { text: string; comment?: string }): string[] {
   const text = renameIdentifiers(g.text, ctx.rename);
-  const comment = g.comment?.replace(/\n+/g, " ");
-  const plain = [`rung ${text}${comment ? `  "${comment.replace(/(["\\])/g, "\\$1")}"` : ""}`];
+  const comment = g.comment;
+  const plain = withComment([`rung ${text}`], comment);
   const body = parseNeutral(text);
   if (!body || text === "NOP();") return plain;
   const preset = (tag: string, box: string): string | undefined => {

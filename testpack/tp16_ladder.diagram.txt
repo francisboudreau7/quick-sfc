@@ -3,6 +3,8 @@ calls: seq, empty_one
 
   rung | start_btn |  NOT stop_btn  ( motor )  "L1: seal-in, with a rung comment"
        | motor     |
+  // L1: a comment on several lines: the // lines above the rung,
+  // then the string at the end of its line
   rung part_in  [TON t1 2s]  "L4: timer, preset 2000 in the tag"
   rung t1.DN  [CTU c1 10]  "L3: counter, preset 10 in the tag"
   rung c1.DN  ( full )

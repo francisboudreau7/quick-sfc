@@ -1794,9 +1794,8 @@ function drawLadder(r: CompiledRoutine, pos: number, fit: boolean): void {
 function ladderSvgOf(r: CompiledRoutine): string | undefined {
   if (r.node.kind !== "ladder") return undefined;
   const rungs = r.node.rungs;
-  const last = rungs.map((_, i) => (rungs[i + 1]?.span.line ?? r.lines.to + 1) - 1);
   const s = sim;
-  return renderLadderSvg(rungs, last, {
+  return ladderRoutineSvg(rungs, r.lines.to, {
     look: "textbook",
     name: r.name,
     ...(s ? { sim: { rungs: s.ladderState(r.name), isInput: (t: string) => s.isInput(t) } } : {}),

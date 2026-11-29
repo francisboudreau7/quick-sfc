@@ -132,8 +132,18 @@ export interface FormatOptions {
 export function formatRung(body: LSeries, comment: string | undefined, opts: FormatOptions = {}): string[] {
   const b = block(body, true, opts);
   const lines = b.lines.map((l, i) => (i === 0 ? `rung ${l}` : `     ${l}`).trimEnd());
-  if (comment) lines[0] = `${lines[0]}  "${comment.replace(/\r?\n/g, " ").replace(/(["\\])/g, "\\$1")}"`;
-  return lines;
+  return withComment(lines, comment);
+}
+
+/**
+ * A rung's lines with its comment: one line goes at the end of the rung line (`"…"`), several go
+ * above it as `//` lines (line breaks kept).
+ */
+export function withComment(lines: readonly string[], comment: string | undefined): string[] {
+  const c = comment?.replace(/\r\n/g, "\n");
+  if (!c) return [...lines];
+  if (c.includes("\n")) return [...c.split("\n").map((l) => `// ${l}`.trimEnd()), ...lines];
+  return [`${lines[0]}  "${c.replace(/(["\\])/g, "\\$1")}"`, ...lines.slice(1)];
 }
 
 interface Block {

@@ -70,8 +70,10 @@ export type LNode = LContact | LCompare | LRising | LCoil | LBox | LSeries | LPa
 export interface RungNode {
   /** The `rung` line. */
   span: Span;
-  /** `"…"` at the end of the rung line: the rung comment. */
+  /** The rung comment: the `//` lines above the rung, then `"…"` at the end of the rung line; lines joined with `\n`. */
   comment?: string;
+  /** First `//` comment line above the rung, when there is one. */
+  commentLine?: number;
   /** The rung as a tree (always a series); absent when the rung is Studio text or has errors. */
   body?: LSeries;
   /** `rung XIC(a) OTE(b);`: Studio's neutral text, kept as written. */
@@ -125,4 +127,9 @@ export function* parts(n: LNode): Generator<LNode> {
   yield n;
   if (n.k === "ser") for (const i of n.items) yield* parts(i);
   else if (n.k === "par") for (const r of n.rows) yield* parts(r);
+}
+
+/** The rung's first source line: its first `//` comment line, else the `rung` line. */
+export function rungTop(r: RungNode): number {
+  return r.commentLine ?? r.span.line;
 }

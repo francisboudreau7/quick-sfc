@@ -147,3 +147,28 @@ describe("ladder: Studio rungs back to bars (import, SPEC §8.7)", () => {
     expect(rungs(r.source)).toEqual(rungs(src));
   });
 });
+
+describe("ladder: rung comments", () => {
+  const comments = (src: string): string[] => {
+    const xml = exportL5X(src, { fileName: "t.qsfc" }).text!;
+    return [...xml.matchAll(/<Comment>\r?\n<!\[CDATA\[([\s\S]*?)\]\]>/g)].map((m) => m[1]!.replace(/\r\n/g, "\n"));
+  };
+
+  it("the // lines directly above a rung are its comment, line breaks kept", () => {
+    const src = lad("// a note, not exported", "", "// Start / stop", "// held by its own contact", "rung a  ( b )", "rung c  ( d )  \"short\"", "// first", "rung e  ( f )  \"then this\"");
+    expect(codes(src)).toEqual([]);
+    expect(comments(src)).toEqual(["Start / stop\nheld by its own contact", "short", "first\nthen this"]);
+  });
+
+  it("a // at the end of a rung line stays in the source", () => {
+    expect(comments(lad("rung a  ( b )  // note"))).toEqual([]);
+  });
+
+  it("the import writes a comment with line breaks as // lines above the rung", () => {
+    expect(formatRung(parseNeutral("XIC(a)OTE(b);")!, "Line one\nLine two")).toEqual(["// Line one", "// Line two", "rung a  ( b )"]);
+    const src = lad("// Line one", "//", "// Line three", "rung a  ( b )", "rung XIC(c)XIC(d)OTE(e);  \"x\"");
+    const r = importL5X(exportL5X(src, { fileName: "t.qsfc" }).text!);
+    expect(r.source).toContain("ladder main\n// Line one\n//\n// Line three\nrung a  ( b )\n");
+    expect(comments(r.source)).toEqual(comments(src));
+  });
+});

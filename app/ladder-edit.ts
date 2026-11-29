@@ -20,24 +20,32 @@ export function ladderMask(lines: readonly string[]): boolean[] {
   });
 }
 
-/** The rung holding line `i` (its `rung` line to its last row), or undefined. */
-export function rungAt(lines: readonly string[], i: number, mask = ladderMask(lines)): { from: number; to: number } | undefined {
-  if (!mask[i] || lines[i]!.trim() === "") return undefined;
+const COMMENT = /^\s*\/\//;
+
+/**
+ * The rung holding line `i` (its `rung` line to its last row), or undefined; `top` is its first
+ * line, counting the `//` comment lines directly above it.
+ */
+export function rungAt(lines: readonly string[], i: number, mask = ladderMask(lines)): { from: number; to: number; top: number } | undefined {
+  if (!mask[i] || lines[i]!.trim() === "" || COMMENT.test(lines[i]!)) return undefined;
   let from = i;
   while (from >= 0 && !RUNG.test(lines[from]!)) {
-    if (!mask[from] || lines[from]!.trim() === "" || !/^\s/.test(lines[from]!)) return undefined;
+    if (!mask[from] || lines[from]!.trim() === "" || COMMENT.test(lines[from]!) || !/^\s/.test(lines[from]!)) return undefined;
     from--;
   }
   if (from < 0) return undefined;
   let to = from;
-  while (to + 1 < lines.length && mask[to + 1] && lines[to + 1]!.trim() !== "" && !RUNG.test(lines[to + 1]!) && /^\s/.test(lines[to + 1]!)) to++;
-  return { from, to };
+  const row = (k: number): boolean => mask[k]! && lines[k]!.trim() !== "" && !COMMENT.test(lines[k]!) && !RUNG.test(lines[k]!) && /^\s/.test(lines[k]!);
+  while (to + 1 < lines.length && row(to + 1)) to++;
+  let top = from;
+  while (top > 0 && mask[top - 1] && COMMENT.test(lines[top - 1]!)) top--;
+  return { from, to, top };
 }
 
 /** Every rung of the file: its lines and its number in its routine. */
-export function rungsOf(lines: readonly string[]): Array<{ from: number; to: number; n: number }> {
+export function rungsOf(lines: readonly string[]): Array<{ from: number; to: number; top: number; n: number }> {
   const mask = ladderMask(lines);
-  const out: Array<{ from: number; to: number; n: number }> = [];
+  const out: Array<{ from: number; to: number; top: number; n: number }> = [];
   let n = 0;
   lines.forEach((l, i) => {
     if (HEADER.test(l)) n = 0;

@@ -31,12 +31,20 @@ const FILE = [
 describe("ladder editing aids (Phase 5d)", () => {
   it("knows which lines are ladder, and the rungs", () => {
     expect(ladderMask(FILE)).toEqual([false, false, false, false, true, true, true, true, false, false]);
-    expect(rungAt(FILE, 5)).toEqual({ from: 4, to: 5 });
+    expect(rungAt(FILE, 5)).toEqual({ from: 4, to: 5, top: 4 });
     expect(rungAt(FILE, 9)).toBeUndefined();
     expect(rungsOf(FILE)).toEqual([
-      { from: 4, to: 5, n: 0 },
-      { from: 6, to: 6, n: 1 },
+      { from: 4, to: 5, top: 4, n: 0 },
+      { from: 6, to: 6, top: 6, n: 1 },
     ]);
+  });
+
+  it("counts the // lines directly above a rung as part of it", () => {
+    const f = ["ladder main", "// a note", "", "// Start / stop", "// held", "rung a  ( b )", "  // not a row", "rung c  ( d )"];
+    expect(rungAt(f, 5)).toEqual({ from: 5, to: 5, top: 3 });
+    expect(rungAt(f, 3)).toBeUndefined();
+    expect(rungAt(f, 6)).toBeUndefined();
+    expect(rungsOf(f).map((r) => [r.top, r.from, r.to])).toEqual([[3, 5, 5], [6, 7, 7]]);
   });
 
   it("lines up the closing bars as you type", () => {

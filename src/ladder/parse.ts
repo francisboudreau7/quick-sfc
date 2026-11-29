@@ -37,21 +37,34 @@ const NEGATE: Record<CompareOp, CompareOp> = { GEQ: "LES", LES: "GEQ", GRT: "LEQ
 const COIL_RE = /^\s*(?:(L|U|set|reset)\s+)?([A-Za-z_]\w*(?:\.\w+|\[\d+\])*)\s*$/i;
 const WORD_RE = /^[A-Za-z_]\w*(?:\.\w+|\[\d+\])*/;
 
-/** A ladder routine's body lines → rungs. Blank and `//` lines separate rungs. */
+/** A `//` line's text: after `//` and one space, trailing spaces removed. */
+const COMMENT_LINE = /^\s*\/\/ ?(.*)$/;
+
+/**
+ * A ladder routine's body lines → rungs. Blank and `//` lines separate rungs; the `//` lines
+ * directly above a rung (no blank line between) are its comment.
+ */
 export function parseLadder(lines: readonly RawLine[], diags: Diagnostic[]): RungNode[] {
-  const groups: RawLine[][] = [];
+  const groups: Array<{ lines: RawLine[]; above: RawLine[] }> = [];
   let open: RawLine[] | undefined;
+  let above: RawLine[] = [];
   for (const l of lines) {
     const code = mask(l.raw).masked;
     const t = code.trim();
     if (t === "") {
       open = undefined;
+      if (COMMENT_LINE.test(l.raw)) above.push(l);
+      else above = [];
       continue;
     }
     if (/^rung\b/i.test(t)) {
       open = [l];
-      groups.push(open);
-    } else if (open && /^\s/.test(l.raw)) open.push(l);
+      groups.push({ lines: open, above });
+      above = [];
+      continue;
+    }
+    above = [];
+    if (open && /^\s/.test(l.raw)) open.push(l);
     else {
       const indent = l.raw.length - l.raw.trimStart().length;
       diags.push(
@@ -61,7 +74,15 @@ export function parseLadder(lines: readonly RawLine[], diags: Diagnostic[]): Run
       );
     }
   }
-  const rungs = groups.map((g) => new RungParser(g, diags).parse());
+  const rungs = groups.map((g) => {
+    const rung = new RungParser(g.lines, diags).parse();
+    if (g.above.length) {
+      const text = g.above.map((l) => COMMENT_LINE.exec(l.raw)![1]!.trimEnd());
+      rung.comment = rung.comment === undefined ? text.join("\n") : [...text, rung.comment].join("\n");
+      rung.commentLine = g.above[0]!.line;
+    }
+    return rung;
+  });
   doubleCoils(rungs, diags);
   return rungs;
 }

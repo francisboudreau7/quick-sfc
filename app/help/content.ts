@@ -570,7 +570,7 @@ export const REFERENCE: readonly RefEntry[] = [
     title: "ladder and rung",
     syntax: L("ladder name", "rung conditions  outputs  \"comment\""),
     example: L("ladder main", "rung start_btn  NOT stop_btn  ( motor )  \"Start / stop\""),
-    rules: ["Left to right is in series: conditions, then outputs.", "A rung ends with an output.", "A blank line ends a rung; `\"…\"` at the end is its comment.", "`rung XIC(a) OTE(b);` (ending with `;`) is kept as written."],
+    rules: ["Left to right is in series: conditions, then outputs.", "A rung ends with an output.", "A blank line ends a rung.", "The rung comment: the `//` lines just above it (no blank line between), or `\"…\"` at the end of the line.", "`rung XIC(a) OTE(b);` (ending with `;`) is kept as written."],
     problems: ["E800", "E801", "E807", "E810"],
     see: ["contacts", "coils", "branches"],
   },

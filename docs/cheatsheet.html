@@ -135,6 +135,7 @@ ul { margin:4px 0; padding-left:18px; } li { margin:2px 0; }
 <pre><span class="k">ladder</span> main
 <span class="k">rung</span> | start_btn |  NOT stop_btn  ( motor )  <span class="s">"Seal-in"</span>
      | motor     |
+<span class="c">// Fill timer: 2 s</span>
 <span class="k">rung</span> part_in  [TON t1 2s]
 <span class="k">rung</span> t1.DN  (L lamp)
 <span class="k">rung</span> reset_btn  | (U lamp)
@@ -148,7 +149,7 @@ ul { margin:4px 0; padding-left:18px; } li { margin:2px 0; }
 <tr><td><code>[TON t 2s] [CTU c 10]</code></td><td>timer, counter; <code>.DN .ACC .PRE</code></td></tr>
 <tr><td><code>[x := expr] [call r]</code></td><td>calculation, run a routine</td></tr>
 </table>
-<p class="sub">Editor: <code>(</code> <code>[</code> <code>|</code> close themselves; Enter in a branch opens the next row; Tab goes part to part; Ctrl+B wraps in a branch; Ctrl+I toggles NOT; Ctrl+Enter adds a rung; Alt+↑↓ moves it. <code>a AND (b)</code> is an error: one tag in parentheses is a coil.</p>
+<p class="sub">Editor: <code>(</code> <code>[</code> <code>|</code> close themselves; Enter in a branch opens the next row; Tab goes part to part; Ctrl+B wraps in a branch; Ctrl+I toggles NOT; Ctrl+Enter adds a rung; Alt+↑↓ moves it. <code>a AND (b)</code> is an error: one tag in parentheses is a coil. Rung comment: <code>// …</code> lines just above the rung, or <code>"…"</code> at the end of its line.</p>
 </section>
 </div>
 </body>

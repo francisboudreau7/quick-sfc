@@ -522,7 +522,7 @@ Proposed before 4e. Each task says what goes wrong today (reproduced with `qsfc 
 - All sugar exports to plain Studio ST/SFC; the round trip turns it back into the short form where it can. Considered and set aside: step timeout (`timeout -> fault`), edge detection (`rising x`, needs a hidden memory tag), C-style operators (`!`, `&&`, `||`).
 - **Built 2026-11-27 (mockups docs/mockups/sim, diagram variant C "Buttons and values" approved):** Simulate (F5) runs the chart like the PLC (SPEC §9.3): Play / Step / Reset, ×1 / ×10, 50 / 100 / 200 ms scans. The diagram draws active steps (with their timer), each transition bar and condition part green or red, inputs as buttons (click: toggle, Shift+click: one scan), comparisons with their tag's value; clicking a transition whose steps are active fires it. Live tags replace the tag table (inputs, outputs, steps), the trace replaces the problems, the editor lights the active steps and actions. Minimal ST (assignments, IF, sugar, step members, `call` / `JSR`); other statements are skipped with a note. Logic checks W700–W704 (SPEC §9.2) and `-- else` (E224) are done. Open: a Run button in the Help playgrounds.
 
-### Phase 5: Ladder routines (planned, not started)
+### Phase 5: Ladder routines ✅ built 2026-11-29 (Studio checks pending: docs/STUDIO_CHECKS.md)
 Syntax decided 2026-11-28 after three rounds of mockups (docs/mockups/ladder: `index.html` four syntaxes, `b.html` variations of coils and boxes, `c.html` branches; chosen: **C2, bars everywhere**). The text follows the drawing: **left to right is in series, top to bottom is in parallel**.
 
 ```
@@ -576,8 +576,30 @@ rung [call fill_seq]
 - **Studio checks:** everything written to an L5X and not yet imported in Studio is listed in docs/STUDIO_CHECKS.md; the test pack for it comes at the end of 5e, to check all at once.
 - Decided 2026-11-28: coils accept both `(L x)` / `(U x)` and `(set x)` / `(reset x)` (import and Tidy write `L` / `U`); box arguments are separated by spaces, commas also accepted.
 
+**Review against Beremiz / matiec (2026-11-29).** The simulator was compared with Beremiz's IEC compiler (matiec: SFC code generation, standard timers and counters). SFC behavior matches (actions before transitions, one firing per scan, left-to-right selection, step time 0 on the first scan, N S R L D P). Four bugs fixed, with tests (test/sim/ladder.test.ts): a counter used by a CTU and a CTD shared one edge memory; DINT / DINT kept the fraction (Logix and IEC give 7 / 2 = 3); a TON added a scan's time on its first scan (done one scan early); `-2 ** 2` gave 4 (`**` binds tighter than the minus: −4). To check in Studio: whether a step's `.DN` stays on after the step ends; `LS`, `OV`, `TMax` read 0 in the simulation. The three gaps below come from that review.
+
+### Phase 6: Fuller ST and more data types (planned, not started)
+**6a · ST in the simulation.** Today only assignments, IF and calls run; other statements are skipped with a note (SPEC §9.3), so an ST routine that uses them is only partly simulated.
+- Statements: CASE, FOR, WHILE, REPEAT, EXIT, RETURN.
+- Functions, as Logix ST has them: ABS, MIN, MAX, LIMIT, SEL, SQRT, LN, LOG, EXP, SIN / COS / TAN (and the A… forms), TRUNC, conversions; MOD and `**` already work.
+- Logix ST instructions used most: TONR / TOFR / RTOR, CTUD, OSRI / OSFI (Studio's ST forms of the ladder boxes).
+- Divide by zero and DINT overflow: a note in the trace (Logix raises a minor fault) instead of a silent 0.
+- Checks: the same ST still exports unchanged; the logic checks (W700–W704) keep treating function calls as undecidable.
+
+**6b · Data types.** Today: BOOL, DINT, REAL, TIMER, COUNTER (and the SFC types).
+- INT, SINT, LINT, UINT…: declared, exported (L5K and decorated data), imported, simulated with their range (wrap or overflow note).
+- STRING (Logix STRING: LEN, DATA), TIME literals as DINT ms where Studio has no TIME type.
+- Arrays (`tag levels : REAL[10]`, `levels[i]`) and user-defined types (structures) with members; import keeps them, export writes the `<DataTypes>` they need.
+- Order: 6a first (it needs no new types), then 6b; each type goes through parse, tag analysis, export, import, simulation, Help.
+
+### Phase 7: PLCopen XML (planned, not started)
+Export (and later import) the program as **PLCopen TC6 XML**, the open format of Beremiz, OpenPLC, CODESYS and TwinCAT, so qSFC charts can go to other platforms than Studio. Fits File → Export ▸ (and Import ▸).
+- 7a Export: SFC (steps, transitions, divergences, jumps, action blocks with qualifiers), ST bodies, ladder (LD: contacts, coils, power rails; Logix-only boxes as notes), variables with IEC types. Check: open the file in Beremiz (it validates against the TC6 schema) and simulate there.
+- 7b Import: PLCopen XML back to qSFC, as the L5X import does (what doesn't map is kept as a note).
+- Differences to handle: IEC names for the qualifiers and timers (TON with IN / PT / Q / ET instead of `.DN`, `.ACC`), selection priority, Logix-only instructions.
+
 ### Later (not planned in detail)
-Several actions per step with all IEC qualifiers (Q10) · PLCopen XML **import and export** (platform-agnostic: Beremiz, OpenPLC, CODESYS) · GRAFCET-only features (§3.4) · editing the diagram graphically.
+Several actions per step with all IEC qualifiers (Q10: P0, P1, SL, SD, DS) · GRAFCET-only features (§3.4) · editing the diagram graphically · forcing outputs and trends in the simulation · transition priorities.
 
 ---
 

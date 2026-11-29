@@ -20,12 +20,10 @@ export interface Struct {
   cd: boolean;
   ov: boolean;
   un: boolean;
-  /** The power last scan (counters count on its rising edge). */
-  last: boolean;
 }
 
 export function newStruct(type: "TIMER" | "COUNTER", pre: number): Struct {
-  return { type, pre, acc: 0, en: false, tt: false, dn: false, cu: false, cd: false, ov: false, un: false, last: false };
+  return { type, pre, acc: 0, en: false, tt: false, dn: false, cu: false, cd: false, ov: false, un: false };
 }
 
 /** What the drawing shows of one part: closed (a contact's condition) and powered. */
@@ -146,9 +144,11 @@ export function runRung(tree: LNode, host: LadderHost, states: Map<LNode, PartSt
       case "CTD": {
         const c = host.struct(a[0] ?? "");
         if (c) {
-          if (pin && !c.last) c.acc += b.name === "CTU" ? 1 : -1;
-          c.last = pin;
-          if (b.name === "CTU") c.cu = pin;
+          // each instruction keeps its own edge memory (.CU for CTU, .CD for CTD), as in Logix:
+          // a counter used by a CTU and a CTD counts each one's rising edges
+          const up = b.name === "CTU";
+          if (pin && !(up ? c.cu : c.cd)) c.acc += up ? 1 : -1;
+          if (up) c.cu = pin;
           else c.cd = pin;
           c.dn = c.acc >= c.pre;
         }
@@ -207,16 +207,20 @@ export function runRung(tree: LNode, host: LadderHost, states: Map<LNode, PartSt
   return go(tree, true);
 }
 
-/** One scan of a timer (Logix: TON / TOF / RTO, ACC in ms). */
+/**
+ * One scan of a timer (Logix: TON / TOF / RTO, ACC in ms). The scan the timer starts, it only
+ * takes the time (ACC unchanged); it accumulates from the next scan, as in Logix and IEC.
+ */
 export function timer(t: Struct, kind: "TON" | "TOF" | "RTO", pin: boolean, dt: number): void {
+  const was = t.en;
   t.en = pin;
   if (kind === "TON") {
-    if (pin) t.acc = Math.min(t.pre, t.acc + dt);
+    if (pin) t.acc = was ? Math.min(t.pre, t.acc + dt) : 0;
     else t.acc = 0;
     t.dn = pin && t.acc >= t.pre;
     t.tt = pin && !t.dn;
   } else if (kind === "RTO") {
-    if (pin) t.acc = Math.min(t.pre, t.acc + dt);
+    if (pin && was) t.acc = Math.min(t.pre, t.acc + dt);
     t.dn = t.acc >= t.pre;
     t.tt = pin && !t.dn;
   } else {
@@ -225,7 +229,7 @@ export function timer(t: Struct, kind: "TON" | "TOF" | "RTO", pin: boolean, dt: 
       t.dn = true;
       t.tt = false;
     } else if (t.dn) {
-      t.acc = Math.min(t.pre, t.acc + dt);
+      if (!was) t.acc = Math.min(t.pre, t.acc + dt);
       if (t.acc >= t.pre) t.dn = false;
       t.tt = t.dn;
     }

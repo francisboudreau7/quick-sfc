@@ -523,6 +523,12 @@ export class Simulator {
         }
         return false;
       },
+      isInt: (path) => {
+        const tag = this.tags.get(path);
+        if (tag) return tag.type !== "REAL";
+        // members of timers, counters and steps: ACC, PRE, T, count… and bits
+        return path.includes(".");
+      },
       after: (ms) => {
         const s = afterStep ? this.stepByName.get(afterStep.toLowerCase()) : undefined;
         const st = s?.r.steps.get(s.id);

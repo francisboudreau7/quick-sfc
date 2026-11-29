@@ -65,3 +65,45 @@ describe("ladder simulation (Phase 5c)", () => {
     expect(s.ladderState("main")[0]).toEqual([{ power: true }, { closed: true, power: true }, { closed: true, power: true }, { power: true }]);
   });
 });
+
+describe("simulation semantics checked against Logix and IEC 61131-3 (Beremiz / matiec review)", () => {
+  it("a counter used by a CTU and a CTD keeps one edge memory per instruction", () => {
+    const s = sim("rung up  [CTU c 10]", "rung dn  [CTD c 10]");
+    s.setTag("up", true);
+    scans(s, 5);
+    expect(tag(s, "c")).toBe(1); // one rising edge of up, held for 5 scans
+    s.setTag("dn", true);
+    scans(s, 3);
+    expect(tag(s, "c")).toBe(0);
+    s.setTag("up", false);
+    s.scan();
+    s.setTag("up", true);
+    s.scan();
+    expect(tag(s, "c")).toBe(1);
+  });
+
+  it("a TON takes the time on its first scan and accumulates from the next (ACC 0, then 100…)", () => {
+    const s = sim("rung go  [TON t 300ms]", "rung t.DN  ( q )");
+    s.setTag("go", true);
+    const seen: Array<[unknown, unknown]> = [];
+    for (let i = 0; i < 4; i++) {
+      s.scan();
+      seen.push([tag(s, "t"), tag(s, "q")]);
+    }
+    expect(seen).toEqual([[0, false], [100, false], [200, false], [300, true]]);
+  });
+
+  it("DINT / DINT drops the fraction, as in Logix and IEC; a REAL keeps it", () => {
+    const s = new Simulator(
+      compile(["tag n : DINT", "tag r : REAL", "tag x : REAL", "tag q : BOOL", "st main", "  n := 7;", "  r := n / 2;", "  x := n / 2.0;", "  q := n / 2 > 3;", ""].join("\n"), { fileName: "t.qsfc" }),
+    );
+    s.scan();
+    expect([tag(s, "r"), tag(s, "x"), tag(s, "q")]).toEqual([3, 3.5, false]);
+  });
+
+  it("** binds tighter than the unary minus: -2 ** 2 = -4", () => {
+    const s = new Simulator(compile(["tag z : REAL", "tag w : REAL", "st main", "  z := -2 ** 2;", "  w := 2 ** -1;", ""].join("\n"), { fileName: "t.qsfc" }));
+    s.scan();
+    expect([tag(s, "z"), tag(s, "w")]).toEqual([-4, 0.5]);
+  });
+});

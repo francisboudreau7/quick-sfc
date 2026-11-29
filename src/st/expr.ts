@@ -8,7 +8,8 @@ import { READABLE_MEMBERS } from "../model/ast.js";
 import { scan, type Tok } from "../tags/lexer.js";
 
 export type Expr =
-  | { k: "num"; v: number }
+  /** `int`: written without a decimal point or exponent (`7`, not `7.0`). */
+  | { k: "num"; v: number; int?: boolean }
   | { k: "bool"; v: boolean }
   /** A tag, or a member path (`fill.DN`, lower case, readable members written as Studio's). */
   | { k: "var"; path: string; text: string; from: number; to: number }
@@ -81,26 +82,19 @@ export function parseExpr(text: string): Expr {
     }
   };
   const mul = (): Expr => {
-    let a = pow();
+    let a = unary();
     for (;;) {
       const t = peek();
       if (isOp(t, "*") || isOp(t, "/")) {
         i++;
-        a = { k: "bin", op: t!.t as "*", a, b: pow() };
+        a = { k: "bin", op: t!.t as "*", a, b: unary() };
       } else if (isKw(t, "MOD")) {
         i++;
-        a = { k: "bin", op: "MOD", a, b: pow() };
+        a = { k: "bin", op: "MOD", a, b: unary() };
       } else return a;
     }
   };
-  const pow = (): Expr => {
-    let a = unary();
-    while (isOp(peek(), "**")) {
-      i++;
-      a = { k: "bin", op: "**", a, b: unary() };
-    }
-    return a;
-  };
+  // IEC 61131-3 / Logix precedence: ** binds tighter than unary - and NOT (-2 ** 2 = -4)
   const unary = (): Expr => {
     const t = peek();
     if (isKw(t, "NOT")) {
@@ -115,7 +109,18 @@ export function parseExpr(text: string): Expr {
       i++;
       return unary();
     }
-    return primary();
+    return pow();
+  };
+  const pow = (): Expr => {
+    let a = primary();
+    while (isOp(peek(), "**")) {
+      i++;
+      // the exponent may carry a sign: 2 ** -1
+      const t = peek();
+      const b = isOp(t, "-") || isOp(t, "+") ? unary() : primary();
+      a = { k: "bin", op: "**", a, b };
+    }
+    return a;
   };
   const primary = (): Expr => {
     const t = peek();
@@ -127,7 +132,8 @@ export function parseExpr(text: string): Expr {
       i++;
       const v = t.val ?? Number(t.t.replace(/_/g, ""));
       if (!Number.isFinite(v)) bad = true;
-      return { k: "num", v };
+      // the lexer gives `val` for integer literals only (7, 16#FF), not for 7.0 or 1e3
+      return typeof t.val === "number" ? { k: "num", v, int: true } : { k: "num", v };
     }
     if (isKw(t, "TRUE") || isKw(t, "FALSE")) {
       i++;
@@ -206,6 +212,29 @@ export interface Env {
   get(path: string): Value;
   /** `after 5s`: has the step above been active that long? */
   after?(ms: number): boolean;
+  /** Whether a path holds a whole number (DINT, BOOL, a timer's ACC…): `/` between two of them drops the fraction. */
+  isInt?(path: string): boolean;
+}
+
+/** Whether an expression is a whole number in Logix / IEC typing: DINT / DINT is a DINT (7 / 2 = 3). */
+export function isIntExpr(e: Expr, env: Env): boolean {
+  switch (e.k) {
+    case "num":
+      return !!e.int;
+    case "bool":
+    case "cmp":
+    case "not":
+      return true;
+    case "var":
+      return env.isInt?.(e.path) ?? false;
+    case "neg":
+      return isIntExpr(e.a, env);
+    case "bin":
+      if (e.op === "**") return false;
+      return isIntExpr(e.a, env) && isIntExpr(e.b, env);
+    default:
+      return false;
+  }
 }
 
 const num = (v: Value): number => (typeof v === "boolean" ? (v ? 1 : 0) : v);
@@ -244,7 +273,8 @@ export function evaluate(e: Expr, env: Env): Value {
         case "*":
           return a * b;
         case "/":
-          return b === 0 ? 0 : a / b;
+          if (b === 0) return 0;
+          return isIntExpr(e.a, env) && isIntExpr(e.b, env) ? Math.trunc(a / b) : a / b;
         case "MOD":
           return b === 0 ? 0 : a % b;
         default:

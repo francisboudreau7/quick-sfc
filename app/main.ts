@@ -796,7 +796,7 @@ function exportL5XCmd(): void {
   }
   const out = l5xFileName(doc.file.name);
   download(out, text, "application/xml");
-  toast(`Exported ${out}`);
+  toast(`Exported ${out}: review and verify it in Studio 5000 before use`);
 }
 
 /** Why the active routine's diagram can't be exported as SVG, or undefined. */
@@ -1019,7 +1019,7 @@ async function saveTidy(): Promise<void> {
   }
   download(name, text, "application/xml");
   ui.tidy.close();
-  toast(`Downloaded ${name}`);
+  toast(`Downloaded ${name}: review and verify it in Studio 5000 before use`);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1165,7 +1165,7 @@ function renderImport(): void {
       return li;
     }),
   );
-  ui.impNote.textContent = `Opens as a new file, ${importFileName(r.program)} (not saved yet). Export it again with File → Export L5X.`;
+  ui.impNote.textContent = `Opens as a new file, ${importFileName(r.program)} (not saved yet). Check it against the original: the conversion may contain errors. Export it again with File → Export L5X.`;
   for (const pane of [ui.impStudio, ui.impCode]) pane.scrollTo(0, 0);
 }
 

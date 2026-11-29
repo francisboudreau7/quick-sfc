@@ -4,6 +4,7 @@
   "description": "qSFC: a drafting language for Sequential Function Charts, with L5X export",
   "type": "module",
   "private": true,
+  "license": "MIT",
   "bin": {
     "qsfc": "./dist/cli.js"
   },

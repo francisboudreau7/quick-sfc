@@ -599,7 +599,7 @@ Export (and later import) the program as **PLCopen TC6 XML**, the open format of
 - Differences to handle: IEC names for the qualifiers and timers (TON with IN / PT / Q / ET instead of `.DN`, `.ACC`), selection priority, Logix-only instructions.
 
 ### Later (not planned in detail)
-Several actions per step with all IEC qualifiers (Q10: P0, P1, SL, SD, DS) · GRAFCET-only features (§3.4) · editing the diagram graphically · forcing outputs and trends in the simulation · transition priorities.
+Several actions per step with all IEC qualifiers (Q10: P0, P1, SL, SD, DS) · GRAFCET-only features (§3.4) · editing the diagram graphically · forcing outputs and trends in the simulation · transition priorities · **code actions** on a step (light bulb or right-click): *Add a timeout* (wraps what follows in a `select` with an `after 30s -> fault` leg), *Run in parallel with…* (wraps the selected steps in `parallel … | … end`), *Add a counter loop* — decided 2026-11-29 instead of an Insert menu: the Insert menu is gone, patterns live in autocomplete (SFC and ladder ones), the Examples menu has ten programs covering the language.
 
 ---
 

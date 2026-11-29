@@ -560,7 +560,7 @@ export const REFERENCE: readonly RefEntry[] = [
     group: "Program",
     title: "In the app",
     syntax: L("F1 cheat sheet   Ctrl+F find   Ctrl+P print   F12 go to definition"),
-    rules: ["Click a problem to go to its line; Ctrl+C copies it.", "Click a tag in the Tags panel to see where it is used.", "Insert → Snippet, or type at the start of a line for completion.", "Help → Examples opens ready charts.", "View → Colors: by role (default), color-blind safe, or classic; View → Structure column shows S and T beside each step and transition."],
+    rules: ["Click a problem to go to its line; Ctrl+C copies it.", "Click a tag in the Tags panel to see where it is used.", "Patterns (snippets): on an empty line, type the start of one or press Ctrl+Space, then Tab through the names; in a ladder routine they are whole rungs.", "The Examples menu opens ten ready programs, from start / stop to ladder, SFC and ST together.", "View → Colors: by role (default), color-blind safe, or classic; View → Structure column shows S and T beside each step and transition."],
     problems: [],
     see: ["lines"],
   },

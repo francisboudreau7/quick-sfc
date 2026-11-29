@@ -67,11 +67,12 @@
         </div>
       </div>
       <div class="menu">
-        <button type="button" class="btn menu-btn" id="insert-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="insert-menu">Insert <span class="caret" aria-hidden="true"></span></button>
-        <div class="dropdown" id="insert-menu" role="menu" aria-labelledby="insert-btn" hidden>
-          <div class="menu-label" id="snippet-label">Snippet</div>
-          <div role="group" aria-labelledby="snippet-label" id="snippet-items"></div>
-          <p class="menu-note">Goes on the cursor's line, where a step can start. Tab fills the names.</p>
+        <button type="button" class="btn menu-btn" id="examples-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="examples-menu">Examples <span class="caret" aria-hidden="true"></span></button>
+        <div class="dropdown" id="examples-menu" role="menu" aria-labelledby="examples-btn" hidden>
+          <div role="group" aria-label="Examples" id="example-items"></div>
+          <p class="menu-note">Opens as a new file, not saved: press Simulate (F5) to run it.</p>
+          <div role="separator" class="menu-sep"></div>
+          <p class="menu-note">Patterns while you write: on an empty line, type the start of one (<code>start</code>, <code>timeout</code>, <code>seal</code>…) or press Ctrl+Space, then Tab through the names.</p>
         </div>
       </div>
       <div class="menu">
@@ -80,10 +81,6 @@
           <button type="button" role="menuitem" tabindex="-1" data-cmd="help-learning"><span>Learning qSFC</span><kbd></kbd></button>
           <button type="button" role="menuitem" tabindex="-1" data-cmd="help-reference"><span>Reference</span><kbd></kbd></button>
           <button type="button" role="menuitem" tabindex="-1" data-cmd="cheatsheet"><span>Cheat sheet</span><kbd>F1</kbd></button>
-          <div role="separator" class="menu-sep"></div>
-          <div class="menu-label" id="example-label">Examples</div>
-          <div role="group" aria-labelledby="example-label" id="example-items"></div>
-          <p class="menu-note">Opens as a new file, not saved.</p>
           <div role="separator" class="menu-sep"></div>
           <button type="button" role="menuitem" tabindex="-1" data-cmd="about"><span>About QuickSFC</span><kbd></kbd></button>
         </div>

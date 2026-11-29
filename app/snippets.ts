@@ -282,3 +282,45 @@ export function templateText(template: string, indent = "  "): string {
 export function snippetLine(line: string, pos: number): boolean {
   return /^[ \t]*[A-Za-z_]?\w*$/.test(line.slice(0, pos)) && line.slice(pos).trim() === "";
 }
+
+/** A ladder pattern: whole rungs, offered at the start of a line in a ladder routine. */
+export interface LadderSnippetDef {
+  id: string;
+  label: string;
+  detail: string;
+  /** CodeMirror template lines: `${name}` fields, the same name edited together. */
+  lines: readonly string[];
+}
+
+export const LADDER_SNIPPETS: readonly LadderSnippetDef[] = [
+  {
+    id: "seal-in",
+    label: "seal-in rung",
+    detail: "start / stop: the output holds itself through its own contact",
+    lines: ["rung | ${start_btn} |  NOT ${stop_btn}  ( ${motor} )", "     | ${motor}     |"],
+  },
+  {
+    id: "timer",
+    label: "timer rung",
+    detail: "a TON, and a rung on its done bit",
+    lines: ["rung ${part_in}  [TON ${t1} ${2s}]", "rung ${t1}.DN  ( ${lamp} )"],
+  },
+  {
+    id: "counter",
+    label: "counter rung",
+    detail: "count rising edges, an output at the preset, a reset",
+    lines: ["rung rising ${part_in}  [CTU ${parts} ${10}]", "rung ${parts}.DN  ( ${full_lamp} )", "rung ${reset_btn}  [RES ${parts}]"],
+  },
+  {
+    id: "blink",
+    label: "blink rung",
+    detail: "a lamp blinking while a condition is on (a timer that resets itself)",
+    lines: ["rung ${fault}  [TON ${blink} ${500ms}]", "rung ${fault}  NOT ${blink}.DN  ( ${alarm_lamp} )", "rung ${blink}.DN  [RES ${blink}]"],
+  },
+  {
+    id: "call",
+    label: "call rung",
+    detail: "run another routine every scan",
+    lines: ["rung [call ${routine}]"],
+  },
+];

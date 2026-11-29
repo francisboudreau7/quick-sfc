@@ -44,7 +44,7 @@ import {
 } from "./highlight.js";
 import { spanToRange } from "./nav.js";
 import { ladderEditing, ladderInfo, lineUpFix, rungMark } from "./ladder-cm.js";
-import { SNIPPETS, snippetContext, snippetLine, snippetTemplate, templateText, usedNames } from "./snippets.js";
+import { LADDER_SNIPPETS, SNIPPETS, snippetContext, snippetLine, snippetTemplate, templateText, usedNames } from "./snippets.js";
 
 interface LineState {
   line: string | undefined;
@@ -472,6 +472,19 @@ export function createEditor(parent: HTMLElement, cb: EditorCallbacks, extraKeys
   const snippetOptions = (ctx: CompletionContext, lineNumber: number, text: string, pos: number): Completion[] => {
     if (!snippetLine(text, pos)) return [];
     if (pos === /^[ \t]*/.exec(text)![0].length && !ctx.explicit) return [];
+    const preview = (template: string) => () => {
+      const pre = document.createElement("pre");
+      pre.className = "qsfc-snippet-preview";
+      pre.textContent = templateText(template);
+      return pre;
+    };
+    // in a ladder routine: whole rungs (seal-in, timer, counter…)
+    if (ctx.state.field(ladderInfo, false)?.mask[lineNumber - 1]) {
+      return LADDER_SNIPPETS.map((def): Completion => {
+        const template = def.lines.join("\n");
+        return { label: `snippet: ${def.label}`, detail: def.detail, type: "text", boost: -4, apply: snippet(template), info: preview(template) };
+      });
+    }
     const lines = ctx.state.doc.toJSON();
     const where = snippetContext(lines, lineNumber - 1);
     if (!where) return [];
@@ -484,12 +497,7 @@ export function createEditor(parent: HTMLElement, cb: EditorCallbacks, extraKeys
         type: "text",
         boost: -4,
         apply: snippet(template),
-        info: () => {
-          const pre = document.createElement("pre");
-          pre.className = "qsfc-snippet-preview";
-          pre.textContent = templateText(template);
-          return pre;
-        },
+        info: preview(template),
       };
     });
   };

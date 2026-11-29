@@ -18,3 +18,15 @@ describe("Help → Examples", () => {
     expect(findExample("nope")).toBeUndefined();
   });
 });
+
+describe("Examples run in the simulation", () => {
+  for (const ex of EXAMPLES) {
+    it(`${ex.label}: 50 scans without a crash`, async () => {
+      const { Simulator } = await import("../../src/sim/index.js");
+      const s = new Simulator(compile(ex.source, { fileName: ex.fileName }));
+      for (const t of s.tagList().filter((x) => x.input && x.type === "BOOL")) s.setTag(t.name, true);
+      for (let i = 0; i < 50; i++) s.scan();
+      expect(s.scans).toBe(50);
+    });
+  }
+});

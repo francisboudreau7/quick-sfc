@@ -73,7 +73,6 @@ import {
 import { clampScroll, dragScroll, overviewGeometry, overviewMax, scrollToPoint } from "./overview.js";
 import { buildPrintModel, DEFAULT_PRINT, printHtml, type PrintOptions } from "./print.js";
 import { cycleIndex, matchLabel, searchDiagram, type DiagramMatch } from "./search.js";
-import { findSnippet, SNIPPETS, snippetContext, snippetTemplate, usedNames } from "./snippets.js";
 import { nextUse, routinesUsing, splitOnName, tagElements, useIndex } from "./taguse.js";
 import { canTick, decodeL5X, defaultTicked, looksLikeL5X, programsLabel, statusLine, tidiedText, tidyFileName, tidyProblem } from "./tidy.js";
 import { importFileName, importProblem, noteItems, notesTitle, previewHtml, routineStatus } from "./importl5x.js";
@@ -494,7 +493,7 @@ function setDoc(file: FileState, text: string, handle: FileHandle | undefined, i
   runCompile(true);
 }
 
-/** Help → Examples: an example chart as a new, unsaved file (asks first about unsaved changes). */
+/** The Examples menu: an example chart as a new, unsaved file (asks first about unsaved changes). */
 async function openExample(id: string): Promise<void> {
   const ex = findExample(id);
   if (!ex) return;
@@ -2503,61 +2502,6 @@ el("search-prev").addEventListener("click", () => stepSearch(-1));
 el("search-close").addEventListener("click", () => closeSearch(true));
 
 // ---------------------------------------------------------------------------------------------
-// Snippets (Phase 4c): Insert → Snippet; autocomplete offers them too (app/editor.ts)
-// ---------------------------------------------------------------------------------------------
-
-const SNIPPET_PLACE =
-  "A snippet goes where a step can start: put the cursor on an empty line after a transition, after the last step, or in an empty chart";
-
-function fillSnippetMenu(): void {
-  const items = SNIPPETS.map((def) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.setAttribute("role", "menuitem");
-    b.tabIndex = -1;
-    b.dataset["cmd"] = "snippet";
-    b.dataset["value"] = def.id;
-    b.title = def.detail;
-    b.append(cell("span", def.label), cell("kbd", ""));
-    return b;
-  });
-  el("snippet-items").replaceChildren(...items);
-}
-
-async function insertSnippetCmd(id: string): Promise<void> {
-  const def = findSnippet(id);
-  if (!def) return;
-  if (watching) {
-    toast("The editor is read-only while watching a file", "error");
-    return;
-  }
-  if (!doc) await newChart("");
-  if (!doc) return;
-  const lines = editor.lines();
-  let line = Math.min(cursor.line, lines.length);
-  let at = line - 1;
-  const blank = (lines[at] ?? "").trim() === "";
-  if (!blank) {
-    // A line with text: the snippet goes on a new line below it.
-    lines.splice(line, 0, "");
-    at = line;
-  }
-  const ctx = snippetContext(lines, at);
-  if (!ctx) {
-    toast(SNIPPET_PLACE, "error");
-    editor.focus();
-    return;
-  }
-  const template = snippetTemplate(def, ctx, usedNames(lines, at));
-  if (!blank) {
-    const l = editor.view.state.doc.line(line);
-    editor.view.dispatch({ changes: { from: l.to, insert: "\n" } });
-    line++;
-  }
-  editor.insertSnippet(template, line);
-}
-
-// ---------------------------------------------------------------------------------------------
 // Print / PDF view (Phase 4c): File → Print… builds a print-only layout, then window.print()
 // ---------------------------------------------------------------------------------------------
 
@@ -2757,12 +2701,11 @@ interface Menu {
   list: HTMLElement;
 }
 
-fillSnippetMenu();
 fillExampleMenu();
 const menus: Menu[] = [
   { button: el<HTMLButtonElement>("file-btn"), list: el("file-menu") },
   { button: el<HTMLButtonElement>("view-btn"), list: el("view-menu") },
-  { button: el<HTMLButtonElement>("insert-btn"), list: el("insert-menu") },
+  { button: el<HTMLButtonElement>("examples-btn"), list: el("examples-menu") },
   { button: el<HTMLButtonElement>("help-btn"), list: el("help-menu") },
 ];
 let openMenu: Menu | undefined;
@@ -3012,8 +2955,6 @@ function runCommand(item: HTMLElement): void {
     case "print":
       printCmd();
       break;
-    case "snippet":
-      void insertSnippetCmd(item.dataset["value"] ?? "");
       break;
     case "example":
       void openExample(item.dataset["value"] ?? "");

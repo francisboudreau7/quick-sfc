@@ -598,6 +598,12 @@ Export (and later import) the program as **PLCopen TC6 XML**, the open format of
 - 7b Import: PLCopen XML back to qSFC, as the L5X import does (what doesn't map is kept as a note).
 - Differences to handle: IEC names for the qualifiers and timers (TON with IN / PT / Q / ET instead of `.DN`, `.ACC`), selection priority, Logix-only instructions.
 
+### Phase 8: Plant model and checked properties in the simulation (planned, not started)
+Idea from HyPLC (Garcia, Mitsch, Platzer, ICCPS 2019: github.com/lagarcia38/hyplc-st-to-hp), which proves PLC code correct together with a model of the machine. Not the proofs (they need a theorem prover): the two ideas, in the simulator.
+- **8a · Plant model.** An optional `plant … end` block (simulation only, never exported) that computes the inputs from the outputs, so a program runs by itself: rates of change (`level' = 2.0 * valve - 1.5 * drain_valve`, per second, integrated each scan), sensors derived from them (`level_high := level >= 80`), delays (`part_in := after 3s of conveyor`). The live tags show the plant values; clicking an input still overrides it. The examples and Help lessons get a plant, so Simulate shows them working without clicks.
+- **8b · Checked properties.** `check` lines tested every scan: `never valve AND drain_valve`, `always level <= 95`, `within 10s of start_btn: run` (bounded response). When one fails: the simulation stops on that scan, the trace says which property and shows the values, the diagram shows the state. With a plant, this finds timing problems (the tank overflows before the transition fires) that the static checks (W700–W704) can't.
+- Later: run many simulations with random input timings (a light "model checking") and report the first failing run.
+
 ### Later (not planned in detail)
 Several actions per step with all IEC qualifiers (Q10: P0, P1, SL, SD, DS) · GRAFCET-only features (§3.4) · editing the diagram graphically · forcing outputs and trends in the simulation · transition priorities · **code actions** on a step (light bulb or right-click): *Add a timeout* (wraps what follows in a `select` with an `after 30s -> fault` leg), *Run in parallel with…* (wraps the selected steps in `parallel … | … end`), *Add a counter loop* — decided 2026-11-29 instead of an Insert menu: the Insert menu is gone, patterns live in autocomplete (SFC and ladder ones), the Examples menu has ten programs covering the language.
 

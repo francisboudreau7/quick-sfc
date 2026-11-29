@@ -6,7 +6,7 @@
  */
 import type { SourceText } from "../model/ast.js";
 import { parseNeutral } from "../ladder/format.js";
-import type { LNode, RungNode } from "../ladder/model.js";
+import { endsWithOutput, isOutput, type LNode, type RungNode } from "../ladder/model.js";
 import { monoWidth, SVG_MONO, SVG_SANS, themeRules, type SvgLook } from "./svg.js";
 
 export interface LadderSvgOptions {
@@ -71,14 +71,43 @@ function size(x: LNode): Size {
     }
     case "par": {
       const s = x.rows.map(size);
-      return { w: Math.max(...s.map((v) => v.w)) + 2 * GAP, h: s.reduce((a, b) => a + b.h, 0) };
+      const cols = columns(x);
+      const w = cols ? cols.reduce((a, b) => a + b, 0) : Math.max(...s.map((v) => v.w));
+      return { w: w + 2 * GAP, h: s.reduce((a, b) => a + b.h, 0) };
     }
   }
 }
 
-/** Draws `x` with its row's top at `top`; the wire runs at top + TOP. */
-function draw(x: LNode, left: number, top: number): string {
-  const { w } = size(x);
+const rowItems = (r: LNode): LNode[] => (r.k === "ser" ? r.items : [r]);
+
+/**
+ * Rows of a branch with the same number of parts, none of them a branch: one width per column,
+ * so the contacts of the rows sit right above each other.
+ */
+function columns(p: Extract<LNode, { k: "par" }>): number[] | undefined {
+  const rows = p.rows.map(rowItems);
+  const n = rows[0]!.length;
+  if (n === 0 || !rows.every((r) => r.length === n && r.every((i) => i.k !== "par" && i.k !== "ser"))) return undefined;
+  return Array.from({ length: n }, (_, i) => Math.max(...rows.map((r) => size(r[i]!).w)));
+}
+
+/** An output, or a branch at the end whose rows all end with one: drawn against the right rail. */
+const outputSide = (x: LNode): boolean => isOutput(x) || (x.k === "par" && x.rows.every(endsWithOutput));
+
+/**
+ * Draws `x` with its row's top at `top`; the wire runs at top + TOP. `avail` (at least its width):
+ * the room up to the right rail; outputs are pushed to its right end, as Studio draws them.
+ */
+function draw(x: LNode, left: number, top: number, avail?: number): string {
+  const natural = size(x).w;
+  // a leaf given a wider cell (a column of a branch) is centered in it
+  const leaf = x.k !== "ser" && x.k !== "par";
+  if (leaf && avail !== undefined && avail > natural && (x.k === "box" || x.k === "cmp" || x.k === "rising")) {
+    const pad = (avail - natural) / 2;
+    const yy = top + TOP;
+    return `<path class="ld-w" d="M${n(left)} ${n(yy)}H${n(left + pad)}"/>` + draw(x, left + pad, top) + `<path class="ld-w" d="M${n(left + pad + natural)} ${n(yy)}H${n(left + avail)}"/>`;
+  }
+  const w = leaf && avail !== undefined ? Math.max(natural, avail) : natural;
   const y = top + TOP;
   const wire = (a: number, b: number, yy = y) => (b > a ? `<path class="ld-w" d="M${n(a)} ${n(yy)}H${n(b)}"/>` : "");
   const mid = left + w / 2;
@@ -118,16 +147,34 @@ function draw(x: LNode, left: number, top: number): string {
     case "box":
       return wire(left, left + 8) + boxAt(x, left + 8, top, x.assign?.target ?? x.args[0], x.span) + wire(left + w - 8, left + w);
     case "ser": {
-      if (!x.items.length) return wire(left, left + w);
+      const full = Math.max(w, avail ?? w);
+      if (!x.items.length) return wire(left, left + full);
+      const extra = full - w;
+      // the trailing outputs move right by `extra`; an output branch takes it (its rows line up)
+      let k = x.items.length;
+      while (k > 0 && outputSide(x.items[k - 1]!)) k--;
       let out = "";
       let cx = left;
-      for (const it of x.items) {
+      x.items.forEach((it, i) => {
+        const iw = size(it).w;
+        if (i === k && extra > 0 && it.k !== "par") {
+          out += wire(cx, cx + extra);
+          cx += extra;
+        }
+        if (i === k && extra > 0 && it.k === "par") {
+          out += draw(it, cx, top, iw + extra);
+          cx += iw + extra;
+          return;
+        }
         out += draw(it, cx, top);
-        cx += size(it).w;
-      }
+        cx += iw;
+      });
+      if (k === x.items.length && extra > 0) out += wire(cx, cx + extra);
       return out;
     }
     case "par": {
+      const full = Math.max(w, avail ?? w);
+      const cols = columns(x);
       let out = "";
       let rowTop = top;
       let last = y;
@@ -135,10 +182,33 @@ function draw(x: LNode, left: number, top: number): string {
         const s = size(r);
         const yy = rowTop + TOP;
         last = yy;
-        out += wire(left, left + GAP, yy) + draw(r, left + GAP, rowTop) + wire(left + GAP + s.w, left + w, yy);
+        const inner = full - 2 * GAP;
+        // rows of an output branch stretch, so their outputs line up on the right
+        const stretch = avail !== undefined && endsWithOutput(r);
+        if (cols) {
+          // parts in columns: the same width for the same place in every row
+          const items = rowItems(r);
+          const rowW = cols.reduce((a, b) => a + b, 0);
+          const extra = stretch ? inner - rowW : 0;
+          let k = items.length;
+          while (k > 0 && isOutput(items[k - 1]!)) k--;
+          let cx = left + GAP;
+          out += wire(left, cx, yy);
+          items.forEach((it, i) => {
+            if (i === k && extra > 0) {
+              out += wire(cx, cx + extra, yy);
+              cx += extra;
+            }
+            out += draw(it, cx, rowTop, cols[i]);
+            cx += cols[i]!;
+          });
+          out += wire(cx, left + full, yy);
+        } else {
+          out += wire(left, left + GAP, yy) + draw(r, left + GAP, rowTop, stretch ? inner : undefined) + wire(left + GAP + (stretch ? inner : s.w), left + full, yy);
+        }
         rowTop += s.h;
       }
-      return out + `<path class="ld-w" d="M${n(left)} ${n(y)}V${n(last)}M${n(left + w)} ${n(y)}V${n(last)}"/>`;
+      return out + `<path class="ld-w" d="M${n(left)} ${n(y)}V${n(last)}M${n(left + full)} ${n(y)}V${n(last)}"/>`;
     }
   }
 }
@@ -185,7 +255,9 @@ export function renderLadderSvg(rungs: readonly RungNode[], lastLines: readonly 
     parts += `<text class="ld-num" x="${L - 10}" y="${n(wy + 4)}" text-anchor="end">${i}</text>`;
     if (t) {
       const s = size(t);
-      parts += `<path class="ld-w" d="M${L} ${n(wy)}H${L + 10}"/>` + draw(t, L + 10, rowTop) + `<path class="ld-w" d="M${n(L + 10 + s.w)} ${n(wy)}H${R}"/>`;
+      // outputs against the right rail (10 px from it), as in Studio
+      const avail = R - 10 - (L + 10);
+      parts += `<path class="ld-w" d="M${L} ${n(wy)}H${L + 10}"/>` + draw(t, L + 10, rowTop, avail) + `<path class="ld-w" d="M${n(L + 10 + Math.max(s.w, avail))} ${n(wy)}H${R}"/>`;
       y = rowTop + s.h;
     } else {
       const text = r.neutral?.text ?? "";

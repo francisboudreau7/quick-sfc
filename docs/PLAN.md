@@ -556,7 +556,7 @@ rung [call fill_seq]
 
 **5c · Simulation** (reuses Phase 4e): each scan runs the rungs top to bottom with the same tags, timers and trace; contacts and coils drawn green / red with power flow; inputs as buttons, as in the SFC diagram. Mixed programs: a ladder main calling SFC routines (`[call seq]`) runs them.
 
-**5d · Editor aids for the bar syntax** (all ten confirmed 2026-11-28):
+**5d · Editor aids for the bar syntax** (all ten confirmed 2026-11-28) — built 2026-11-29 (app/ladder-edit.ts, app/ladder-cm.ts). Differences from the list: NO / NC is **Ctrl+I** (Chrome keeps Ctrl+N for a new window); the quick fix is "Line up" on E802 / E803, and "Rewrite in bars" (OR → a branch) is a button in the rung's hover; bars → OR is not done; live alignment lines up a branch nested in an input branch, not the outer one's closing bars (E802 says so, Tidy fixes it).
 1. Auto-close: `(` → `( )`, `[` → `[ ]`, `|` → `|  |`, cursor inside; typing the closer steps over it.
 2. **Live alignment**: while you type in one row, the bars of the other rows of that branch move to stay lined up (no Tidy needed); Tidy still lines up the whole file.
 3. Enter on a branch row opens the next row with its `|` at the same column (and the closing bar lined up); Enter on an empty row leaves the branch.

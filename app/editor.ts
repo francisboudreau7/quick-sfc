@@ -43,6 +43,7 @@ import {
   type Token,
 } from "./highlight.js";
 import { spanToRange } from "./nav.js";
+import { ladderEditing, ladderInfo, lineUpFix, rungMark } from "./ladder-cm.js";
 import { SNIPPETS, snippetContext, snippetLine, snippetTemplate, templateText, usedNames } from "./snippets.js";
 
 interface LineState {
@@ -96,6 +97,8 @@ const qsfcLanguage = StreamLanguage.define<LineState>({
  */
 const qsfcIndent = indentService.of((ctx, pos) => {
   const doc = ctx.state.doc;
+  // ladder rows line up by column (Phase 5d): the ladder aids place them, not the SFC indent
+  if (ctx.state.field(ladderInfo, false)?.mask[doc.lineAt(pos).number - 1] && ctx.simulatedBreak !== pos) return null;
   const above = (fromLine: number): string[] => {
     const out: string[] = [];
     for (let n = fromLine; n >= 1 && out.length < 400; n--) {
@@ -294,9 +297,37 @@ class StructureMarker extends GutterMarker {
 }
 const STRUCTURE_MARKS = new Map(["S", "S0", "T", "|", "="].map((m) => [m, new StructureMarker(m)] as const));
 
+/** Ladder lines (Phase 5d): the rung number on a rung's first line, a dotted line on its rows. */
+class RungMarker extends GutterMarker {
+  constructor(readonly mark: string) {
+    super();
+  }
+  override eq(other: RungMarker): boolean {
+    return other.mark === this.mark;
+  }
+  override toDOM(): Node {
+    const span = document.createElement("span");
+    span.className = `qsfc-st-mark st-rung${this.mark === "┆" ? " st-rung-row" : ""}`;
+    span.textContent = this.mark;
+    if (this.mark !== "┆") span.title = `Rung ${this.mark}`;
+    return span;
+  }
+}
+const rungMarkers = new Map<string, RungMarker>();
+
 const structureColumn = gutter({
   class: "qsfc-st-gutter",
-  lineMarker: (view, line) => STRUCTURE_MARKS.get(structureMark(view.state.doc.lineAt(line.from).text)) ?? null,
+  lineMarker: (view, line) => {
+    const n = view.state.doc.lineAt(line.from).number;
+    const rung = rungMark(view.state, n);
+    if (rung !== undefined) {
+      if (!rung) return null;
+      let m = rungMarkers.get(rung);
+      if (!m) rungMarkers.set(rung, (m = new RungMarker(rung)));
+      return m;
+    }
+    return STRUCTURE_MARKS.get(structureMark(view.state.doc.lineAt(line.from).text)) ?? null;
+  },
   lineMarkerChange: (u) => u.docChanged,
   initialSpacer: () => STRUCTURE_MARKS.get("S")!,
 });
@@ -313,6 +344,8 @@ const theme = EditorView.theme({
   ".qsfc-st-mark.st-init": { textDecoration: "underline", textUnderlineOffset: "2px" },
   ".qsfc-st-mark.st-trans": { color: "var(--syn-trans)" },
   ".qsfc-st-mark.st-branch": { color: "var(--syn-branch)", opacity: "0.8" },
+  ".qsfc-st-mark.st-rung": { color: "var(--syn-time, #0e7490)" },
+  ".qsfc-st-mark.st-rung-row": { opacity: "0.6", fontWeight: "400" },
   ".qsfc-sim-step": { backgroundColor: "var(--sim-step-bg)", boxShadow: "inset 3px 0 0 var(--sim-on)" },
   ".qsfc-sim-action": { backgroundColor: "var(--sim-action-bg)" },
   ".qsfc-stepref": { color: "var(--syn-ref)", fontWeight: "var(--syn-ref-w)" },
@@ -499,6 +532,7 @@ export function createEditor(parent: HTMLElement, cb: EditorCallbacks, extraKeys
 
   const extensions = (): Extension[] => [
       extraKeys,
+      ladderEditing(),
       stColumn.of(stOn ? structureColumn : []),
       lineNumbers(),
       highlightActiveLineGutter(),
@@ -589,7 +623,20 @@ export function createEditor(parent: HTMLElement, cb: EditorCallbacks, extraKeys
       };
       const out: CmDiagnostic[] = diags.map((d) => {
         const r = spanToRange(d.span, lineFn, doc.lines);
-        return { from: r.from, to: r.to, severity: d.severity, message: `${d.code} ${d.message}${d.hint ? `\nhint: ${d.hint}` : ""}`, source: d.code, renderMessage: renderDiag(d) };
+        const cm: CmDiagnostic = { from: r.from, to: r.to, severity: d.severity, message: `${d.code} ${d.message}${d.hint ? `\nhint: ${d.hint}` : ""}`, source: d.code, renderMessage: renderDiag(d) };
+        // ladder quick fix (Phase 5d): line the branch up, OR written as rows
+        if (d.code === "E802" || d.code === "E803") {
+          cm.actions = [
+            {
+              name: "Line up",
+              apply: (v) => {
+                const fix = lineUpFix(v.state, d.span.line);
+                if (fix) v.dispatch(fix);
+              },
+            },
+          ];
+        }
+        return cm;
       });
       view.dispatch(setDiagnostics(view.state, out));
     },

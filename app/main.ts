@@ -1141,6 +1141,10 @@ function renderImport(): void {
   if (shown?.type === "SFC") {
     ui.impStudio.innerHTML = renderStudioSketch(s.original, shown.name);
     ui.impStudioSub.textContent = `· ${shown.name}`;
+  } else if (shown?.type === "RLL" && ladderPreview(r.source, shown.name)) {
+    // a ladder routine: drawn from its rungs as imported (Phase 5b)
+    ui.impStudio.innerHTML = ladderPreview(r.source, shown.name)!;
+    ui.impStudioSub.textContent = `· ${shown.name}`;
   } else {
     const p = document.createElement("p");
     p.className = "imp-sketch-none";
@@ -1696,7 +1700,7 @@ function renderDiagram(fit: boolean): void {
   ui.staleBadge.hidden = !stale;
   if (!shown && !ui.search.hidden) closeSearch(false);
   ui.canvas.classList.toggle("stale", stale);
-  for (const id of ["zoom-out", "zoom-reset", "zoom-in", "zoom-fit"]) el<HTMLButtonElement>(id).disabled = !shown && !ladder;
+  for (const id of ["zoom-out", "zoom-reset", "zoom-in", "zoom-fit", "zoom-fit-width"]) el<HTMLButtonElement>(id).disabled = !shown && !ladder;
   if (!doc) return;
   if (st) renderStCard(v.active!, v.index);
   else ui.stView.replaceChildren();
@@ -1772,6 +1776,14 @@ function ladderSvgOf(r: CompiledRoutine): string | undefined {
   const rungs = r.node.rungs;
   const last = rungs.map((_, i) => (rungs[i + 1]?.span.line ?? r.lines.to + 1) - 1);
   return renderLadderSvg(rungs, last, { look: "textbook", name: r.name });
+}
+
+/** The import preview's drawing of ladder routine `name` (from the imported text), cached. */
+let ladderPreviewCache: { source: string; result: CompileResult } | undefined;
+function ladderPreview(source: string, name: string): string | undefined {
+  if (ladderPreviewCache?.source !== source) ladderPreviewCache = { source, result: compile(source) };
+  const r = ladderPreviewCache.result.routines.find((x) => x.name.toLowerCase() === name.toLowerCase());
+  return r && ladderSvgOf(r);
 }
 
 /** Lights the rung the cursor is in. */
@@ -2213,6 +2225,18 @@ function fitToWindow(): void {
   ui.canvas.scrollTo({ left: 0, top: 0 });
 }
 
+/** Fit width (a tall chart): the diagram as wide as the window, read by scrolling down. */
+function fitToWidth(): void {
+  if (!ui.stage.querySelector("svg")) return;
+  const c = ui.canvas.getBoundingClientRect();
+  if (c.width === 0) return;
+  const top = ui.canvas.scrollTop / Math.max(1, ui.canvas.scrollHeight);
+  setZoom(fitZoom(svgSize, { width: c.width, height: Number.MAX_SAFE_INTEGER }, 24));
+  // stay at the same place in the chart, from the left edge
+  ui.canvas.scrollTo({ left: 0, top: top * ui.canvas.scrollHeight });
+}
+el("zoom-fit-width").addEventListener("click", fitToWidth);
+
 el("zoom-in").addEventListener("click", () => setZoom(zoomIn(zoom)));
 el("zoom-out").addEventListener("click", () => setZoom(zoomOut(zoom)));
 ui.zoomReset.addEventListener("click", () => setZoom(1));
@@ -2261,6 +2285,7 @@ ui.canvas.addEventListener("keydown", (e) => {
   if (e.key === "+" || e.key === "=") setZoom(zoomIn(zoom));
   else if (e.key === "-" || e.key === "_") setZoom(zoomOut(zoom));
   else if (e.key === "0") fitToWindow();
+  else if (e.key === "w" || e.key === "W") fitToWidth();
   else return;
   e.preventDefault();
 });

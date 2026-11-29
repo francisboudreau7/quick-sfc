@@ -42,6 +42,15 @@ describe("ladder: the bar syntax (SPEC §4.6)", () => {
     expect(exportL5X(src, { fileName: "t.qsfc" }).text).toContain("<Comment>\r\n<![CDATA[Seal-in]]>");
   });
 
+  it("a branch nested in a row: the outer bar may pass through the nested row, or not", () => {
+    const want = ["[XIC(a)[XIC(b),XIC(c)],XIC(d)]OTE(out);"];
+    expect(rungs(lad("rung | a  | b |  |  ( out )", "     |    | c |  |", "     | d         |"))).toEqual(want);
+    expect(rungs(lad("rung | a  | b |  |  ( out )", "          | c |", "     | d         |"))).toEqual(want);
+    expect(rungs(lad("rung auto", "  | ( pump )", "  | ready  | ( lamp )", "  |        | [TON t2 5s]", "  | ( x )"))).toEqual([
+      "XIC(auto)[OTE(pump),XIC(ready)[OTE(lamp),TON(t2,?,?)],OTE(x)];",
+    ]);
+  });
+
   it("two branches side by side on the same lines", () => {
     expect(rungs(lad("rung | a | | x |  ( y )", "     | b | | z |"))).toEqual(["[XIC(a),XIC(b)][XIC(x),XIC(z)]OTE(y);"]);
   });
@@ -95,6 +104,8 @@ describe("ladder: the bar syntax (SPEC §4.6)", () => {
     expect(codes(lad("rung a  [MOV x]"))).toContain("2:E808");
     expect(codes(lad("rung a  [TON t1 2s]", "rung b  [TON t1 3s]"))).toContain("3:E809");
     expect(codes(lad("rung a  [RES t9]"))).toContain("2:E811");
+    expect(codes(lad("rung a AND (b)  ( out )"))).toEqual(["2:E812"]);
+    expect(codes(lad("rung a AND (b OR c)  ( out )"))).toEqual([]);
     expect(codes(lad("rung a  ( m )", "rung b  ( m )"))).toEqual(["3:W800"]);
   });
 });

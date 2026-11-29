@@ -249,7 +249,69 @@ function completeST(
  * Completion at `pos` (0-based offset in `line`). Returns null when there is nothing to
  * offer (inside a string or comment, naming a new step, ...).
  */
+/** Boxes of a rung (SPEC §4.6): after `[`. */
+const BOXES: Array<[string, string, string]> = [
+  ["TON", "TON timer preset", "Timer on delay: `[TON t1 2s]`"],
+  ["TOF", "TOF timer preset", "Timer off delay"],
+  ["RTO", "RTO timer preset", "Retentive timer (reset it with `[RES t]`)"],
+  ["CTU", "CTU counter preset", "Count up: `[CTU c1 10]`"],
+  ["CTD", "CTD counter preset", "Count down"],
+  ["RES", "RES timer", "Reset a timer or counter"],
+  ["call", "call routine", "Run a routine (JSR)"],
+  ["ONS", "ONS storage", "One shot (or write `rising x` as the contact)"],
+  ["OSR", "OSR storage output", "One shot rising"],
+  ["OSF", "OSF storage output", "One shot falling"],
+  ["MOV", "MOV source dest", "Or `[dest := value]`"],
+  ["CPT", "CPT dest expression", "Or `[dest := expression]`"],
+  ["SFR", "SFR routine step", "SFC reset"],
+  ["SFP", "SFP routine Execute|Pause", "SFC pause"],
+  ["JSR", "JSR routine 0", "Jump to subroutine (or `[call routine]`)"],
+];
+
+/** Inside `( … )` or `[ … ]` on a rung line (SPEC §4.6): coil kinds, instructions, tags of the right type. */
+function completeRung(before: string, pos: number, info: CompletionInfo, opts: CompleteOptions): CompletionResult | null {
+  const typed = /(\w*)$/.exec(before)![1]!;
+  const from = pos - typed.length;
+  const tags = (types: readonly string[]) => {
+    const all = tagOptions(info, opts.lineNumber, from + 1);
+    return all.map((o) => (types.some((t) => o.detail?.startsWith(t)) ? { ...o, boost: 2 } : o));
+  };
+  if (/\(\s*(?:L|U|set|reset)\s+\w*$/i.test(before)) return { from, to: pos, options: tags(["BOOL"]) };
+  if (/\(\s*\w*$/.test(before)) {
+    const kinds: Option[] = [
+      { label: "L", type: "keyword", detail: "latch (OTL)", apply: "L ", boost: 1 },
+      { label: "U", type: "keyword", detail: "unlatch (OTU)", apply: "U ", boost: 1 },
+      { label: "set", type: "keyword", detail: "latch (OTL)", apply: "set " },
+      { label: "reset", type: "keyword", detail: "unlatch (OTU)", apply: "reset " },
+    ];
+    return { from, to: pos, options: [...kinds, ...tags(["BOOL"])] };
+  }
+  const box = /\[\s*(\w+)\s+\w*$/.exec(before);
+  if (box) {
+    const name = box[1]!.toUpperCase();
+    if (name === "CALL" || name === "JSR" || name === "SFR" || name === "SFP") return { from, to: pos, options: (info.routines ?? []).map(routineOption) };
+    if (name === "TON" || name === "TOF" || name === "RTO") return { from, to: pos, options: tags(["TIMER"]) };
+    if (name === "CTU" || name === "CTD") return { from, to: pos, options: tags(["COUNTER"]) };
+    if (name === "RES") return { from, to: pos, options: tags(["TIMER", "COUNTER"]) };
+    return { from, to: pos, options: tags([]) };
+  }
+  if (/\[\s*\w*$/.test(before)) {
+    return { from, to: pos, options: BOXES.map(([label, detail, info2]): Option => ({ label, type: "keyword", detail, info: info2, apply: `${label} ` })) };
+  }
+  return null;
+}
+
 export function completeLine(line: string, pos: number, info: CompletionInfo, opts: CompleteOptions = {}): CompletionResult | null {
+  // a rung (SPEC §4.6): inside ( … ) and [ … ]
+  if (/^\s*(rung\b|\|)/i.test(line)) {
+    const before = line.slice(0, pos);
+    const openP = before.lastIndexOf("(") > before.lastIndexOf(")");
+    const openB = before.lastIndexOf("[") > before.lastIndexOf("]");
+    if (openP || openB) {
+      const r = completeRung(before, pos, info, opts);
+      if (r) return r;
+    }
+  }
   const tokens = tokenizeLine(line);
   const inside = tokenBefore(tokens, pos);
   if (inside && (inside.kind === "comment" || (inside.kind === "string" && !(pos === inside.to && isClosedString(line, inside))))) {

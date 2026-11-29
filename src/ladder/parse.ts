@@ -206,12 +206,22 @@ class RungParser {
   private branch(r0: number, c0: number, limit: number): { node: LParallel; close?: number; rows: number[] } {
     const rows = [r0];
     const sub: number[] = [];
+    /** Lines of a nested branch that repeat this branch's bar (it passes through them, as drawn). */
+    const through = new Set<number>();
     for (let k = r0 + 1; k < limit; k++) {
       const ch = this.at(k, c0);
-      if (ch === "|") rows.push(k);
-      else if (ch === " " && this.rows[k]!.length > c0) sub.push(k);
+      if (ch === "|") {
+        // `|    | c |`: only spaces, then a bar on the column of a bar above: a nested row
+        const m = /^( +)\|/.exec(this.rows[k]!.slice(c0 + 1));
+        const x = m ? c0 + 1 + m[1]!.length : -1;
+        if (m && [...rows, ...sub].some((r) => this.at(r, x) === "|")) {
+          sub.push(k);
+          through.add(k);
+        } else rows.push(k);
+      } else if (ch === " " && this.rows[k]!.length > c0) sub.push(k);
       else break;
     }
+    const plainSub = sub.filter((k) => !through.has(k));
     if (rows.length < 2) {
       this.err("E802", this.span(r0, c0, c0 + 1), "a branch needs at least two rows",
         "put the next row on the line below, its `|` under this one");
@@ -221,7 +231,7 @@ class RungParser {
     const first = this.rows[r0]!;
     for (let x = c0 + 1; x < first.length && rows.length > 1; x++) {
       if (first[x] !== "|") continue;
-      if (rows.every((k) => this.at(k, x) === "|") && !sub.some((k) => this.at(k, x) === "|")) {
+      if (rows.every((k) => this.at(k, x) === "|") && !plainSub.some((k) => this.at(k, x) === "|")) {
         close = x;
         break;
       }
@@ -231,9 +241,9 @@ class RungParser {
       for (let x = c0 + 1; x < first.length; x++) {
         if (first[x] !== "|") continue;
         const n = rows.filter((k) => this.at(k, x) === "|").length;
-        if (n > 1 && !sub.some((k) => this.at(k, x) === "|")) {
+        if (n > 1 && !plainSub.some((k) => this.at(k, x) === "|")) {
           this.err("E802", this.span(r0, c0, x + 1), "the closing `|` of this branch is not on the same column in every row",
-            "line the closing bars up (Tidy does it)");
+            "line the closing bars up (the quick fix Line up does it)");
           break;
         }
       }
@@ -384,6 +394,7 @@ class SegmentParser {
       }
       if (this.isKw(t, "OR") || this.isKw(t, "AND")) {
         this.next();
+        if (this.isKw(t, "AND")) this.outputAfterAnd();
         const prev = items[items.length - 1];
         if (this.isKw(t, "OR") && prev && isOutput(prev)) {
           this.rp.api.err("E806", this.rp.api.span(this.r, t.c, t.c + 2), "`OR` joins conditions, not outputs",
@@ -430,6 +441,7 @@ class SegmentParser {
       if (!t || this.isKw(t, "OR") || t.t === "coil" || t.t === "box") break;
       if (this.isKw(t, "AND")) {
         this.next();
+        this.outputAfterAnd();
         continue;
       }
       const before = this.i;
@@ -438,6 +450,24 @@ class SegmentParser {
       if (this.i === before) break;
     }
     return items.length === 1 ? items[0]! : { k: "ser", items: flatten(items) };
+  }
+
+  /**
+   * E812: `a AND (b)`: a single tag in parentheses is a coil, so an output right after `AND` is
+   * almost always a contact written in parentheses. (After `OR` and `NOT` it is E806 / E805.)
+   */
+  private outputAfterAnd(): void {
+    const n = this.peek();
+    if (!n || (n.t !== "coil" && n.t !== "box")) return;
+    const end = n.t === "coil" ? n.end : n.to + 1;
+    const text = this.row.slice(n.c, end);
+    if (n.t === "coil" && n.q === "E") {
+      this.rp.api.err("E812", this.rp.api.span(this.r, n.c, end), `\`${text}\` after \`AND\` is a coil (an output), not a contact`,
+        `to test \`${n.name}\`, drop the parentheses: \`AND ${n.name}\`; a coil comes after the conditions, without \`AND\``);
+    } else {
+      this.rp.api.err("E812", this.rp.api.span(this.r, n.c, end), `\`${text}\` after \`AND\` is an output`,
+        "outputs come after the conditions, without `AND`");
+    }
   }
 
   private unary(): LNode | undefined {

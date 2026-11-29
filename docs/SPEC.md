@@ -305,9 +305,9 @@ rung auto AND NOT fault
 rung [call fill_seq]
 ```
 
-- **Contacts** (conditions, as in transitions): a tag (XIC), `NOT x` (XIO), comparisons `count >= 10` (GEQ, GRT, LEQ, LES, EQU `=`, NEQ `<>`), members (`t1.DN`, a step's `fill.done`), `rising x` (XIC, then ONS with the storage bit `x_ons`, created as a BOOL tag). `AND` and juxtaposition are in series; `OR` and `( … )` work as in conditions (`a OR b` is a two-row branch); `NOT ( … )` is turned around (`NOT (a AND b)` = `NOT a OR NOT b`).
+- **Contacts** (conditions, as in transitions): a tag (XIC), `NOT x` (XIO), comparisons `count >= 10` (GEQ, GRT, LEQ, LES, EQU `=`, NEQ `<>`), members (`t1.DN`, a step's `fill.done`), `rising x` (XIC, then ONS with the storage bit `x_ons`, created as a BOOL tag). `AND` and juxtaposition are in series; `OR` and `( … )` work as in conditions (`a OR b` is a two-row branch); `NOT ( … )` is turned around (`NOT (a AND b)` = `NOT a OR NOT b`). Parentheses with **one tag** inside are a coil, so `a AND (b)` is an error (E812): write `a AND b`; a group needs an operator inside (`a AND (b OR c)`).
 - **Outputs**: `( x )` OTE, `(L x)` or `(set x)` OTL, `(U x)` or `(reset x)` OTU. Boxes: `[TON t 2s]` (TOF, RTO), `[CTU c 10]` (CTD), `[RES t]`, `[x := expr]` (MOV for a value, ADD / SUB / MUL / DIV for `a op b`, else CPT), `[call seq]` (JSR), any other instruction `[NAME a b]` (arguments separated by spaces, or by commas). Outputs side by side are in series (Studio allows it).
-- **Branches**: a `|` starts a row; the rows of one branch start on the same column, one under the other. A branch that something follows on its first row closes with `|` on the same column in every row. A branch may sit in a row (nested), and two branches may sit side by side on the same lines.
+- **Branches**: a `|` starts a row; the rows of one branch start on the same column, one under the other. A branch that something follows on its first row closes with `|` on the same column in every row. A branch may sit in a row (nested): its rows start on its own `|` column, further right; on those lines the outer branch's `|` may be repeated (the wire passes through) or left out. Two branches may sit side by side on the same lines.
 - A rung ends with an output (every row of a branch at its end too). An optional `"comment"` at the end of the `rung` line is the rung comment.
 - Timers and counters: their tag is a TIMER / COUNTER (from the box); the preset goes in the tag's data and the rung says `TON(t1,?,?)` (L5X_GUIDE §5).
 - `rung XIC(a) [XIO(b),XIC(c)] OTE(d);` (ending with `;`): Studio's neutral text, kept as written. The import writes it for a rung the bar syntax can't give back exactly.
@@ -812,6 +812,7 @@ fill.qsfc:12:5: error E202: two steps in a row: 'fill' (line 10) and 'check'
 | E809 | `t1` has two presets (here and line 4) |
 | E810 | unexpected `>=` here |
 | E811 | `[RES t9]` resets a timer or a counter: `t9` is neither |
+| E812 | `(b)` after `AND` is a coil (an output), not a contact |
 | W800 | `m` is driven by rung 0 and rung 1 ( ) coils: each scan, the last rung wins |
 
 **Export (E5xx)**

@@ -151,6 +151,8 @@ const ui = {
   watchBanner: el("watch-banner"),
   watchName: el("watch-name"),
   watchItem: el("watch-item"),
+  offlineItem: el("offline-item"),
+  offlineSep: el("offline-sep"),
   reloadItem: el("reload-item"),
   confirm: el<HTMLDialogElement>("confirm"),
   confirmText: el("confirm-text"),
@@ -2910,6 +2912,9 @@ function runCommand(item: HTMLElement): void {
     case "about":
       showAbout();
       break;
+    case "download-app":
+      void downloadApp();
+      break;
     case "numbers":
       setView({ numbers: !view.numbers });
       break;
@@ -3016,6 +3021,25 @@ async function openHelpExample(source: string, label: string): Promise<void> {
   toast(`Opened ${label} in the editor`);
 }
 
+/** Served from the web (GitHub Pages): File offers the app itself as one HTML file. Opened from disk, it already is one. */
+function offerOfflineCopy(): void {
+  const web = location.protocol === "http:" || location.protocol === "https:";
+  ui.offlineItem.hidden = !web;
+  ui.offlineSep.hidden = !web;
+}
+
+/** File → Download QuickSFC for offline use: the page's own file, as served (not the live page). */
+async function downloadApp(): Promise<void> {
+  try {
+    const res = await fetch(location.href.split("#")[0]!, { cache: "no-cache" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    download("QuickSFC.html", await res.text(), "text/html");
+    toast("Downloaded QuickSFC.html: open it from your disk, it works offline");
+  } catch (e) {
+    toast(`Could not download the app: ${(e as Error).message}`, "error");
+  }
+}
+
 function showAbout(): void {
   const about = el<HTMLDialogElement>("about");
   el("about-version").textContent = QSFC_VERSION;
@@ -3080,6 +3104,7 @@ document.addEventListener("keydown", (e) => {
 // ---------------------------------------------------------------------------------------------
 
 ui.watchItem.hidden = !canPickOpen;
+offerOfflineCopy();
 ui.reloadItem.hidden = canPickOpen;
 document.documentElement.classList.toggle("narrow", narrow());
 applyTheme(view.theme);

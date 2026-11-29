@@ -1,0 +1,35 @@
+# Studio checks to do
+
+What qSFC writes or reads that has not been imported into Studio 5000 yet. At the end of the
+ladder phase (5a–5e), a test pack in `testpack/` covers every open line below, so it can all be
+checked in one sitting. Tick a line (and remove `UNVERIFIED` from the code) once Studio accepts it.
+
+## Phase 5 · ladder
+
+| # | What | Where in the code | How to check |
+|---|---|---|---|
+| L1 | An RLL routine written by qSFC: `<RLLContent>`, rungs numbered from 0, `<Comment>` before `<Text>` (format from Test_Basic, but never written by qSFC itself) | `src/l5x/index.ts` `rllRoutine` | Import; open the routine; rung comments shown |
+| L2 | A routine with no rung gets one `NOP();` rung | `rllRoutine` | Import `ladder empty` with no rung |
+| L3 | COUNTER tag: L5K `[0,PRE,0]`, members PRE ACC CU CD DN OV UN | `src/l5x/index.ts` `counterTag` | Import `[CTU c1 10]`; tag shows PRE = 10 |
+| L4 | TIMER preset from a box (`[TON t1 2s]` → tag PRE 2000, rung `TON(t1,?,?)`) | `src/tags/analyze.ts` presets, `src/ladder/export.ts` | Import; TON shows Preset 2000 |
+| L5 | Outputs in series on one line (`XIC(a)OTE(b)OTE(c);`) | `src/ladder/export.ts` | Import; Verify gives no error |
+| L6 | Empty branch row (`[XIC(a),]`) | `src/ladder/export.ts` | Import a rung with an empty row |
+| L7 | Nested branches and two branches side by side | `src/ladder/export.ts` | Import; drawing matches qSFC's |
+| L8 | `ONS(x_ons)` storage bit created as a BOOL program tag | `src/tags/analyze.ts` (rising) | Import `rising start_btn` |
+| L9 | `[x := expr]` as MOV / ADD / SUB / MUL / DIV / CPT | `src/ladder/export.ts` | Import; Verify |
+| L10 | Instructions passed through unchecked (`[SFR seq, s1]`, `[OSR a b]`, `[MSG …]`) | `src/ladder/export.ts` | Import; Verify |
+| L11 | Import of a ladder routine with a COUNTER, OSR, CPT, nested branches (a Studio export, read back) | `src/import/index.ts` | Export a ladder routine from Studio, import it in QuickSFC, export again, re-import in Studio |
+
+## Older lines still marked UNVERIFIED in the code
+
+Some of these may have been checked during Phase 4 (tp12, tp13, tp15): confirm, then tick.
+
+| # | What | Where |
+|---|---|---|
+| O1 | Qualifier words S, R, L, D, P (`StoredUntilReset`, `Reset`, `TimeLimited`, `TimeDelayed`, `Pulse`) | `src/l5x/index.ts` QUALIFIER_NAMES (tp12) |
+| O2 | REAL tag notation (L5K `0.00000000e+000`, Decorated `Float`) | `src/l5x/index.ts` realTag |
+| O3 | ST routine format (`<STContent>`) | `src/l5x/index.ts` stRoutine (tp08) |
+| O4 | Program `<Description>` | `src/l5x/index.ts` programDescription (tp13) |
+| O5 | `<Description>` inside an alias tag; module context entries | `src/l5x/index.ts` aliasTag, moduleLines (tp13) |
+| O6 | Height of a multi-line transition condition | `src/layout/index.ts` L5X_COND_X |
+| O7 | Tidy reading Stop, SbrRet, TextBox, Attachment | `src/tidy/read.ts` |

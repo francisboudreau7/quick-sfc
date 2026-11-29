@@ -130,7 +130,7 @@ export function notCalledText(isMain: boolean): string {
 export function stLinesText(routine: CompiledRoutine, isMain: boolean): string {
   if (routine.node.kind === "ladder") {
     const r = routine.node.rungs.length;
-    const rungs = `${r === 0 ? "No rung yet." : `${plural(r, "rung")}.`} The ladder drawing comes with Phase 5b.`;
+    const rungs = `${r === 0 ? "No rung yet." : `${plural(r, "rung")}.`}`;
     return isMain ? `Studio runs the main routine every scan. ${rungs}` : rungs;
   }
   const n = routine.node.kind === "st" ? routine.node.body.length : 0;

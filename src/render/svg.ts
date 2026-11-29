@@ -1344,6 +1344,16 @@ const PALETTES: Record<SvgLook, { light: Record<string, string>; dark: Record<st
   },
 };
 
+/** The look's colour variables (light, dark, forced dark): shared with the ladder drawing. */
+export function themeRules(look: SvgLook): string[] {
+  const L = `.qsfc-look-${look}`;
+  const p = PALETTES[look];
+  return [`${L}{${vars(p.light)}}`, `@media (prefers-color-scheme: dark){${L}:not(.qsfc-light *){${vars(p.dark)}}}`, `.qsfc-dark ${L}{${vars(p.dark)}}`];
+}
+
+export const SVG_SANS = "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
+export const SVG_MONO = "ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace";
+
 function vars(p: Record<string, string>): string {
   return Object.entries(p)
     .map(([k, v]) => `--qsfc-${k}:${v};`)

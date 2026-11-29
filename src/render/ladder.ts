@@ -1,0 +1,243 @@
+/**
+ * The ladder drawing (Phase 5b, mockups docs/mockups/ladder): rails, contacts, coils, boxes and
+ * branches, one rung under the other, from the same tree the export writes. Every part carries
+ * `data-line` / `data-col` (its place in the text) so a click goes to the code; each rung is a
+ * `<g class="qsfc-rung" data-rung data-from data-to>` so the cursor's rung can be lit.
+ */
+import type { SourceText } from "../model/ast.js";
+import { parseNeutral } from "../ladder/format.js";
+import type { LNode, RungNode } from "../ladder/model.js";
+import { monoWidth, SVG_MONO, SVG_SANS, themeRules, type SvgLook } from "./svg.js";
+
+export interface LadderSvgOptions {
+  look?: SvgLook;
+  /** Routine name, for the accessible label. */
+  name?: string;
+}
+
+/** Vertical room of one row: the wire is TOP px below the row's top. */
+const TOP = 30;
+const ROW = 58;
+const GAP = 12;
+const OPS: Record<string, string> = { GEQ: ">=", GRT: ">", LEQ: "<=", LES: "<", EQU: "=", NEQ: "<>" };
+
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const n = (v: number) => String(Math.round(v * 10) / 10);
+const at = (t: SourceText | undefined) => (t && t.span.line ? ` data-line="${t.span.line}" data-col="${t.span.col}"` : "");
+
+interface Size {
+  w: number;
+  h: number;
+}
+
+/** A box: its title and the lines under it. */
+function boxLines(b: Extract<LNode, { k: "box" | "cmp" | "rising" }>): { title: string; lines: string[] } {
+  if (b.k === "cmp") return { title: b.op, lines: [b.a.text, b.b.text] };
+  if (b.k === "rising") return { title: "ONS", lines: [b.storage] };
+  if (b.assign) return { title: b.name, lines: [`${b.assign.target.text} :=`, b.assign.expr.text.trim()] };
+  if (b.name === "JSR") return { title: "JSR", lines: [b.args[0]?.text ?? ""] };
+  return { title: b.name, lines: b.args.map((a) => a.text) };
+}
+
+function boxSize(b: Extract<LNode, { k: "box" | "cmp" | "rising" }>): { w: number; bh: number } {
+  const { title, lines } = boxLines(b);
+  const w = Math.max(64, monoWidth(title, 11) + 20, ...lines.map((l) => monoWidth(l, 11) + 16));
+  return { w, bh: 18 + 13 * Math.max(1, lines.length) };
+}
+
+function label(t: string): number {
+  return monoWidth(t, 11.5) + 18;
+}
+
+function size(x: LNode): Size {
+  switch (x.k) {
+    case "no":
+    case "nc":
+    case "coil":
+      return { w: Math.max(64, label(x.tag.text)), h: ROW };
+    case "rising": {
+      const b = boxSize(x);
+      return { w: Math.max(64, label(x.tag.text)) + b.w + 16, h: Math.max(ROW, TOP - 12 + b.bh + 14) };
+    }
+    case "cmp":
+    case "box": {
+      const b = boxSize(x);
+      return { w: b.w + 16, h: Math.max(ROW, TOP - 12 + b.bh + 14) };
+    }
+    case "ser": {
+      if (!x.items.length) return { w: 40, h: ROW };
+      const s = x.items.map(size);
+      return { w: s.reduce((a, b) => a + b.w, 0), h: Math.max(...s.map((v) => v.h)) };
+    }
+    case "par": {
+      const s = x.rows.map(size);
+      return { w: Math.max(...s.map((v) => v.w)) + 2 * GAP, h: s.reduce((a, b) => a + b.h, 0) };
+    }
+  }
+}
+
+/** Draws `x` with its row's top at `top`; the wire runs at top + TOP. */
+function draw(x: LNode, left: number, top: number): string {
+  const { w } = size(x);
+  const y = top + TOP;
+  const wire = (a: number, b: number, yy = y) => (b > a ? `<path class="ld-w" d="M${n(a)} ${n(yy)}H${n(b)}"/>` : "");
+  const mid = left + w / 2;
+  switch (x.k) {
+    case "no":
+    case "nc": {
+      const a = mid - 8;
+      const b = mid + 8;
+      return (
+        `<g class="ld-part ld-contact"${at(x.tag)}>` +
+        `<rect class="ld-hit" x="${n(left)}" y="${n(top + 4)}" width="${n(w)}" height="${n(TOP + 12)}"/>` +
+        wire(left, a) + wire(b, left + w) +
+        `<path class="ld-sym" d="M${n(a)} ${n(y - 10)}V${n(y + 10)}M${n(b)} ${n(y - 10)}V${n(y + 10)}"/>` +
+        (x.k === "nc" ? `<path class="ld-sym" d="M${n(a - 3)} ${n(y + 11)}L${n(b + 3)} ${n(y - 11)}"/>` : "") +
+        `<text class="ld-tag" x="${n(mid)}" y="${n(y - 16)}" text-anchor="middle">${esc(x.tag.text)}</text></g>`
+      );
+    }
+    case "coil": {
+      const a = mid - 11;
+      const b = mid + 11;
+      return (
+        `<g class="ld-part ld-coil"${at(x.tag)}>` +
+        `<rect class="ld-hit" x="${n(left)}" y="${n(top + 4)}" width="${n(w)}" height="${n(TOP + 12)}"/>` +
+        wire(left, a) + wire(b, left + w) +
+        `<path class="ld-sym" d="M${n(a + 5)} ${n(y - 11)}Q${n(a - 3)} ${n(y)} ${n(a + 5)} ${n(y + 11)}M${n(b - 5)} ${n(y - 11)}Q${n(b + 3)} ${n(y)} ${n(b - 5)} ${n(y + 11)}"/>` +
+        (x.q !== "E" ? `<text class="ld-q" x="${n(mid)}" y="${n(y + 4)}" text-anchor="middle">${x.q}</text>` : "") +
+        `<text class="ld-tag ld-out" x="${n(mid)}" y="${n(y - 16)}" text-anchor="middle">${esc(x.tag.text)}</text></g>`
+      );
+    }
+    case "rising": {
+      const cw = Math.max(64, label(x.tag.text));
+      const contact: LNode = { k: "no", tag: x.tag };
+      return draw(contact, left, top) + wire(left + cw, left + cw + 8) + boxAt(x, left + cw + 8, top, x.tag);
+    }
+    case "cmp":
+      return wire(left, left + 8) + boxAt(x, left + 8, top, x.text) + wire(left + w - 8, left + w);
+    case "box":
+      return wire(left, left + 8) + boxAt(x, left + 8, top, x.assign?.target ?? x.args[0], x.span) + wire(left + w - 8, left + w);
+    case "ser": {
+      if (!x.items.length) return wire(left, left + w);
+      let out = "";
+      let cx = left;
+      for (const it of x.items) {
+        out += draw(it, cx, top);
+        cx += size(it).w;
+      }
+      return out;
+    }
+    case "par": {
+      let out = "";
+      let rowTop = top;
+      let last = y;
+      for (const r of x.rows) {
+        const s = size(r);
+        const yy = rowTop + TOP;
+        last = yy;
+        out += wire(left, left + GAP, yy) + draw(r, left + GAP, rowTop) + wire(left + GAP + s.w, left + w, yy);
+        rowTop += s.h;
+      }
+      return out + `<path class="ld-w" d="M${n(left)} ${n(y)}V${n(last)}M${n(left + w)} ${n(y)}V${n(last)}"/>`;
+    }
+  }
+}
+
+function boxAt(b: Extract<LNode, { k: "box" | "cmp" | "rising" }>, left: number, top: number, link?: SourceText, span?: { line: number; col: number }): string {
+  const { w, bh } = boxSize(b);
+  const { title, lines } = boxLines(b);
+  const y = top + TOP;
+  const bt = y - 12;
+  const where = link && link.span.line ? at(link) : span && span.line ? ` data-line="${span.line}" data-col="${span.col}"` : "";
+  return (
+    `<g class="ld-part ld-box"${where}>` +
+    `<rect class="ld-boxr" x="${n(left)}" y="${n(bt)}" width="${n(w)}" height="${n(bh)}" rx="2"/>` +
+    `<text class="ld-bname" x="${n(left + w / 2)}" y="${n(bt + 13)}" text-anchor="middle">${esc(title)}</text>` +
+    lines.map((l, i) => `<text class="ld-barg" x="${n(left + w / 2)}" y="${n(bt + 27 + i * 13)}" text-anchor="middle">${esc(l)}</text>`).join("") +
+    `</g>`
+  );
+}
+
+/** The rung's tree: written in bars, or Studio's text read back; undefined when unreadable. */
+export function rungTree(r: RungNode): LNode | undefined {
+  return r.body ?? (r.neutral ? parseNeutral(r.neutral.text) : undefined);
+}
+
+/** The whole ladder routine as SVG. `lines` gives each rung's last source line (for the cursor). */
+export function renderLadderSvg(rungs: readonly RungNode[], lastLines: readonly number[], options: LadderSvgOptions = {}): string {
+  const look = options.look ?? "textbook";
+  const trees = rungs.map(rungTree);
+  const width = Math.max(420, ...trees.map((t) => (t ? size(t).w : 300))) + 110;
+  const L = 44;
+  const R = width - 22;
+  let y = 14;
+  const body: string[] = [];
+  rungs.forEach((r, i) => {
+    const t = trees[i];
+    const top = y;
+    let parts = "";
+    if (r.comment) {
+      parts += `<text class="ld-cmt" x="${L + 10}" y="${n(y + 13)}">${esc(r.comment)}</text>`;
+      y += 20;
+    }
+    const rowTop = y;
+    const wy = rowTop + TOP;
+    parts += `<text class="ld-num" x="${L - 10}" y="${n(wy + 4)}" text-anchor="end">${i}</text>`;
+    if (t) {
+      const s = size(t);
+      parts += `<path class="ld-w" d="M${L} ${n(wy)}H${L + 10}"/>` + draw(t, L + 10, rowTop) + `<path class="ld-w" d="M${n(L + 10 + s.w)} ${n(wy)}H${R}"/>`;
+      y = rowTop + s.h;
+    } else {
+      const text = r.neutral?.text ?? "";
+      parts += `<text class="ld-raw" x="${L + 12}" y="${n(wy + 4)}"${at(r.neutral)}>${esc(text)}</text>`;
+      y = rowTop + ROW;
+    }
+    y += 6;
+    const from = r.span.line;
+    const to = lastLines[i] ?? from;
+    body.push(
+      `<g class="qsfc-rung" data-rung="${i}" data-from="${from}" data-to="${to}">` +
+        `<rect class="ld-band" x="4" y="${n(top - 4)}" width="${n(width - 8)}" height="${n(y - top + 2)}" rx="6" data-line="${from}" data-col="1"/>` +
+        parts +
+        `</g>`,
+    );
+    body.push(`<path class="ld-sep" d="M${L} ${n(y)}H${R}"/>`);
+    y += 8;
+  });
+  if (!rungs.length) {
+    body.push(`<text class="ld-cmt" x="${L + 12}" y="${n(y + 34)}">No rung yet: write \`rung start_btn  ( motor )\`</text>`);
+    y += 60;
+  }
+  const h = y + 8;
+  const style = [
+    ...themeRules(look),
+    `.qsfc-ladder .qsfc-bg{fill:var(--qsfc-bg)}`,
+    `.qsfc-ladder text{font-family:${SVG_MONO};font-size:11.5px;fill:var(--qsfc-code)}`,
+    `.qsfc-ladder .ld-rail{stroke:var(--qsfc-line);stroke-width:3}`,
+    `.qsfc-ladder .ld-w{fill:none;stroke:var(--qsfc-line);stroke-width:1.5}`,
+    `.qsfc-ladder .ld-sym{fill:none;stroke:var(--qsfc-line);stroke-width:2}`,
+    `.qsfc-ladder .ld-q{font-family:${SVG_SANS};font-size:11px;font-weight:700}`,
+    `.qsfc-ladder .ld-out{font-weight:700}`,
+    `.qsfc-ladder .ld-boxr{fill:var(--qsfc-box-fill);stroke:var(--qsfc-box-stroke);stroke-width:1.3}`,
+    `.qsfc-ladder .ld-bname{font-family:${SVG_SANS};font-size:11px;font-weight:700;fill:var(--qsfc-name)}`,
+    `.qsfc-ladder .ld-barg{font-size:11px}`,
+    `.qsfc-ladder .ld-num{font-family:${SVG_SANS};font-size:11px;font-weight:600;fill:var(--qsfc-caption)}`,
+    `.qsfc-ladder .ld-cmt{font-family:${SVG_SANS};font-size:12px;font-style:italic;fill:var(--qsfc-label)}`,
+    `.qsfc-ladder .ld-raw{fill:var(--qsfc-caption)}`,
+    `.qsfc-ladder .ld-sep{stroke:var(--qsfc-box-stroke);stroke-opacity:.15}`,
+    `.qsfc-ladder .ld-band{fill:transparent}`,
+    `.qsfc-ladder .ld-hit{fill:transparent}`,
+    `.qsfc-ladder .ld-part,.qsfc-ladder .ld-band{cursor:pointer}`,
+    `.qsfc-ladder .ld-part:hover .ld-sym,.qsfc-ladder .ld-part:hover .ld-boxr{stroke:#1d5fd1}`,
+    `.qsfc-ladder .qsfc-rung.qsfc-cursor .ld-band{fill:#1d5fd1;fill-opacity:.07;stroke:#1d5fd1;stroke-opacity:.35}`,
+  ].join("\n");
+  const name = options.name ? ` aria-label="Ladder diagram of ${esc(options.name)}"` : "";
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" class="qsfc-look-${look} qsfc-ladder" viewBox="0 0 ${n(width)} ${n(h)}" width="${n(width)}" height="${n(h)}" role="img"${name}>` +
+    `<style>${style}</style>` +
+    `<rect class="qsfc-bg" x="0" y="0" width="${n(width)}" height="${n(h)}"/>` +
+    `<path class="ld-rail" d="M${L} 8V${n(h - 8)}M${R} 8V${n(h - 8)}"/>` +
+    body.join("") +
+    `</svg>`
+  );
+}

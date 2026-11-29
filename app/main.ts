@@ -12,6 +12,7 @@ import type { Diagnostic } from "../src/model/diagnostics.js";
 import type { Graph } from "../src/model/graph.js";
 import { renderStudioSketch } from "../src/render/sketch.js";
 import { renderSvg, type SimDraw } from "../src/render/svg.js";
+import { renderLadderSvg } from "../src/render/ladder.js";
 import { tidyL5X, type TidyReport } from "../src/tidy/index.js";
 import type { TagInfo } from "../src/model/graph.js";
 import type { CompletionInfo } from "./complete.js";
@@ -251,6 +252,8 @@ const lastGood = new Map<string, Diagram>();
 let lastGoodByIndex: Array<Diagram | undefined> = [];
 /** The diagram in the stage now, the routine position it belongs to, and the view options it was drawn with. */
 let drawn: { diagram: Diagram; index: number; key: string } | undefined;
+/** The ladder routine in the pane (Phase 5b): its position and the SVG drawn. */
+let ladderDrawn: { index: number; svg: string } | undefined;
 /** SVG text in the stage now: an edit that does not change the drawing skips the DOM update. */
 let drawnSvg = "";
 let zoom = 1;
@@ -801,7 +804,7 @@ function svgReason(): string | undefined {
   if (!doc) return "Open a .qsfc file first";
   const active = activeRoutine();
   if (active?.kind === "st") return `${active.name} is an ST routine: it has no diagram. Open an SFC routine's tab to export its diagram`;
-  if (active?.kind === "ladder") return `${active.name} is a ladder routine: its drawing comes with Phase 5b. Open an SFC routine's tab to export its diagram`;
+  if (active?.kind === "ladder") return countProblems(diagnostics).errors > 0 ? "Fix the errors first: there is no diagram to export" : undefined;
   if (!active?.graph) return "Fix the errors first: there is no diagram to export";
   return undefined;
 }
@@ -811,6 +814,13 @@ function exportSvgCmd(): void {
   const reason = svgReason();
   const active = activeRoutine();
   const d = active && diagramOf(active);
+  const ladder = active && ladderSvgOf(active);
+  if (!reason && doc && active && ladder) {
+    const out = (result?.routines.length ?? 0) > 1 ? `${active.name}.svg` : svgFileName(doc.file.name);
+    download(out, ladder, "image/svg+xml");
+    toast(`Exported ${out}`);
+    return;
+  }
   if (reason || !doc || !d) {
     toast(reason ?? "Nothing to export", "error");
     return;
@@ -1673,22 +1683,28 @@ function renderStCard(r: CompiledRoutine, index: number): void {
 function renderDiagram(fit: boolean): void {
   const v = activeView();
   const { shown, stale } = v;
-  // ST and ladder routines: a card with the code (the ladder drawing comes with Phase 5b)
-  const st = v.active?.kind === "st" || v.active?.kind === "ladder";
+  // ST routines: a card with the code; ladder routines: the ladder drawing (Phase 5b)
+  const st = v.active?.kind === "st";
+  const ladder = v.active?.kind === "ladder" ? v.active : undefined;
   renderTabs(result?.routines ?? [], v.index);
   shownIndex = v.index;
   // Position of the routine in the pane (an empty text keeps the first routine's last diagram).
   const pos = Math.max(0, v.index);
   ui.stView.hidden = !doc || !st;
-  ui.canvas.hidden = !doc || !shown;
-  ui.broken.hidden = !doc || !!shown || st;
+  ui.canvas.hidden = !doc || (!shown && !ladder);
+  ui.broken.hidden = !doc || !!shown || st || !!ladder;
   ui.staleBadge.hidden = !stale;
   if (!shown && !ui.search.hidden) closeSearch(false);
   ui.canvas.classList.toggle("stale", stale);
-  for (const id of ["zoom-out", "zoom-reset", "zoom-in", "zoom-fit"]) el<HTMLButtonElement>(id).disabled = !shown;
+  for (const id of ["zoom-out", "zoom-reset", "zoom-in", "zoom-fit"]) el<HTMLButtonElement>(id).disabled = !shown && !ladder;
   if (!doc) return;
   if (st) renderStCard(v.active!, v.index);
   else ui.stView.replaceChildren();
+  if (ladder) {
+    drawLadder(ladder, pos, fit);
+    return;
+  }
+  ladderDrawn = undefined;
   if (!shown) {
     ui.stage.replaceChildren();
     drawn = undefined;
@@ -1726,6 +1742,46 @@ function renderDiagram(fit: boolean): void {
     else setZoom(zoom);
   }
   afterDraw();
+}
+
+/** A ladder routine in the pane (Phase 5b): drawn like a diagram (zoom, fit, overview). */
+function drawLadder(r: CompiledRoutine, pos: number, fit: boolean): void {
+  const svgText = ladderSvgOf(r);
+  if (svgText === undefined) return;
+  drawn = undefined;
+  const first = !ladderDrawn || ladderDrawn.index !== pos;
+  if (!first && ladderDrawn!.svg === svgText) {
+    highlightLadderCursor();
+    return;
+  }
+  ladderDrawn = { index: pos, svg: svgText };
+  drawnSvg = svgText;
+  ui.stage.innerHTML = svgText;
+  const svg = ui.stage.querySelector("svg")!;
+  svgSize = { width: Number(svg.getAttribute("width")) || 1, height: Number(svg.getAttribute("height")) || 1 };
+  setOverviewSvg(svgText);
+  if (fit || first) requestAnimationFrame(() => fitToWindow());
+  else setZoom(zoom);
+  highlightLadderCursor();
+  scheduleOverview();
+}
+
+/** A ladder routine drawn (pane, SVG export, print); undefined for other routines. */
+function ladderSvgOf(r: CompiledRoutine): string | undefined {
+  if (r.node.kind !== "ladder") return undefined;
+  const rungs = r.node.rungs;
+  const last = rungs.map((_, i) => (rungs[i + 1]?.span.line ?? r.lines.to + 1) - 1);
+  return renderLadderSvg(rungs, last, { look: "textbook", name: r.name });
+}
+
+/** Lights the rung the cursor is in. */
+function highlightLadderCursor(): void {
+  if (!ladderDrawn) return;
+  for (const g of ui.stage.querySelectorAll<SVGGElement>(".qsfc-rung")) {
+    const from = Number(g.dataset["from"]);
+    const to = Number(g.dataset["to"]);
+    g.classList.toggle("qsfc-cursor", cursor.line >= from && cursor.line <= to);
+  }
 }
 
 /** Highlights that live in the drawn SVG, put back after each drawing. */
@@ -2066,6 +2122,10 @@ function applySelectionHighlight(scroll: boolean): void {
 let cursorElement: string | undefined;
 /** Highlights the diagram element written on the cursor line. */
 function highlightCursorElement(scroll: boolean): void {
+  if (ladderDrawn) {
+    highlightLadderCursor();
+    return;
+  }
   const id = doc ? elementAtLine(drawn?.diagram.graph, cursor.line) : undefined;
   const changed = id !== cursorElement;
   cursorElement = id;
@@ -2096,6 +2156,12 @@ function scrollIntoCanvas(target: Element): void {
 /** A click (not a drag) on the diagram: put the cursor on the element's line. */
 function diagramClick(target: EventTarget | null, shift = false): void {
   if (simClick(target, shift)) return;
+  if (ladderDrawn) {
+    // a ladder part (or its rung) goes to its place in the text
+    const at = (target as Element | null)?.closest?.("[data-line]");
+    if (at) editor.goTo(Number(at.getAttribute("data-line")), Number(at.getAttribute("data-col")) || 1, true);
+    return;
+  }
   const graph = drawn?.diagram.graph;
   if (!graph) return;
   const ids: string[] = [];
@@ -2141,7 +2207,9 @@ function fitToWindow(): void {
   if (!ui.stage.querySelector("svg")) return;
   const c = ui.canvas.getBoundingClientRect();
   if (c.width === 0 || c.height === 0) return;
-  setZoom(fitZoom(svgSize, { width: c.width, height: c.height }, 24));
+  // a ladder is read top to bottom: fit its width (at most 100 %) and scroll
+  const height = ladderDrawn ? Number.MAX_SAFE_INTEGER : c.height;
+  setZoom(Math.min(ladderDrawn ? 1 : Infinity, fitZoom(svgSize, { width: c.width, height }, 24)));
   ui.canvas.scrollTo({ left: 0, top: 0 });
 }
 
@@ -2494,6 +2562,7 @@ function buildPrintView(include: PrintOptions): number {
     include,
     diagram: (i) => {
       const routine = r.routines[i];
+      if (routine?.node.kind === "ladder") return ladderSvgOf(routine);
       const d = routine && diagramOf(routine);
       return d && svgOf(d);
     },

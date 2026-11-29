@@ -552,7 +552,7 @@ rung [call fill_seq]
 - Tag types inferred from use (contact/coil → BOOL, `[TON t …]` → TIMER, `[CTU c …]` → COUNTER, `[x := …]` numeric). Diagnostics: a new E8xx / W8xx block (W7xx is taken by the logic checks) (misaligned or unclosed branch, output before a contact where Studio refuses it, unknown instruction, wrong argument count, a coil written in two rungs as W).
 - Format verified by Test_Basic (L5X_GUIDE §5): rungs numbered from 0, `;` at the end, `[ , ]` branches, `NOP();` for an empty rung.
 
-**5b · Drawn ladder** (like the SFC diagram, live): rails, contacts, coils, boxes, branches; rung numbers and comments; click a part to jump to its text and back; routine tabs as for SFC; print and SVG export. Layout from the mockup's renderer (series widths add up, branch rows stack).
+**5b · Drawn ladder** — built 2026-11-29 (src/render/ladder.ts; fit to width, click a part → its text, the cursor's rung lit, SVG export and print; nothing to check in Studio). Planned: rails, contacts, coils, boxes, branches; rung numbers and comments; click a part to jump to its text and back; routine tabs as for SFC; print and SVG export. Layout from the mockup's renderer (series widths add up, branch rows stack).
 
 **5c · Simulation** (reuses Phase 4e): each scan runs the rungs top to bottom with the same tags, timers and trace; contacts and coils drawn green / red with power flow; inputs as buttons, as in the SFC diagram. Mixed programs: a ladder main calling SFC routines (`[call seq]`) runs them.
 
@@ -573,6 +573,7 @@ rung [call fill_seq]
 - Test pack: rungs with branches, nested branches, input and output branches, timers, counters, ONS, JSR to an SFC; a mixed ladder + SFC + ST program; round trip of the STATION2 ladder rungs.
 - Reuse `l5x_sfc` (Python) only as a reference for the rung grammar and drawing rules; it is ported, not called.
 - Order: 5a → 5b → 5d → 5c → 5e (each one shippable).
+- **Studio checks:** everything written to an L5X and not yet imported in Studio is listed in docs/STUDIO_CHECKS.md; the test pack for it comes at the end of 5e, to check all at once.
 - Decided 2026-11-28: coils accept both `(L x)` / `(U x)` and `(set x)` / `(reset x)` (import and Tidy write `L` / `U`); box arguments are separated by spaces, commas also accepted.
 
 ### Later (not planned in detail)

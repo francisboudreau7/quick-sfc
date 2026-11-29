@@ -88,7 +88,7 @@ export function buildPrintModel(input: PrintInput): PrintModel {
 
   routines.forEach((r, i) => {
     const pr: PrintRoutine = { name: r.name, kind: r.kind, tags: [], code: [] };
-    if (include.diagram && r.kind === "sfc") {
+    if (include.diagram && (r.kind === "sfc" || r.kind === "ladder")) {
       const svg = input.diagram(i);
       if (svg) pr.svg = svg;
       else pr.noDiagram = "No diagram: the chart has errors.";

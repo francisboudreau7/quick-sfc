@@ -833,6 +833,8 @@ The app runs a chart like the PLC does (**Simulate**, F5). Each **scan** (50, 10
 
 The main routine runs each scan and its `call` / `JSR` lines run the other routines; with the main routine outside the file (`uses x (main)`), every SFC routine runs each scan. **Inputs** are the tags nothing writes: click one to toggle it (Shift+click: true for one scan), on the diagram or in the live tag list. Click a transition whose steps are active to fire it on the next scan. ST in actions: assignments, `IF … ELSIF … ELSE … END_IF`, `on` / `set` / `reset`, `call` / `JSR`; other statements (timers, `SFR`, `SFP`, function blocks…) are skipped with a note in the trace.
 
+**Ladder** [Phase 5c]: a ladder routine runs its rungs top to bottom each time it runs; the power goes left to right from the left rail, a branch passes it when one of its rows does. `( x )` writes the power, `(L x)` / `(U x)` latch and unlatch when powered. TON / TOF / RTO time in ms of scan (`.EN`, `.TT`, `.DN`, `.ACC`, `.PRE`), CTU / CTD count the power's rising edges, RES resets them; `rising x` and ONS / OSR / OSF pulse for one scan; `[x := …]`, MOV, ADD, SUB, MUL, DIV and CPT write when powered; `[call x]` / JSR run the routine. Other instructions pass the power on, with a note in the trace. The drawing shows closed contacts and powered outputs in green; an input's contact is a button.
+
 ---
 
 ## 10. Grammar (summary)

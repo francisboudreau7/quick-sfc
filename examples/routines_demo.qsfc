@@ -1,0 +1,45 @@
+program mixer "Routines working together: ladder, SFC and ST"
+// Simulate (F5), then:
+//   1. click start_btn on the ladder: run seals in, the SFC starts filling
+//   2. watch fill → mix → drain → idle; each batch adds 1 to batches
+//   3. click level_high while filling: the ST routine raises a fault, the SFC
+//      stops at its next transition, the ladder blinks the alarm lamp
+//   4. click level_high again, then ack_btn: the fault clears, the batch goes on
+//   5. after 3 batches the counter stops the run (the current batch ends first);
+//      reset_btn clears the counter, start_btn starts again
+
+// ---- main: ladder, runs every scan ---------------------------------------------
+ladder main
+rung reset_btn  [RES batches]  "Batch counter: three batches, then stop"
+rung batches.DN  ( done )
+rung | start_btn |  NOT stop_btn  NOT done  ( run )  "Start / stop, held by its own contact"
+     | run       |
+rung [call filling]  "The SFC: called every scan, it waits for run"
+rung [call alarms]  "The ST: checks the level every scan"
+rung fault  [TON blink 500ms]  "The alarm lamp blinks while there is a fault"
+rung fault  NOT blink.DN  ( alarm_lamp )
+rung blink.DN  [RES blink]
+rung rising batch_end  [CTU batches 3]
+
+// ---- filling: SFC, runs when main calls it -------------------------------------
+sfc filling
+init idle
+-- run AND NOT fault
+step fill 2s
+  on valve
+-- fill.done AND NOT fault
+step mix 1s
+  on mixer
+-- mix.done
+step drain 500ms
+  on drain_valve, batch_end
+-- drain.done -> idle
+
+// ---- alarms: ST, runs when main calls it ---------------------------------------
+st alarms
+  IF level_high AND valve THEN
+    fault := 1;
+  END_IF;
+  IF ack_btn AND NOT level_high THEN
+    fault := 0;
+  END_IF;

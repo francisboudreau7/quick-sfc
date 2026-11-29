@@ -1240,7 +1240,7 @@ let showTrace = false;
 
 function startSim(): void {
   if (sim) return;
-  if (!doc || !result || countProblems(diagnostics).errors > 0 || !result.routines.some((r) => r.graph)) {
+  if (!doc || !result || countProblems(diagnostics).errors > 0 || !result.routines.some((r) => r.graph || r.node.kind === "ladder")) {
     toast(doc ? "Fix the errors in the Problems panel before simulating" : "Open a chart to simulate it", "error");
     return;
   }
@@ -1254,6 +1254,8 @@ function startSim(): void {
   document.body.classList.add("sim-on");
   showTrace = true;
   renderSim();
+  // Simulate starts running right away (Pause / Step are in the bar)
+  playSim();
 }
 
 function stopSim(): void {
@@ -1306,6 +1308,28 @@ function renderSim(): void {
   }
 }
 
+/**
+ * Input switches in the live tags: one handler on the list, on mouse-down. While playing, the
+ * list is rebuilt every scan; a click (down and up on the same button) could then be lost.
+ */
+function liveSwitch(e: MouseEvent | KeyboardEvent): void {
+  const b = (e.target as Element | null)?.closest?.<HTMLElement>(".live-sw[data-tag]");
+  if (!b || !sim) return;
+  e.preventDefault();
+  const name = b.dataset["tag"]!;
+  if (e.shiftKey) sim.pulse(name);
+  else sim.toggle(name);
+  renderSim();
+  // keep the keyboard focus on the same switch after the list is rebuilt
+  ui.liveTags.querySelector<HTMLElement>(`.live-sw[data-tag="${CSS.escape(name)}"]`)?.focus();
+}
+ui.liveTags.addEventListener("pointerdown", (e) => {
+  if (e.button === 0) liveSwitch(e);
+});
+ui.liveTags.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") liveSwitch(e);
+});
+
 /** Live tags (in place of the tag table) and the trace (in place of the problems). */
 function renderSimPanels(): void {
   ui.liveTags.hidden = !sim;
@@ -1339,11 +1363,7 @@ function renderSimPanels(): void {
       const b = cell("button", t.value ? "1" : "0", `live-sw${t.value ? " on" : ""}`) as HTMLButtonElement;
       b.type = "button";
       b.title = `${t.name} = ${t.value ? 1 : 0}: click to toggle, Shift+click for one scan`;
-      b.addEventListener("click", (e) => {
-        if (e.shiftKey) s.pulse(t.name);
-        else s.toggle(t.name);
-        renderSim();
-      });
+      b.dataset["tag"] = t.name;
       row.append(b);
     } else {
       const inp = document.createElement("input");
@@ -1775,7 +1795,12 @@ function ladderSvgOf(r: CompiledRoutine): string | undefined {
   if (r.node.kind !== "ladder") return undefined;
   const rungs = r.node.rungs;
   const last = rungs.map((_, i) => (rungs[i + 1]?.span.line ?? r.lines.to + 1) - 1);
-  return renderLadderSvg(rungs, last, { look: "textbook", name: r.name });
+  const s = sim;
+  return renderLadderSvg(rungs, last, {
+    look: "textbook",
+    name: r.name,
+    ...(s ? { sim: { rungs: s.ladderState(r.name), isInput: (t: string) => s.isInput(t) } } : {}),
+  });
 }
 
 /** The import preview's drawing of ladder routine `name` (from the imported text), cached. */

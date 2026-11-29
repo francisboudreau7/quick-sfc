@@ -6,13 +6,34 @@
  */
 import type { SourceText } from "../model/ast.js";
 import { parseNeutral } from "../ladder/format.js";
-import { endsWithOutput, isOutput, type LNode, type RungNode } from "../ladder/model.js";
+import { endsWithOutput, isOutput, parts as partsOf, type LNode, type RungNode } from "../ladder/model.js";
 import { monoWidth, SVG_MONO, SVG_SANS, themeRules, type SvgLook } from "./svg.js";
 
 export interface LadderSvgOptions {
   look?: SvgLook;
   /** Routine name, for the accessible label. */
   name?: string;
+  /**
+   * Simulation (Phase 5c): per rung, the state of each part in `parts(tree)` order; contacts
+   * that are inputs (`isInput`) get `data-input` so a click toggles them.
+   */
+  sim?: { rungs: ReadonlyArray<ReadonlyArray<{ closed?: boolean; power: boolean }> | undefined>; isInput: (tag: string) => boolean };
+}
+
+/** The live state while drawing one rung (simulation), by part. */
+let live: Map<LNode, { closed?: boolean; power: boolean }> | undefined;
+let liveInput: ((tag: string) => boolean) | undefined;
+
+/** " ld-on" / " ld-off" while simulating: a contact by its condition, an output by its power. */
+function onCls(x: LNode, contact: boolean): string {
+  if (!live) return "";
+  const s = live.get(x);
+  const on = contact ? (s?.closed ?? false) : (s?.power ?? false);
+  return on ? " ld-on" : " ld-off";
+}
+
+function inputAttr(tag: SourceText): string {
+  return live && liveInput?.(tag.text) ? ` data-input="${esc(tag.text)}"` : "";
 }
 
 /** Vertical room of one row: the wire is TOP px below the row's top. */
@@ -117,7 +138,7 @@ function draw(x: LNode, left: number, top: number, avail?: number): string {
       const a = mid - 8;
       const b = mid + 8;
       return (
-        `<g class="ld-part ld-contact"${at(x.tag)}>` +
+        `<g class="ld-part ld-contact${onCls(x, true)}"${at(x.tag)}${inputAttr(x.tag)}>` +
         `<rect class="ld-hit" x="${n(left)}" y="${n(top + 4)}" width="${n(w)}" height="${n(TOP + 12)}"/>` +
         wire(left, a) + wire(b, left + w) +
         `<path class="ld-sym" d="M${n(a)} ${n(y - 10)}V${n(y + 10)}M${n(b)} ${n(y - 10)}V${n(y + 10)}"/>` +
@@ -129,7 +150,7 @@ function draw(x: LNode, left: number, top: number, avail?: number): string {
       const a = mid - 11;
       const b = mid + 11;
       return (
-        `<g class="ld-part ld-coil"${at(x.tag)}>` +
+        `<g class="ld-part ld-coil${onCls(x, false)}"${at(x.tag)}>` +
         `<rect class="ld-hit" x="${n(left)}" y="${n(top + 4)}" width="${n(w)}" height="${n(TOP + 12)}"/>` +
         wire(left, a) + wire(b, left + w) +
         `<path class="ld-sym" d="M${n(a + 5)} ${n(y - 11)}Q${n(a - 3)} ${n(y)} ${n(a + 5)} ${n(y + 11)}M${n(b - 5)} ${n(y - 11)}Q${n(b + 3)} ${n(y)} ${n(b - 5)} ${n(y + 11)}"/>` +
@@ -140,10 +161,12 @@ function draw(x: LNode, left: number, top: number, avail?: number): string {
     case "rising": {
       const cw = Math.max(64, label(x.tag.text));
       const contact: LNode = { k: "no", tag: x.tag };
+      // the contact before the ONS shows the tag's state; the ONS box, its pulse
+      if (live) live.set(contact, { closed: live.get(x)?.closed ?? false, power: false });
       return draw(contact, left, top) + wire(left + cw, left + cw + 8) + boxAt(x, left + cw + 8, top, x.tag);
     }
     case "cmp":
-      return wire(left, left + 8) + boxAt(x, left + 8, top, x.text) + wire(left + w - 8, left + w);
+      return wire(left, left + 8) + boxAt(x, left + 8, top, x.text, undefined, true) + wire(left + w - 8, left + w);
     case "box":
       return wire(left, left + 8) + boxAt(x, left + 8, top, x.assign?.target ?? x.args[0], x.span) + wire(left + w - 8, left + w);
     case "ser": {
@@ -213,14 +236,14 @@ function draw(x: LNode, left: number, top: number, avail?: number): string {
   }
 }
 
-function boxAt(b: Extract<LNode, { k: "box" | "cmp" | "rising" }>, left: number, top: number, link?: SourceText, span?: { line: number; col: number }): string {
+function boxAt(b: Extract<LNode, { k: "box" | "cmp" | "rising" }>, left: number, top: number, link?: SourceText, span?: { line: number; col: number }, test = false): string {
   const { w, bh } = boxSize(b);
   const { title, lines } = boxLines(b);
   const y = top + TOP;
   const bt = y - 12;
   const where = link && link.span.line ? at(link) : span && span.line ? ` data-line="${span.line}" data-col="${span.col}"` : "";
   return (
-    `<g class="ld-part ld-box"${where}>` +
+    `<g class="ld-part ld-box${onCls(b, test)}"${where}>` +
     `<rect class="ld-boxr" x="${n(left)}" y="${n(bt)}" width="${n(w)}" height="${n(bh)}" rx="2"/>` +
     `<text class="ld-bname" x="${n(left + w / 2)}" y="${n(bt + 13)}" text-anchor="middle">${esc(title)}</text>` +
     lines.map((l, i) => `<text class="ld-barg" x="${n(left + w / 2)}" y="${n(bt + 27 + i * 13)}" text-anchor="middle">${esc(l)}</text>`).join("") +
@@ -244,6 +267,12 @@ export function renderLadderSvg(rungs: readonly RungNode[], lastLines: readonly 
   const body: string[] = [];
   rungs.forEach((r, i) => {
     const t = trees[i];
+    const st = options.sim?.rungs[i];
+    if (t && st) {
+      live = new Map();
+      [...partsOf(t)].forEach((p, k) => live!.set(p, st[k] ?? { power: false }));
+      liveInput = options.sim!.isInput;
+    } else live = undefined;
     const top = y;
     let parts = "";
     if (r.comment) {
@@ -276,6 +305,7 @@ export function renderLadderSvg(rungs: readonly RungNode[], lastLines: readonly 
     body.push(`<path class="ld-sep" d="M${L} ${n(y)}H${R}"/>`);
     y += 8;
   });
+  live = undefined;
   if (!rungs.length) {
     body.push(`<text class="ld-cmt" x="${L + 12}" y="${n(y + 34)}">No rung yet: write \`rung start_btn  ( motor )\`</text>`);
     y += 60;
@@ -301,6 +331,16 @@ export function renderLadderSvg(rungs: readonly RungNode[], lastLines: readonly 
     `.qsfc-ladder .ld-hit{fill:transparent}`,
     `.qsfc-ladder .ld-part,.qsfc-ladder .ld-band{cursor:pointer}`,
     `.qsfc-ladder .ld-part:hover .ld-sym,.qsfc-ladder .ld-part:hover .ld-boxr{stroke:#1d5fd1}`,
+    // simulation (Phase 5c): green = closed contact / energized output
+    `.qsfc-ladder{--ld-on:#15803d;--ld-on-fill:#dcfce7}`,
+    `@media (prefers-color-scheme: dark){.qsfc-ladder:not(.qsfc-light *){--ld-on:#4ade80;--ld-on-fill:#123a22}}`,
+    `.qsfc-dark .qsfc-ladder{--ld-on:#4ade80;--ld-on-fill:#123a22}`,
+    `.qsfc-ladder .ld-on .ld-sym{stroke:var(--ld-on);stroke-width:2.6}`,
+    `.qsfc-ladder .ld-on .ld-tag,.qsfc-ladder .ld-on .ld-q{fill:var(--ld-on);font-weight:700}`,
+    `.qsfc-ladder .ld-on .ld-boxr{stroke:var(--ld-on);fill:var(--ld-on-fill);stroke-width:2}`,
+    `.qsfc-ladder .ld-on .ld-hit{fill:var(--ld-on);fill-opacity:.1}`,
+    `.qsfc-ladder [data-input]{cursor:pointer}`,
+    `.qsfc-ladder [data-input]:hover .ld-hit{fill:#1d5fd1;fill-opacity:.12}`,
     `.qsfc-ladder .qsfc-rung.qsfc-cursor .ld-band{fill:#1d5fd1;fill-opacity:.07;stroke:#1d5fd1;stroke-opacity:.35}`,
   ].join("\n");
   const name = options.name ? ` aria-label="Ladder diagram of ${esc(options.name)}"` : "";

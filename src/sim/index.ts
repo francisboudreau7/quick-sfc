@@ -10,6 +10,10 @@ import type { TagType } from "../model/ast.js";
 import type { GAction, Graph, GraphId, GTransition } from "../model/graph.js";
 import { evaluate, parseExpr, truthy, type Env, type Expr, type Value } from "../st/expr.js";
 import { parseStatements, targets, type Stmt } from "../st/exec.js";
+import { parts, type LNode } from "../ladder/model.js";
+import { ladderTargets, newStruct, rungTree, runRung, structMember, type LadderHost, type PartState, type Struct } from "./ladder.js";
+
+export type { PartState } from "./ladder.js";
 
 export interface SimTag {
   name: string;
@@ -75,6 +79,9 @@ interface Routine {
   stored: Map<GAction, string>;
   /** Actions that ran in the last pass (an L / P action that stops resets its `[:=]` outputs). */
   running: Set<GAction>;
+  /** Ladder (Phase 5c): each rung's tree, and what each part did in the last scan. */
+  rungs?: Array<LNode | undefined>;
+  states?: Array<Map<LNode, PartState>>;
 }
 
 const MAX_TRACE = 400;
@@ -85,6 +92,8 @@ export class Simulator {
   scans = 0;
   trace: TraceEvent[] = [];
   private tags = new Map<string, SimTag>();
+  /** Timers and counters (lower-case name): their members. */
+  private structs = new Map<string, Struct>();
   private routines: Routine[] = [];
   private byName = new Map<string, Routine>();
   private stepByName = new Map<string, { r: Routine; id: GraphId; presetMs: number; name: string }>();
@@ -114,6 +123,10 @@ export class Simulator {
       if (cr.kind === "st" && cr.node.kind === "st") {
         r.st = parseStatements(cr.node.body.map((l) => l.text), cr.node.body[0]?.span.line ?? 1);
         targets(r.st, written);
+      } else if (cr.node.kind === "ladder") {
+        r.rungs = cr.node.rungs.map(rungTree);
+        r.states = r.rungs.map(() => new Map());
+        ladderTargets(r.rungs, written);
       } else if (cr.graph) {
         const g = cr.graph;
         r.graph = g;
@@ -136,10 +149,13 @@ export class Simulator {
       this.byName.set(r.name.toLowerCase(), r);
     }
     this.tags.clear();
+    this.structs.clear();
     for (const t of this.result.tags) {
       if (t.type === "SFC_STEP" || t.type === "SFC_ACTION") continue;
+      if (t.type === "TIMER" || t.type === "COUNTER") this.structs.set(t.name.toLowerCase(), newStruct(t.type, t.initial ?? 0));
       const v: Value = t.type === "BOOL" ? !!(t.initial ?? 0) : (t.initial ?? 0);
-      const tag: SimTag = { name: t.name, type: t.type, input: !written.has(t.name.toLowerCase()), value: v };
+      const timerLike = t.type === "TIMER" || t.type === "COUNTER";
+      const tag: SimTag = { name: t.name, type: t.type, input: !timerLike && !written.has(t.name.toLowerCase()), value: v };
       if (t.description) tag.description = t.description;
       this.tags.set(t.name.toLowerCase(), tag);
     }
@@ -149,7 +165,27 @@ export class Simulator {
   // ---- reading ----------------------------------------------------------------------------
 
   tagList(): SimTag[] {
+    // a timer or counter shows its accumulated value
+    for (const [k, s] of this.structs) {
+      const t = this.tags.get(k);
+      if (t) t.value = s.acc;
+    }
     return [...this.tags.values()];
+  }
+
+  /**
+   * A ladder routine's last scan, for the drawing: per rung, the state of each part in the
+   * order of `parts(tree)` (the drawing walks the same tree).
+   */
+  ladderState(routine: string): Array<PartState[] | undefined> {
+    const r = this.byName.get(routine.toLowerCase());
+    if (!r?.rungs) return [];
+    return r.rungs.map((t, i) => (t ? [...parts(t)].map((p) => r.states![i]!.get(p) ?? { power: false }) : undefined));
+  }
+
+  /** Whether a tag is set by the user (an input). */
+  isInput(name: string): boolean {
+    return !!this.tags.get(name.toLowerCase())?.input;
   }
 
   stepList(): SimStep[] {
@@ -276,6 +312,7 @@ export class Simulator {
     this.callDepth++;
     try {
       if (r.kind === "st") this.exec(r.st ?? [], r, undefined);
+      else if (r.kind === "ladder") this.ladder(r);
       else this.pass(r);
     } finally {
       this.callDepth--;
@@ -407,6 +444,27 @@ export class Simulator {
     }
   }
 
+  /** A ladder routine: its rungs, top to bottom (src/sim/ladder.ts). */
+  private ladder(r: Routine): void {
+    const host: LadderHost = {
+      env: this.env(r, undefined),
+      write: (path, value) => this.write(path, value),
+      struct: (name) => this.structs.get(name.toLowerCase()),
+      call: (name) => {
+        const target = this.byName.get(name.toLowerCase());
+        if (target) this.run(target);
+        else this.note(`call ${name}`, `${name} is not in this file: the call is skipped`);
+      },
+      note: (key, text) => this.note(key, text),
+      scanMs: this.scanMs,
+    };
+    r.rungs!.forEach((t, i) => {
+      const states = new Map<LNode, PartState>();
+      if (t) runRung(t, host, states);
+      r.states![i] = states;
+    });
+  }
+
   private write(target: string, value: Value): void {
     const tag = this.tags.get(target);
     if (tag) {
@@ -414,6 +472,13 @@ export class Simulator {
       return;
     }
     const dot = target.indexOf(".");
+    const s = dot > 0 ? this.structs.get(target.slice(0, dot)) : undefined;
+    if (s) {
+      const m = target.slice(dot + 1);
+      if (m === "pre" || m === "acc") s[m] = Math.trunc(Number(value));
+      else if (m in s) (s as unknown as Record<string, Value>)[m] = truthy(value);
+      return;
+    }
     if (dot > 0) {
       const step = this.stepByName.get(target.slice(0, dot));
       const member = target.slice(dot + 1);
@@ -432,6 +497,8 @@ export class Simulator {
         const tag = this.tags.get(path);
         if (tag) return tag.value;
         const dot = path.indexOf(".");
+        const s = dot > 0 ? this.structs.get(path.slice(0, dot)) : undefined;
+        if (s) return structMember(s, path.slice(dot + 1)) ?? 0;
         if (dot > 0) {
           const step = this.stepByName.get(path.slice(0, dot));
           if (step) {

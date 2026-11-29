@@ -568,7 +568,7 @@ rung [call fill_seq]
 9. Paste from Studio: neutral text pasted on a `rung` line (`XIC(a)[XIO(b),XIC(c)]OTE(d);`) is turned into bars.
 10. Hover a rung: its Studio text, as exported.
 
-**5e · Help and docs**: SPEC sections for ladder, the codes, cheat sheet block, Learning lessons (contacts and coils, seal-in, branches, timers and counters, a ladder main calling an SFC), Reference entries with playgrounds.
+**5e · Help and docs** — built 2026-11-29: four Learning lessons (contacts and coils, branches, timers and boxes, ladder + SFC + ST), five Reference entries (group Ladder), playgrounds draw and run ladder, cheat sheet block 7, codes in Help → Problems; Studio test pack testpack/tp16_ladder (docs/STUDIO_CHECKS.md). Planned: SPEC sections for ladder, the codes, cheat sheet block, Learning lessons (contacts and coils, seal-in, branches, timers and counters, a ladder main calling an SFC), Reference entries with playgrounds.
 
 - Test pack: rungs with branches, nested branches, input and output branches, timers, counters, ONS, JSR to an SFC; a mixed ladder + SFC + ST program; round trip of the STATION2 ladder rungs.
 - Reuse `l5x_sfc` (Python) only as a reference for the rung grammar and drawing rules; it is ported, not called.

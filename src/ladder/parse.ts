@@ -214,7 +214,9 @@ class RungParser {
         // `|    | c |`: only spaces, then a bar on the column of a bar above: a nested row
         const m = /^( +)\|/.exec(this.rows[k]!.slice(c0 + 1));
         const x = m ? c0 + 1 + m[1]!.length : -1;
-        if (m && [...rows, ...sub].some((r) => this.at(r, x) === "|")) {
+        // (an empty row `|   |` has nothing after its second bar: it is a row of this branch)
+        const nested = m && this.rows[k]!.slice(x + 1).trim() !== "";
+        if (nested && [...rows, ...sub].some((r) => this.at(r, x) === "|")) {
           sub.push(k);
           through.add(k);
         } else rows.push(k);

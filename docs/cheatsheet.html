@@ -129,6 +129,27 @@ ul { margin:4px 0; padding-left:18px; } li { margin:2px 0; }
 <span class="k">--</span> go <span class="k">-&gt;</span> idle</pre>
 <p class="sub">Names: letters, digits, <code>_</code>; at most 40; shared by steps, transitions, tags and routines. <code>s3</code> keeps number 3 on export, <code>tr5:</code> number 5.</p>
 </section>
+
+<section>
+<h2>7 · Ladder</h2>
+<pre><span class="k">ladder</span> main
+<span class="k">rung</span> | start_btn |  NOT stop_btn  ( motor )  <span class="s">"Seal-in"</span>
+     | motor     |
+<span class="k">rung</span> part_in  [TON t1 2s]
+<span class="k">rung</span> t1.DN  (L lamp)
+<span class="k">rung</span> reset_btn  | (U lamp)
+                | [RES t1]
+<span class="k">rung</span> rising go  [n := n + 1]
+<span class="k">rung</span> [call fill_seq]</pre>
+<table>
+<tr><td><code>a  NOT b  x &gt;= 5</code></td><td>contacts: left to right is in series</td></tr>
+<tr><td><code>| a |</code> over <code>| b |</code></td><td>a branch: one <code>|</code> row per path, bars aligned</td></tr>
+<tr><td><code>( x ) (L x) (U x)</code></td><td>coil, latch, unlatch (also <code>(set x)</code>, <code>(reset x)</code>)</td></tr>
+<tr><td><code>[TON t 2s] [CTU c 10]</code></td><td>timer, counter; <code>.DN .ACC .PRE</code></td></tr>
+<tr><td><code>[x := expr] [call r]</code></td><td>calculation, run a routine</td></tr>
+</table>
+<p class="sub">Editor: <code>(</code> <code>[</code> <code>|</code> close themselves; Enter in a branch opens the next row; Tab goes part to part; Ctrl+B wraps in a branch; Ctrl+I toggles NOT; Ctrl+Enter adds a rung; Alt+↑↓ moves it. <code>a AND (b)</code> is an error: one tag in parentheses is a coil.</p>
+</section>
 </div>
 </body>
 </html>

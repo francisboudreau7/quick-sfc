@@ -19,9 +19,9 @@ describe("Help → Learning qSFC", () => {
       expect(l.tries.length).toBeGreaterThan(0);
     });
   }
-  it("ten lessons with unique ids", () => {
-    expect(LESSONS).toHaveLength(10);
-    expect(new Set(LESSONS.map((l) => l.id)).size).toBe(10);
+  it("fourteen lessons (four of them ladder) with unique ids", () => {
+    expect(LESSONS).toHaveLength(14);
+    expect(new Set(LESSONS.map((l) => l.id)).size).toBe(14);
   });
 });
 

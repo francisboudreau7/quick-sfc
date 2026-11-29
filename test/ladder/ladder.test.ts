@@ -51,6 +51,10 @@ describe("ladder: the bar syntax (SPEC §4.6)", () => {
     ]);
   });
 
+  it("a branch with an empty row (a plain wire)", () => {
+    expect(rungs(lad("rung | a |  ( out )", "     |   |"))).toEqual(["[XIC(a),]OTE(out);"]);
+  });
+
   it("two branches side by side on the same lines", () => {
     expect(rungs(lad("rung | a | | x |  ( y )", "     | b | | z |"))).toEqual(["[XIC(a),XIC(b)][XIC(x),XIC(z)]OTE(y);"]);
   });

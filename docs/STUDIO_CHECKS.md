@@ -6,6 +6,8 @@ checked in one sitting. Tick a line (and remove `UNVERIFIED` from the code) once
 
 ## Phase 5 · ladder
 
+Test pack: **testpack/tp16_ladder** (`.qsfc`, `.L5X`, `.diagram.txt`) covers L1–L10; its README section says what to look at. L11 is done by hand.
+
 | # | What | Where in the code | How to check |
 |---|---|---|---|
 | L1 | An RLL routine written by qSFC: `<RLLContent>`, rungs numbered from 0, `<Comment>` before `<Text>` (format from Test_Basic, but never written by qSFC itself) | `src/l5x/index.ts` `rllRoutine` | Import; open the routine; rung comments shown |

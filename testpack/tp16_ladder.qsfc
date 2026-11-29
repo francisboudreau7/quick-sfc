@@ -1,0 +1,36 @@
+program tp16_ladder "Phase 5: ladder routines (docs/STUDIO_CHECKS.md L1-L10)"
+
+ladder tp16_ladder
+rung | start_btn |  NOT stop_btn  ( motor )  "L1: seal-in, with a rung comment"
+     | motor     |
+rung part_in  [TON t1 2s]  "L4: timer, preset 2000 in the tag"
+rung t1.DN  [CTU c1 10]  "L3: counter, preset 10 in the tag"
+rung c1.DN  ( full )
+rung reset_btn  | (U lamp)  "Output branch: unlatch and reset"
+                | [RES c1]
+rung full  (L lamp)
+rung go  ( out_a )  ( out_b )  "L5: two outputs in series"
+rung | a |  ( out_c )  "L6: a branch with an empty row"
+     |   |
+rung | a  | b |  |  ( out_d )  "L7: a branch nested in a row"
+     |    | e |  |
+     | d         |
+rung | a | | x |  ( out_e )  "L7: two branches side by side"
+     | b | | y |
+rung rising start_btn  [n := n + 1]  "L8: rising (ONS start_btn_ons), L9: ADD"
+rung go  [speed := 5]  "L9: MOV"
+rung go  [ratio := n * 2]  "L9: MUL"
+rung go  [mix := (n + 1) * 2]  "L9: CPT"
+rung go  [OSR osr_mem osr_out]  "L10: an instruction passed through"
+rung reset_btn  [SFR seq, s0]  "L10: SFR on an SFC routine"
+rung [call seq]
+rung [call empty_one]
+
+sfc seq
+init s0
+-- go
+step s1
+-- NOT go -> s0
+
+ladder empty_one
+// L2: no rung: exported as one NOP(); rung

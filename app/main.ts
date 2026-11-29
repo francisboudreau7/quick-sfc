@@ -12,7 +12,7 @@ import type { Diagnostic } from "../src/model/diagnostics.js";
 import type { Graph } from "../src/model/graph.js";
 import { renderStudioSketch } from "../src/render/sketch.js";
 import { renderSvg, type SimDraw } from "../src/render/svg.js";
-import { renderLadderSvg } from "../src/render/ladder.js";
+import { ladderRoutineSvg, renderLadderSvg } from "../src/render/ladder.js";
 import { tidyL5X, type TidyReport } from "../src/tidy/index.js";
 import type { TagInfo } from "../src/model/graph.js";
 import type { CompletionInfo } from "./complete.js";
@@ -2984,7 +2984,11 @@ function openUrl(url: string, fileName: string, html: string): void {
 const help = createHelp(el("help"), {
   makeEditor: (parent, cb) => createEditor(parent, cb),
   completionFor,
-  svg: (r, i, live) => {
+  svg: (r, i, live, ladder) => {
+    const routine = r.routines[i]!;
+    if (routine.node.kind === "ladder") {
+      return ladderRoutineSvg(routine.node.rungs, routine.lines.to, { look: "textbook", name: routine.name, ...(ladder ? { sim: ladder } : {}) });
+    }
     const d = diagramOf(r.routines[i]!);
     return d ? svgOf(d, live) : "";
   },

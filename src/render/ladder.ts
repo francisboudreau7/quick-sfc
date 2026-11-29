@@ -251,6 +251,12 @@ function boxAt(b: Extract<LNode, { k: "box" | "cmp" | "rising" }>, left: number,
   );
 }
 
+/** A whole ladder routine: its rungs, each rung's last line up to `endLine` (the routine's last line). */
+export function ladderRoutineSvg(rungs: readonly RungNode[], endLine: number, options: LadderSvgOptions = {}): string {
+  const last = rungs.map((_, i) => (rungs[i + 1]?.span.line ?? endLine + 1) - 1);
+  return renderLadderSvg(rungs, last, options);
+}
+
 /** The rung's tree: written in bars, or Studio's text read back; undefined when unreadable. */
 export function rungTree(r: RungNode): LNode | undefined {
   return r.body ?? (r.neutral ? parseNeutral(r.neutral.text) : undefined);

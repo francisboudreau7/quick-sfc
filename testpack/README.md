@@ -270,3 +270,21 @@ Check:
 4. Optional run: `seq` runs `wait` → `work` every 1.5 s; press `start_btn`: `cycle` goes to `fill` (`lamp` on, `seq` keeps running), after 3 fills with `stop_req` set it pauses `seq` and returns to `idle`, which resets `seq` to `wait`.
 
 Optional, with your STATION2 project: `legacy/tests/STATION2_MainProgram.L5X` imported in qSFC and exported again (File → Open an L5X…, then Export L5X) keeps every SFC routine, operand and controller tag, but its main routine and the ladder routines are only named (`uses`): import it as a **new** program in a copy of the project to see how Studio handles a program L5X without them (it is the open question before routine-level export).
+
+## tp16_ladder: ladder routines (Phase 5, added 2026-11-29)
+
+Covers lines L1–L10 of `docs/STUDIO_CHECKS.md` in one program. The main routine `tp16_ladder` is a ladder routine; it calls the SFC routine `seq` and the ladder routine `empty_one` (which has no rung). Every rung has a comment saying which check it is.
+
+Check after the import (and **Verify**, expect 0 errors):
+- **Main routine** is `tp16_ladder` (a ladder routine), and each rung shows its comment above it (**L1**).
+- `empty_one` holds one rung, `NOP()` (**L2**).
+- Tag `c1` is a **COUNTER** with PRE = 10; `t1` a **TIMER** with PRE = 2000; the rungs show `TON(t1,?,?)` and `CTU(c1,?,?)` (**L3**, **L4**).
+- Rung 6 has two coils one after the other, `OTE(out_a)OTE(out_b)` (**L5**).
+- Rung 7 has a branch whose second row is a plain wire (**L6**).
+- Rungs 8 and 9: a branch nested in the first row of another, and two branches side by side; compare with `tp16_ladder.diagram.txt` (**L7**).
+- Rung 10 is `XIC(start_btn)ONS(start_btn_ons)ADD(n,1,n)`; tag `start_btn_ons` exists as a BOOL program tag (**L8**).
+- Rungs 11–13: MOV, MUL and CPT (**L9**); rungs 14–15: OSR and SFR (`SFR(seq,Step_000)`) (**L10**).
+
+Then **L11** (no file): export a ladder routine from Studio (with a counter, an OSR, a CPT and nested branches), open it in QuickSFC (File → Open an L5X), export it again and import that in Studio. Report any rung that changed.
+
+Also, if you remember: tick the older lines O1–O7 of `docs/STUDIO_CHECKS.md` that the earlier test packs already confirmed.

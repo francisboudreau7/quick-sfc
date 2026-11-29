@@ -21,7 +21,7 @@ export interface HelpDeps {
   makeEditor(parent: HTMLElement, cb: EditorCallbacks): Editor;
   completionFor(r: CompileResult | undefined): CompletionInfo;
   /** Routine `i` of `r` as the app draws it (look, numbers, actions from View), live when simulating. */
-  svg(r: CompileResult, i: number, sim?: SimDraw): string;
+  svg(r: CompileResult, i: number, sim?: SimDraw, ladder?: LadderLive): string;
   openInEditor(source: string, label: string): void;
   /** The cheat sheet page (docs/cheatsheet.html). */
   cheatsheetHtml: string;
@@ -29,6 +29,12 @@ export interface HelpDeps {
   openPage(html: string, fileName: string): void;
   /** Called after the view closes (focus back to the editor). */
   onClose(): void;
+}
+
+/** A ladder routine's live state in a playground's simulation. */
+export interface LadderLive {
+  rungs: ReturnType<Simulator["ladderState"]>;
+  isInput: (tag: string) => boolean;
 }
 
 export interface Help {
@@ -136,7 +142,8 @@ class Playground {
     const html = diagramsHtml(r, (res, i) => {
       const routine = res.routines[i]!;
       const live = sim ? simDraw(sim, routine) : undefined;
-      return `<div data-routine="${escapeHtml(routine.name)}">${this.deps.svg(res, i, live)}</div>`;
+      const ladder = sim && routine.node.kind === "ladder" ? { rungs: sim.ladderState(routine.name), isInput: (t: string) => sim.isInput(t) } : undefined;
+      return `<div data-routine="${escapeHtml(routine.name)}">${this.deps.svg(res, i, live, ladder)}</div>`;
     });
     if (html) {
       this.dia.innerHTML = html;
@@ -147,7 +154,7 @@ class Playground {
   /** Run: the same simulation as the app's (SPEC §9.3), inputs as toggles under the code. */
   private run(): void {
     const r = this.result;
-    if (!r || hasErrors(r.diagnostics) || !r.routines.some((x) => x.graph)) {
+    if (!r || hasErrors(r.diagnostics) || !r.routines.some((x) => x.graph || x.node.kind === "ladder")) {
       this.strip.hidden = false;
       this.strip.replaceChildren(h("span", "help-pg-sim-note", "Fix the problems first: then Run simulates the chart."));
       return;

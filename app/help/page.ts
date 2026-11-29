@@ -5,6 +5,7 @@
  */
 import { compile, type CompileResult } from "../../src/compile.js";
 import { renderSvg } from "../../src/render/svg.js";
+import { ladderRoutineSvg } from "../../src/render/ladder.js";
 import { previewHtml } from "../importl5x.js";
 import { LESSONS, REFERENCE, REFERENCE_GROUPS, type Lesson, type RefEntry } from "./content.js";
 import { findProblem, PROBLEM_GROUPS } from "./problems.js";
@@ -33,7 +34,7 @@ export function compileExample(source: string): CompileResult {
 
 /** Every routine's diagram (textbook look), with the routine name when there are several. */
 export function diagramsHtml(r: CompileResult, svg: (r: CompileResult, i: number) => string = staticSvg): string {
-  const charts = r.routines.map((x, i) => ({ x, i })).filter(({ x }) => x.graph && x.layout);
+  const charts = r.routines.map((x, i) => ({ x, i })).filter(({ x }) => (x.graph && x.layout) || x.node.kind === "ladder");
   if (!charts.length) return "";
   return charts
     .map(({ x, i }) => `${charts.length > 1 || r.routines.length > 1 ? `<div class="help-dia-name">${escapeHtml(x.name)}</div>` : ""}${svg(r, i)}`)
@@ -42,6 +43,7 @@ export function diagramsHtml(r: CompileResult, svg: (r: CompileResult, i: number
 
 function staticSvg(r: CompileResult, i: number): string {
   const x = r.routines[i]!;
+  if (x.node.kind === "ladder") return ladderRoutineSvg(x.node.rungs, x.lines.to, { look: "textbook", name: x.name });
   return renderSvg(x.graph!, x.layout!, { look: "textbook" });
 }
 

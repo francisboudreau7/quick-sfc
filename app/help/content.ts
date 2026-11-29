@@ -174,6 +174,65 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
+    id: "ladder",
+    title: "Ladder: contacts and coils",
+    lead: "A `ladder` routine is a list of rungs. On a rung, the conditions come first, the outputs last: left to right is in series.",
+    example: L("ladder main", "rung start_btn  NOT stop_btn  ( motor )", "rung motor  ( run_lamp )", "rung fault  (L alarm)", "rung ack_btn  (U alarm)"),
+    summary: [
+      ["start_btn  NOT stop_btn", "contacts in series: both must be true"],
+      ["( motor )", "a coil: on while the rung is true"],
+      ["(L alarm) / (U alarm)", "latch and unlatch: it stays on until unlatched"],
+      ["AND, OR, NOT", "work as in transitions"],
+    ],
+    tries: [
+      { prompt: "Light `run_lamp` only when `motor` is on and `fault` is off.", solution: L("rung motor  NOT fault  ( run_lamp )") },
+      { prompt: "Press Simulate and click the contacts on the drawing: watch the coils turn green." },
+    ],
+  },
+  {
+    id: "ladder-branches",
+    title: "Ladder: branches",
+    lead: "Top to bottom is in parallel: each `|` starts a row of a branch, and the rows of one branch start on the same column. A closing `|` ends a branch that something follows.",
+    example: L("ladder main", "rung | start_btn |  NOT stop_btn  ( motor )", "     | motor     |", "rung auto", "  | ( conveyor )", "  | part_in  | ( sorter )", "             | ( counter_lamp )"),
+    summary: [
+      ["| start_btn |", "the first row of a branch, closed: the rung goes on"],
+      ["| motor     |", "the second row, its bars under the first's"],
+      ["  | ( conveyor )", "a branch of outputs, under the rung"],
+      ["| part_in  | ( sorter )", "a branch nested in a row"],
+    ],
+    tries: [
+      { prompt: "Let `jog_btn` run the motor too: add a third row to the first branch.", solution: L("rung | start_btn |  NOT stop_btn  ( motor )", "     | motor     |", "     | jog_btn   |") },
+      { prompt: "In the editor, type `|` then a name, then Enter: the next row opens under it." },
+    ],
+  },
+  {
+    id: "ladder-boxes",
+    title: "Ladder: timers, counters and boxes",
+    lead: "Boxes are outputs written in `[ ]`: a timer, a counter, a calculation, a call. Their tags are created with the right type.",
+    example: L("ladder main", "rung part_in  [TON settle 2s]", "rung settle.DN  [CTU parts 5]", "rung parts.DN  ( box_full )", "rung reset_btn  | [RES parts]", "                | [total := total + parts.ACC]", "rung rising start_btn  [starts := starts + 1]"),
+    summary: [
+      ["[TON settle 2s]", "a timer: `settle.DN` after 2 s of power"],
+      ["[CTU parts 5]", "counts the rising edges: `parts.DN` at 5"],
+      ["[RES parts]", "resets a timer or a counter"],
+      ["[x := expr]", "a calculation; `rising x` is true for one scan"],
+    ],
+    tries: [
+      { prompt: "Blink `beacon` while `box_full` is on: a 500 ms timer that resets itself.", solution: L("rung box_full  [TON blink 500ms]", "rung box_full  NOT blink.DN  ( beacon )", "rung blink.DN  [RES blink]") },
+    ],
+  },
+  {
+    id: "ladder-main",
+    title: "Ladder, SFC and ST together",
+    lead: "A ladder main routine can run the other routines with `[call name]`: an SFC for the sequence, an ST routine for calculations.",
+    example: L("ladder main", "rung | start_btn |  NOT stop_btn  ( run )", "     | run       |", "rung [call cycle]", "rung [call alarms]", "", "sfc cycle", "init wait", "-- run AND NOT fault", "step fill 2s", "  on valve", "-- fill.done -> wait", "", "st alarms", "  fault := level_high AND valve;"),
+    summary: [
+      ["[call cycle]", "runs the SFC each scan: it waits for `run`"],
+      ["[call alarms]", "runs the ST routine"],
+      ["run, fault", "tags are shared by every routine"],
+    ],
+    tries: [{ prompt: "Light `fault_lamp` from the ladder while `fault` is on.", solution: L("rung fault  ( fault_lamp )") }],
+  },
+  {
     id: "problems",
     title: "Reading the problems",
     lead: "Each mistake is listed with its code, its line and a hint. Fix them one by one; the diagram comes back when there are no errors.",
@@ -505,9 +564,59 @@ export const REFERENCE: readonly RefEntry[] = [
     problems: [],
     see: ["lines"],
   },
+  {
+    id: "rung",
+    group: "Ladder",
+    title: "ladder and rung",
+    syntax: L("ladder name", "rung conditions  outputs  \"comment\""),
+    example: L("ladder main", "rung start_btn  NOT stop_btn  ( motor )  \"Start / stop\""),
+    rules: ["Left to right is in series: conditions, then outputs.", "A rung ends with an output.", "A blank line ends a rung; `\"…\"` at the end is its comment.", "`rung XIC(a) OTE(b);` (ending with `;`) is kept as written."],
+    problems: ["E800", "E801", "E807", "E810"],
+    see: ["contacts", "coils", "branches"],
+  },
+  {
+    id: "contacts",
+    group: "Ladder",
+    title: "Contacts",
+    syntax: L("tag   NOT tag   count >= 10   rising tag", "a AND (b OR c)"),
+    example: L("ladder main", "rung rising start_btn  count < 10  [count := count + 1]"),
+    rules: ["A tag is a normally open contact; `NOT tag`, normally closed.", "Comparisons: `>=`, `>`, `<=`, `<`, `=`, `<>`.", "`rising x`: true for one scan when `x` comes on.", "Parentheses with one tag are a coil: `a AND (b)` is an error."],
+    problems: ["E805", "E806", "E812"],
+    see: ["coils", "branches"],
+  },
+  {
+    id: "coils",
+    group: "Ladder",
+    title: "Coils",
+    syntax: L("( x )   (L x)   (U x)   (set x)   (reset x)"),
+    example: L("ladder main", "rung fault  (L alarm)", "rung ack_btn  (U alarm)", "rung alarm  ( horn )"),
+    rules: ["`( x )`: on while the rung is true.", "`(L x)` / `(set x)` latch, `(U x)` / `(reset x)` unlatch.", "Several outputs side by side are in series; one per row is a branch."],
+    problems: ["W800"],
+    see: ["contacts", "boxes"],
+  },
+  {
+    id: "boxes",
+    group: "Ladder",
+    title: "Boxes",
+    syntax: L("[TON t 2s]  [TOF t 2s]  [RTO t 2s]  [CTU c 10]  [CTD c 10]  [RES t]", "[x := expr]  [call routine]  [NAME a b]"),
+    example: L("ladder main", "rung part_in  [TON settle 2s]", "rung settle.DN  [CTU parts 5]", "rung reset_btn  [RES parts]"),
+    rules: ["The tag of a timer or counter gets its type from the box; its preset is kept in the tag.", "Members: `.DN`, `.EN`, `.TT`, `.ACC`, `.PRE`.", "`[x := expr]` is a move or a calculation.", "Any other instruction: its name, then its arguments (spaces or commas)."],
+    problems: ["E808", "E809", "E811"],
+    see: ["coils", "rung"],
+  },
+  {
+    id: "branches",
+    group: "Ladder",
+    title: "Branches",
+    syntax: L("rung | a |  ( x )", "     | b |"),
+    example: L("ladder main", "rung | a  | b |  |  ( out )", "     |    | c |  |", "     | d         |"),
+    rules: ["Top to bottom is in parallel: each `|` starts a row.", "The rows of one branch start on the same column.", "A closing `|`, on the same column in every row, ends a branch that something follows.", "A branch may sit in a row (nested), or beside another one."],
+    problems: ["E802", "E803", "E801"],
+    see: ["rung", "contacts"],
+  },
 ];
 
-export const REFERENCE_GROUPS = ["Basics", "Chart", "Branches", "Actions", "Tags", "Program"] as const;
+export const REFERENCE_GROUPS = ["Basics", "Chart", "Branches", "Actions", "Tags", "Program", "Ladder"] as const;
 
 export function findLesson(id: string): Lesson | undefined {
   return LESSONS.find((l) => l.id === id);

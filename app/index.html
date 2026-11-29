@@ -18,16 +18,25 @@
         <div class="dropdown" id="file-menu" role="menu" aria-labelledby="file-btn" hidden>
           <button type="button" role="menuitem" tabindex="-1" data-cmd="new"><span>New chart</span><kbd>Ctrl+Alt+N</kbd></button>
           <button type="button" role="menuitem" tabindex="-1" data-cmd="open"><span>Open .qsfc…</span><kbd>Ctrl+O</kbd></button>
-          <button type="button" role="menuitem" tabindex="-1" data-cmd="import-l5x" title="Turn a Studio 5000 program export back into qSFC"><span>Open an L5X…</span><kbd></kbd></button>
           <button type="button" role="menuitem" tabindex="-1" data-cmd="save"><span>Save</span><kbd>Ctrl+S</kbd></button>
           <button type="button" role="menuitem" tabindex="-1" data-cmd="save-as"><span>Save As…</span><kbd>Ctrl+Shift+S</kbd></button>
-          <div role="separator" class="menu-sep"></div>
           <button type="button" role="menuitem" tabindex="-1" data-cmd="watch" id="watch-item" hidden><span>Watch file…</span><kbd></kbd></button>
           <button type="button" role="menuitem" tabindex="-1" data-cmd="reload" id="reload-item" hidden><span>Reload from disk…</span><kbd></kbd></button>
           <div role="separator" class="menu-sep"></div>
-          <button type="button" role="menuitem" tabindex="-1" data-cmd="export-l5x"><span>Export L5X…</span><kbd>Ctrl+E</kbd></button>
-          <button type="button" role="menuitem" tabindex="-1" data-cmd="export-svg"><span>Export diagram as SVG…</span><kbd></kbd></button>
-          <button type="button" role="menuitem" tabindex="-1" data-cmd="tidy" title="Clean up the SFC layout of a Studio 5000 export: only positions change"><span>Tidy an L5X…</span><kbd></kbd></button>
+          <div class="menu-sub">
+            <button type="button" role="menuitem" tabindex="-1" aria-haspopup="menu" aria-expanded="false" aria-controls="import-menu" id="import-item"><span>Import</span><span class="sub-caret" aria-hidden="true">▸</span></button>
+            <div class="dropdown sub" id="import-menu" role="menu" aria-labelledby="import-item" hidden>
+              <button type="button" role="menuitem" tabindex="-1" data-cmd="import-l5x" title="Turn a Studio 5000 program export into qSFC, as a new file"><span>Studio 5000 L5X program…</span><kbd></kbd></button>
+              <button type="button" role="menuitem" tabindex="-1" data-cmd="tidy" title="Clean up the SFC layout of a Studio 5000 export: only positions change, you get an L5X back"><span>Tidy a Studio 5000 L5X (layout only)…</span><kbd></kbd></button>
+            </div>
+          </div>
+          <div class="menu-sub">
+            <button type="button" role="menuitem" tabindex="-1" aria-haspopup="menu" aria-expanded="false" aria-controls="export-menu" id="export-item"><span>Export</span><span class="sub-caret" aria-hidden="true">▸</span></button>
+            <div class="dropdown sub" id="export-menu" role="menu" aria-labelledby="export-item" hidden>
+              <button type="button" role="menuitem" tabindex="-1" data-cmd="export-l5x"><span>Studio 5000 L5X…</span><kbd>Ctrl+E</kbd></button>
+              <button type="button" role="menuitem" tabindex="-1" data-cmd="export-svg"><span>Diagram as SVG…</span><kbd></kbd></button>
+            </div>
+          </div>
           <div role="separator" class="menu-sep"></div>
           <button type="button" role="menuitem" tabindex="-1" data-cmd="print" title="Title block, diagram, tags and code; choose Save as PDF in the print dialog for a PDF"><span>Print…</span><kbd>Ctrl+P</kbd></button>
           <div role="separator" class="menu-sep" id="offline-sep" hidden></div>

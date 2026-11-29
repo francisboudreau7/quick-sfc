@@ -2767,7 +2767,71 @@ const menus: Menu[] = [
 ];
 let openMenu: Menu | undefined;
 
-const itemsOf = (m: Menu): HTMLElement[] => [...m.list.querySelectorAll<HTMLElement>('[role^="menuitem"]')].filter((i) => !i.hidden);
+/** A menu's own items (not those of its submenus), as shown now. */
+const itemsOf = (m: Menu): HTMLElement[] =>
+  [...m.list.querySelectorAll<HTMLElement>('[role^="menuitem"]')].filter((i) => !i.hidden && !i.closest(".sub"));
+
+// ---- submenus (File → Import ▸, Export ▸): a `.menu-sub` holds the trigger item and its `.sub` list
+let openSub: HTMLElement | undefined;
+const subTrigger = (w: HTMLElement): HTMLElement => w.querySelector<HTMLElement>(":scope > [aria-haspopup]")!;
+const subList = (w: HTMLElement): HTMLElement => w.querySelector<HTMLElement>(":scope > .sub")!;
+const subItems = (w: HTMLElement): HTMLElement[] => [...subList(w).querySelectorAll<HTMLElement>('[role^="menuitem"]')].filter((i) => !i.hidden);
+
+function showSub(w: HTMLElement, focusFirst: boolean): void {
+  if (openSub && openSub !== w) hideSub(false);
+  openSub = w;
+  subList(w).hidden = false;
+  subTrigger(w).setAttribute("aria-expanded", "true");
+  if (focusFirst) subItems(w)[0]?.focus();
+}
+
+function hideSub(focusTrigger: boolean): void {
+  const w = openSub;
+  if (!w) return;
+  openSub = undefined;
+  subList(w).hidden = true;
+  subTrigger(w).setAttribute("aria-expanded", "false");
+  if (focusTrigger) subTrigger(w).focus();
+}
+
+for (const w of document.querySelectorAll<HTMLElement>(".menu-sub")) {
+  const trigger = subTrigger(w);
+  trigger.addEventListener("pointerenter", () => {
+    trigger.focus({ preventScroll: true });
+    showSub(w, false);
+  });
+  trigger.addEventListener("click", () => {
+    if (openSub === w && subList(w).contains(document.activeElement)) hideSub(true);
+    else showSub(w, true);
+  });
+  subList(w).addEventListener("keydown", (e) => {
+    const items = subItems(w);
+    const i = items.indexOf(document.activeElement as HTMLElement);
+    const move = (to: number): void => items[(to + items.length) % items.length]?.focus();
+    switch (e.key) {
+      case "ArrowDown":
+        move(i + 1);
+        break;
+      case "ArrowUp":
+        move(i - 1);
+        break;
+      case "Home":
+        move(0);
+        break;
+      case "End":
+        move(items.length - 1);
+        break;
+      case "ArrowLeft":
+      case "Escape":
+        hideSub(true);
+        break;
+      default:
+        return; // ArrowRight, Tab: the menu bar handles them
+    }
+    e.preventDefault();
+    e.stopPropagation();
+  });
+}
 
 function showMenu(m: Menu, focus: "first" | "last" | "none" = "first"): void {
   if (openMenu && openMenu !== m) hideMenu(false);
@@ -2782,6 +2846,7 @@ function showMenu(m: Menu, focus: "first" | "last" | "none" = "first"): void {
 function hideMenu(restoreFocus: boolean): void {
   const m = openMenu;
   if (!m) return;
+  hideSub(false);
   openMenu = undefined;
   m.list.hidden = true;
   m.button.setAttribute("aria-expanded", "false");
@@ -2810,7 +2875,17 @@ for (const m of menus) {
   m.list.addEventListener("keydown", (e) => {
     const items = itemsOf(m);
     const i = items.indexOf(document.activeElement as HTMLElement);
-    const move = (to: number): void => items[(to + items.length) % items.length]?.focus();
+    const move = (to: number): void => {
+      hideSub(false);
+      items[(to + items.length) % items.length]?.focus();
+    };
+    const sub = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>(".menu-sub");
+    if (e.key === "ArrowRight" && sub && document.activeElement === subTrigger(sub)) {
+      showSub(sub, true);
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
     switch (e.key) {
       case "ArrowDown":
         move(i + 1);
@@ -2845,7 +2920,11 @@ for (const m of menus) {
   });
   // Every item, including those hidden for now (Watch / Reload depend on the browser).
   for (const item of m.list.querySelectorAll<HTMLElement>('[role^="menuitem"]')) {
-    item.addEventListener("pointerenter", () => item.focus({ preventScroll: true }));
+    if (item.hasAttribute("aria-haspopup")) continue; // a submenu's trigger (above)
+    item.addEventListener("pointerenter", () => {
+      if (!item.closest(".sub")) hideSub(false);
+      item.focus({ preventScroll: true });
+    });
     item.addEventListener("click", () => {
       hideMenu(false);
       runCommand(item);

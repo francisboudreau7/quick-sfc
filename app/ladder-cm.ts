@@ -4,7 +4,7 @@
  * paste from Studio, hover with the Studio text. The logic is in app/ladder-edit.ts.
  */
 import { EditorState, Prec, RangeSetBuilder, StateField, type Extension, type Text, type TransactionSpec } from "@codemirror/state";
-import { Decoration, EditorView, hoverTooltip, keymap, ViewPlugin, type DecorationSet, type ViewUpdate } from "@codemirror/view";
+import { closeHoverTooltips, Decoration, EditorView, hoverTooltip, keymap, ViewPlugin, type DecorationSet, type ViewUpdate } from "@codemirror/view";
 import {
   alignRung,
   barRun,
@@ -15,6 +15,7 @@ import {
   nextRow,
   rungAt,
   rungInBars,
+  rungInLogic,
   rungsOf,
   rungStudioText,
   studioPaste,
@@ -335,17 +336,23 @@ const hover = hoverTooltip((view, pos) => {
       const code = document.createElement("code");
       code.textContent = text;
       dom.append(head, code);
-      const bars = rungInBars(lines);
-      if (bars && bars.join("\n") !== lines.join("\n")) {
+      const rewrite = (label: string, title: string, to: string[] | undefined): void => {
+        if (!to || to.join("\n") === lines.join("\n")) return;
         const b = document.createElement("button");
         b.type = "button";
-        b.textContent = "Rewrite in bars";
-        b.title = "Write this rung's branches as rows (OR becomes a branch), lined up";
+        b.textContent = label;
+        b.title = title;
         b.addEventListener("click", () => {
-          const doc = view.state.doc;
-          view.dispatch({ changes: replaceLines(doc, r.from, r.to, bars), userEvent: "input" });
+          // the tooltip closes: its buttons were made for the rung as it was
+          view.dispatch({ changes: replaceLines(view.state.doc, r.from, r.to, to), effects: closeHoverTooltips, userEvent: "input" });
         });
         dom.append(b);
+      };
+      rewrite("Rewrite in bars", "Write this rung's branches as rows (OR becomes a branch), lined up", rungInBars(lines));
+      // only when the conditions have a branch: otherwise logic would just add AND between contacts
+      const logic = rungInLogic(lines);
+      if (logic?.join("\n").includes(" OR ")) {
+        rewrite("Rewrite in logic", "Write this rung's conditions with AND / OR (a branch of conditions becomes OR); branches of outputs stay as rows", logic);
       }
       return { dom };
     },

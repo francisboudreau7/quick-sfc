@@ -610,7 +610,7 @@ export const REFERENCE: readonly RefEntry[] = [
     title: "Branches",
     syntax: L("rung | a |  ( x )", "     | b |"),
     example: L("ladder main", "rung | a  | b |  |  ( out )", "     |    | c |  |", "     | d         |"),
-    rules: ["Top to bottom is in parallel: each `|` starts a row.", "The rows of one branch start on the same column.", "A closing `|`, on the same column in every row, ends a branch that something follows.", "A branch may sit in a row (nested), or beside another one."],
+    rules: ["Top to bottom is in parallel: each `|` starts a row.", "The rows of one branch start on the same column.", "A closing `|`, on the same column in every row, ends a branch that something follows.", "A branch may sit in a row (nested), or beside another one.", "Hover a rung: Rewrite in bars turns OR into a branch, Rewrite in logic turns a branch of conditions back into OR."],
     problems: ["E802", "E803", "E801"],
     see: ["rung", "contacts"],
   },

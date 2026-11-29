@@ -208,8 +208,10 @@ class RungParser {
       if (r === r0 || b.close === undefined) continue;
       const tail = this.rows[r]!.slice(b.close + 1);
       const c = tail.search(/\S/);
-      // a branch beside this one, on the same lines (`| a | | x |`), starts on r0's column too
-      const beside = c >= 0 && tail[c] === "|" && this.at(r0, b.close + 1 + c) === "|";
+      // a branch beside this one, on the same lines (`| a | | x |`): it starts on r0 at or left
+      // of this bar (the bar is its row, or a row of a branch nested in one of its rows)
+      const pos = b.close + 1 + c;
+      const beside = c >= 0 && tail[c] === "|" && this.rows[r0]!.slice(b.close + 1, pos + 1).includes("|");
       if (c >= 0 && !beside) {
         this.err("E803", this.span(r, b.close + 1 + c, this.rows[r]!.length), "what follows a branch goes on its first row",
           "after the closing `|`, only the first row of the branch goes on");
@@ -237,7 +239,14 @@ class RungParser {
         const x = m ? c0 + 1 + m[1]!.length : -1;
         // (an empty row `|   |` has nothing after its second bar: it is a row of this branch)
         const nested = m && this.rows[k]!.slice(x + 1).trim() !== "";
-        if (nested && [...rows, ...sub].some((r) => this.at(r, x) === "|")) {
+        // ...unless it is a row of this branch that starts with its own nested branch, as
+        // `| | n < 3 |` over `  | NOT e |`: one space before the bar, and the line under it is a
+        // row of that new branch (written without this branch's bar)
+        // (or of a branch nested deeper in it: `| | | a |` over `    | b |`)
+        const next = k + 1 < limit ? this.rows[k + 1]! : "";
+        const nx = next.slice(c0 + 1).search(/\S/) + c0 + 1;
+        const ownBranch = m?.[1] === " " && this.at(k + 1, c0) === " " && nx >= x && next[nx] === "|";
+        if (nested && !ownBranch && [...rows, ...sub].some((r) => this.at(r, x) === "|")) {
           sub.push(k);
           through.add(k);
         } else rows.push(k);
@@ -447,7 +456,16 @@ class SegmentParser {
     const rows = [first];
     while (this.isKw(this.peek(), "OR")) {
       const t = this.next()!;
-      const b = this.and();
+      let b = this.and();
+      // an output branch ends the condition, as a coil does: `a OR b  | ( q )` / `| ( r )` is
+      // `(a OR b)`, then the branch of outputs
+      const items = b.k === "ser" ? b.items : [b];
+      const j = items.findIndex((n) => n.k === "par" && [...parts(n)].some(isOutput));
+      if (j > 0 && ![...rows].some((n) => [...parts(n)].some(isOutput))) {
+        b = j === 1 ? items[0]! : { k: "ser", items: items.slice(0, j) };
+        rows.push(b);
+        return { k: "ser", items: [{ k: "par", rows, form: "or" }, ...items.slice(j)] };
+      }
       if ([first, b].some((n) => [...parts(n)].some(isOutput))) {
         this.rp.api.err("E806", this.rp.api.span(this.r, t.c, t.c + 2), "`OR` joins conditions, not outputs",
           "outputs in parallel are a branch: one `|` row per output");

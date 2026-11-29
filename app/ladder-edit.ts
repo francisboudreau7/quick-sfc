@@ -2,7 +2,7 @@
  * Editing aids for ladder rungs in the bar syntax (Phase 5d, SPEC §4.6): pure functions on the
  * lines of the file, used by app/editor.ts. Lines are 0-based here; columns are 0-based offsets.
  */
-import { formatRung, parseNeutral } from "../src/ladder/format.js";
+import { formatRung, formatRungLogic, parseNeutral } from "../src/ladder/format.js";
 import { nodeText } from "../src/ladder/export.js";
 import { parseLadder } from "../src/ladder/parse.js";
 import type { Diagnostic } from "../src/model/diagnostics.js";
@@ -216,8 +216,22 @@ export function rungInBars(rung: readonly string[]): string[] | undefined {
   const body = parseNeutral(text);
   if (!body) return undefined;
   const indent = /^\s*/.exec(rung[0]!)![0];
-  const comment = /"((?:[^"\\]|\\.)*)"\s*$/.exec(rung[0]!)?.[1];
-  return formatRung(body, comment, { isRoutine: () => true }).map((l) => indent + l);
+  return formatRung(body, rungComment(rung[0]!), { isRoutine: () => true }).map((l) => indent + l);
+}
+
+/** The rung with its conditions rewritten as logic (`a OR b` instead of a branch): the inverse of rungInBars. */
+export function rungInLogic(rung: readonly string[]): string[] | undefined {
+  const text = rungStudioText(rung);
+  if (!text) return undefined;
+  const body = parseNeutral(text);
+  if (!body) return undefined;
+  const indent = /^\s*/.exec(rung[0]!)![0];
+  return formatRungLogic(body, rungComment(rung[0]!), { isRoutine: () => true }).map((l) => indent + l);
+}
+
+/** The `"…"` comment at the end of a rung line, unescaped (`\"` → `"`): formatRung escapes it again. */
+function rungComment(line: string): string | undefined {
+  return /"((?:[^"\\]|\\.)*)"\s*$/.exec(line)?.[1]?.replace(/\\(.)/g, "$1");
 }
 
 /** Lines of Studio neutral text (`XIC(a)OTE(b);`), one rung each: as rungs in bars. */

@@ -3,7 +3,7 @@
  * paste from Studio). `XIC(a)[XIO(b),XIC(c)]OTE(d);` → `rung a  | NOT b |  ( d )` / `     | c     |`.
  */
 import type { SourceText } from "../model/ast.js";
-import { COUNTER_BOXES, TIMER_BOXES, type CompareOp, type LNode, type LSeries } from "./model.js";
+import { COUNTER_BOXES, TIMER_BOXES, isOutput, parts, type CompareOp, type LNode, type LSeries } from "./model.js";
 
 const NO_SPAN = { line: 0, col: 0 };
 const st = (text: string): SourceText => ({ text, span: NO_SPAN });
@@ -136,6 +136,41 @@ export function formatRung(body: LSeries, comment: string | undefined, opts: For
 }
 
 /**
+ * A rung with its conditions written as logic (`(a OR b) AND NOT c  ( q )`): the inverse of
+ * "Rewrite in bars". The conditions are the items before the first output; what follows (the
+ * outputs, and branches of outputs, which have no logic form) stays as in bars.
+ */
+export function formatRungLogic(body: LSeries, comment: string | undefined, opts: FormatOptions = {}): string[] {
+  const hasOut = (n: LNode): boolean => [...parts(n)].some(isOutput);
+  const j = body.items.findIndex(hasOut);
+  const conds = j < 0 ? body.items : body.items.slice(0, j);
+  const tail = j < 0 ? [] : body.items.slice(j);
+  const cond = conds.length ? logic({ k: "ser", items: conds }, "top", opts) : "";
+  if (!tail.length) return withComment([`rung ${cond}`], comment);
+  const b = block({ k: "ser", items: tail }, true, opts);
+  const head = cond ? `rung ${cond}  ` : "rung ";
+  const lines = b.lines.map((l, i) => (i === 0 ? head + l : " ".repeat(head.length) + l).trimEnd());
+  return withComment(lines, comment);
+}
+
+/** Conditions as logic: series with AND, branches with OR (in parentheses inside a series). */
+function logic(n: LNode, ctx: "top" | "and", opts: FormatOptions): string {
+  switch (n.k) {
+    case "ser":
+      if (n.items.length === 1) return logic(n.items[0]!, ctx, opts);
+      return n.items.map((x) => logic(x, "and", opts)).join(" AND ");
+    case "par": {
+      // a row that is itself a branch keeps its parentheses, so the drawing doesn't change
+      const isPar = (r: LNode): boolean => r.k === "par" || (r.k === "ser" && r.items.length === 1 && r.items[0]!.k === "par");
+      const s = n.rows.map((r) => logic(r, isPar(r) ? "and" : "top", opts)).join(" OR ");
+      return ctx === "and" ? `(${s})` : s;
+    }
+    default:
+      return atom(n, opts);
+  }
+}
+
+/**
  * A rung's lines with its comment: one line goes at the end of the rung line (`"…"`), several go
  * above it as `//` lines (line breaks kept).
  */
@@ -171,14 +206,25 @@ function block(n: LNode, last: boolean, opts: FormatOptions): Block {
     }
     case "par": {
       const rows = n.rows.map((x) => block(x, last, opts));
-      const w = Math.max(0, ...rows.map((r) => r.width));
+      // A row that starts with a branch (`| | a |`) whose bar would sit under a bar of a line
+      // above reads like a line of that branch (a row repeating this branch's bar): it is moved
+      // right until its bar is under no other (the parser then reads it as a new row).
+      const above: string[] = [];
+      const shifts = rows.map((r) => {
+        let s = 0;
+        if (r.lines[0]!.startsWith("|")) while (above.some((l) => l[s] === "|")) s++;
+        above.push(...r.lines.map((l) => " ".repeat(s) + l));
+        return s;
+      });
+      const w = Math.max(0, ...rows.map((r, i) => r.width + shifts[i]!));
       const lines: string[] = [];
-      for (const r of rows) {
+      rows.forEach((r, k) => {
+        const pad = " ".repeat(shifts[k]!);
         r.lines.forEach((l, i) => {
-          if (i === 0) lines.push(last ? `| ${l}` : `| ${l.padEnd(w)} |`);
-          else lines.push(`  ${l}`);
+          if (i === 0) lines.push(last ? `| ${pad}${l}` : `| ${(pad + l).padEnd(w)} |`);
+          else lines.push(`  ${pad}${l}`);
         });
-      }
+      });
       return { lines, width: w + (last ? 2 : 4) };
     }
     default: {

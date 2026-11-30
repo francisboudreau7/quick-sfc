@@ -578,6 +578,23 @@ rung [call fill_seq]
 
 **Review against Beremiz / matiec (2026-11-29).** The simulator was compared with Beremiz's IEC compiler (matiec: SFC code generation, standard timers and counters). SFC behavior matches (actions before transitions, one firing per scan, left-to-right selection, step time 0 on the first scan, N S R L D P). Four bugs fixed, with tests (test/sim/ladder.test.ts): a counter used by a CTU and a CTD shared one edge memory; DINT / DINT kept the fraction (Logix and IEC give 7 / 2 = 3); a TON added a scan's time on its first scan (done one scan early); `-2 ** 2` gave 4 (`**` binds tighter than the minus: −4). To check in Studio: whether a step's `.DN` stays on after the step ends; `LS`, `OV`, `TMax` read 0 in the simulation. The three gaps below come from that review.
 
+### Phase 5f: The simulation's power view in the diagram (planned, not started)
+The editor shows values in the code and rung power lines (beta, built 2026-11-30: app/simview.ts, docs/mockups/values). The same state in the drawings, as close as possible to a ladder program online in Studio, without making it busy. Mockups first (docs/mockups/values-diagram), with the color-blind palette.
+
+**5f-a · Ladder drawing: power flow.** Today the drawing colors a contact green when it is closed and an output when it has power; the wires stay grey.
+- Wires: each wire segment green and thicker where power flows, grey and thin where it doesn't, from the left rail through contacts, branch verticals and outputs; the left rail green while the routine runs. Same rule as the editor: a part's `pin` (power arriving) and `power` (leaving), already in the simulator's state per part (src/sim/ladder.ts).
+- Branch verticals: the opening one green when power reaches the branch, the closing one green down to the last row that passes (as the editor's bars).
+- Where power stops: a small ✕ right of the contact that blocks (only on a powered rung, to keep it calm).
+- `NOT x` (N3): the contact drawn closed / open by what it does (as Studio), with a small value badge `0` / `1` by the tag name.
+- Shared with the editor: View → Rung power lines (beta) turns the wire coloring and ✕ on and off in both places.
+
+**5f-b · Ladder drawing: values.** As Studio online, numbers inside the boxes: TON / TOF / RTO `ACC 1200 / PRE 2000` (with EN / TT / DN as small lit letters at the box's right), CTU / CTD `ACC 3 / PRE 5`, MOV / ADD / CPT the value written; a comparison contact shows its operand's value (`count = 7`, as the SFC transitions already do).
+
+**5f-c · SFC drawing.** Transitions already show each part green / red and comparison values. Add: `NOT x` parts as N3 (colored by the result, a badge with x's value); in the action boxes, the tags written colored by their value and numbers as chips (the editor's variant E); the active step's timer as now.
+
+- Checks: SVG snapshots of a simulated state (test/render); the random rungs of test/app/rung-gen.ts drawn at random inputs: every green wire connects back to the left rail through green wires, and no green wire follows a ✕.
+- Order: 5f-a → 5f-b → 5f-c; each one shippable.
+
 ### Phase 6: Fuller ST and more data types (planned, not started)
 **6a · ST in the simulation.** Today only assignments, IF and calls run; other statements are skipped with a note (SPEC §9.3), so an ST routine that uses them is only partly simulated.
 - Statements: CASE, FOR, WHILE, REPEAT, EXIT, RETURN.

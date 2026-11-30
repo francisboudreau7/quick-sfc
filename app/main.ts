@@ -189,6 +189,8 @@ const ui = {
   overview: el("overview"),
   overviewMap: el("overview-map"),
   overviewFrame: el("overview-frame"),
+  overviewHide: el("overview-hide"),
+  overviewShow: el("overview-show"),
   search: el("diagram-search"),
   searchInput: el<HTMLInputElement>("search-input"),
   searchCount: el("search-count"),
@@ -2348,15 +2350,31 @@ function updateOverview(): void {
   const c = ui.canvas;
   const svg = ui.stage.querySelector("svg");
   const mini = ui.overviewMap.querySelector("svg");
-  if (!view.overview || !doc || !svg || !mini || c.hidden || c.clientWidth === 0) {
+  const room = (px: number): void => {
+    // room under the diagram as tall as the map, so what the map covers can be scrolled clear of it
+    const want = px ? `${px}px` : "";
+    if (ui.stage.style.paddingBottom !== want) ui.stage.style.paddingBottom = want;
+  };
+  if (!doc || !svg || !mini || c.hidden || c.clientWidth === 0) {
     ui.overview.hidden = true;
+    ui.overviewShow.hidden = true;
+    room(0);
     return;
   }
   const content = { width: c.scrollWidth, height: c.scrollHeight };
   const box = { width: c.clientWidth, height: c.clientHeight };
   const g = overviewGeometry(content, box, { x: c.scrollLeft, y: c.scrollTop }, overviewMax(box));
-  ui.overview.hidden = !g.needed;
-  if (!g.needed) return;
+  const shown = view.overview && g.needed;
+  ui.overview.hidden = !shown;
+  // the map turned off while the diagram doesn't fit: a small button brings it back
+  ui.overviewShow.hidden = view.overview || !g.needed;
+  ui.overviewShow.style.right = `${12 + (c.offsetWidth - c.clientWidth)}px`;
+  ui.overviewShow.style.bottom = `${12 + (c.offsetHeight - c.clientHeight)}px`;
+  if (!shown) {
+    room(0);
+    return;
+  }
+  room(g.height + 36);
   overviewScale = g.scale;
   // Keep clear of the canvas scroll bars.
   ui.overview.style.right = `${12 + (c.offsetWidth - c.clientWidth)}px`;
@@ -2376,6 +2394,15 @@ function updateOverview(): void {
   f.height = `${g.frame.height}px`;
 }
 
+ui.overviewHide.addEventListener("pointerdown", (e) => e.stopPropagation());
+ui.overviewHide.addEventListener("click", () => {
+  setView({ overview: false });
+  scheduleOverview();
+});
+ui.overviewShow.addEventListener("click", () => {
+  setView({ overview: true });
+  scheduleOverview();
+});
 ui.canvas.addEventListener("scroll", scheduleOverview, { passive: true });
 new ResizeObserver(scheduleOverview).observe(ui.canvas);
 
@@ -2945,6 +2972,7 @@ function runCommand(item: HTMLElement): void {
       break;
     case "overview":
       setView({ overview: !view.overview });
+      scheduleOverview();
       break;
     case "structure-column":
       setView({ structureColumn: !view.structureColumn });

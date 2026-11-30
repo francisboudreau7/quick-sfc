@@ -698,6 +698,15 @@ body.resizing-y, body.resizing-y * { cursor: row-resize !important; user-select:
   border: 1.5px solid var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 .overview.dragging, .overview.dragging .overview-frame { cursor: grabbing; }
+/* × hides the map (it doesn't cover the diagram then); the Map button brings it back */
+.overview-hide {
+  position: absolute; top: 2px; right: 2px; z-index: 1; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 4px;
+  font-size: 14px; line-height: 18px; color: var(--muted); background: color-mix(in srgb, var(--surface) 85%, transparent); cursor: pointer; opacity: 0;
+}
+.overview:hover .overview-hide, .overview-hide:focus-visible { opacity: 1; }
+.overview-hide:hover { color: var(--text); background: var(--surface-2); }
+.overview-show { position: absolute; z-index: 3; padding: 2px 9px; font-size: 12px; box-shadow: var(--shadow); }
+.overview-show[hidden] { display: none; }
 
 .empty { display: grid; place-items: center; padding: 32px 16px; background: var(--surface-2); overflow: auto; }
 .empty-card { max-width: 440px; text-align: center; }

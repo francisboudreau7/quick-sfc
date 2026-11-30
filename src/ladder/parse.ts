@@ -318,6 +318,28 @@ class RungParser {
       } else if (ch === " " && this.rows[k]!.length > c0) sub.push(k);
       else break;
     }
+    // A branch nested in a row, with an empty row, drawn with the outer bars passing through
+    // (`| a  | b |  |` over `|    |   |  |`): read as a nested line above, it is this branch's
+    // empty row when it is spaces, then a bar on this branch's closing column, then only bars.
+    // The closing column: where the other rows close, or (one row so far) the first row's next bar.
+    const closeOf = (rs: number[]): number | undefined => {
+      const line = this.rows[r0]!;
+      for (let x = c0 + 1; x < line.length; x++) {
+        if (line[x] !== "|") continue;
+        if (rs.length < 2) return x;
+        if (rs.every((k) => this.at(k, x) === "|") && !sub.some((k) => !through.has(k) && this.at(k, x) === "|")) return x;
+      }
+      return undefined;
+    };
+    const closeCol = closeOf(rows);
+    for (const k of [...through]) {
+      const m = /^( +)\|[ |]*$/.exec(this.rows[k]!.slice(c0 + 1));
+      if (!m || c0 + 1 + m[1]!.length !== closeCol) continue;
+      rows.push(k);
+      sub.splice(sub.indexOf(k), 1);
+      through.delete(k);
+    }
+    rows.sort((a, b) => a - b);
     const plainSub = sub.filter((k) => !through.has(k));
     if (rows.length < 2) {
       this.err("E802", this.span(r0, c0, c0 + 1), "a branch needs at least two rows",

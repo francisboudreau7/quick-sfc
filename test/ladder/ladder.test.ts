@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { compile, exportL5X } from "../../src/compile.js";
 import { formatRung, parseNeutral } from "../../src/ladder/format.js";
 import { importL5X } from "../../src/import/index.js";
+import { rungText } from "../../src/ladder/export.js";
 
 const lad = (...rungs: string[]) => ["ladder main", ...rungs, ""].join("\n");
 const codes = (src: string) => compile(src, { fileName: "t.qsfc" }).diagnostics.map((d) => `${d.span.line}:${d.code}`);
@@ -124,6 +125,32 @@ describe("ladder: the bar syntax (SPEC §4.6)", () => {
     // not a short: every row has a condition; an empty row in a branch of outputs
     expect(codes(lad("rung | a |  ( m )", "     | b |"))).toEqual([]);
     expect(codes(lad("rung go  | ( m )", "         | [RES c1]"))).not.toContain("2:W801");
+  });
+});
+
+describe("ladder: a nested branch with an empty row, written by hand", () => {
+  const studio = (...rows: string[]) => {
+    const r = compile(lad(...rows), { fileName: "t.qsfc" });
+    expect(r.diagnostics.filter((d) => d.severity === "error")).toEqual([]);
+    const node = r.routines[0]!.node;
+    if (node.kind !== "ladder") throw new Error("ladder");
+    return rungText(node.rungs[0]!, (t) => t);
+  };
+
+  it("with or without the outer bar passing through the empty row: the same rung", () => {
+    const want = "[XIC(a)[XIC(b),],XIC(d)]OTE(m);";
+    expect(studio("rung | a  | b | |  ( m )", "          |   |", "     | d        |")).toBe(want); // as the import writes it
+    expect(studio("rung | a  | b |  |  ( m )", "     |    |   |  |", "     | d         |")).toBe(want);
+  });
+
+  it("an empty row in the middle, or last, of a nested branch", () => {
+    expect(studio("rung | a  | b |  |  ( m )", "     |    |   |  |", "     |    | e |  |", "     | d         |")).toBe("[XIC(a)[XIC(b),,XIC(e)],XIC(d)]OTE(m);");
+    expect(studio("rung | a  | b |  |  ( m )", "     |    | e |  |", "     |    |   |  |", "     | d         |")).toBe("[XIC(a)[XIC(b),XIC(e),],XIC(d)]OTE(m);");
+  });
+
+  it("unchanged: a nested row with a condition, and an empty row of a top-level branch", () => {
+    expect(studio("rung | a  | b |  |  ( m )", "     |    | e |  |", "     | d         |")).toBe("[XIC(a)[XIC(b),XIC(e)],XIC(d)]OTE(m);");
+    expect(studio("rung | a |  ( m )", "     |   |")).toBe("[XIC(a),]OTE(m);");
   });
 });
 

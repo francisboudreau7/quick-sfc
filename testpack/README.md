@@ -288,3 +288,11 @@ Check after the import (and **Verify**, expect 0 errors):
 Then **L11** (no file): export a ladder routine from Studio (with a counter, an OSR, a CPT and nested branches), open it in QuickSFC (File → Open an L5X), export it again and import that in Studio. Report any rung that changed.
 
 Also, if you remember: tick the older lines O1–O7 of `docs/STUDIO_CHECKS.md` that the earlier test packs already confirmed.
+
+## tp17_aoi: an Add-On Instruction and a program that uses it (Phase 6b input, added 2026-11-30)
+
+Two exports from Studio (v32.01), kept as they were: the input and the finish line of Phase 6b (docs/PLAN.md), not files qSFC wrote.
+- `tp17_aoi_gemma.L5X`: the AOI **GEMMA** alone (modes de marches et d'arrêts): 12 BOOL inputs (`Cde_*`), 10 BOOL outputs (states A1–A6, D1, D2, F1, F4), one local tag (`Gemma_FS`, first scan), and its `Logic` routine, 13 plain ladder rungs.
+- `tp17_aoi_machine.L5X`: the program **Machine**, exported with its dependencies: the GEMMA definition in its context, the user-defined types `ST_Composants` and `ST_Inst_Machine`, the instance `tag Gma : GEMMA`, rungs that write `Gma.Cde_*`, and the call `GEMMA(Gma);`.
+
+Today (before 6a / 6b) the Machine import gives 20 E402 errors (`Gma` and `CmdFromLine` have no type) and passes `[GEMMA Gma]` through. Finish line: it imports with 0 errors, simulates (Gma's states follow the commands) and exports back unchanged; then import that export in Studio (**Verify**, expect 0 errors) and compare GEMMA's rungs.

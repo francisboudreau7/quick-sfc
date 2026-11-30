@@ -595,16 +595,16 @@ The editor shows values in the code and rung power lines (beta, built 2026-11-30
 - Checks: SVG snapshots of a simulated state (test/render); the random rungs of test/app/rung-gen.ts drawn at random inputs: every green wire connects back to the left rail through green wires, and no green wire follows a ✕.
 - Order: 5f-a → 5f-b → 5f-c; each one shippable.
 
-### Phase 5.5: Code health (planned: after the Studio checks, before 6a)
+### Phase 5.5: Code health (5.5a, 5.5c done 2026-11-30; 5.5b next)
 From the code review of 2026-11-30. Phase 6 adds types to the tag analysis and panels to the app, the two places that are hardest to change today, so they are split first. Each split lands behind tests that pin today's behaviour, with no change visible to the user.
 
 Done with the review: CI type-checks (`npm run typecheck` in pages.yml); `vitest.config.ts` (timeout 30 s, `npm run coverage`); one `escapeXml` (src/escape.ts) instead of six copies; one comparison table (`COMPARE_SYMBOL` / `COMPARE_OP` in ladder/model.ts); every ladder box tested against Logix (test/sim/ladder-boxes.test.ts; RES now clears a counter's .CU / .CD, as Logix does).
 
 Coverage at the review: 72.8% of lines overall. The engine (`src/`) is at 92–100% except tidy/scan (84%) and st/expr (89%); the UI shell has no tests (app/main.ts, editor.ts, ladder-cm.ts, help/view.ts: 0%).
 
-- **5.5a · Split `analyzeTags`** (src/tags/analyze.ts: one function of ~1,200 lines with ~40 inner helpers sharing its state). Into stages: collect declarations, gather evidence per unit (SFC actions, conditions, ST, ladder), decide the types, report (diagnostics, tag table), with the shared state in one context object. Safety net first: a snapshot of the full tag table and diagnostics for every example, test-pack file and test fixture.
+- ✅ **5.5a · Split `analyzeTags`** (done 2026-11-30: src/tags/analysis/, a 57-line pipeline over a TagContext; safety net test/tags/golden.test.ts, 213 sources) (src/tags/analyze.ts: one function of ~1,200 lines with ~40 inner helpers sharing its state). Into stages: collect declarations, gather evidence per unit (SFC actions, conditions, ST, ladder), decide the types, report (diagnostics, tag table), with the shared state in one context object. Safety net first: a snapshot of the full tag table and diagnostics for every example, test-pack file and test fixture.
 - **5.5b · Split `app/main.ts`** (~3,200 lines, ~40 module-level variables, 15 features sharing them). One state object, and feature modules: compile loop, file open / save, import dialog, tidy dialog, simulation panel, zoom and pan, overview map, print, menus. Safety net first: a smoke test of the built app in a browser (load, type, simulate, export, import), and the pure parts each module still has moved out where tests reach them.
-- **5.5c · Split `drawPass`** (src/render/svg.ts, ~650 lines): one function per kind of element (step, transition, branch, action box, jump). Safety net: the SVG snapshots and golden files already there.
+- ✅ **5.5c · Split `drawPass`** (done 2026-11-30: stages crossRefs / placeColumns / placeRows, a Canvas, one draw function per kind of element; safety net test/render/golden-svg.test.ts, 91 sources in 5 views) (src/render/svg.ts, ~650 lines): one function per kind of element (step, transition, branch, action box, jump). Safety net: the SVG snapshots and golden files already there.
 - Smaller: the `parse ↔ ladder` import cycle (move `mask` / `parseDuration` to a shared text module); fewer `!` non-null assertions where a guard reads better (svg.ts has 100); tests for tidy/scan and st/expr's missing branches; a linter (ESLint, typescript-eslint) with the rules the code already follows.
 
 ### Phase 6: Data types, Add-On Instructions, fuller ST (planned, not started)

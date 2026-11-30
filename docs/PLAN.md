@@ -611,6 +611,27 @@ Coverage at the review: 72.8% of lines overall. The engine (`src/`) is at 92–1
 Order decided 2026-11-30, from what keeps real Studio programs from importing: the 14 programs of LogixLibraries (PLAN, References) import today with 2 to 617 errors each, all from types qSFC can't declare. Finish line for 6a–6b: they import with 0 errors and export back unchanged. Before 6a: the pending Studio checks (tp16, tp12 re-import), so new export work starts from a verified base.
 
 **6a · Data types.** Today: BOOL, DINT, REAL, TIMER, COUNTER (and the SFC types). Everything else depends on this (AOI instances, MESSAGE, arrays in ladder).
+
+Decided 2026-11-30 (questions with examples):
+- **Structures**: a `type … end` block, like `io` and `controller`: one member per line, `name : TYPE "description"`.
+  ```
+  type Pump "Motor with feedback"
+    running : BOOL   "Feedback contact"
+    speed   : REAL   "rpm"
+    faults  : ARRAY[0..3] OF DINT
+  end
+  tag pump1 : Pump "Feed pump"
+  ```
+- **Arrays**: the IEC form `ARRAY[0..9] OF REAL`, `ARRAY[0..3, 0..2] OF DINT`; the low bound is 0 (Logix arrays start at 0: another low bound is an error). Exported as Logix `Dimensions="10"`.
+- **Values** of structures and arrays: indented `member = value` lines under the `tag` line, only the ones that aren't 0, so an imported recipe exports back unchanged:
+  ```
+  tag recipe : Recipe "Batch A"
+    speed = 1500
+    name = 'Batch A'
+    steps[1] = 7
+  ```
+- **Integer overflow** in the simulation: wraps as the controller does (INT 32767 + 1 = -32768), with a note in the trace (Logix sets its overflow flag, a minor fault).
+- Slices: **6a-1** SINT, INT, LINT (declared, exported, imported, simulated with their width); **6a-2** STRING; **6a-3** arrays; **6a-4** structures, and the carried types (MESSAGE, CONTROL…). Each slice: parse, tag analysis, export, import, simulation, Help, a test pack line for Studio.
 - INT, SINT, LINT, UINT…: declared, exported (L5K and decorated data), imported, simulated with their range (wrap or overflow note).
 - STRING (Logix STRING: LEN, DATA), TIME literals as DINT ms where Studio has no TIME type.
 - Arrays (`tag levels : REAL[10]`, `levels[i]`, rung operands `Out[idx]` already parse, E403 today) and user-defined types (structures) with members; the import keeps them (and the `<DataTypes>` of the export's context), the export writes the `<DataTypes>` they need.

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOT contacts, N2 iterations</title>
+<style>
+  :root {
+    --bg: #111418; --surface: #1c1f24; --border: #2f343c; --text: #e3e7eb; --muted: #8b949e; --code: #c9d1d9; --dim: #5b636d;
+    --on: #3fb950; --on-soft: rgba(63,185,80,.18); --off: #f85149; --off-soft: rgba(248,81,73,.16); --val: #56d4dd; --val-soft: rgba(86,212,221,.13);
+    --mono: "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+  }
+  body.cvd { --on: #58a6ff; --on-soft: rgba(88,166,255,.2); --off: #f0883e; --off-soft: rgba(240,136,62,.18); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { max-width: 1400px; margin: 0 auto; padding: 20px 24px 6px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  header p { color: var(--muted); margin: 4px 0; max-width: 980px; }
+  .toggle { display: inline-flex; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; margin-top: 8px; }
+  .toggle button { font: 13px system-ui; background: var(--surface); color: var(--muted); border: 0; padding: 5px 12px; cursor: pointer; }
+  .toggle button.on { background: #2d333b; color: var(--text); font-weight: 600; }
+  .state { font: 12px var(--mono); color: var(--muted); margin-top: 8px; }
+  .state b { color: var(--text); }
+  main { display: grid; grid-template-columns: repeat(auto-fill, minmax(560px, 1fr)); gap: 18px; padding: 12px 24px 40px; max-width: 1400px; margin: 0 auto; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  section h2 { font-size: 15px; margin: 0; padding: 12px 14px 2px; }
+  section h2 span { color: var(--muted); font-weight: 500; }
+  .rec { color: var(--on); font-size: 12px; font-weight: 600; margin-left: 6px; }
+  .desc { margin: 2px 14px 10px; color: var(--muted); font-size: 13px; }
+  .editor { background: #15181c; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 8px 0; font: 13px/24px var(--mono); color: var(--code); overflow-x: auto; }
+  .ln { display: flex; white-space: pre; }
+  .ln .n { width: 34px; text-align: right; padding-right: 12px; color: var(--dim); flex: none; }
+  .why { color: #6e7681; font-style: italic; margin-left: 16px; font-family: system-ui; font-size: 12px; }
+  .b1 { color: var(--on); font-weight: 700; } .b0 { color: var(--off); }
+  .chip { display: inline-block; font: 600 10.5px/14px var(--mono); padding: 0 4px; margin-left: 2px; border-radius: 4px; vertical-align: 1px; }
+  .c1 { background: var(--on-soft); color: var(--on); } .c0 { background: var(--off-soft); color: var(--off); }
+  /* N2 (reference): filled box */
+  .box { border-radius: 3px; } .box.p { background: var(--on-soft); box-shadow: 0 0 0 1px color-mix(in srgb, var(--on) 50%, transparent); } .box.x { background: var(--off-soft); box-shadow: 0 0 0 1px color-mix(in srgb, var(--off) 45%, transparent); }
+  /* N2a: outline only */
+  .ol { border-radius: 4px; padding: 1px 3px; margin: 0 -3px; } .ol.p { box-shadow: 0 0 0 1.5px var(--on); } .ol.x { box-shadow: 0 0 0 1.5px var(--off); }
+  /* N2b: contact brackets, as the drawn contact -| |- */
+  .br { padding: 0 3px; border-left: 2px solid; border-right: 2px solid; } .br.p { border-color: var(--on); } .br.x { border-color: var(--off); }
+  .br .slash { font-weight: 700; }
+  /* N2c: power line under the contact */
+  .ul { text-decoration: underline 3px; text-underline-offset: 5px; } .ul.p { text-decoration-color: var(--on); } .ul.x { text-decoration-color: var(--off); text-decoration-style: wavy; text-decoration-thickness: 1.5px; }
+  /* N2d: power flow along the whole rung */
+  .wire { position: relative; }
+  .w1 { box-shadow: inset 0 -3px var(--on); } .w0 { box-shadow: inset 0 -1px var(--dim); }
+  .stop { color: var(--off); font-weight: 700; }
+  .pc { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; margin: 10px 14px 14px; font-size: 12.5px; }
+  .pc .pro::before { content: "+ "; color: var(--on); font-weight: 700; } .pc .con::before { content: "− "; color: var(--off); font-weight: 700; }
+  footer { max-width: 1400px; margin: 0 auto; padding: 0 24px 40px; color: var(--muted); font-size: 13px; }
+  footer li { margin: 3px 0; }
+  @media (max-width: 640px) { main { grid-template-columns: 1fr; padding: 12px 16px 32px; } header, footer { padding-left: 16px; padding-right: 16px; } .pc { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>NOT contacts: iterating on N2 (two channels)</h1>
+  <p>N2 kept both facts: the tag's color is its value, the box around <code>NOT x</code> says whether the contact passes. It read busy (red text in a green box). Four lighter ways to draw the second channel, plus N2 itself for comparison. In every one, a plain contact's color is its value; only NOT contacts get the second channel.</p>
+  <div class="toggle" role="group" aria-label="Palette"><button type="button" class="on" data-p="std">Standard (green / red)</button><button type="button" data-p="cvd">Color-blind safe (blue / orange)</button></div>
+  <p class="state">State: <b>start_btn</b>=0 <b>stop_btn</b>=0 <b>run</b>=1 <b>fault</b>=0 <b>jam</b>=1 <b>blink.DN</b>=0</p>
+</header>
+<main id="variants"></main>
+<footer>
+  <ul>
+    <li><b>Closed vs powered.</b> N2–N2c say whether the NOT contact is <i>closed</i> (it would pass power), as Studio's online view highlights instructions. N2d says whether power actually <i>gets through</i>: in rung 4, <code>NOT blink.DN</code> is closed but gets no power, because <code>fault</code> before it is open.</li>
+    <li>In a transition (<code>-- run AND NOT fault</code>) "passes" means "this part of the condition is true".</li>
+  </ul>
+</footer>
+<script>
+const V = { start_btn: 0, stop_btn: 0, run: 1, fault: 0, jam: 1, "blink.DN": 0, motor: 0, alarm_lamp: 0, idle_lamp: 0 };
+const tag = (k) => `<span class="${V[k] ? "b1" : "b0"}">${k}</span>`;
+// a NOT contact drawn by each variant; `w` = power reaches it (for N2d)
+const NOT = {
+  N2: (k) => `<span class="box ${V[k] ? "x" : "p"}">NOT ${tag(k)}</span>`,
+  N2a: (k) => `<span class="ol ${V[k] ? "x" : "p"}">NOT ${tag(k)}</span>`,
+  N2b: (k) => `<span class="br ${V[k] ? "x" : "p"}">NOT ${tag(k)}</span>`,
+  N2c: (k) => `<span class="ul ${V[k] ? "x" : "p"}">NOT ${tag(k)}</span>`,
+  N2d: (k) => `NOT ${tag(k)}`,
+};
+// lines as tokens: ["t", text] plain, ["g", tag], ["n", tag] NOT contact; N2d: each token marked with power (1) or not (0), "|" a stop
+const LINES = [
+  { why: "closed NOT (stop_btn = 0): passes", w: [[["t", "rung "], 1], [["t", "| "], 1], [["g", "start_btn"], 0], [["t", " |  "], 1], [["n", "stop_btn"], 1], [["t", "  ( "], 1], [["g", "run"], 1], [["t", " )"], 1]] },
+  { w: [[["t", "     | "], 1], [["g", "run"], 1], [["t", "       |"], 1]] },
+  { why: "open NOT (jam = 1): blocks", w: [[["t", "rung "], 1], [["g", "run"], 1], [["t", "  "], 1], [["n", "jam", "stop"], 0], [["t", "  ( "], 0], [["g", "motor"], 0], [["t", " )"], 0]] },
+  { why: "closed NOT, but no power reaches it", w: [[["t", "rung "], 1], [["g", "fault", "stop"], 0], [["t", "  "], 0], [["n", "blink.DN"], 0], [["t", "  ( "], 0], [["g", "alarm_lamp"], 0], [["t", " )"], 0]] },
+  { why: "open NOT (run = 1)", w: [[["t", "rung "], 1], [["n", "run", "stop"], 0], [["t", "  ( "], 0], [["g", "idle_lamp"], 0], [["t", " )"], 0]] },
+  { w: [] },
+  { why: "a transition: NOT written apart", w: [[["t", "-- "], 1], [["g", "run"], 1], [["t", " AND "], 1], [["n", "fault"], 1]] },
+];
+function line(mode, l) {
+  return l.w.map(([[kind, text, stop], pw]) => {
+    let h = kind === "t" ? text.replace(/</g, "&lt;") : kind === "g" ? tag(text) : NOT[mode](text);
+    if (mode === "N2d") {
+      if (stop) h = `<span class="w0">${h}</span><span class="stop" title="power stops here">▏</span>`;
+      else h = `<span class="${pw ? "w1" : "w0"}">${h}</span>`;
+    }
+    return h;
+  }).join("");
+}
+const VARIANTS = [
+  { id: "N2", title: "Filled box", sub: "the first version, for comparison",
+    pros: ["Both facts visible"], cons: ["Busy: red text in a green fill"] },
+  { id: "N2a", title: "Outline", sub: "a thin frame instead of a fill",
+    desc: "The NOT contact gets a thin frame in the power color; no fill, so the tag's value color reads cleanly inside.",
+    pros: ["Much calmer than N2", "Frame = contact, text = tag: clear split"], cons: ["Frames on many NOT contacts still draw the eye", "Frame and text colors can still clash"] },
+  { id: "N2b", title: "Contact brackets", sub: "the drawn contact −| |−", rec: true,
+    desc: "Two bars on each side of the NOT contact, in the power color, like the contact symbol in the ladder drawing. The bars are the contact; the tag's color is its value.",
+    pros: ["Reads like the ladder drawing: bars = the contact", "Lightest of the four; no fill, no frame"], cons: ["Bars are thin: needs good contrast", "New visual idea to learn"] },
+  { id: "N2c", title: "Power line", sub: "underlined: solid passes, wavy blocks",
+    desc: "The NOT contact is underlined in the power color: a solid line when it passes, a wavy line when it blocks (shape, not only color).",
+    pros: ["Shape tells passes / blocks: color-blind safe", "Almost no extra ink"], cons: ["Wavy underline looks like a spelling error", "Underlines under every NOT get noisy"] },
+  { id: "N2d", title: "Power flow", sub: "the rung's wire, as in Studio online",
+    desc: "Not per contact: a line under the whole rung shows where power flows (thick) and where it stops (a mark after the part that blocks). It answers \"why is my output off?\" directly.",
+    pros: ["Shows exactly which part blocks the rung", "Works for NOT and plain contacts alike"], cons: ["Branches on several lines are harder to draw", "Doesn't say if a contact behind the stop is closed"] },
+];
+function draw() {
+  document.getElementById("variants").innerHTML = VARIANTS.map((v) => `
+    <section><h2>${v.id} · ${v.title} <span>— ${v.sub}</span>${v.rec ? '<span class="rec">my pick</span>' : ""}</h2>
+    ${v.desc ? `<p class="desc">${v.desc}</p>` : '<p class="desc">Fill in the power color behind the NOT contact; the tag keeps its value color.</p>'}
+    <div class="editor">${LINES.map((l, i) => `<div class="ln"><span class="n">${i + 1}</span><span>${line(v.id, l)}</span>${l.why ? `<span class="why">${l.why}</span>` : ""}</div>`).join("")}</div>
+    <div class="pc">${v.pros.map((p) => `<div class="pro">${p}</div>`).join("")}${v.cons.map((c) => `<div class="con">${c}</div>`).join("")}</div></section>`).join("");
+}
+draw();
+for (const b of document.querySelectorAll(".toggle button")) b.addEventListener("click", () => {
+  document.body.classList.toggle("cvd", b.dataset.p === "cvd");
+  for (const x of document.querySelectorAll(".toggle button")) x.classList.toggle("on", x === b);
+});
+</script>
+</body>
+</html>

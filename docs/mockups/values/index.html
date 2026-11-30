@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sim values in code</title>
+<style>
+  :root {
+    --bg: #111418; --surface: #1c1f24; --surface-2: #23272e; --border: #2f343c; --text: #e3e7eb; --muted: #8b949e;
+    --kw: #d2a8ff; --stkw: #79c0ff; --def: #ffa657; --label: #7ee787; --num: #56d4dd; --str: #a5d6ff; --comment: #8b949e; --member: #e3b341; --op: #a0aab5;
+    --on: #3fb950; --on-soft: rgba(63,185,80,.16); --off: #f85149; --off-soft: rgba(248,81,73,.14); --val: #56d4dd;
+    --mono: "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { padding: 20px 24px 8px; max-width: 1400px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  header p { color: var(--muted); margin: 4px 0; max-width: 900px; }
+  .state { font: 12px var(--mono); color: var(--muted); margin-top: 8px; }
+  .state b { color: var(--text); font-weight: 600; }
+  main { display: grid; grid-template-columns: repeat(auto-fill, minmax(560px, 1fr)); gap: 18px; padding: 12px 24px 40px; max-width: 1400px; margin: 0 auto; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+  section h2 { font-size: 15px; margin: 0; padding: 12px 14px 2px; }
+  section h2 span { color: var(--muted); font-weight: 500; }
+  section .desc { margin: 2px 14px 10px; color: var(--muted); font-size: 13px; }
+  .pc { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; margin: 0 14px 14px; font-size: 12.5px; }
+  .pc div::before { font-weight: 700; margin-right: 4px; }
+  .pc .pro::before { content: "+"; color: var(--on); }
+  .pc .con::before { content: "−"; color: var(--off); }
+  .editor { position: relative; background: #15181c; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 8px 0; font: 13px/20px var(--mono); overflow-x: auto; }
+  .ln { display: flex; white-space: pre; }
+  .ln .g { width: 18px; text-align: center; color: var(--stkw); flex: none; font-size: 11px; }
+  .ln .n { width: 30px; text-align: right; padding-right: 10px; color: #5b636d; flex: none; }
+  .ln .c { flex: 1; padding-right: 12px; }
+  .ln.active { background: rgba(63,185,80,.07); box-shadow: inset 2px 0 var(--on); }
+  .kw { color: var(--kw); } .stkw { color: var(--stkw); } .def { color: var(--def); } .num { color: var(--num); }
+  .str { color: var(--str); } .cm { color: var(--comment); font-style: italic; } .mem { color: var(--member); } .op { color: var(--op); }
+  .tag { color: var(--text); }
+  /* B: everything neutral, Booleans colored */
+  .neutral .kw, .neutral .stkw, .neutral .def, .neutral .num, .neutral .str, .neutral .mem, .neutral .op, .neutral .tag { color: #c9d1d9; }
+  .neutral .cm { color: #6e7681; }
+  .neutral .b1 { color: var(--on); font-weight: 700; }
+  .neutral .b0 { color: var(--off); }
+  .neutral .stepon { color: var(--on); font-weight: 700; }
+  /* C: inline value chips */
+  .chip { display: inline-block; font: 600 10.5px/14px var(--mono); padding: 0 4px; margin-left: 2px; border-radius: 4px; vertical-align: 1px; }
+  .chip.c1 { background: var(--on-soft); color: var(--on); }
+  .chip.c0 { background: var(--off-soft); color: var(--off); }
+  .chip.cn { background: rgba(86,212,221,.13); color: var(--val); }
+  /* D: end of line */
+  .eol { color: #6e7681; font-style: italic; margin-left: 18px; }
+  .eol .v1 { color: var(--on); font-style: normal; } .eol .v0 { color: var(--off); font-style: normal; } .eol .vn { color: var(--val); font-style: normal; }
+  /* A: hover tooltip */
+  .hov { background: rgba(121,192,255,.18); border-radius: 3px; outline: 1px solid rgba(121,192,255,.4); }
+  .tip { position: absolute; z-index: 2; background: var(--surface-2); border: 1px solid #3d444d; border-radius: 6px; padding: 6px 9px; font: 12px/1.45 system-ui, sans-serif; color: var(--text); box-shadow: 0 6px 20px rgba(0,0,0,.45); white-space: nowrap; }
+  .tip .big { font: 700 13px var(--mono); }
+  .tip .big .v0 { color: var(--off); } .tip .big .v1 { color: var(--on); }
+  .tip .m { color: var(--muted); }
+  .tip button { margin-top: 5px; font: 12px system-ui; background: #2d333b; color: var(--text); border: 1px solid #444c56; border-radius: 5px; padding: 1px 8px; }
+  .legend { font-size: 12px; color: var(--muted); margin: 8px 14px 0; }
+  .rec { color: var(--on); font-size: 12px; font-weight: 600; margin-left: 6px; }
+  footer { max-width: 1400px; margin: 0 auto; padding: 0 24px 40px; color: var(--muted); font-size: 13px; }
+  footer li { margin: 3px 0; }
+  @media (max-width: 640px) { main { grid-template-columns: 1fr; padding: 12px 16px 32px; } header, footer { padding-left: 16px; padding-right: 16px; } .pc { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Values in the code while simulating</h1>
+  <p>Five ways to show tag values in the editor during Simulate. Same program, same moment in every mockup (the routines demo): the ladder sealed <code>run</code> in, the SFC is in <code>fill</code> for 1.2 s, no fault.</p>
+  <p class="state">State: <b>start_btn</b>=0 <b>stop_btn</b>=0 <b>run</b>=1 <b>fault</b>=0 <b>level_high</b>=0 <b>ack_btn</b>=0 <b>valve</b>=1 <b>mixer_motor</b>=0 <b>alarm_lamp</b>=0 <b>blink</b>.ACC=0 <b>fill</b>.T=1200 ms (active) <b>batches</b>=2</p>
+</header>
+<main id="variants"></main>
+<footer>
+  <p>Notes common to all variants</p>
+  <ul>
+    <li>Only while Simulate is on; the editor is read-only then, so nothing gets in the way of typing.</li>
+    <li>Values come from the same scan as the diagram and the live tags; they update each scan without moving the text (except C, see its cons).</li>
+    <li>Clicking a value of an input could toggle it, as the buttons in the diagram do (any variant).</li>
+  </ul>
+</footer>
+<script>
+// The program, with tags marked {name} and step names marked [name]
+const LINES = [
+  ["", "{c}// ---- main: ladder, every scan"],
+  ["", "{k}ladder{/} main"],
+  ["0", "{k}rung{/} | {start_btn} |  {k}NOT{/} {stop_btn}  ( {run} )  {s}\"Start / stop\"{/}"],
+  ["┆", "     | {run}       |"],
+  ["1", "{k}rung{/} [{k}call{/} filling]"],
+  ["2", "{k}rung{/} [{k}call{/} alarms]"],
+  ["3", "{k}rung{/} {fault}  [TON {blink} {n}500ms{/}]"],
+  ["4", "{k}rung{/} {fault}  {k}NOT{/} {blink.DN}  ( {alarm_lamp} )"],
+  ["5", "{k}rung{/} {k}rising{/} {batch_end}  [CTU {batches} {n}3{/}]"],
+  ["", ""],
+  ["", "{k}sfc{/} filling"],
+  ["S", "{k}init{/} [idle]"],
+  ["T", "{k}--{/} {run} {k}AND NOT{/} {fault}"],
+  ["S", "{k}step{/} [fill] {n}2s{/}", "active"],
+  ["", "  {k}on{/} {valve}", "active"],
+  ["T", "{k}--{/} {fill.done} {k}AND NOT{/} {fault}"],
+  ["S", "{k}step{/} [mix] {n}1s{/}"],
+  ["", "  {k}on{/} {mixer_motor}"],
+  ["", ""],
+  ["", "{k}st{/} alarms"],
+  ["", "  {st}IF{/} {level_high} {st}AND{/} {valve} {st}THEN{/}"],
+  ["", "    {fault} := {n}1{/};"],
+  ["", "  {st}END_IF{/};"],
+];
+const V = { start_btn: 0, stop_btn: 0, run: 1, fault: 0, "blink": "0 ms", "blink.DN": 0, alarm_lamp: 0, batch_end: 0, batches: 2, "fill.done": 0, valve: 1, mixer_motor: 0, level_high: 0 };
+const STEPS = { idle: false, fill: "1.2 s", mix: false };
+const isBool = (k) => V[k] === 0 || V[k] === 1;
+
+function render(mode, line) {
+  let out = "", eol = [];
+  const re = /\{(\/|k|s|n|c|st)\}|\{([A-Za-z_][\w.]*)\}|\[([a-z_]+)\]/g;
+  let i = 0, m, open = [];
+  const text = line[1];
+  while ((m = re.exec(text))) {
+    out += esc(text.slice(i, m.index));
+    i = re.lastIndex;
+    if (m[1] === "/") { out += "</span>"; continue; }
+    if (m[1]) { out += `<span class="${{ k: "kw", s: "str", n: "num", c: "cm", st: "stkw" }[m[1]]}">`; continue; }
+    if (m[3]) { // a step name
+      const on = STEPS[m[3]];
+      out += `<span class="def${on && mode === "B" ? " stepon" : ""}">${m[3]}</span>`;
+      if (on && mode === "C") out += `<span class="chip c1">${on}</span>`;
+      if (on && mode === "D") eol.push(`<span class="v1">${m[3]}</span> active ${on}`);
+      if (on && mode === "E") out += `<span class="chip cn">${on}</span>`;
+      continue;
+    }
+    const k = m[2];
+    const v = V[k];
+    const dot = k.indexOf(".");
+    const name = dot > 0 ? `${esc(k.slice(0, dot))}<span class="mem">${esc(k.slice(dot))}</span>` : esc(k);
+    const b = isBool(k);
+    let cls = "tag";
+    if (mode === "B" || mode === "E") cls += b ? (v ? " b1" : " b0") : "";
+    if (mode === "A" && k === "fault" && line.hover) cls += " hov";
+    out += `<span class="${cls}">${name}</span>`;
+    if (mode === "C") out += `<span class="chip ${b ? (v ? "c1" : "c0") : "cn"}">${v}</span>`;
+    if (mode === "E" && !b && v !== undefined) out += `<span class="chip cn">${v}</span>`;
+    if (mode === "D" && v !== undefined && !eol.some((x) => x.startsWith(k + " "))) eol.push(`${esc(k)} = <span class="${b ? (v ? "v1" : "v0") : "vn"}">${v}</span>`);
+  }
+  out += esc(text.slice(i));
+  if (mode === "D" && eol.length) out += `<span class="eol">${eol.join(" · ")}</span>`;
+  return out;
+}
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+function editor(mode, opts = {}) {
+  const lines = LINES.map((l, idx) => {
+    const line = Object.assign([...l], { hover: opts.hoverLine === idx });
+    return `<div class="ln${l[2] === "active" ? " active" : ""}"><span class="g">${/^[0-9]$/.test(l[0]) ? l[0] : l[0] === "┆" ? "┆" : l[0]}</span><span class="n">${idx + 1}</span><span class="c">${render(mode, line)}</span></div>`;
+  }).join("");
+  return `<div class="editor ${mode === "B" || mode === "E" ? "neutral" : ""}">${lines}${opts.tip ?? ""}</div>`;
+}
+
+const VARIANTS = [
+  { id: "A", title: "Hover", sub: "values on demand",
+    desc: "The code keeps its normal colors. Resting the mouse on a tag shows its value, type and where it is written; for an input, a button toggles it.",
+    body: () => editor("A", { hoverLine: 6, tip: `<div class="tip" style="left:120px; top:118px"><div class="big">fault = <span class="v0">0</span> <span class="m">(FALSE)</span></div><div class="m">BOOL · written by alarms, line 22</div><div class="m">used in rungs 3, 4 and the SFC transitions</div></div>` }),
+    pros: ["The code looks exactly as when editing", "Room for details: type, writer, where used"],
+    cons: ["One value at a time: you hunt with the mouse", "Not visible on a screenshot or when presenting"] },
+  { id: "B", title: "Colored Booleans", sub: "neutral code, green / red",
+    desc: "While simulating, syntax colors fade to one neutral color; every BOOL tag is green when 1 and red when 0, active steps green. Numbers show on hover.",
+    body: () => editor("B"),
+    pros: ["Whole logic readable at a glance, like a PLC online view", "Text doesn't move: no layout shift"],
+    cons: ["Numbers (speed, ACC, counters) are not visible", "Red / green alone is hard for color-blind users (bold for 1 helps)"] },
+  { id: "C", title: "Inline values", sub: "a chip after every tag",
+    desc: "Each tag is followed by a small chip with its value: green 1, red 0, blue for numbers and timers. Active steps show their time.",
+    body: () => editor("C"),
+    pros: ["Everything explicit, numbers included", "Readable on screenshots; color plus text, so color-blind safe"],
+    cons: ["Busy on dense lines", "Chips widen lines: bars of ladder branches no longer line up while simulating"] },
+  { id: "D", title: "End of line", sub: "debugger style",
+    desc: "Each line keeps its text; at its end, in faint italics, the values of the tags it uses (as debuggers show inline values).",
+    body: () => editor("D"),
+    pros: ["The code itself is untouched, ladder bars stay aligned", "Numbers and Booleans alike"],
+    cons: ["Eyes go back and forth between the tag and the end of line", "Long lines push values off screen"] },
+  { id: "E", title: "Mixed", sub: "B + numbers inline", rec: true,
+    desc: "Colored Booleans (B) for the logic at a glance, plus a value chip only after numbers, timers and active steps, where color can't say it. Hover (A) still gives the details.",
+    body: () => editor("E"),
+    pros: ["Logic at a glance and the numbers you need", "Few chips: little layout shift, ladder mostly aligned"],
+    cons: ["Two codes to learn (color for BOOL, chip for numbers)", "Same color-blind caveat as B for Booleans"] },
+];
+
+document.getElementById("variants").innerHTML = VARIANTS.map((v) => `
+  <section id="v${v.id}">
+    <h2>${v.id} · ${v.title} <span>— ${v.sub}</span>${v.rec ? '<span class="rec">my pick</span>' : ""}</h2>
+    <p class="desc">${v.desc}</p>
+    ${v.body()}
+    <div class="pc" style="margin-top:10px">${v.pros.map((p) => `<div class="pro">${p}</div>`).join("")}${v.cons.map((c) => `<div class="con">${c}</div>`).join("")}</div>
+  </section>`).join("");
+</script>
+</body>
+</html>

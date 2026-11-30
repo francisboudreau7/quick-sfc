@@ -1091,6 +1091,14 @@ th[aria-sort] .sort { color: var(--text); }
 :root { --sim-on: #15803d; --sim-on-soft: #e8f5ec; --sim-step-bg: #dcfce7; --sim-action-bg: #f0fdf4; --sim-off: #b42318; }
 @media (prefers-color-scheme: dark) { :root:not(.qsfc-light) { --sim-on: #4ade80; --sim-on-soft: #15281d; --sim-step-bg: #173a24; --sim-action-bg: #132a1c; --sim-off: #ff7b72; } }
 :root.qsfc-dark { --sim-on: #4ade80; --sim-on-soft: #15281d; --sim-step-bg: #173a24; --sim-action-bg: #132a1c; --sim-off: #ff7b72; }
+/* color-blind safe colors (View → Colors → By role, color-blind safe): blue for on / passing, orange for off /
+   blocking, in the app and in the drawn diagrams (docs/mockups/values/not.html) */
+:root[data-syntax="safe"] { --sim-on: #0969da; --sim-on-soft: #e7f1fd; --sim-step-bg: #dbeafe; --sim-action-bg: #eff6ff; --sim-off: #bc4c00; }
+@media (prefers-color-scheme: dark) { :root:not(.qsfc-light)[data-syntax="safe"] { --sim-on: #58a6ff; --sim-on-soft: #152338; --sim-step-bg: #16304f; --sim-action-bg: #132235; --sim-off: #f0883e; } }
+:root.qsfc-dark[data-syntax="safe"] { --sim-on: #58a6ff; --sim-on-soft: #152338; --sim-step-bg: #16304f; --sim-action-bg: #132235; --sim-off: #f0883e; }
+:root[data-syntax="safe"] :is(.qsfc-ladder, [class*="qsfc-look-"]) {
+  --qsfc-on: var(--sim-on); --qsfc-off: var(--sim-off); --qsfc-on-fill: var(--sim-step-bg); --ld-on: var(--sim-on); --ld-on-fill: var(--sim-step-bg);
+}
 .sim-btn { border-color: var(--border); background: var(--surface); }
 .sim-btn.on { border-color: var(--sim-on); color: var(--sim-on); font-weight: 600; }
 .sim-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 5px 12px; background: var(--sim-on-soft); border-bottom: 1px solid var(--sim-on); font-size: 13px; }

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOT contacts in sim</title>
+<style>
+  :root {
+    --bg: #111418; --surface: #1c1f24; --border: #2f343c; --text: #e3e7eb; --muted: #8b949e; --code: #c9d1d9;
+    --on: #3fb950; --on-soft: rgba(63,185,80,.18); --off: #f85149; --off-soft: rgba(248,81,73,.16); --val: #56d4dd; --val-soft: rgba(86,212,221,.13);
+    --mono: "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+  }
+  /* color-blind safe: blue for 1 / passing, orange for 0 / blocking (distinct for red-green color blindness) */
+  body.cvd { --on: #58a6ff; --on-soft: rgba(88,166,255,.2); --off: #f0883e; --off-soft: rgba(240,136,62,.18); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { max-width: 1400px; margin: 0 auto; padding: 20px 24px 6px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  header p { color: var(--muted); margin: 4px 0; max-width: 950px; }
+  .toggle { display: inline-flex; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; margin-top: 8px; }
+  .toggle button { font: 13px system-ui; background: var(--surface); color: var(--muted); border: 0; padding: 5px 12px; cursor: pointer; }
+  .toggle button.on { background: #2d333b; color: var(--text); font-weight: 600; }
+  .state { font: 12px var(--mono); color: var(--muted); margin-top: 8px; }
+  .state b { color: var(--text); }
+  main { display: grid; grid-template-columns: repeat(auto-fill, minmax(560px, 1fr)); gap: 18px; padding: 12px 24px 40px; max-width: 1400px; margin: 0 auto; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  section h2 { font-size: 15px; margin: 0; padding: 12px 14px 2px; }
+  section h2 span { color: var(--muted); font-weight: 500; }
+  .rec { color: var(--on); font-size: 12px; font-weight: 600; margin-left: 6px; }
+  .desc { margin: 2px 14px 10px; color: var(--muted); font-size: 13px; }
+  .editor { background: #15181c; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 8px 0; font: 13px/22px var(--mono); color: var(--code); overflow-x: auto; }
+  .ln { display: flex; white-space: pre; }
+  .ln .n { width: 34px; text-align: right; padding-right: 12px; color: #5b636d; flex: none; }
+  .ln .why { color: #6e7681; font-style: italic; margin-left: 16px; font-family: system-ui; font-size: 12px; }
+  .b1 { color: var(--on); font-weight: 700; }
+  .b0 { color: var(--off); }
+  .chip { display: inline-block; font: 600 10.5px/14px var(--mono); padding: 0 4px; margin-left: 2px; border-radius: 4px; vertical-align: 1px; }
+  .chip.c1 { background: var(--on-soft); color: var(--on); }
+  .chip.c0 { background: var(--off-soft); color: var(--off); }
+  .chip.cn { background: var(--val-soft); color: var(--val); }
+  /* N2: contact background = passes power */
+  .pass { background: var(--on-soft); border-radius: 3px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--on) 50%, transparent); }
+  .block { background: var(--off-soft); border-radius: 3px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--off) 45%, transparent); }
+  /* N4: result mark */
+  .mark { font: 700 11px var(--mono); margin-left: 2px; }
+  .mark.y { color: var(--on); } .mark.n { color: var(--off); }
+  .pc { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; margin: 10px 14px 14px; font-size: 12.5px; }
+  .pc .pro::before { content: "+ "; color: var(--on); font-weight: 700; }
+  .pc .con::before { content: "− "; color: var(--off); font-weight: 700; }
+  footer { max-width: 1400px; margin: 0 auto; padding: 0 24px 40px; color: var(--muted); font-size: 13px; }
+  @media (max-width: 640px) { main { grid-template-columns: 1fr; padding: 12px 16px 32px; } header, footer { padding-left: 16px; padding-right: 16px; } .pc { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>NOT contacts while simulating (variant E)</h1>
+  <p>In E, a BOOL tag's color is its value. A <code>NOT x</code> contact passes power when x is 0, so <code>NOT stop_btn</code> showed red while it lets the rung through. Four ways to say both things without ambiguity. Each mockup has a closed NOT contact (passes) and an open one (blocks).</p>
+  <div class="toggle" role="group" aria-label="Palette"><button type="button" class="on" data-p="std">Standard (green / red)</button><button type="button" data-p="cvd">Color-blind safe (blue / orange)</button></div>
+  <p class="state">State: <b>start_btn</b>=0 <b>stop_btn</b>=0 <b>run</b>=1 <b>fault</b>=0 <b>jam</b>=1 <b>blink</b>.ACC=0 · <b>speed</b>=1500</p>
+</header>
+<main id="variants"></main>
+<footer>Color-blind mode (View → Colors → "By role, color-blind safe") switches every simulation color: the code, the diagram (steps, transitions, contacts, coils), the live tags and the lamps. Bold for 1 / passing stays, so the state doesn't rest on color alone.</footer>
+<script>
+const V = { start_btn: 0, stop_btn: 0, run: 1, fault: 0, jam: 1, "blink.DN": 0, motor: 1, alarm_lamp: 0, idle_lamp: 0 };
+// lines: [text, note]; {x} a tag, {!x} a NOT contact, {#x=v} a number with a chip
+const LINES = [
+  ["rung | {start_btn} |  {!stop_btn}  ( {run} )", "NOT stop_btn: stop_btn = 0, the contact passes"],
+  ["     | {run}       |", ""],
+  ["rung {run}  {!jam}  ( {motor} )", "NOT jam: jam = 1, the contact blocks"],
+  ["rung {fault}  {!blink.DN}  ( {alarm_lamp} )", ""],
+  ["rung {!run}  ( {idle_lamp} )", "NOT run: run = 1, blocks"],
+  ["rung {run}  [{#speed=1500} := 1500]", ""],
+  ["", ""],
+  ["-- {run} AND NOT {fault}", "a transition: NOT written apart"],
+];
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const name = (k) => { const d = k.indexOf("."); return d > 0 ? `${k.slice(0, d)}<span style="color:#e3b341">${k.slice(d)}</span>` : k; };
+
+function tag(k) { return `<span class="${V[k] ? "b1" : "b0"}">${name(k)}</span>`; }
+const MODES = {
+  // N1: the NOT contact colored as a whole by what it does (passes / blocks); hover gives the tag's value
+  N1: (k) => { const pass = !V[k]; return `<span class="${pass ? "b1" : "b0"}">NOT ${name(k)}</span>`; },
+  // N2: text = tag value, background = the contact passes / blocks
+  N2: (k) => { const pass = !V[k]; return `<span class="${pass ? "pass" : "block"}">NOT ${tag(k)}</span>`; },
+  // N3: the contact colored by what it does, plus a chip with the tag's own value
+  N3: (k) => { const pass = !V[k]; return `<span class="${pass ? "b1" : "b0"}">NOT ${name(k)}</span><span class="chip ${V[k] ? "c1" : "c0"}">${V[k]}</span>`; },
+  // N4: tag colored by its value, then a mark for what the contact does
+  N4: (k) => { const pass = !V[k]; return `NOT ${tag(k)}<span class="mark ${pass ? "y" : "n"}">${pass ? "✓" : "✗"}</span>`; },
+};
+function line(mode, text) {
+  return esc(text).replace(/\{(!|#)?([A-Za-z_][\w.]*)(?:=([\d.]+))?\}/g, (_, f, k, v) => {
+    if (f === "#") return `${k}<span class="chip cn">${v}</span>`;
+    if (f === "!") return MODES[mode](k);
+    return tag(k);
+  }).replace(/NOT <span class="(b[01])">fault<\/span>/, (m) => mode === "N4" ? m : MODES[mode]("fault"));
+}
+const VARIANTS = [
+  { id: "N1", title: "Color the contact", sub: "as Studio online does",
+    desc: "`NOT x` is colored as one unit by what it does: green when it passes power, red when it blocks. The tag's own value is on hover. Same rule as Studio's online ladder (an XIO is highlighted when its bit is 0).",
+    pros: ["One meaning for color in rungs: power", "Familiar to Studio users"], cons: ["`NOT stop_btn` green can be read as stop_btn = 1", "The tag's value needs the mouse"] },
+  { id: "N2", title: "Two channels", sub: "text = value, box = power",
+    desc: "The tag keeps its value color; the whole NOT contact gets a tinted box: green box when it passes, red when it blocks.",
+    pros: ["Both facts visible at once", "No extra text: lines don't move"], cons: ["Red text in a green box: busy, takes a moment to read", "Boxes on many contacts get loud"] },
+  { id: "N3", title: "Contact color + value chip", sub: "power, then the tag's value", rec: true,
+    desc: "The NOT contact is colored by what it does (as N1), and a small chip right after it shows the tag's own value. Only NOT contacts get the chip: for a plain contact, its color already is its value.",
+    pros: ["Unambiguous: color = power, chip = value", "Fits E: chips already mean \"a value\""], cons: ["One chip more per NOT contact (small shift)", "Two kinds of color meaning on NOT contacts"] },
+  { id: "N4", title: "Value color + result mark", sub: "✓ passes, ✗ blocks",
+    desc: "Every tag keeps its value color (as in E); after a NOT contact a mark says what the contact does: ✓ it passes, ✗ it blocks.",
+    pros: ["Color always means the tag's value, everywhere", "The mark doesn't rely on color"], cons: ["The mark is small: easy to miss", "Reading `NOT stop_btn ✓` takes a step of logic"] },
+];
+function draw() {
+  document.getElementById("variants").innerHTML = VARIANTS.map((v) => `
+    <section><h2>${v.id} · ${v.title} <span>— ${v.sub}</span>${v.rec ? '<span class="rec">my pick</span>' : ""}</h2>
+    <p class="desc">${v.desc.replace(/`([^`]+)`/g, "<code>$1</code>")}</p>
+    <div class="editor">${LINES.map(([t, why], i) => `<div class="ln"><span class="n">${i + 1}</span><span>${line(v.id, t)}</span>${why ? `<span class="why">${why}</span>` : ""}</div>`).join("")}</div>
+    <div class="pc">${v.pros.map((p) => `<div class="pro">${p}</div>`).join("")}${v.cons.map((c) => `<div class="con">${c}</div>`).join("")}</div></section>`).join("");
+}
+draw();
+for (const b of document.querySelectorAll(".toggle button")) b.addEventListener("click", () => {
+  document.body.classList.toggle("cvd", b.dataset.p === "cvd");
+  for (const x of document.querySelectorAll(".toggle button")) x.classList.toggle("on", x === b);
+});
+</script>
+</body>
+</html>

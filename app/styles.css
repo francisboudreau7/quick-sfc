@@ -1098,7 +1098,7 @@ th[aria-sort] .sort { color: var(--text); }
 @media (prefers-color-scheme: dark) { :root:not(.qsfc-light)[data-syntax="safe"] { --sim-on: #58a6ff; --sim-on-soft: #152338; --sim-step-bg: #16304f; --sim-action-bg: #132235; --sim-off: #f0883e; } }
 :root.qsfc-dark[data-syntax="safe"] { --sim-on: #58a6ff; --sim-on-soft: #152338; --sim-step-bg: #16304f; --sim-action-bg: #132235; --sim-off: #f0883e; }
 :root[data-syntax="safe"] :is(.qsfc-ladder, [class*="qsfc-look-"]) {
-  --qsfc-on: var(--sim-on); --qsfc-off: var(--sim-off); --qsfc-on-fill: var(--sim-step-bg); --ld-on: var(--sim-on); --ld-on-fill: var(--sim-step-bg);
+  --qsfc-on: var(--sim-on); --qsfc-off: var(--sim-off); --qsfc-on-fill: var(--sim-step-bg); --ld-on: var(--sim-on); --ld-on-fill: var(--sim-step-bg); --ld-off: var(--sim-off);
 }
 
 /* values in the code while simulating (app/simview.ts, docs/mockups/values: E, N3, F2) */

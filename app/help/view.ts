@@ -35,6 +35,9 @@ export interface HelpDeps {
 export interface LadderLive {
   rungs: ReturnType<Simulator["ladderState"]>;
   isInput: (tag: string) => boolean;
+  /** Phase 5f: the routine ran in the last scan (wires lit), tag values for the boxes. */
+  ran?: boolean;
+  value?: (path: string) => number | boolean | undefined;
 }
 
 export interface Help {
@@ -160,7 +163,9 @@ class Playground {
     const html = diagramsHtml(r, (res, i) => {
       const routine = res.routines[i]!;
       const live = sim ? simDraw(sim, routine) : undefined;
-      const ladder = sim && routine.node.kind === "ladder" ? { rungs: sim.ladderState(routine.name), isInput: (t: string) => sim.isInput(t) } : undefined;
+      const ladder = sim && routine.node.kind === "ladder"
+        ? { rungs: sim.ladderState(routine.name), isInput: (t: string) => sim.isInput(t), ran: sim.ranLastScan(routine.name), value: (p: string) => sim.valueOf(p)?.value }
+        : undefined;
       return `<div data-routine="${escapeHtml(routine.name)}">${this.deps.svg(res, i, live, ladder)}</div>`;
     });
     if (html) {

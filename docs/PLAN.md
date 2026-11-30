@@ -581,7 +581,7 @@ rung [call fill_seq]
 ### Phase 5f: The simulation's power view in the diagram (planned, not started)
 The editor shows values in the code and rung power lines (beta, built 2026-11-30: app/simview.ts, docs/mockups/values). The same state in the drawings, as close as possible to a ladder program online in Studio, without making it busy. Mockups first (docs/mockups/values-diagram), with the color-blind palette.
 
-**5f-a · Ladder drawing: power flow.** Today the drawing colors a contact green when it is closed and an output when it has power; the wires stay grey.
+**5f-a · Ladder drawing: power flow** — built 2026-11-30 (W1 chosen in docs/mockups/values-diagram; src/render/ladder.ts; random rungs in test/render/ladder-power.test.ts: every lit wire leads back to the left rail). Also built from 5f-b: PRE / ACC and EN / TT / DN (CU / CD) in timer and counter boxes, the tag's value above a comparison. Left: MOV / ADD / CPT values, 5f-c. Before: the drawing colored a contact green when it is closed and an output when it has power; the wires stay grey.
 - Wires: each wire segment green and thicker where power flows, grey and thin where it doesn't, from the left rail through contacts, branch verticals and outputs; the left rail green while the routine runs. Same rule as the editor: a part's `pin` (power arriving) and `power` (leaving), already in the simulator's state per part (src/sim/ladder.ts).
 - Branch verticals: the opening one green when power reaches the branch, the closing one green down to the last row that passes (as the editor's bars).
 - Where power stops: a small ✕ right of the contact that blocks (only on a powered rung, to keep it calm).

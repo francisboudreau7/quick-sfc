@@ -28,7 +28,8 @@ describe("ladder drawing (Phase 5b)", () => {
     expect(svg).toContain(">Seal-in</text>");
     expect((svg.match(/ld-contact/g) ?? []).length).toBe(8); // start_btn motor stop_btn part_in t1.DN a b c
     expect(svg).toContain('<text class="ld-q" ');
-    expect(svg).toContain(">TON</text>");
+    expect(svg).toContain(">TON t1</text>");
+    expect(svg).toContain("PRE <tspan class=\"ld-val\">2000 ms</tspan>");
   });
 
   it("links each part to its place in the text", () => {

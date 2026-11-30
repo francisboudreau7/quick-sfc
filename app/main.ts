@@ -1805,8 +1805,19 @@ function ladderSvgOf(r: CompiledRoutine): string | undefined {
   return ladderRoutineSvg(rungs, r.lines.to, {
     look: "textbook",
     name: r.name,
-    ...(s ? { sim: { rungs: s.ladderState(r.name), isInput: (t: string) => s.isInput(t) } } : {}),
+    ...(s ? { sim: ladderLive(s, r.name) } : {}),
   });
+}
+
+/** What the ladder drawing needs from the simulation (Phase 5f: power flow and values). */
+function ladderLive(s: Simulator, routine: string) {
+  return {
+    rungs: s.ladderState(routine),
+    isInput: (t: string) => s.isInput(t),
+    ran: s.ranLastScan(routine),
+    power: view.rungPower,
+    value: (p: string) => s.valueOf(p)?.value,
+  };
 }
 
 /** The import preview's drawing of ladder routine `name` (from the imported text), cached. */

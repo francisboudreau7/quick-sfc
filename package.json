@@ -11,6 +11,7 @@
   "scripts": {
     "test": "vitest run",
     "coverage": "vitest run --coverage",
+    "test:e2e": "npm run -s build:app && playwright test",
     "typecheck": "tsc --noEmit",
     "qsfc": "tsx src/cli/main.ts",
     "build:app": "tsx scripts/build-app.ts",
@@ -20,6 +21,7 @@
     "node": ">=20"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "@types/node": "^24.19.4",
     "@vitest/coverage-v8": "4.1.12",
     "esbuild": "^0.28.2",

@@ -1,0 +1,185 @@
+/**
+ * UI smoke tests (Phase 5.5b safety net): the flows app/main.ts wires together, in the built app.
+ * Every test also checks that the page logged no error.
+ */
+import { readFileSync } from "node:fs";
+import { expect, test } from "@playwright/test";
+import { SFC, menu, newChart, openApp, problemCodes, setText } from "./app.js";
+
+let errors: string[] = [];
+test.beforeEach(async ({ page }) => {
+  ({ errors } = await openApp(page));
+});
+test.afterEach(() => {
+  expect(errors).toEqual([]);
+});
+
+test("new chart: the code draws the diagram and the tag list; no problems", async ({ page }) => {
+  await newChart(page, SFC);
+  const svg = page.locator("#stage svg.qsfc");
+  await expect(svg).toBeVisible();
+  for (const name of ["idle", "fill", "drain"]) await expect(svg.locator(".qsfc-step", { hasText: name }).first()).toBeVisible();
+  expect(await problemCodes(page)).toEqual([]);
+  await expect(page.locator("#tag-body")).toContainText("start_btn");
+  await expect(page.locator("#tag-body")).toContainText("valve");
+});
+
+test("typing: a slip is listed, its quick fix repairs it", async ({ page }) => {
+  await newChart(page, ["sfc main", "init idle", "-- start", "step fill 2s", "-- fill.Count == 5 -> idle"]);
+  await expect.poll(() => problemCodes(page)).toEqual(["E420"]);
+  await page.locator(".cm-lintRange-error").first().hover();
+  await page.getByRole("button", { name: /Write =/ }).click();
+  await expect(page.locator("#editor .cm-content")).toContainText("fill.Count = 5");
+  await expect.poll(() => problemCodes(page)).toEqual([]);
+});
+
+test("typing in the editor updates the diagram", async ({ page }) => {
+  await newChart(page, SFC);
+  // rename the step `drain` by typing over its name
+  await page.locator("#editor .cm-line", { hasText: "step drain" }).getByText("drain").dblclick();
+  await page.keyboard.type("rinse");
+  await expect(page.locator("#editor .cm-content")).toContainText("step rinse");
+  await expect(page.locator("#stage svg.qsfc .qsfc-step", { hasText: "rinse" })).toBeVisible();
+  await expect(page.locator("#stage svg.qsfc .qsfc-step", { hasText: "drain" })).toHaveCount(0);
+});
+
+test("export: File → Export → Studio 5000 L5X downloads the program", async ({ page }) => {
+  await newChart(page, SFC);
+  const download = page.waitForEvent("download");
+  await menu(page, "#file-btn", /Studio 5000 L5X/, "Export");
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/\.L5X$/);
+  const text = readFileSync(await file.path(), "utf8");
+  expect(text).toContain("<RSLogix5000Content");
+  expect(text).toContain('<Routine Name="main" Type="SFC">');
+  expect(text).toContain('Operand="Step_001"');
+});
+
+test("save: Save downloads the .qsfc text when there is no file picker", async ({ page }) => {
+  await newChart(page, SFC);
+  const download = page.waitForEvent("download");
+  await menu(page, "#file-btn", /^Save/);
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/\.qsfc$/);
+  expect(readFileSync(await file.path(), "utf8").replace(/\r\n/g, "\n").trim()).toBe(SFC.join("\n"));
+});
+
+test("import: a Studio L5X program opens as qSFC, its ladder drawn", async ({ page }) => {
+  const chooser = page.waitForEvent("filechooser");
+  await menu(page, "#file-btn", /Studio 5000 L5X program/, "Import");
+  await (await chooser).setFiles("testpack/tp16_ladder.L5X");
+  await expect(page.locator("#imp")).toBeVisible();
+  await page.locator("#imp-open").click();
+  await expect(page.locator("#editor .cm-content")).toContainText("ladder tp16_ladder");
+  await expect(page.locator("#stage svg.qsfc-ladder")).toBeVisible();
+  // no errors (tp16 has two expected warnings: W801 on rung 7, W603 for its empty routine)
+  expect((await problemCodes(page)).filter((c) => c.startsWith("E"))).toEqual([]);
+});
+
+test("tidy: a Studio L5X shows before and after", async ({ page }) => {
+  const chooser = page.waitForEvent("filechooser");
+  await menu(page, "#file-btn", /Tidy a Studio 5000 L5X/, "Import");
+  await (await chooser).setFiles("testpack/tp14_import.L5X");
+  await expect(page.locator("#tidy")).toBeVisible();
+  await expect(page.locator("#tidy-before svg")).toBeVisible();
+  await expect(page.locator("#tidy-after svg")).toBeVisible();
+  await page.locator("#tidy-cancel").click();
+  await expect(page.locator("#tidy")).toBeHidden();
+});
+
+test("simulate: an input fires a transition; stop ends it", async ({ page }) => {
+  await newChart(page, SFC);
+  await page.locator("#sim-btn").click();
+  await expect(page.locator("#sim-bar")).toBeVisible();
+  const active = page.locator("#stage svg .qsfc-step.qsfc-sim-active");
+  await expect(active).toContainText("idle");
+  await page.locator('#stage svg [data-input="start_btn"]').first().click();
+  await expect(active).toContainText("fill");
+  await expect(page.locator("#tag-body")).toContainText("valve");
+  await page.locator("#sim-stop").click();
+  await expect(page.locator("#sim-bar")).toBeHidden();
+});
+
+test("simulate a ladder: the rung's power and values show", async ({ page }) => {
+  await newChart(page, ["ladder main", "rung | start_btn |  NOT stop_btn  ( motor )", "     | motor     |", "rung motor  [TON t1 2s]"]);
+  await page.locator("#sim-btn").click();
+  await expect(page.locator("#sim-bar")).toBeVisible();
+  await page.locator('#stage svg [data-input="start_btn"]').first().click();
+  await expect(page.locator("#stage svg .ld-p").first()).toBeAttached();
+  await page.locator("#sim-stop").click();
+});
+
+test("examples: each one opens, draws and has no errors", async ({ page }) => {
+  await page.locator("#examples-btn").click();
+  const count = await page.locator("#example-items [role=menuitem]").count();
+  expect(count).toBeGreaterThan(5);
+  await page.keyboard.press("Escape");
+  for (let i = 0; i < count; i++) {
+    await page.locator("#examples-btn").click();
+    await page.locator("#example-items [role=menuitem]").nth(i).click();
+    // a confirm dialog may ask to discard the previous (unsaved) example
+    const discard = page.locator("#confirm-discard");
+    if (await discard.isVisible()) await discard.click();
+    // a diagram, or the card of an ST routine
+    await expect(page.locator("#stage svg, #st-view").first()).toBeVisible();
+    expect((await problemCodes(page)).filter((c) => c.startsWith("E"))).toEqual([]);
+  }
+});
+
+test("help: Learning opens a lesson whose example draws; Escape closes it", async ({ page }) => {
+  await menu(page, "#help-btn", /Learning/);
+  const help = page.locator("#help");
+  await expect(help).toBeVisible();
+  await expect(help.locator("svg").first()).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(help).toBeHidden();
+});
+
+test("view: theme, colors and power lines are remembered after a reload", async ({ page }) => {
+  await newChart(page, SFC);
+  await menu(page, "#view-btn", "Dark");
+  await expect(page.locator("html")).toHaveClass(/qsfc-dark/);
+  await menu(page, "#view-btn", /color-blind safe/);
+  await expect(page.locator("html")).toHaveAttribute("data-syntax", "safe");
+  await menu(page, "#view-btn", /Rung power lines/);
+  await page.reload();
+  await expect(page.locator("html")).toHaveClass(/qsfc-dark/);
+  await expect(page.locator("html")).toHaveAttribute("data-syntax", "safe");
+  await page.locator("#view-btn").click();
+  await expect(page.getByRole("menuitemcheckbox", { name: /Rung power lines/ })).toHaveAttribute("aria-checked", "true");
+});
+
+test("zoom and the overview map", async ({ page }) => {
+  await newChart(page, SFC);
+  const zoom = () => page.evaluate(() => (window as unknown as { qsfc: { zoom: number } }).qsfc.zoom);
+  const z0 = await zoom();
+  await page.locator("#zoom-in").click();
+  expect(await zoom()).toBeGreaterThan(z0);
+  await page.locator("#zoom-reset").click();
+  expect(await zoom()).toBe(1);
+});
+
+test("routines: a file with several routines shows its tabs and draws each", async ({ page }) => {
+  await newChart(page, [...SFC, "", "st helper", "  x := x + 1;", "", "ladder lad", "rung a  ( b )"]);
+  const tabs = page.locator("#routine-tabs");
+  await expect(tabs).toContainText("main");
+  await expect(tabs).toContainText("helper");
+  await expect(tabs).toContainText("lad");
+  await tabs.getByText("lad", { exact: true }).click();
+  await expect(page.locator("#stage svg.qsfc-ladder")).toBeVisible();
+});
+
+test("a chart with errors can't be exported, and says why", async ({ page }) => {
+  await newChart(page, ["sfc main", "init idle", "-- x := 1"]);
+  await expect.poll(() => problemCodes(page)).toContain("E406");
+  // the item is greyed (aria-disabled); a click on it says why
+  await menu(page, "#file-btn", /Studio 5000 L5X/, "Export", { force: true });
+  await expect(page.locator("#toast")).toContainText(/Fix the/);
+});
+
+test("setText round trip: what the editor holds is what was set", async ({ page }) => {
+  await newChart(page, SFC);
+  await setText(page, ["sfc other", "init a", "-- go -> a"]);
+  const text = await page.evaluate(() => (window as unknown as { qsfc: { editor: { getText(): string } } }).qsfc.editor.getText());
+  expect(text).toBe("sfc other\ninit a\n-- go -> a");
+});

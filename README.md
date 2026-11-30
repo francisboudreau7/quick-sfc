@@ -8,7 +8,8 @@ offline: nothing you type leaves your computer.
 - Language: [docs/SPEC.md](docs/SPEC.md) · cheat sheet: [docs/cheatsheet.html](docs/cheatsheet.html)
 - Build the app: `npm ci`, then `npm run build:app` → `dist/QuickSFC.html`
 - Command line: `npx tsx src/cli/main.ts check | export | show | tidy | import …`
-- Tests: `npm test`; Studio test packs: [testpack/README.md](testpack/README.md)
+- Tests: `npm test` (unit, golden snapshots), `npm run typecheck`, `npm run coverage`; Studio test packs: [testpack/README.md](testpack/README.md)
+- UI tests: `npm run test:e2e` builds the app and drives it in a headless Chromium ([test/ui](test/ui)); the first time, `npx playwright install chromium`. `npx playwright test --headed` shows the browser, `--ui` steps through, `npx playwright show-trace <test/ui/results/…/trace.zip>` replays a failure
 
 ## Safety disclaimer
 

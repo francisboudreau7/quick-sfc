@@ -40,6 +40,19 @@ jobs:
       - name: Build single-file app
         run: npm run build:app
 
+      - name: UI smoke tests (the built app in Chromium)
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test
+
+      - name: Keep the UI test results on a failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-test-results
+          path: test/ui/results
+          retention-days: 7
+
       - name: Assemble site
         run: |
           mkdir -p _site

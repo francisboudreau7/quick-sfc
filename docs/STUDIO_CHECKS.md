@@ -28,9 +28,9 @@ Some of these may have been checked during Phase 4 (tp12, tp13, tp15): confirm, 
 
 | # | What | Where |
 |---|---|---|
-| O1 | Qualifier words S, R, L, D, P (`Stored`, `Reset`, `TimeLimited`, `TimeDelayed`, `Pulse`): the words of Rockwell's L5X schema since 2026-11-29 (S was `StoredUntilReset`, not a schema word: re-import tp12) | `src/l5x/index.ts` QUALIFIER_NAMES (tp12) |
-| O2 | REAL tag notation (L5K `0.00000000e+000`, Decorated `Float`) | `src/l5x/index.ts` realTag |
-| O3 | ST routine format (`<STContent>`) | `src/l5x/index.ts` stRoutine (tp08) |
+| ✅ O1 | Qualifier words S, R, L, D, P (`Stored`, `Reset`, `TimeLimited`, `TimeDelayed`, `Pulse`): the words of Rockwell's L5X schema since 2026-11-29 (S was `StoredUntilReset`, not a schema word: re-import tp12) | `src/l5x/index.ts` QUALIFIER_NAMES (tp12) |
+| ✅ O2 | REAL tag notation (L5K `0.00000000e+000`, Decorated `Float`): the same notation as Studio's own exports (STATION2_MainProgram, tp17_aoi_machine), 2026-11-30 | `src/l5x/index.ts` realTag |
+| ✅ O3 | ST routine format (`<STContent>`) | `src/l5x/index.ts` stRoutine (tp08) |
 | O4 | Program `<Description>` | `src/l5x/index.ts` programDescription (tp13) |
 | O5 | `<Description>` inside an alias tag; module context entries | `src/l5x/index.ts` aliasTag, moduleLines (tp13) |
 | O6 | Height of a multi-line transition condition | `src/layout/index.ts` L5X_COND_X |

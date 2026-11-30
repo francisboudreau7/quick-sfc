@@ -74,17 +74,17 @@ export function stepNameComment(name: string, description?: string): string {
 
 /**
  * The L5X word of each action qualifier (L5X_GUIDE §6.2), the one table used by the writer and
- * by Tidy. NonStored is VERIFIED (real imports). The others are the words of Rockwell's L5X
- * schema (RSLogix5000_V32.xsd, SFCActionQualifierEnum, checked 2026-11-29); still UNVERIFIED
- * by a Studio import (test pack tp12). S was `StoredUntilReset` before: not a schema word.
+ * by Tidy: the words of Rockwell's L5X schema (RSLogix5000_V32.xsd, SFCActionQualifierEnum),
+ * VERIFIED by a Studio import of test pack tp12 (2026-11-30). S was `StoredUntilReset` before:
+ * not a schema word.
  */
 export const QUALIFIER_NAMES: Readonly<Record<Qualifier, string>> = {
   N: "NonStored",
-  S: "Stored", // UNVERIFIED (schema word)
-  R: "Reset", // UNVERIFIED (schema word)
-  L: "TimeLimited", // UNVERIFIED (schema word)
-  D: "TimeDelayed", // UNVERIFIED (schema word)
-  P: "Pulse", // UNVERIFIED (schema word)
+  S: "Stored",
+  R: "Reset",
+  L: "TimeLimited",
+  D: "TimeDelayed",
+  P: "Pulse",
 };
 
 /**
@@ -186,7 +186,7 @@ function realL5K(v: number): string {
   return `${m}e${exp < 0 ? "-" : "+"}${String(Math.abs(exp)).padStart(3, "0")}`;
 }
 
-/** UNVERIFIED: notation from L5X_GUIDE 6c (L5K 0.00000000e+000, Decorated Radix Float Value 0.0). */
+/** L5K `0.00000000e+000`, Decorated Radix Float `Value="0.0"`: VERIFIED against Studio's own exports (STATION2_MainProgram, tp17_aoi_machine: `8.00000000e+000`, `Value="8.0"`). */
 const realTag = (name: string, desc?: string, v = 0) =>
   baseTag(
     name,
@@ -472,7 +472,7 @@ function rllRoutine(name: string, rungs: Array<{ text: string; comment?: string 
   return out;
 }
 
-/** ST routine. UNVERIFIED in Studio (test pack tp08): format taken from the ST of SFC actions. */
+/** ST routine (format of the ST of SFC actions). VERIFIED by a Studio import of test pack tp08 (2026-11-30). */
 function stRoutine(name: string, lines: string[]): string[] {
   return [`<Routine Name="${name}" Type="ST">`, ...stLines(lines.length ? lines : [""]), "</Routine>"];
 }

@@ -85,7 +85,7 @@ const qsfcLanguage = StreamLanguage.define<LineState>({
       state.line = stream.string;
       state.toks = tokenizeLine(stream.string, { inIo: state.ioHere });
       // a rung line (not a `tag` line or a header): colored as in docs/mockups/ladder-colors (A)
-      state.ltoks = state.ladderHere && !/^\s*tag/i.test(stream.string) ? ladderTokens(stream.string) : undefined;
+      state.ltoks = state.ladderHere && !/^\s*tag\b/i.test(stream.string) ? ladderTokens(stream.string) : undefined;
     }
     const pos = stream.pos;
     if (state.ltoks) {

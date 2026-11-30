@@ -1,0 +1,43 @@
+program tp22_structures "Phase 6a-4: user-defined structures (docs/STUDIO_CHECKS.md T10-T12)"
+
+// T10: two types; Pump has BOOL members (packed in a hidden SINT), an array, a STRING, a TIMER
+type Pump "Motor with feedback"
+  running : BOOL                 "Feedback contact"
+  ready   : BOOL                 "Ready to start"
+  speed   : REAL                 "Speed, rpm"
+  faults  : ARRAY[0..3] OF DINT  "Last fault codes"
+  name    : STRING               "Tag on the drawing"
+  start_t : TIMER                "Start delay"
+end
+
+type Line "A line of pumps"
+  pumps : ARRAY[0..1] OF Pump
+  count : DINT
+end
+
+// T11: tags of those types, with values on the lines below
+tag p1 : Pump "Feed pump"
+  ready = 1
+  speed = 1500
+  faults[2] = 7
+  name = 'P-101'
+  start_t = 3s
+tag line1 : Line "Line 1"
+  pumps[1].speed = 20
+  pumps[1].name = 'P-202'
+  count = 2
+tag i : DINT "a variable index"
+
+sfc tp22_structures
+init idle
+-- go
+step run
+  N: line1.pumps[i].speed := p1.speed / 2.0;
+  N: call pumps;
+-- NOT go -> idle
+
+// T12: members in ladder: a TON on a member timer, its DN, a contact on a BOOL member, a MOV
+ladder pumps
+rung p1.ready  [TON p1.start_t 3s]   "T12: TON on a member TIMER"
+rung p1.start_t.DN  ( p1.running )   "T12: DN of a member, a BOOL member as a coil"
+rung go  [MOV 2 line1.count]         "T12: MOV into a member"

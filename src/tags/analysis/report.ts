@@ -68,7 +68,7 @@ export function reportTags(ctx: TagContext, sortedRecs: readonly Rec[], typeOf: 
     // a declared tag is exported even when unused here if routines outside the file (`uses`) may
     // use it, or if it is a controller tag (SPEC §7.7)
     const kept = r.decls.length > 0 && (!!program.uses?.length || r.decls.some((d) => d.scope === "controller") || ctx.operandDecls.has(r.key));
-    if (!r.uses.length && !r.io && !r.decls.some((d) => d.initial !== undefined || d.initialText !== undefined || d.elements !== undefined) && !kept) {
+    if (!r.uses.length && !r.io && !r.decls.some((d) => d.initial !== undefined || d.initialText !== undefined || d.elements !== undefined || d.values !== undefined) && !kept) {
       if (r.decls.length && !flagged.has(r.key)) {
         diags.push(warning("W404", (firstDecl as TagDecl).name.span, `tag \`${canonical}\` is declared but never used`));
       }
@@ -101,6 +101,18 @@ export function reportTags(ctx: TagContext, sortedRecs: readonly Rec[], typeOf: 
       diags.push(error("E417", valued.valueSpan!, `\`${canonical}\` is an I/O point: its value comes from the module, it can't have one of its own`));
     } else if (valued?.initial !== undefined) info.initial = valued.initial;
     else if (valued?.initialText !== undefined) info.initialText = valued.initialText;
+    const struct = r.decls.find((d) => d.udt !== undefined);
+    if (struct) {
+      info.udt = struct.udt!;
+      const values = (struct.values ?? []).map((v) => ({ path: v.path, value: v.value }));
+      // a member timer's preset from its box (`[TON p.t 2s]`), unless a value line gives one
+      for (const [k, p] of ctx.presets) {
+        if (!k.startsWith(`${r.key}.`) && !k.startsWith(`${r.key}[`)) continue;
+        const path = k.slice(r.key.length).replace(/^\./, "");
+        if (!values.some((v) => v.path.toLowerCase() === path)) values.push({ path, value: p.value });
+      }
+      if (values.length) info.values = values;
+    }
     const array = r.decls.find((d) => d.dims !== undefined);
     if (array) {
       info.dims = array.dims!;

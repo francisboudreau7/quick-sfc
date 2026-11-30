@@ -4,6 +4,7 @@
  * line-level E2xx codes: E204 E205 E206 E209 E210 E219).
  */
 import { INTEGER, integerValue, readStringLiteral, STRING_MAX, TAG_TYPES, USER_TYPES } from "../model/types.js";
+import { resolvePath, typeTable, usedTypes, type Shape } from "../model/structs.js";
 import type {
   ActionLine,
   ActionNode,
@@ -22,6 +23,8 @@ import type {
   TagDecl,
   UsesEntry,
   TagType,
+  TypeDecl,
+  TypeMember,
   TransitionNode,
 } from "../model/ast.js";
 import { IO_ADDRESS_RE, key, TAG_PATH_RE } from "../model/ast.js";
@@ -179,8 +182,14 @@ class Parser {
   /** What came last, for the E209 message. */
   private after = "it comes before the first step";
   private orphanReported = false;
-  /** The array whose `[i] = v` value lines may follow (Phase 6a-3). */
+  /** The array or structure whose value lines may follow (Phase 6a-3, 6a-4). */
   private valuesFor: TagDecl | undefined;
+  /** The `type` block being read (Phase 6a-4). */
+  private typeBlock: TypeDecl | null = null;
+  /** Structure names used as types, checked once the file is read. */
+  private structureRefs: Array<{ name: string; span: Span; target: { type?: TagType; udt?: string } }> = [];
+  /** Value lines of structures, checked once the file is read. */
+  private pendingValues: Array<{ decl: TagDecl; path: string; text: string; pathSpan: Span; span: Span }> = [];
 
   private readonly unnamed: TransitionNode[] = [];
   private readonly used = new Set<string>();
@@ -217,7 +226,172 @@ class Parser {
     this.closeRoutine();
     this.closeIo();
     this.closeController();
+    this.closeType();
+    this.checkStructures();
     this.assignAutoNames();
+  }
+
+  // ---- structures (Phase 6a-4) --------------------------------------------------------------
+
+  /** `type Name "description"`: starts a structure's block. */
+  private typeStart(n: number, raw: string, indent: number): void {
+    const end = contentEnd(raw);
+    let i = skipWs(raw, indent + 4, end);
+    const s = i;
+    while (i < end && !isWs(raw[i]) && raw[i] !== '"') i++;
+    const span = lineSpan(n, indent, end);
+    if (s === i) {
+      this.diags.push(error("E101", span, 'a `type` line names the structure: `type Pump ["description"]`'));
+      return;
+    }
+    const name: Name = { text: raw.slice(s, i), span: lineSpan(n, s, i) };
+    this.diags.push(...checkName(name.text, name.span));
+    const decl: TypeDecl = { name, members: [], span };
+    i = skipWs(raw, i, end);
+    if (raw[i] === '"') {
+      const d = this.description(n, raw, i, end);
+      decl.description = d.value;
+      i = d.next;
+    }
+    this.extraText(n, raw, i, end, `the \`type\` line of \`${name.text}\``);
+    if ((this.program.types ??= []).some((t) => key(t.name.text) === key(name.text))) {
+      this.diags.push(error("E408", name.span, `the type \`${name.text}\` is declared twice`));
+    }
+    this.program.types.push(decl);
+    this.typeBlock = decl;
+  }
+
+  /** A line inside a `type` block: `name : TYPE ["description"]`, or `end`. */
+  private typeLine(n: number, raw: string, indent: number, t: string, word: string | undefined): boolean {
+    if (t.trim() === "" || t.startsWith("//")) return true;
+    const block = this.typeBlock!;
+    if (word === "end") {
+      this.closeType(false);
+      this.extraText(n, raw, indent + 3, contentEnd(raw), "`end`");
+      return true;
+    }
+    const end = contentEnd(raw);
+    const span = lineSpan(n, indent, end);
+    let i = indent;
+    while (i < end && !isWs(raw[i]) && raw[i] !== ":" && raw[i] !== '"') i++;
+    const name: Name = { text: raw.slice(indent, i), span: lineSpan(n, indent, i) };
+    i = skipWs(raw, i, end);
+    if (!name.text || raw[i] !== ":") {
+      this.diags.push(error("E101", span, `a member of \`${block.name.text}\`: \`name : TYPE ["description"]\`, or \`end\``));
+      return true;
+    }
+    this.diags.push(...checkName(name.text, name.span));
+    if (block.members.some((m) => key(m.name.text) === key(name.text))) {
+      this.diags.push(error("E408", name.span, `\`${block.name.text}\` has a member \`${name.text}\` already`));
+    }
+    const member: TypeMember = { name, span };
+    i = this.typeSpec(n, raw, skipWs(raw, i + 1, end), end, member);
+    i = skipWs(raw, i, end);
+    if (raw[i] === '"') {
+      const d = this.description(n, raw, i, end);
+      member.description = d.value;
+      i = d.next;
+    }
+    this.extraText(n, raw, i, end, `the member \`${name.text}\``);
+    block.members.push(member);
+    return true;
+  }
+
+  /** E206 for a `type` block without `end`. */
+  private closeType(missing = true): void {
+    if (!this.typeBlock) return;
+    if (missing) this.diags.push(error("E206", this.typeBlock.span, `\`type ${this.typeBlock.name.text}\` at line ${this.typeBlock.span.line} is never closed: add \`end\``));
+    else if (this.typeBlock.members.length === 0) this.diags.push(error("E409", this.typeBlock.name.span, `\`${this.typeBlock.name.text}\` has no members: write one per line, \`speed : REAL\``));
+    this.typeBlock = null;
+  }
+
+  /**
+   * A type after `:` at `ts` (a `tag` line or a member): a built-in type, `ARRAY[0..9] OF T`, or a
+   * structure's name (checked once the file is read: it may be declared below). Returns where it ends.
+   */
+  private typeSpec(n: number, raw: string, ts: number, end: number, target: { type?: TagType; udt?: string; dims?: number }): number {
+    let i = ts;
+    while (i < end && /\w/.test(raw[i]!)) i++;
+    const typeText = raw.slice(ts, i);
+    if (typeText.toUpperCase() === "ARRAY") return this.arrayType(n, raw, ts, i, end, target);
+    if (typeText === "") {
+      this.diags.push(error("E409", lineSpan(n, ts, ts + 1), `missing type after \`:\` (types: ${USER_TYPES}, or a \`type\`)`));
+      return i;
+    }
+    const upper = typeText.toUpperCase() as TagType;
+    if (TAG_TYPES.includes(upper)) target.type = upper;
+    else this.structureType(typeText, lineSpan(n, ts, i), target);
+    return i;
+  }
+
+  /** A structure's name used as a type: STRUCT, checked against the `type` blocks at the end. */
+  private structureType(name: string, span: Span, target: { type?: TagType; udt?: string }): void {
+    target.type = "STRUCT";
+    target.udt = name;
+    this.structureRefs.push({ name, span, target });
+  }
+
+  /**
+   * `  speed = 1500`, `  steps[1] = 7`, `  [0].name = 'A'` under a structure's `tag` line (or an
+   * array of structures'): kept as written, checked at the end (the type may come later).
+   */
+  private valueLine(n: number, raw: string, indent: number, decl: TagDecl): boolean {
+    const end = contentEnd(raw);
+    const m = /^((?:\[\s*\d+\s*\]|[A-Za-z_]\w*)(?:\.[A-Za-z_]\w*|\[\s*\d+\s*\])*)\s*=(?!=)\s*/.exec(raw.slice(indent, end));
+    if (!m) return false;
+    const vs = indent + m[0].length;
+    let i = vs;
+    if (raw[i] === "'") i = Math.min(end, readStringLiteral(raw, i).end);
+    else while (i < end && !isWs(raw[i])) i++;
+    this.extraText(n, raw, skipWs(raw, i, end), end, `the value of \`${decl.name.text}\``);
+    this.pendingValues.push({ decl, path: m[1]!.replace(/\s+/g, ""), text: raw.slice(vs, i), pathSpan: lineSpan(n, indent, indent + m[1]!.length), span: lineSpan(n, vs, Math.max(i, vs + 1)) });
+    return true;
+  }
+
+  /** Once the file is read: structure names exist, types aren't used inside themselves, value lines fit. */
+  private checkStructures(): void {
+    const table = typeTable(this.program.types);
+    for (const ref of this.structureRefs) {
+      const t = table.get(key(ref.name));
+      if (!t) {
+        this.diags.push(error("E409", ref.span, `unknown type \`${ref.name}\` (types: ${USER_TYPES}, or a \`type\` block of the file)`));
+        delete ref.target.type;
+        delete ref.target.udt;
+      } else ref.target.udt = t.name.text; // the type's own spelling
+    }
+    for (const t of this.program.types ?? []) {
+      if (usedTypes(table, t.name.text).has(key(t.name.text))) {
+        this.diags.push(error("E409", t.name.span, `\`${t.name.text}\` is used inside itself: a structure can't hold itself`));
+      }
+    }
+    for (const v of this.pendingValues) {
+      const d = v.decl;
+      if (!d.type) continue;
+      const root: Shape = { type: d.type };
+      if (d.udt !== undefined) root.udt = d.udt;
+      if (d.dims !== undefined) root.dims = d.dims;
+      const r = resolvePath(table, root, v.path);
+      if (r.error !== undefined) {
+        this.diags.push(error("E417", v.pathSpan, `${r.error} (in \`${d.name.text}\`)`));
+        continue;
+      }
+      if (r.shape.dims !== undefined || r.shape.type === "STRUCT") {
+        this.diags.push(error("E417", v.pathSpan, `\`${v.path}\` holds several values: give each one its own line (\`${v.path}${r.shape.dims !== undefined ? "[0]" : ".member"} = …\`)`));
+        continue;
+      }
+      if (v.text === "") {
+        this.diags.push(error("E417", v.span, "the value is missing after `=`"));
+        continue;
+      }
+      const value = this.typedValue(r.shape.type, v.text, v.span);
+      if (value === undefined) continue;
+      const list = (d.values ??= []);
+      if (list.some((x) => key(x.path) === key(v.path))) {
+        this.diags.push(error("E417", v.pathSpan, `\`${d.name.text}\` has a value for \`${v.path}\` already`));
+        continue;
+      }
+      list.push({ path: v.path, value, span: v.span });
+    }
   }
 
   /** E206 for a `controller` block without `end`. */
@@ -263,11 +437,18 @@ class Parser {
     const t = raw.slice(indent);
     // `  [3] = 2.5` lines under an array's `tag` line (Phase 6a-3); anything else ends them
     if (this.valuesFor) {
-      if (indent > 0 && t.startsWith("[")) {
-        this.elementLine(n, raw, indent, this.valuesFor);
+      const d = this.valuesFor;
+      // a structure's (or an array of structures') `path = value`; an array's `[i] = value`
+      if (indent > 0 && d.type === "STRUCT" && this.valueLine(n, raw, indent, d)) return;
+      if (indent > 0 && d.type !== "STRUCT" && t.startsWith("[")) {
+        this.elementLine(n, raw, indent, d);
         return;
       }
       if (t.trim() !== "" && !t.startsWith("//")) this.valuesFor = undefined;
+    }
+    if (this.typeBlock) {
+      const w = /^[A-Za-z_]\w*/.exec(t)?.[0].toLowerCase();
+      if (this.typeLine(n, raw, indent, t, w)) return;
     }
     const word = /^[A-Za-z_]\w*/.exec(t)?.[0].toLowerCase();
     const rest = t.slice(word?.length ?? 0);
@@ -277,6 +458,11 @@ class Parser {
     if (this.ctrlBlock && this.controllerLine(n, raw, indent, t, word, headerShape)) return;
     if (word === "controller" && headerShape) {
       this.controllerStart(n, raw, indent);
+      return;
+    }
+    if (word === "type" && headerShape && !this.st && !this.ladder) {
+      this.structure("a `type` block");
+      this.typeStart(n, raw, indent);
       return;
     }
     if (word === "io" && headerShape) {
@@ -776,22 +962,7 @@ class Parser {
     i = skipWs(raw, i, end);
     if (raw[i] === ":") {
       i = skipWs(raw, i + 1, end);
-      const ts = i;
-      while (i < end && /\w/.test(raw[i]!)) i++;
-      const typeText = raw.slice(ts, i);
-      if (typeText.toUpperCase() === "ARRAY") {
-        i = this.arrayType(n, raw, ts, i, end, decl);
-      } else if (typeText === "") {
-        this.diags.push(error("E409", lineSpan(n, ts, ts + 1), `missing type after \`:\` (types: ${USER_TYPES})`));
-      } else {
-        const upper = typeText.toUpperCase() as TagType;
-        if (TAG_TYPES.includes(upper)) decl.type = upper;
-        else {
-          this.diags.push(
-            error("E409", lineSpan(n, ts, i), `unknown type \`${typeText}\` (types: ${USER_TYPES})`),
-          );
-        }
-      }
+      i = this.typeSpec(n, raw, i, end, decl);
       i = skipWs(raw, i, end);
     }
     // initial value (SPEC §7.4): `= 5` after the type, or a duration after TIMER
@@ -813,7 +984,7 @@ class Parser {
     this.extraText(n, raw, i, end, `the declaration of tag \`${name.text}\``);
     this.program.tagDecls.push(decl);
     // an array's element values follow on indented `[i] = v` lines
-    if (decl.dims !== undefined) this.valuesFor = decl;
+    if (decl.dims !== undefined || decl.type === "STRUCT") this.valuesFor = decl;
   }
 
   /** Checks an initial value against the declared type (E417); sets decl.initial when valid. */
@@ -884,7 +1055,7 @@ class Parser {
    * arrays start at 0; one dimension for now. Sets decl.type (the element's) and decl.dims.
    * Returns where the type ends.
    */
-  private arrayType(n: number, raw: string, ts: number, i: number, end: number, decl: TagDecl): number {
+  private arrayType(n: number, raw: string, ts: number, i: number, end: number, decl: { type?: TagType; udt?: string; dims?: number }): number {
     const m = /^\s*\[\s*(-?\d+)\s*\.\.\s*(-?\d+)\s*((?:,\s*-?\d+\s*\.\.\s*-?\d+\s*)*)\]\s*OF\s+(\w*)/i.exec(raw.slice(i, end));
     const bad = (to: number, msg: string): number => {
       this.diags.push(error("E409", lineSpan(n, ts, to), msg));
@@ -903,8 +1074,14 @@ class Parser {
     if (lo !== 0) return bad(stop, `Logix arrays start at 0: write \`ARRAY[0..${hi - lo}] OF ${m[4] || "REAL"}\``);
     if (hi < 0) return bad(stop, "the last index can't be below the first: `ARRAY[0..9] OF REAL`");
     if (!m[4]) return bad(stop, `missing element type after \`OF\` (types: ${USER_TYPES})`);
-    if (!TAG_TYPES.includes(elem) || elem === "SFC_STEP" || elem === "SFC_ACTION") {
-      return bad(stop, `unknown element type \`${m[4]}\` (types: ${USER_TYPES})`);
+    if (elem === "SFC_STEP" || elem === "SFC_ACTION") return bad(stop, `\`${m[4]}\` is for other routines' elements, not an array's (types: ${USER_TYPES})`);
+    if (!TAG_TYPES.includes(elem)) {
+      // an array of structures (Phase 6a-4): the name is checked once the file is read
+      const es = i + m[0].length - m[4]!.length;
+      this.structureType(m[4]!, lineSpan(n, es, stop), decl);
+      decl.dims = hi + 1;
+      if (lo !== 0) return bad(stop, `Logix arrays start at 0: write \`ARRAY[0..${hi - lo}] OF ${m[4]}\``);
+      return stop;
     }
     if (elem === "BOOL" && (hi + 1) % 32 !== 0) {
       return bad(stop, `a BOOL array holds a multiple of 32 elements in Logix: \`ARRAY[0..${Math.ceil((hi + 1) / 32) * 32 - 1}] OF BOOL\``);

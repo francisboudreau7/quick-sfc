@@ -7,6 +7,10 @@ import { escapeXml } from "../escape.js";
 import type { Qualifier } from "../model/ast.js";
 import type { Graph, GStep, TagInfo } from "../model/graph.js";
 import type { L5XPositions } from "../model/positions.js";
+import { cdata, description, realL5K } from "./encode.js";
+import { dataTypeLines, l5kOf, structTagDecorated } from "./structs.js";
+import { typeTable, type Shape, type TypeTable } from "../model/structs.js";
+import type { TypeDecl } from "../model/ast.js";
 import { wrapCondition } from "./wrap.js";
 import { descendants, parseXml, textOf, XmlError, type XmlElement } from "./xml.js";
 
@@ -39,6 +43,8 @@ export interface L5XProgramOptions extends Omit<L5XOptions, "routineName"> {
    * start tag. VERIFIED by a Studio import of test pack tp13 (2026-11-30).
    */
   programDescription?: string;
+  /** The file's `type` blocks (Phase 6a-4): the definitions the export's tags need go in its context. */
+  types?: readonly TypeDecl[];
 }
 
 export interface L5XOptions {
@@ -122,18 +128,7 @@ function assertName(name: string, what: string): void {
   }
 }
 
-function cdata(text: string): string {
-  if (text.includes("]]>")) throw new Error(`L5X: text cannot contain ']]>': ${JSON.stringify(text)}`);
-  return `<![CDATA[${text}]]>`;
-}
-
 const esc = escapeXml;
-
-/** Description lines. Line breaks inside the text use CRLF, like the rest of the file. */
-function description(text: string | undefined): string[] {
-  if (!text) return [];
-  return ["<Description>", cdata(text.replace(/\r\n|\r|\n/g, "\r\n")), "</Description>"];
-}
 
 type Member = [name: string, type: string, value: string | number, radix: string | null];
 
@@ -182,12 +177,6 @@ const boolTag = (name: string, desc?: string, v = 0) =>
 const intTag = (type: IntegerType, name: string, desc?: string, v = 0) =>
   baseTag(name, type, data(`${v}`, [`<DataValue DataType="${type}" Radix="Decimal" Value="${v}"/>`]), desc, "Decimal");
 
-/** L5K `1.50000000e+000` (a 3-digit exponent, as in L5X_GUIDE 6c). */
-function realL5K(v: number): string {
-  const [m, e] = v.toExponential(8).split("e");
-  const exp = Number(e);
-  return `${m}e${exp < 0 ? "-" : "+"}${String(Math.abs(exp)).padStart(3, "0")}`;
-}
 
 /** L5K `0.00000000e+000`, Decorated Radix Float `Value="0.0"`: VERIFIED against Studio's own exports (STATION2_MainProgram, tp17_aoi_machine: `8.00000000e+000`, `Value="8.0"`). */
 const realTag = (name: string, desc?: string, v = 0) =>
@@ -383,9 +372,17 @@ function moduleLines(tags: TagInfo[]): string[] {
     .flatMap((m) => [`<Module Use="Reference" Name="${m}">`, "</Module>"]);
 }
 
-function userTag(t: TagInfo): TagLines {
+/** A tag of a structure type, or an array of them (Phase 6a-4): src/l5x/structs.ts. */
+function structTag(t: TagInfo, table: TypeTable): TagLines {
+  const s: Shape = t.dims !== undefined ? { type: "STRUCT", udt: t.udt!, dims: t.dims } : { type: "STRUCT", udt: t.udt! };
+  const values = new Map((t.values ?? []).map((v) => [v.path.toLowerCase(), v.value]));
+  return baseTag(t.name, t.udt!, data(l5kOf(table, s, values, ""), structTagDecorated(table, s, values)), t.description, null, t.dims);
+}
+
+function userTag(t: TagInfo, table: TypeTable): TagLines {
   assertName(t.name, "tag");
   if (t.address !== undefined) return aliasTag(t.name, t.address, t.description, t.declared && t.type === "REAL");
+  if (t.type === "STRUCT" && t.udt !== undefined) return structTag(t, table);
   if (t.dims !== undefined) return arrayTag(t);
   switch (t.type) {
     case "BOOL":
@@ -600,7 +597,8 @@ export function writeProgramL5X(routines: L5XRoutine[], tags: TagInfo[], options
   );
   const tagLines = counters.tagLines;
 
-  for (const t of tags) tagLines.push(atController(userTag(t), t.scope === "controller"));
+  const table = typeTable(options.types);
+  for (const t of tags) tagLines.push(atController(userTag(t, table), t.scope === "controller"));
   const seen = new Set<string>();
   for (const t of tagLines) {
     const k = t.name.toLowerCase();
@@ -619,6 +617,7 @@ export function writeProgramL5X(routines: L5XRoutine[], tags: TagInfo[], options
       `ExportDate="${exportDate(options.exportDate ?? new Date())}" ExportOptions="${EXPORT_OPTIONS}">`,
     `<Controller Use="Context" Name="${esc(controller)}">`,
     '<DataTypes Use="Context">',
+    ...dataTypeLines(table, tags.filter((t) => t.udt !== undefined).map((t) => t.udt!)),
     "</DataTypes>",
     '<Modules Use="Context">',
     ...moduleLines(tags),

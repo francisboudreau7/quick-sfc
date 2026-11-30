@@ -8,6 +8,7 @@
 import type { CompileResult } from "../compile.js";
 import type { TagType } from "../model/ast.js";
 import { INTEGER, isInteger, STRING_MAX, wrapInteger } from "../model/types.js";
+import { leaves, typeTable, type Shape } from "../model/structs.js";
 import type { GAction, Graph, GraphId, GTransition } from "../model/graph.js";
 import { evaluate, parseExpr, truthy, type Env, type Expr, type Value } from "../st/expr.js";
 import { parseStatements, targets, type Stmt } from "../st/exec.js";
@@ -158,19 +159,29 @@ export class Simulator {
     this.tags.clear();
     this.structs.clear();
     this.dims.clear();
+    const types = typeTable(this.result.program.types);
     for (const t of this.result.tags) {
       if (t.type === "SFC_STEP" || t.type === "SFC_ACTION") continue;
-      if (t.dims !== undefined) {
-        // an array (Phase 6a-3): each element a tag of its own, `levels[0]`, `levels[1]`…
-        this.dims.set(t.name.toLowerCase(), t.dims);
-        const at = new Map((t.elements ?? []).map((e) => [e.index, e.value]));
-        const timerLike = t.type === "TIMER" || t.type === "COUNTER";
-        for (let i = 0; i < t.dims; i++) {
-          const name = `${t.name}[${i}]`;
-          const e = at.get(i);
-          if (timerLike) this.structs.set(name.toLowerCase(), newStruct(t.type as "TIMER" | "COUNTER", typeof e === "number" ? e : 0));
-          const v: Value = t.type === "BOOL" ? !!e : t.type === "STRING" ? (typeof e === "string" ? e : "") : typeof e === "number" ? e : 0;
-          const tag: SimTag = { name, type: t.type, input: !timerLike && !written.has(t.name.toLowerCase()), value: v };
+      if (t.dims !== undefined || t.type === "STRUCT") {
+        // an array or a structure (Phase 6a-3, 6a-4): each leaf a tag of its own, `levels[0]`,
+        // `pump1.speed`, `l1.pumps[1].speed`…, its value from the tag's value lines
+        if (t.dims !== undefined) this.dims.set(t.name.toLowerCase(), t.dims);
+        const shape: Shape = { type: t.type };
+        if (t.udt !== undefined) shape.udt = t.udt;
+        if (t.dims !== undefined) shape.dims = t.dims;
+        const given = new Map<string, number | string>([
+          ...(t.elements ?? []).map((e): [string, number | string] => [`[${e.index}]`, e.value]),
+          ...(t.values ?? []).map((v): [string, number | string] => [v.path.toLowerCase(), v.value]),
+        ]);
+        const base = t.name.toLowerCase();
+        for (const leaf of leaves(types, shape)) {
+          const name = leaf.path.startsWith("[") ? `${t.name}${leaf.path}` : `${t.name}.${leaf.path}`;
+          const e = given.get(leaf.path.toLowerCase());
+          const timerLike = leaf.type === "TIMER" || leaf.type === "COUNTER";
+          if (timerLike) this.structs.set(name.toLowerCase(), newStruct(leaf.type as "TIMER" | "COUNTER", typeof e === "number" ? e : 0));
+          const v: Value = leaf.type === "BOOL" ? !!e : leaf.type === "STRING" ? (typeof e === "string" ? e : "") : typeof e === "number" ? e : 0;
+          const input = !timerLike && !written.has(base) && !written.has(name.toLowerCase());
+          const tag: SimTag = { name, type: leaf.type, input, value: v };
           if (t.description) tag.description = t.description;
           this.tags.set(name.toLowerCase(), tag);
         }
@@ -494,15 +505,14 @@ export class Simulator {
       switch (s.k) {
         case "assign": {
           const env = this.env(r, undefined);
-          if (s.index) {
-            // an array's element (Phase 6a-3): the index now; outside the array the controller faults
-            const i = Math.trunc(Number(evaluate(s.index, env)));
-            const size = this.dims.get(s.target);
-            if (size !== undefined && (i < 0 || i >= size)) {
-              this.note(`index:${s.target}`, `${s.target}[${i}] is outside the array (0 to ${size - 1}): the controller would stop with a major fault; the write is skipped`);
+          if (s.chain) {
+            // an element (Phase 6a-3, 6a-4) at the indexes' values now; outside an array the controller faults
+            const path = s.chain.map((p) => (typeof p === "string" ? p : `[${Math.trunc(Number(evaluate(p, env)))}]`)).join("");
+            if (!this.writable(path)) {
+              this.note(`index:${s.target}`, `${path} is outside its array: the controller would stop with a major fault; the write is skipped`);
               break;
             }
-            this.write(`${s.target}[${i}]${s.member ?? ""}`, evaluate(s.value, env));
+            this.write(path, evaluate(s.value, env));
           } else this.write(s.target, evaluate(s.value, env));
           break;
         }
@@ -528,17 +538,16 @@ export class Simulator {
   /** A ladder routine: its rungs, top to bottom (src/sim/ladder.ts). */
   private ladder(r: Routine): void {
     const env = this.env(r, undefined);
-    // a box's operand with a variable index (`levels[i]`, Phase 6a-3): the element at `i` now
+    // a box's operand with variable indexes (`levels[i]`, `l1.pumps[i].speed`, Phase 6a-3, 6a-4):
+    // the element at their values now; outside an array the controller faults
     const at = (path: string): string | undefined => {
-      const m = /^(\w+)\[([^\]]+)\](.*)$/.exec(path);
-      if (!m || /^\d+$/.test(m[2]!.trim())) return path;
-      const i = Math.trunc(Number(evaluate(parseExpr(m[2]!), env)));
-      const size = this.dims.get(m[1]!.toLowerCase());
-      if (size !== undefined && (i < 0 || i >= size)) {
-        this.note(`index:${m[1]!.toLowerCase()}`, `${m[1]}[${i}] is outside the array (0 to ${size - 1}): the controller would stop with a major fault; the write is skipped`);
+      if (!/\[\s*[^\]\d\s]/.test(path)) return path.toLowerCase();
+      const p = path.replace(/\[([^\]]+)\]/g, (_, x: string) => `[${Math.trunc(Number(evaluate(parseExpr(x), env)))}]`).toLowerCase();
+      if (!this.writable(p)) {
+        this.note(`index:${p.replace(/\[.*$/, "")}`, `${p} is outside its array: the controller would stop with a major fault; the write is skipped`);
         return undefined;
       }
-      return `${m[1]}[${i}]${m[3]}`.toLowerCase();
+      return p;
     };
     const host: LadderHost = {
       env,
@@ -565,6 +574,13 @@ export class Simulator {
     });
   }
 
+  /** A path the simulation holds: a tag, an element, a structure's leaf, or a timer's / counter's member. */
+  private writable(path: string): boolean {
+    if (this.tags.has(path) || this.structs.has(path)) return true;
+    const dot = path.lastIndexOf(".");
+    return dot > 0 && this.structs.has(path.slice(0, dot));
+  }
+
   private write(target: string, value: Value): void {
     const tag = this.tags.get(target);
     if (tag) {
@@ -573,7 +589,7 @@ export class Simulator {
       if (c.overflow) this.overflowNote(tag.name, tag.type, value);
       return;
     }
-    const dot = target.indexOf(".");
+    const dot = target.lastIndexOf(".");
     const s = dot > 0 ? this.structs.get(target.slice(0, dot)) : undefined;
     if (s) {
       const m = target.slice(dot + 1);
@@ -598,7 +614,7 @@ export class Simulator {
       get: (path) => {
         const tag = this.tags.get(path);
         if (tag) return tag.value;
-        const dot = path.indexOf(".");
+        const dot = path.lastIndexOf(".");
         const s = dot > 0 ? this.structs.get(path.slice(0, dot)) : undefined;
         if (s) return structMember(s, path.slice(dot + 1)) ?? 0;
         // a STRING's members (Phase 6a-2): LEN, its length; DATA, its text

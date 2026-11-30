@@ -17,8 +17,11 @@ export type Expr =
   /** A tag, or a member path (`fill.DN`, lower case, readable members written as Studio's). */
   | { k: "var"; path: string; text: string; from: number; to: number }
   | { k: "after"; ms: number; text: string; from: number; to: number }
-  /** An array's element (Phase 6a-3): `path[index]` then `rest` (a member path, `.dn`), lower case. */
-  | { k: "elem"; path: string; index: Expr; rest: string; text: string; from: number; to: number }
+  /**
+   * A path with indexes (Phase 6a-3, 6a-4): `levels[i]`, `l1.pumps[i].speed`. `parts`: the name,
+   * then `.member` strings (lower case) and index expressions, in order.
+   */
+  | { k: "elem"; parts: Array<string | Expr>; text: string; from: number; to: number }
   | { k: "not"; a: Expr }
   | { k: "neg"; a: Expr }
   | { k: "bin"; op: "AND" | "OR" | "XOR" | "+" | "-" | "*" | "/" | "MOD" | "**"; a: Expr; b: Expr }
@@ -179,34 +182,38 @@ export function parseExpr(text: string): Expr {
         }
         return { k: "unknown", text };
       }
-      let path = t.t.toLowerCase();
+      // a name, then members and indexes in any order: `fill.DN`, `levels[i]`, `l1.pumps[i].speed`
       let end = t.end;
-      if (isOp(peek(), "[")) {
-        // an array's element (Phase 6a-3): `levels[i]`, then maybe a member (`timers[1].DN`)
-        i++;
-        const index = or();
-        if (!isOp(peek(), "]")) {
-          bad = true;
-          return { k: "unknown", text };
+      const parts: Array<string | Expr> = [t.t.toLowerCase()];
+      let indexed = false;
+      for (;;) {
+        if (isOp(peek(), "[")) {
+          i++;
+          const index = or();
+          if (!isOp(peek(), "]")) {
+            bad = true;
+            return { k: "unknown", text };
+          }
+          end = peek()!.end;
+          i++;
+          parts.push(index);
+          indexed = true;
+          continue;
         }
-        end = peek()!.end;
-        i++;
-        let rest = "";
-        while (isOp(peek(), ".") && toks[i + 1] && (toks[i + 1]!.k === "id" || toks[i + 1]!.k === "kw" || toks[i + 1]!.k === "num")) {
-          rest += `.${toks[i + 1]!.t.toLowerCase()}`;
-          end = toks[i + 1]!.end;
+        const m = toks[i + 1];
+        if (isOp(peek(), ".") && m && (m.k === "id" || m.k === "kw" || m.k === "num")) {
+          // a step's readable members (`fill.done` = `fill.DN`), outside arrays and structures
+          const member = indexed ? m.t : (READABLE_MEMBERS[m.t.toLowerCase()] ?? m.t);
+          parts.push(`.${member.toLowerCase()}`);
+          end = m.end;
           i += 2;
+          continue;
         }
-        return { k: "elem", path, index, rest, text: text.slice(t.col - 1, end - 1), from: t.col - 1, to: end - 1 };
+        break;
       }
-      while (isOp(peek(), ".") && toks[i + 1] && (toks[i + 1]!.k === "id" || toks[i + 1]!.k === "kw" || toks[i + 1]!.k === "num")) {
-        const m = toks[i + 1]!;
-        const member = READABLE_MEMBERS[m.t.toLowerCase()] ?? m.t;
-        path += `.${member.toLowerCase()}`;
-        end = m.end;
-        i += 2;
-      }
-      return { k: "var", path, text: text.slice(t.col - 1, end - 1), from: t.col - 1, to: end - 1 };
+      const span = { text: text.slice(t.col - 1, end - 1), from: t.col - 1, to: end - 1 };
+      if (!indexed) return { k: "var", path: (parts as string[]).join(""), ...span };
+      return { k: "elem", parts, ...span };
     }
     i++;
     bad = true;
@@ -256,7 +263,7 @@ export function isIntExpr(e: Expr, env: Env): boolean {
     case "var":
       return env.isInt?.(e.path) ?? false;
     case "elem":
-      return env.isInt?.(`${e.path}[0]${e.rest}`) ?? false;
+      return env.isInt?.(e.parts.map((p) => (typeof p === "string" ? p : "[0]")).join("")) ?? false;
     case "neg":
       return isIntExpr(e.a, env);
     case "bin":
@@ -331,7 +338,7 @@ export const truthy = bool;
 
 /** The path of an array element at the index's value now: `levels[3]`, `timers[1].dn`. */
 export function elementPath(e: Extract<Expr, { k: "elem" }>, env: Env): string {
-  return `${e.path}[${Math.trunc(num(evaluate(e.index, env)))}]${e.rest}`;
+  return e.parts.map((p) => (typeof p === "string" ? p : `[${Math.trunc(num(evaluate(p, env)))}]`)).join("");
 }
 
 // ---- satisfiability (logic checks, SPEC §9 W700-W704) ------------------------------------------

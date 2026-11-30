@@ -123,6 +123,7 @@ export const LINE_KEYWORDS: ReadonlyArray<Option> = [
   { label: "parallel", type: "keyword", detail: "parallel branch (all legs run)", boost: 1 },
   { label: "end", type: "keyword", detail: "end of a select / parallel block", boost: 1 },
   { label: "tag", type: "keyword", apply: "tag ", detail: "tag name [: TYPE] [\"description\"]" },
+  { label: "type", type: "keyword", apply: "type ", detail: "type Name [\"description\"], then members `name : TYPE`, then end" },
   { label: "sfc", type: "keyword", apply: "sfc ", detail: "sfc name: starts an SFC routine" },
   { label: "ladder", type: "keyword", apply: "ladder ", detail: "ladder name: starts a ladder routine" },
   { label: "st", type: "keyword", apply: "st ", detail: "st name: starts an ST routine" },

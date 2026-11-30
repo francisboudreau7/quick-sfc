@@ -333,3 +333,14 @@ Check after the import (and **Verify**, expect 0 errors):
 - **T7:** each array shows its size (5, 3, 32, 2, 2) and the values above; `timers[1]` has PRE 3000. The DINT array has the exact shape of a Studio export; the others are new shapes: report any import message verbatim.
 - **T8:** Verify passes. Optionally run it: with `go` on and `i` = 2, `counts[2]` becomes 7; with `flags[3]` on, `done` turns on after 3 s.
 - **T9:** export the program from Studio and open it in QuickSFC (File → Import): the same `tag` and `[i] = v` lines come back.
+
+## tp22_structures: user-defined structures (Phase 6a-4, added 2026-11-30)
+
+Covers T10–T12 of `docs/STUDIO_CHECKS.md`. Two types: `Pump` (BOOL members `running` and `ready`, which Logix packs in a hidden SINT; `speed : REAL`; `faults : ARRAY[0..3] OF DINT`; `name : STRING`; `start_t : TIMER`) and `Line` (`pumps : ARRAY[0..1] OF Pump`, `count : DINT`). Tags `p1 : Pump` and `line1 : Line` with values on the lines below. The SFC main routine writes `line1.pumps[i].speed` and calls the ladder routine `pumps`, which runs `TON(p1.start_t,?,?)` and drives `p1.running` from `p1.start_t.DN`.
+
+Check after the import (and **Verify**, expect 0 errors):
+- **T10:** Data Types → User-Defined has **Pump** and **Line** with their members and descriptions (no hidden member shown, as for any UDT with BOOLs).
+- **T11:** `p1` shows ready = 1, speed = 1500, faults[2] = 7, name = P-101, start_t.PRE = 3000; `line1.pumps[1]` shows speed = 20, name = P-202; `line1.count` = 2.
+- **T12:** Verify passes. Optionally run it: with `p1.ready` on, `p1.running` turns on after 3 s.
+
+Report any import message verbatim: the definitions follow Studio's own exports (tp19, LogixLibraries), but no qSFC export with types has been imported yet.

@@ -6,9 +6,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 96,
+     "line": 187,
      "col": 46,
-     "endLine": 96,
+     "endLine": 187,
      "endCol": 51
     }
    ],
@@ -21,9 +21,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 105,
+     "line": 196,
      "col": 26,
-     "endLine": 105,
+     "endLine": 196,
      "endCol": 28
     }
    ],
@@ -35,15 +35,15 @@
    "declared": true,
    "uses": [
     {
-     "line": 89,
+     "line": 180,
      "col": 77,
-     "endLine": 89,
+     "endLine": 180,
      "endCol": 94
     },
     {
-     "line": 133,
+     "line": 224,
      "col": 6,
-     "endLine": 133,
+     "endLine": 224,
      "endCol": 23
     }
    ],
@@ -55,15 +55,15 @@
    "declared": true,
    "uses": [
     {
-     "line": 97,
+     "line": 188,
      "col": 76,
-     "endLine": 97,
+     "endLine": 188,
      "endCol": 87
     },
     {
-     "line": 130,
+     "line": 221,
      "col": 6,
-     "endLine": 130,
+     "endLine": 221,
      "endCol": 17
     }
    ],
@@ -75,15 +75,15 @@
    "declared": true,
    "uses": [
     {
-     "line": 81,
+     "line": 172,
      "col": 76,
-     "endLine": 81,
+     "endLine": 172,
      "endCol": 91
     },
     {
-     "line": 129,
+     "line": 220,
      "col": 6,
-     "endLine": 129,
+     "endLine": 220,
      "endCol": 21
     }
    ],
@@ -95,9 +95,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 92,
+     "line": 183,
      "col": 46,
-     "endLine": 92,
+     "endLine": 183,
      "endCol": 51
     }
    ],
@@ -106,56 +106,208 @@
   },
   {
    "name": "CmdFromLine",
-   "type": "BOOL",
-   "declared": false,
+   "type": "STRUCT",
+   "declared": true,
    "uses": [
     {
-     "line": 80,
+     "line": 171,
      "col": 25,
-     "endLine": 80,
+     "endLine": 171,
      "endCol": 36
     },
     {
-     "line": 84,
+     "line": 175,
      "col": 25,
-     "endLine": 84,
+     "endLine": 175,
      "endCol": 36
     },
     {
-     "line": 88,
+     "line": 179,
      "col": 25,
-     "endLine": 88,
+     "endLine": 179,
      "endCol": 36
     },
     {
-     "line": 92,
+     "line": 183,
      "col": 25,
-     "endLine": 92,
+     "endLine": 183,
      "endCol": 36
     },
     {
-     "line": 96,
+     "line": 187,
      "col": 25,
-     "endLine": 96,
+     "endLine": 187,
      "endCol": 36
     },
     {
-     "line": 100,
+     "line": 191,
      "col": 25,
-     "endLine": 100,
+     "endLine": 191,
      "endCol": 36
     },
     {
-     "line": 104,
+     "line": 195,
      "col": 25,
-     "endLine": 104,
+     "endLine": 195,
      "endCol": 36
     },
     {
-     "line": 108,
+     "line": 199,
      "col": 25,
-     "endLine": 108,
+     "endLine": 199,
      "endCol": 36
+    }
+   ],
+   "scope": "controller",
+   "udt": "ST_Inst_Machine",
+   "values": [
+    {
+     "path": "Mode",
+     "value": 3
+    },
+    {
+     "path": "Quantite",
+     "value": 10
+    },
+    {
+     "path": "Commande",
+     "value": 2
+    },
+    {
+     "path": "Configuration.Parametres_R[0].ID",
+     "value": 101
+    },
+    {
+     "path": "Configuration.Parametres_R[0].Nom",
+     "value": "Vitesse du Convoyeur"
+    },
+    {
+     "path": "Configuration.Parametres_R[0].Unite",
+     "value": "Hz"
+    },
+    {
+     "path": "Configuration.Parametres_R[0].Valeur",
+     "value": 25
+    },
+    {
+     "path": "Configuration.Parametres_C[0].ID",
+     "value": 102
+    },
+    {
+     "path": "Configuration.Parametres_C[0].Name",
+     "value": "Nom de la machine"
+    },
+    {
+     "path": "Configuration.Parametres_C[0].Value",
+     "value": "FMS-200"
+    },
+    {
+     "path": "Configuration.Parametres_Z[0].ID",
+     "value": 103
+    },
+    {
+     "path": "Configuration.Parametres_Z[0].Name",
+     "value": "Nombre de palette"
+    },
+    {
+     "path": "Configuration.Parametres_Z[0].Value",
+     "value": 10
+    },
+    {
+     "path": "Produits[0].ID",
+     "value": 101
+    },
+    {
+     "path": "Produits[0].Nom",
+     "value": "Palier Standard"
+    },
+    {
+     "path": "Produits[0].Reglages.Variables_R[0].ID",
+     "value": 501
+    },
+    {
+     "path": "Produits[0].Reglages.Variables_R[0].Nom",
+     "value": "Couple de serrage"
+    },
+    {
+     "path": "Produits[0].Reglages.Variables_R[0].Unite",
+     "value": "N.m"
+    },
+    {
+     "path": "Produits[0].Reglages.Variables_R[0].Valeur",
+     "value": 12.5
+    },
+    {
+     "path": "Produits[0].Reglages.Variables_C[0].ID",
+     "value": 500
+    },
+    {
+     "path": "Produits[0].Reglages.Variables_C[0].Name",
+     "value": "Lubrifiant"
+    },
+    {
+     "path": "Produits[0].Reglages.Variables_C[0].Value",
+     "value": "Graisse lithium"
+    },
+    {
+     "path": "Produits[0].Reglages.Variables_Z[0].ID",
+     "value": 502
+    },
+    {
+     "path": "Produits[0].Reglages.Variables_Z[0].Name",
+     "value": "Nombre de vis"
+    },
+    {
+     "path": "Produits[0].Reglages.Variables_Z[0].Unit",
+     "value": "Pces"
+    },
+    {
+     "path": "Produits[0].Reglages.Variables_Z[0].Value",
+     "value": 4
+    },
+    {
+     "path": "Produits[0].Composants.Descriptions_R[0].ID",
+     "value": 401
+    },
+    {
+     "path": "Produits[0].Composants.Descriptions_R[0].Nom",
+     "value": "Hauteur couvercle"
+    },
+    {
+     "path": "Produits[0].Composants.Descriptions_R[0].Unite",
+     "value": "mm"
+    },
+    {
+     "path": "Produits[0].Composants.Descriptions_R[0].Valeur",
+     "value": 10
+    },
+    {
+     "path": "Produits[0].Composants.Descriptions_C[0].ID",
+     "value": 400
+    },
+    {
+     "path": "Produits[0].Composants.Descriptions_C[0].Name",
+     "value": "Couleur du couvercle"
+    },
+    {
+     "path": "Produits[0].Composants.Descriptions_C[0].Value",
+     "value": "Noir"
+    },
+    {
+     "path": "Produits[0].Composants.Descriptions_Z[0].ID",
+     "value": 120
+    },
+    {
+     "path": "Produits[0].Composants.Descriptions_Z[0].Name",
+     "value": "Boite"
+    },
+    {
+     "path": "Produits[0].Composants.Descriptions_Z[0].Unit",
+     "value": "Pces"
+    },
+    {
+     "path": "Produits[0].Composants.Descriptions_Z[0].Value",
+     "value": 6
     }
    ]
   },
@@ -165,15 +317,15 @@
    "declared": true,
    "uses": [
     {
-     "line": 93,
+     "line": 184,
      "col": 77,
-     "endLine": 93,
+     "endLine": 184,
      "endCol": 83
     },
     {
-     "line": 132,
+     "line": 223,
      "col": 6,
-     "endLine": 132,
+     "endLine": 223,
      "endCol": 12
     }
    ],
@@ -185,9 +337,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 89,
+     "line": 180,
      "col": 26,
-     "endLine": 89,
+     "endLine": 180,
      "endCol": 37
     }
    ]
@@ -198,9 +350,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 93,
+     "line": 184,
      "col": 26,
-     "endLine": 93,
+     "endLine": 184,
      "endCol": 37
     }
    ]
@@ -211,9 +363,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 97,
+     "line": 188,
      "col": 26,
-     "endLine": 97,
+     "endLine": 188,
      "endCol": 36
     }
    ]
@@ -224,9 +376,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 101,
+     "line": 192,
      "col": 26,
-     "endLine": 101,
+     "endLine": 192,
      "endCol": 38
     }
    ]
@@ -237,15 +389,15 @@
    "declared": true,
    "uses": [
     {
-     "line": 110,
+     "line": 201,
      "col": 8,
-     "endLine": 110,
+     "endLine": 201,
      "endCol": 16
     },
     {
-     "line": 137,
+     "line": 228,
      "col": 6,
-     "endLine": 137,
+     "endLine": 228,
      "endCol": 14
     }
    ],
@@ -257,15 +409,15 @@
    "declared": true,
    "uses": [
     {
-     "line": 112,
+     "line": 203,
      "col": 8,
-     "endLine": 112,
+     "endLine": 203,
      "endCol": 20
     },
     {
-     "line": 136,
+     "line": 227,
      "col": 6,
-     "endLine": 136,
+     "endLine": 227,
      "endCol": 18
     }
    ],
@@ -277,15 +429,15 @@
    "declared": true,
    "uses": [
     {
-     "line": 109,
+     "line": 200,
      "col": 8,
-     "endLine": 109,
+     "endLine": 200,
      "endCol": 20
     },
     {
-     "line": 138,
+     "line": 229,
      "col": 6,
-     "endLine": 138,
+     "endLine": 229,
      "endCol": 18
     }
    ],
@@ -297,15 +449,15 @@
    "declared": true,
    "uses": [
     {
-     "line": 111,
+     "line": 202,
      "col": 8,
-     "endLine": 111,
+     "endLine": 202,
      "endCol": 17
     },
     {
-     "line": 135,
+     "line": 226,
      "col": 6,
-     "endLine": 135,
+     "endLine": 226,
      "endCol": 15
     }
    ],
@@ -317,81 +469,81 @@
    "declared": false,
    "uses": [
     {
-     "line": 127,
+     "line": 218,
      "col": 15,
-     "endLine": 127,
+     "endLine": 218,
      "endCol": 18
     },
     {
-     "line": 128,
+     "line": 219,
      "col": 22,
-     "endLine": 128,
+     "endLine": 219,
      "endCol": 25
     },
     {
-     "line": 129,
+     "line": 220,
      "col": 25,
-     "endLine": 129,
+     "endLine": 220,
      "endCol": 28
     },
     {
-     "line": 130,
+     "line": 221,
      "col": 21,
-     "endLine": 130,
+     "endLine": 221,
      "endCol": 24
     },
     {
-     "line": 131,
+     "line": 222,
      "col": 23,
-     "endLine": 131,
+     "endLine": 222,
      "endCol": 26
     },
     {
-     "line": 132,
+     "line": 223,
      "col": 16,
-     "endLine": 132,
+     "endLine": 223,
      "endCol": 19
     },
     {
-     "line": 133,
+     "line": 224,
      "col": 27,
-     "endLine": 133,
+     "endLine": 224,
      "endCol": 30
     },
     {
-     "line": 134,
+     "line": 225,
      "col": 26,
-     "endLine": 134,
+     "endLine": 225,
      "endCol": 29
     },
     {
-     "line": 135,
+     "line": 226,
      "col": 19,
-     "endLine": 135,
+     "endLine": 226,
      "endCol": 22
     },
     {
-     "line": 136,
+     "line": 227,
      "col": 22,
-     "endLine": 136,
+     "endLine": 227,
      "endCol": 25
     },
     {
-     "line": 137,
+     "line": 228,
      "col": 18,
-     "endLine": 137,
+     "endLine": 228,
      "endCol": 21
     },
     {
-     "line": 138,
+     "line": 229,
      "col": 22,
-     "endLine": 138,
+     "endLine": 229,
      "endCol": 25
     },
     {
-     "line": 141,
+     "line": 232,
      "col": 13,
-     "endLine": 141,
+     "endLine": 232,
      "endCol": 16
     }
    ]
@@ -402,9 +554,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 90,
+     "line": 181,
      "col": 26,
-     "endLine": 90,
+     "endLine": 181,
      "endCol": 38
     }
    ]
@@ -415,9 +567,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 94,
+     "line": 185,
      "col": 26,
-     "endLine": 94,
+     "endLine": 185,
      "endCol": 38
     }
    ]
@@ -428,9 +580,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 98,
+     "line": 189,
      "col": 26,
-     "endLine": 98,
+     "endLine": 189,
      "endCol": 37
     }
    ]
@@ -441,9 +593,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 86,
+     "line": 177,
      "col": 26,
-     "endLine": 86,
+     "endLine": 177,
      "endCol": 38
     }
    ]
@@ -454,9 +606,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 78,
+     "line": 169,
      "col": 26,
-     "endLine": 78,
+     "endLine": 169,
      "endCol": 38
     }
    ]
@@ -467,9 +619,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 82,
+     "line": 173,
      "col": 26,
-     "endLine": 82,
+     "endLine": 173,
      "endCol": 37
     }
    ]
@@ -480,9 +632,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 102,
+     "line": 193,
      "col": 26,
-     "endLine": 102,
+     "endLine": 193,
      "endCol": 39
     }
    ]
@@ -493,9 +645,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 106,
+     "line": 197,
      "col": 26,
-     "endLine": 106,
+     "endLine": 197,
      "endCol": 37
     }
    ]
@@ -506,9 +658,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 100,
+     "line": 191,
      "col": 46,
-     "endLine": 100,
+     "endLine": 191,
      "endCol": 50
     }
    ],
@@ -521,9 +673,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 77,
+     "line": 168,
      "col": 26,
-     "endLine": 77,
+     "endLine": 168,
      "endCol": 27
     }
    ],
@@ -543,9 +695,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 108,
+     "line": 199,
      "col": 42,
-     "endLine": 108,
+     "endLine": 199,
      "endCol": 48
     }
    ],
@@ -558,15 +710,15 @@
    "declared": true,
    "uses": [
     {
-     "line": 77,
+     "line": 168,
      "col": 77,
-     "endLine": 77,
+     "endLine": 168,
      "endCol": 89
     },
     {
-     "line": 128,
+     "line": 219,
      "col": 6,
-     "endLine": 128,
+     "endLine": 219,
      "endCol": 18
     }
    ],
@@ -578,15 +730,15 @@
    "declared": true,
    "uses": [
     {
-     "line": 105,
+     "line": 196,
      "col": 55,
-     "endLine": 105,
+     "endLine": 196,
      "endCol": 60
     },
     {
-     "line": 127,
+     "line": 218,
      "col": 6,
-     "endLine": 127,
+     "endLine": 218,
      "endCol": 11
     }
    ],
@@ -598,9 +750,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 80,
+     "line": 171,
      "col": 59,
-     "endLine": 80,
+     "endLine": 171,
      "endCol": 70
     }
    ],
@@ -612,9 +764,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 84,
+     "line": 175,
      "col": 58,
-     "endLine": 84,
+     "endLine": 175,
      "endCol": 69
     }
    ],
@@ -626,9 +778,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 88,
+     "line": 179,
      "col": 59,
-     "endLine": 88,
+     "endLine": 179,
      "endCol": 70
     }
    ],
@@ -640,9 +792,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 92,
+     "line": 183,
      "col": 59,
-     "endLine": 92,
+     "endLine": 183,
      "endCol": 70
     }
    ],
@@ -654,9 +806,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 96,
+     "line": 187,
      "col": 59,
-     "endLine": 96,
+     "endLine": 187,
      "endCol": 70
     }
    ],
@@ -668,9 +820,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 100,
+     "line": 191,
      "col": 58,
-     "endLine": 100,
+     "endLine": 191,
      "endCol": 69
     }
    ],
@@ -682,9 +834,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 104,
+     "line": 195,
      "col": 60,
-     "endLine": 104,
+     "endLine": 195,
      "endCol": 71
     }
    ],
@@ -696,9 +848,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 81,
+     "line": 172,
      "col": 26,
-     "endLine": 81,
+     "endLine": 172,
      "endCol": 27
     }
    ],
@@ -718,9 +870,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 85,
+     "line": 176,
      "col": 26,
-     "endLine": 85,
+     "endLine": 176,
      "endCol": 27
     }
    ],
@@ -732,99 +884,99 @@
    "declared": true,
    "uses": [
     {
-     "line": 77,
+     "line": 168,
      "col": 12,
-     "endLine": 77,
+     "endLine": 168,
      "endCol": 22
     },
     {
-     "line": 80,
+     "line": 171,
      "col": 8,
-     "endLine": 80,
+     "endLine": 171,
      "endCol": 18
     },
     {
-     "line": 81,
+     "line": 172,
      "col": 12,
-     "endLine": 81,
+     "endLine": 172,
      "endCol": 22
     },
     {
-     "line": 84,
+     "line": 175,
      "col": 8,
-     "endLine": 84,
+     "endLine": 175,
      "endCol": 18
     },
     {
-     "line": 85,
+     "line": 176,
      "col": 12,
-     "endLine": 85,
+     "endLine": 176,
      "endCol": 22
     },
     {
-     "line": 88,
+     "line": 179,
      "col": 8,
-     "endLine": 88,
+     "endLine": 179,
      "endCol": 18
     },
     {
-     "line": 89,
+     "line": 180,
      "col": 12,
-     "endLine": 89,
+     "endLine": 180,
      "endCol": 22
     },
     {
-     "line": 92,
+     "line": 183,
      "col": 8,
-     "endLine": 92,
+     "endLine": 183,
      "endCol": 18
     },
     {
-     "line": 93,
+     "line": 184,
      "col": 12,
-     "endLine": 93,
+     "endLine": 184,
      "endCol": 22
     },
     {
-     "line": 96,
+     "line": 187,
      "col": 8,
-     "endLine": 96,
+     "endLine": 187,
      "endCol": 18
     },
     {
-     "line": 97,
+     "line": 188,
      "col": 12,
-     "endLine": 97,
+     "endLine": 188,
      "endCol": 22
     },
     {
-     "line": 100,
+     "line": 191,
      "col": 8,
-     "endLine": 100,
+     "endLine": 191,
      "endCol": 18
     },
     {
-     "line": 101,
+     "line": 192,
      "col": 12,
-     "endLine": 101,
+     "endLine": 192,
      "endCol": 22
     },
     {
-     "line": 104,
+     "line": 195,
      "col": 8,
-     "endLine": 104,
+     "endLine": 195,
      "endCol": 18
     },
     {
-     "line": 105,
+     "line": 196,
      "col": 12,
-     "endLine": 105,
+     "endLine": 196,
      "endCol": 22
     },
     {
-     "line": 108,
+     "line": 199,
      "col": 8,
-     "endLine": 108,
+     "endLine": 199,
      "endCol": 18
     }
    ],
@@ -836,15 +988,15 @@
    "declared": true,
    "uses": [
     {
-     "line": 101,
+     "line": 192,
      "col": 78,
-     "endLine": 101,
+     "endLine": 192,
      "endCol": 91
     },
     {
-     "line": 131,
+     "line": 222,
      "col": 6,
-     "endLine": 131,
+     "endLine": 222,
      "endCol": 19
     }
    ],
@@ -856,9 +1008,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 88,
+     "line": 179,
      "col": 46,
-     "endLine": 88,
+     "endLine": 179,
      "endCol": 51
     }
    ],
@@ -871,15 +1023,15 @@
    "declared": true,
    "uses": [
     {
-     "line": 85,
+     "line": 176,
      "col": 77,
-     "endLine": 85,
+     "endLine": 176,
      "endCol": 93
     },
     {
-     "line": 134,
+     "line": 225,
      "col": 6,
-     "endLine": 134,
+     "endLine": 225,
      "endCol": 22
     }
    ],
@@ -891,9 +1043,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 91,
+     "line": 182,
      "col": 26,
-     "endLine": 91,
+     "endLine": 182,
      "endCol": 38
     }
    ]
@@ -904,9 +1056,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 95,
+     "line": 186,
      "col": 26,
-     "endLine": 95,
+     "endLine": 186,
      "endCol": 38
     }
    ]
@@ -917,9 +1069,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 99,
+     "line": 190,
      "col": 26,
-     "endLine": 99,
+     "endLine": 190,
      "endCol": 37
     }
    ]
@@ -930,9 +1082,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 87,
+     "line": 178,
      "col": 26,
-     "endLine": 87,
+     "endLine": 178,
      "endCol": 38
     }
    ]
@@ -943,9 +1095,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 79,
+     "line": 170,
      "col": 26,
-     "endLine": 79,
+     "endLine": 170,
      "endCol": 38
     }
    ]
@@ -956,9 +1108,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 83,
+     "line": 174,
      "col": 26,
-     "endLine": 83,
+     "endLine": 174,
      "endCol": 37
     }
    ]
@@ -969,9 +1121,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 103,
+     "line": 194,
      "col": 26,
-     "endLine": 103,
+     "endLine": 194,
      "endCol": 39
     }
    ]
@@ -982,9 +1134,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 107,
+     "line": 198,
      "col": 26,
-     "endLine": 107,
+     "endLine": 198,
      "endCol": 37
     }
    ]
@@ -995,9 +1147,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 80,
+     "line": 171,
      "col": 46,
-     "endLine": 80,
+     "endLine": 171,
      "endCol": 51
     }
    ],
@@ -1010,9 +1162,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 84,
+     "line": 175,
      "col": 46,
-     "endLine": 84,
+     "endLine": 175,
      "endCol": 50
     }
    ],
@@ -1040,9 +1192,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 104,
+     "line": 195,
      "col": 46,
-     "endLine": 104,
+     "endLine": 195,
      "endCol": 52
     }
    ],
@@ -1062,108 +1214,12 @@
   {
    "code": "E402",
    "severity": "error",
-   "message": "type of `CmdFromLine` unknown (it has member `.Commande`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
-   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
-   "span": {
-    "line": 80,
-    "col": 25,
-    "endLine": 80,
-    "endCol": 36
-   }
-  },
-  {
-   "code": "E402",
-   "severity": "error",
-   "message": "type of `CmdFromLine` unknown (it has member `.Commande`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
-   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
-   "span": {
-    "line": 84,
-    "col": 25,
-    "endLine": 84,
-    "endCol": 36
-   }
-  },
-  {
-   "code": "E402",
-   "severity": "error",
-   "message": "type of `CmdFromLine` unknown (it has member `.Commande`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
-   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
-   "span": {
-    "line": 88,
-    "col": 25,
-    "endLine": 88,
-    "endCol": 36
-   }
-  },
-  {
-   "code": "E402",
-   "severity": "error",
-   "message": "type of `CmdFromLine` unknown (it has member `.Commande`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
-   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
-   "span": {
-    "line": 92,
-    "col": 25,
-    "endLine": 92,
-    "endCol": 36
-   }
-  },
-  {
-   "code": "E402",
-   "severity": "error",
-   "message": "type of `CmdFromLine` unknown (it has member `.Commande`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
-   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
-   "span": {
-    "line": 96,
-    "col": 25,
-    "endLine": 96,
-    "endCol": 36
-   }
-  },
-  {
-   "code": "E402",
-   "severity": "error",
-   "message": "type of `CmdFromLine` unknown (it has member `.Commande`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
-   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
-   "span": {
-    "line": 100,
-    "col": 25,
-    "endLine": 100,
-    "endCol": 36
-   }
-  },
-  {
-   "code": "E402",
-   "severity": "error",
-   "message": "type of `CmdFromLine` unknown (it has member `.Commande`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
-   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
-   "span": {
-    "line": 104,
-    "col": 25,
-    "endLine": 104,
-    "endCol": 36
-   }
-  },
-  {
-   "code": "E402",
-   "severity": "error",
-   "message": "type of `CmdFromLine` unknown (it has member `.Mode`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
-   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
-   "span": {
-    "line": 108,
-    "col": 25,
-    "endLine": 108,
-    "endCol": 36
-   }
-  },
-  {
-   "code": "E402",
-   "severity": "error",
    "message": "type of `Gma` unknown (it has member `.Cde_Mode`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
    "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
    "span": {
-    "line": 127,
+    "line": 218,
     "col": 15,
-    "endLine": 127,
+    "endLine": 218,
     "endCol": 18
    }
   },
@@ -1173,9 +1229,9 @@
    "message": "type of `Gma` unknown (it has member `.Cde_Start`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
    "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
    "span": {
-    "line": 128,
+    "line": 219,
     "col": 22,
-    "endLine": 128,
+    "endLine": 219,
     "endCol": 25
    }
   },
@@ -1185,9 +1241,9 @@
    "message": "type of `Gma` unknown (it has member `.Cde_EndCycle`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
    "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
    "span": {
-    "line": 129,
+    "line": 220,
     "col": 25,
-    "endLine": 129,
+    "endLine": 220,
     "endCol": 28
    }
   },
@@ -1197,9 +1253,9 @@
    "message": "type of `Gma` unknown (it has member `.Cde_Hold`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
    "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
    "span": {
-    "line": 130,
+    "line": 221,
     "col": 21,
-    "endLine": 130,
+    "endLine": 221,
     "endCol": 24
    }
   },
@@ -1209,9 +1265,9 @@
    "message": "type of `Gma` unknown (it has member `.Cde_UnHold`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
    "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
    "span": {
-    "line": 131,
+    "line": 222,
     "col": 23,
-    "endLine": 131,
+    "endLine": 222,
     "endCol": 26
    }
   },
@@ -1221,9 +1277,9 @@
    "message": "type of `Gma` unknown (it has member `.Cde_Abort`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
    "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
    "span": {
-    "line": 132,
+    "line": 223,
     "col": 16,
-    "endLine": 132,
+    "endLine": 223,
     "endCol": 19
    }
   },
@@ -1233,9 +1289,9 @@
    "message": "type of `Gma` unknown (it has member `.Cde_Clear`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
    "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
    "span": {
-    "line": 133,
+    "line": 224,
     "col": 27,
-    "endLine": 133,
+    "endLine": 224,
     "endCol": 30
    }
   },
@@ -1245,9 +1301,9 @@
    "message": "type of `Gma` unknown (it has member `.Cde_Reset`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
    "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
    "span": {
-    "line": 134,
+    "line": 225,
     "col": 26,
-    "endLine": 134,
+    "endLine": 225,
     "endCol": 29
    }
   },
@@ -1257,9 +1313,9 @@
    "message": "type of `Gma` unknown (it has member `.Cde_Aborting_SC`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
    "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
    "span": {
-    "line": 135,
+    "line": 226,
     "col": 19,
-    "endLine": 135,
+    "endLine": 226,
     "endCol": 22
    }
   },
@@ -1269,9 +1325,9 @@
    "message": "type of `Gma` unknown (it has member `.Cde_Completing_SC`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
    "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
    "span": {
-    "line": 136,
+    "line": 227,
     "col": 22,
-    "endLine": 136,
+    "endLine": 227,
     "endCol": 25
    }
   },
@@ -1281,9 +1337,9 @@
    "message": "type of `Gma` unknown (it has member `.Cde_Holding_SC`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
    "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
    "span": {
-    "line": 137,
+    "line": 228,
     "col": 18,
-    "endLine": 137,
+    "endLine": 228,
     "endCol": 21
    }
   },
@@ -1293,9 +1349,9 @@
    "message": "type of `Gma` unknown (it has member `.Cde_Resetting_SC`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
    "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
    "span": {
-    "line": 138,
+    "line": 229,
     "col": 22,
-    "endLine": 138,
+    "endLine": 229,
     "endCol": 25
    }
   }
@@ -1304,9 +1360,9 @@
   {
    "name": "_a_Communications_avec_la_machine",
    "span": {
-    "line": 60,
+    "line": 151,
     "col": 12,
-    "endLine": 60,
+    "endLine": 151,
     "endCol": 45
    },
    "via": "call",
@@ -1315,9 +1371,9 @@
   {
    "name": "_b_Gestion_du_Fonctionnement",
    "span": {
-    "line": 61,
+    "line": 152,
     "col": 12,
-    "endLine": 61,
+    "endLine": 152,
     "endCol": 40
    },
    "via": "call",

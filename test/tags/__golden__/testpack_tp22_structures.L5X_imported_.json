@@ -1,0 +1,154 @@
+{
+ "tags": [
+  {
+   "name": "go",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 33,
+     "col": 4,
+     "endLine": 33,
+     "endCol": 6
+    },
+    {
+     "line": 37,
+     "col": 8,
+     "endLine": 37,
+     "endCol": 10
+    },
+    {
+     "line": 42,
+     "col": 6,
+     "endLine": 42,
+     "endCol": 8
+    }
+   ]
+  },
+  {
+   "name": "i",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 35,
+     "col": 18,
+     "endLine": 35,
+     "endCol": 19
+    }
+   ],
+   "description": "a variable index"
+  },
+  {
+   "name": "line1",
+   "type": "STRUCT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 35,
+     "col": 6,
+     "endLine": 35,
+     "endCol": 11
+    },
+    {
+     "line": 42,
+     "col": 11,
+     "endLine": 42,
+     "endCol": 16
+    }
+   ],
+   "description": "Line 1",
+   "udt": "Line",
+   "values": [
+    {
+     "path": "pumps[1].speed",
+     "value": 20
+    },
+    {
+     "path": "pumps[1].name",
+     "value": "P-202"
+    },
+    {
+     "path": "count",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "name": "p1",
+   "type": "STRUCT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 35,
+     "col": 30,
+     "endLine": 35,
+     "endCol": 32
+    },
+    {
+     "line": 40,
+     "col": 6,
+     "endLine": 40,
+     "endCol": 8
+    },
+    {
+     "line": 40,
+     "col": 21,
+     "endLine": 40,
+     "endCol": 23
+    },
+    {
+     "line": 41,
+     "col": 6,
+     "endLine": 41,
+     "endCol": 8
+    },
+    {
+     "line": 41,
+     "col": 23,
+     "endLine": 41,
+     "endCol": 25
+    }
+   ],
+   "description": "Feed pump",
+   "udt": "Pump",
+   "values": [
+    {
+     "path": "ready",
+     "value": 1
+    },
+    {
+     "path": "speed",
+     "value": 1500
+    },
+    {
+     "path": "faults[2]",
+     "value": 7
+    },
+    {
+     "path": "name",
+     "value": "P-101"
+    },
+    {
+     "path": "start_t",
+     "value": 3000
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [
+  {
+   "name": "pumps",
+   "span": {
+    "line": 36,
+    "col": 11,
+    "endLine": 36,
+    "endCol": 16
+   },
+   "via": "call",
+   "from": "tp22_structures"
+  }
+ ],
+ "outside": []
+}

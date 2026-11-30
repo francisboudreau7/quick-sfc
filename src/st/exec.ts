@@ -7,8 +7,11 @@ import { scan, type Tok } from "../tags/lexer.js";
 import { parseExpr, type Expr } from "./expr.js";
 
 export type Stmt =
-  /** `target := value;`; an array's element has `index` (evaluated when it runs) and maybe a `member` (`.pre`). */
-  | { k: "assign"; target: string; text: string; retentive: boolean; value: Expr; line: number; index?: Expr; member?: string }
+  /**
+   * `target := value;`. A path with indexes has `chain` (its name, `.member` strings and index
+   * expressions, evaluated when it runs); `target` is then the tag's name.
+   */
+  | { k: "assign"; target: string; text: string; retentive: boolean; value: Expr; line: number; chain?: Array<string | Expr> }
   | { k: "if"; branches: Array<{ cond: Expr; body: Stmt[] }>; otherwise: Stmt[]; line: number }
   | { k: "call"; routine: string; line: number }
   | { k: "skip"; text: string; line: number };
@@ -107,25 +110,32 @@ export function parseStatements(lines: readonly string[], firstLine = 1): Stmt[]
     if (t.k === "id") {
       let j = i + 1;
       let target = t.t.toLowerCase();
-      // an array's element (Phase 6a-3): `levels[i] := …`, the index evaluated when it runs
-      let index: Expr | undefined;
-      if (isP(toks[j], "[")) {
-        let depth = 0;
-        let k = j;
-        for (; k < toks.length; k++) {
-          if (isP(toks[k], "[")) depth++;
-          else if (isP(toks[k], "]") && --depth === 0) break;
+      // members and indexes in any order (Phase 6a-3, 6a-4): `levels[i]`, `l1.pumps[i].speed`;
+      // the indexes are evaluated when the statement runs
+      const chain: Array<string | Expr> = [target];
+      let indexed = false;
+      for (;;) {
+        if (isP(toks[j], "[")) {
+          let depth = 0;
+          let k = j;
+          for (; k < toks.length; k++) {
+            if (isP(toks[k], "[")) depth++;
+            else if (isP(toks[k], "]") && --depth === 0) break;
+          }
+          if (k >= toks.length || k === j + 1) return skipStatement(t.line);
+          chain.push(parseExpr(src(toks[j + 1]!, toks[k - 1]!)));
+          indexed = true;
+          j = k + 1;
+          continue;
         }
-        if (k >= toks.length || k === j + 1) return skipStatement(t.line);
-        index = parseExpr(src(toks[j + 1]!, toks[k - 1]!));
-        j = k + 1;
+        if (isP(toks[j], ".") && toks[j + 1] && (toks[j + 1]!.k === "id" || toks[j + 1]!.k === "kw")) {
+          chain.push(`.${toks[j + 1]!.t.toLowerCase()}`);
+          j += 2;
+          continue;
+        }
+        break;
       }
-      let member = "";
-      while (isP(toks[j], ".") && toks[j + 1] && (toks[j + 1]!.k === "id" || toks[j + 1]!.k === "kw")) {
-        member += `.${toks[j + 1]!.t.toLowerCase()}`;
-        j += 2;
-      }
-      if (!index) target += member;
+      if (!indexed) target = (chain as string[]).join("");
       const op = toks[j];
       if (op && op.k === "op" && (op.t === ":=" || op.t === "[:=]")) {
         const start = i;
@@ -134,7 +144,7 @@ export function parseStatements(lines: readonly string[], firstLine = 1): Stmt[]
         const end = toks[i - 1]!;
         if (isP(peek(), ";")) i++;
         const s: Stmt = { k: "assign", target, text: src(toks[start]!, end), retentive: op.t === ":=", value, line: t.line };
-        if (index) Object.assign(s, { index, member });
+        if (indexed) Object.assign(s, { chain });
         return s;
       }
     }

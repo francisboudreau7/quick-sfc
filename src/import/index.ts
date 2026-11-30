@@ -16,6 +16,8 @@
  *
  * Pure, no I/O, never throws.
  */
+import { readDataTypes, typeBlocks, valueLines, type ImportedTypes } from "./structs.js";
+import type { Shape } from "../model/structs.js";
 import { readStringLiteral, stringLiteral } from "../model/types.js";
 import { compile, exportedTexts } from "../compile.js";
 import { key } from "../model/ast.js";
@@ -94,6 +96,8 @@ interface L5XTag {
   complex: boolean;
   /** A one-dimension array (Phase 6a-3): its size, and its elements' values as written (index, value). */
   dims?: number;
+  /** The Decorated data's top element (a structure's values are read from it, Phase 6a-4). */
+  decorated?: ScanElement;
   elements?: Array<[number, string]>;
   /** A controller tag (the `<Controller><Tags>` of the file, SPEC §7.7). */
   controller?: boolean;
@@ -124,6 +128,7 @@ function readTags(scope: ScanElement | undefined): L5XTag[] {
     if (desc !== undefined) tag.description = desc;
     const data = t.children.find((c) => c.name === "Data" && attr(c, "Format") === "Decorated");
     const top = data?.children[0];
+    if (top) tag.decorated = top;
     if (top?.name === "DataValue") tag.value = attr(top, "Value");
     else if (top?.name === "Array" && /^\d+$/.test(attr(top, "Dimensions") ?? "")) {
       // Phase 6a-3: a one-dimension array of a scalar, a STRING, a TIMER or a COUNTER
@@ -247,7 +252,8 @@ export function importL5X(xml: string, options: ImportOptions = {}): ImportResul
     const controllerEl = content?.children.find((c) => c.name === "Controller");
     const controllerTags = readTags(controllerEl?.children.find((c) => c.name === "Tags"));
     const whole = content !== undefined && attr(content, "TargetType") === "Controller";
-    return { ...importProgram(program, controllerTags, whole, options), programs };
+    const types = readDataTypes(controllerEl?.children.find((c) => c.name === "DataTypes"));
+    return { ...importProgram(program, controllerTags, whole, options, types), programs };
   } catch (e) {
     return empty(`internal error: ${(e as Error).message}`, programs);
   }
@@ -262,6 +268,7 @@ function importProgram(
   controllerTags: L5XTag[],
   whole: boolean,
   options: ImportOptions,
+  types: ImportedTypes = readDataTypes(undefined),
 ): Omit<ImportResult, "programs"> {
   const programName = attr(program, "Name") ?? "program";
   const notes: ImportNote[] = [];
@@ -502,6 +509,8 @@ function importProgram(
   }
 
   // ---- tags, io (program and controller scope, SPEC §7.7)
+  /** Structure types the tags use (Phase 6a-4): written as `type` blocks. */
+  const usedTypes = new Set<string>();
   const scoped = { program: { tagLines: [] as string[], io: [] as Array<[string, string, string]> }, controller: { tagLines: [] as string[], io: [] as Array<[string, string, string]> } };
   const values: string[] = [];
   const unusedSfc: string[] = [];
@@ -547,6 +556,19 @@ function importProgram(
     const type = t.dataType.toUpperCase();
     if ((type === "TIMER" || type === "COUNTER") && boxed.has(key(t.name)) && !t.complex) {
       if (t.description || t.controller) tagLines.push(`tag ${t.name} : ${type}${t.description ? ` ${quote(t.description)}` : ""}`);
+      continue;
+    }
+    if (types.table.has(key(type))) {
+      // Phase 6a-4: a tag of a structure type (or an array of them), and its values below
+      const udt = types.table.get(key(type))!.name.text;
+      usedTypes.add(udt);
+      const shape: Shape = t.dims !== undefined ? { type: "STRUCT", udt, dims: t.dims } : { type: "STRUCT", udt };
+      tagLines.push(`tag ${t.name} : ${t.dims !== undefined ? `ARRAY[0..${t.dims - 1}] OF ${udt}` : udt}${t.description ? ` ${quote(t.description)}` : ""}`);
+      tagLines.push(...valueLines(types, shape, t.decorated));
+      continue;
+    }
+    if (types.skipped.has(key(type))) {
+      warn(`tag ${t.name} : ${t.dataType} can't be declared in qSFC yet (${types.skipped.get(key(type))}): its type will be inferred from its use`);
       continue;
     }
     if (t.dims !== undefined && !t.complex && ["BOOL", "SINT", "INT", "DINT", "LINT", "REAL", "STRING", "TIMER", "COUNTER"].includes(type)) {
@@ -604,6 +626,7 @@ function importProgram(
     uses: usesNames,
     mainName,
     tagLines: scoped.program.tagLines,
+    typeLines: typeBlocks(types, usedTypes),
     ioLines: ioBlock(scoped.program.io, "  "),
     controller: { tagLines: scoped.controller.tagLines.map((l) => `  ${l}`), ioLines: ioBlock(scoped.controller.io, "    "), sfcTags },
   };
@@ -719,6 +742,8 @@ interface Header {
   controller: { tagLines: string[]; ioLines: string[]; sfcTags: string[] };
   mainName: string;
   tagLines: string[];
+  /** `type` blocks (Phase 6a-4). */
+  typeLines: string[];
   ioLines: string[];
 }
 
@@ -781,6 +806,10 @@ function generate(ctx: GenContext, plain: "all" | Set<string>): Generated {
   }
   if (header.uses.length) {
     push(`uses ${header.uses.map((n) => (key(n) === key(header.mainName) ? `${n} (main)` : n)).join(", ")}`);
+  }
+  if (header.typeLines.length) {
+    if (out.length) push("");
+    for (const l of header.typeLines.slice(0, -1)) push(l);
   }
   if (header.tagLines.length) {
     if (out.length) push("");

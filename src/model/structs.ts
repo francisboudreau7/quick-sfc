@@ -1,0 +1,116 @@
+/**
+ * User-defined structures (Phase 6a-4): what a type holds, what a member path (`speed`,
+ * `steps[1]`, `[0].name`, `cfg.speed`) names, and every leaf of a tag (a scalar, a STRING, a
+ * TIMER or a COUNTER). One logic for the parser, the tag analysis, the export, the import and
+ * the simulation. Pure.
+ */
+import { key, type TagType, type TypeDecl, type TypeMember } from "./ast.js";
+
+/** What a tag, a member or an element holds. */
+export interface Shape {
+  type: TagType;
+  /** A structure's type name (type STRUCT). */
+  udt?: string;
+  /** An array: its number of elements. */
+  dims?: number;
+}
+
+export type TypeTable = ReadonlyMap<string, TypeDecl>;
+
+/** The file's types by name (case-insensitive). */
+export function typeTable(types: readonly TypeDecl[] | undefined): Map<string, TypeDecl> {
+  const t = new Map<string, TypeDecl>();
+  for (const d of types ?? []) if (!t.has(key(d.name.text))) t.set(key(d.name.text), d);
+  return t;
+}
+
+export const shapeOf = (m: TypeMember): Shape | undefined => {
+  if (!m.type) return undefined;
+  const s: Shape = { type: m.type };
+  if (m.udt !== undefined) s.udt = m.udt;
+  if (m.dims !== undefined) s.dims = m.dims;
+  return s;
+};
+
+/** A structure type's member by name (case-insensitive). */
+export function memberOf(table: TypeTable, udt: string, name: string): TypeMember | undefined {
+  return table.get(key(udt))?.members.find((m) => key(m.name.text) === key(name));
+}
+
+/** The parts of a path: names and indexes. */
+export function pathParts(path: string): Array<{ name: string } | { index: number }> | undefined {
+  const out: Array<{ name: string } | { index: number }> = [];
+  const re = /\.?([A-Za-z_]\w*)|\[\s*(\d+)\s*\]/y;
+  let i = 0;
+  while (i < path.length) {
+    re.lastIndex = i;
+    const m = re.exec(path);
+    if (!m) return undefined;
+    if (m[1] !== undefined) {
+      if (out.length > 0 && path[i] !== ".") return undefined; // a name after the first needs its dot
+      if (out.length === 0 && path[i] === ".") return undefined;
+      out.push({ name: m[1] });
+    } else out.push({ index: Number(m[2]) });
+    i = re.lastIndex;
+  }
+  return out;
+}
+
+/** What `path` names inside `shape`, or why it names nothing. */
+export function resolvePath(table: TypeTable, shape: Shape, path: string): { shape: Shape; error?: undefined } | { error: string; shape?: undefined } {
+  const parts = pathParts(path);
+  if (!parts || parts.length === 0) return { error: `\`${path}\` is not a member path: write \`speed\`, \`steps[1]\` or \`[0].name\`` };
+  let cur: Shape = shape;
+  let seen = "";
+  for (const p of parts) {
+    if ("index" in p) {
+      if (cur.dims === undefined) return { error: `\`${seen || "it"}\` is not an array` };
+      if (p.index >= cur.dims) return { error: `\`${seen}[${p.index}]\` is outside: its indexes go from 0 to ${cur.dims - 1}` };
+      seen += `[${p.index}]`;
+      cur = cur.udt !== undefined ? { type: cur.type, udt: cur.udt } : { type: cur.type };
+      continue;
+    }
+    if (cur.dims !== undefined) return { error: `\`${seen}\` is an array: give an index first, \`${seen}[0]\`` };
+    if (cur.type !== "STRUCT" || cur.udt === undefined) return { error: `\`${seen || p.name}\` is not a structure: it has no member \`${p.name}\`` };
+    const m = memberOf(table, cur.udt, p.name);
+    if (!m) return { error: `\`${cur.udt}\` has no member \`${p.name}\`` };
+    const s = shapeOf(m);
+    if (!s) return { error: `the member \`${p.name}\` of \`${cur.udt}\` has no valid type` };
+    seen += seen ? `.${m.name.text}` : m.name.text;
+    cur = s;
+  }
+  return { shape: cur };
+}
+
+/** A leaf holds a value: not a structure, not an array. */
+const isLeaf = (s: Shape): boolean => s.dims === undefined && s.type !== "STRUCT";
+
+/**
+ * Every leaf of `shape`, with its path from the tag (`speed`, `steps[0]`, `[1].name`), in
+ * member order. Structures nest; types used inside themselves stop the walk (`seen`).
+ */
+export function leaves(table: TypeTable, shape: Shape, prefix = "", seen: ReadonlySet<string> = new Set()): Array<{ path: string; type: TagType }> {
+  if (isLeaf(shape)) return [{ path: prefix, type: shape.type }];
+  if (shape.dims !== undefined) {
+    const el: Shape = shape.udt !== undefined ? { type: shape.type, udt: shape.udt } : { type: shape.type };
+    return [...Array(shape.dims).keys()].flatMap((i) => leaves(table, el, `${prefix}[${i}]`, seen));
+  }
+  const t = shape.udt !== undefined ? table.get(key(shape.udt)) : undefined;
+  if (!t || seen.has(key(t.name.text))) return [];
+  const inner = new Set(seen).add(key(t.name.text));
+  return t.members.flatMap((m) => {
+    const s = shapeOf(m);
+    return s ? leaves(table, s, prefix ? `${prefix}.${m.name.text}` : m.name.text, inner) : [];
+  });
+}
+
+/** Types `udt` uses, directly or not (to find a type used inside itself, and the export's order). */
+export function usedTypes(table: TypeTable, udt: string, out = new Set<string>()): Set<string> {
+  for (const m of table.get(key(udt))?.members ?? []) {
+    if (m.type === "STRUCT" && m.udt !== undefined && !out.has(key(m.udt))) {
+      out.add(key(m.udt));
+      usedTypes(table, m.udt, out);
+    }
+  }
+  return out;
+}

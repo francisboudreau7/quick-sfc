@@ -1,0 +1,19 @@
+== sfc tp22_structures (main) ==
+calls: pumps
+
+╔═══════╗ ◄ from T2
+║ idle  ║
+╚═══╤═══╝
+    ┼ go
+┌───┴───┐
+│  run  │─[ N: line1.pumps[i].speed := p1.speed / 2… ]
+└───┬───┘
+    ┼ NOT go
+    → idle (T2)
+
+== ladder pumps ==
+called by: tp22_structures
+
+  rung p1.ready  [TON p1.start_t 3s]   "T12: TON on a member TIMER"
+  rung p1.start_t.DN  ( p1.running )   "T12: DN of a member, a BOOL member as a coil"
+  rung go  [MOV 2 line1.count]         "T12: MOV into a member"

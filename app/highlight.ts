@@ -52,7 +52,7 @@ export const TOKEN_STYLE: Readonly<Record<TokKind, string>> = {
 };
 
 export const QSFC_KEYWORDS = [
-  "program", "sfc", "st", "ladder", "rung", "call", "tag", "init", "step", "select", "parallel", "end", "course", "author", "io", "uses", "controller",
+  "program", "sfc", "st", "ladder", "rung", "call", "tag", "init", "step", "select", "parallel", "end", "course", "author", "io", "uses", "controller", "type",
 ] as const;
 
 export const ST_KEYWORDS = new Set([
@@ -244,7 +244,9 @@ export function lineKind(line: string): { kind: LineKind; start: number; word?: 
       if (isHeaderShape(t.slice(word!.length))) return { kind: "meta", start, word };
       return { kind: "action", start };
     case "controller":
-      // `controller … end` (SPEC §7.7): a block like `io`, holding tag lines and an io block
+    case "type":
+      // `controller … end` (SPEC §7.7), holding tag lines and an io block, and `type … end`
+      // (Phase 6a-4), holding members: blocks like `io`
       if (isHeaderShape(t.slice(word!.length))) return { kind: "io", start, word };
       return { kind: "action", start };
     case "course":

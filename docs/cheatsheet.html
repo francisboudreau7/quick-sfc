@@ -105,6 +105,7 @@ ul { margin:4px 0; padding-left:18px; } li { margin:2px 0; }
 <tr><td><code><span class="k">tag</span> n : DINT = 5 <span class="s">"desc"</span></code></td><td>type, value, description</td></tr>
 <tr><td><code>BOOL SINT INT DINT LINT REAL STRING TIMER COUNTER</code></td><td>the types (integers: 8, 16, 32, 64 bits)</td></tr>
 <tr><td><code><span class="k">tag</span> lv : ARRAY[0..9] OF REAL<br>&nbsp;&nbsp;[3] = 2.5</code></td><td>an array (indexes from 0), a value below it; <code>lv[i]</code> an element</td></tr>
+<tr><td><code><span class="k">type</span> Pump<br>&nbsp;&nbsp;speed : REAL<br><span class="k">end</span></code></td><td>a structure; <code>tag p : Pump</code>, then <code>&nbsp;&nbsp;speed = 1500</code> below; <code>p.speed</code> a member</td></tr>
 <tr><td><code><span class="k">tag</span> r : STRING = 'Batch A'</code></td><td>text in single quotes; <code>$'</code> a quote, <code>r.LEN</code> its length</td></tr>
 <tr><td><code><span class="k">tag</span> t1 : TIMER 3s</code></td><td>timer and its preset</td></tr>
 <tr><td><code>(no line)</code></td><td>BOOL by default; DINT / REAL from use</td></tr>

@@ -1,0 +1,9 @@
+╔═══════╗ ◄ from T2
+║ idle  ║
+╚═══╤═══╝
+    ┼ go
+┌───┴───┐
+│  run  │─[ N: line1.pumps[i].speed := p1.speed / 2… ]
+└───┬───┘
+    ┼ NOT go
+    → idle (T2)

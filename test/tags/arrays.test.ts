@@ -23,7 +23,7 @@ describe("array tag lines", () => {
     expect(errors("tag a : ARRAY[1..10] OF DINT", "st m", "  a[1] := 1;")[0]).toBe("E409 Logix arrays start at 0: write `ARRAY[0..9] OF DINT`");
     expect(errors("tag a : ARRAY[0..3, 0..2] OF DINT", "st m", "  x := 1;")[0]).toMatch(/^E409 one dimension for now/);
     expect(errors("tag a : ARRAY[0..9] OF BOOL", "st m", "  a[1] := 1;")[0]).toBe("E409 a BOOL array holds a multiple of 32 elements in Logix: `ARRAY[0..31] OF BOOL`");
-    expect(errors("tag a : ARRAY[0..9] OF WORD", "st m", "  x := 1;")[0]).toMatch(/^E409 unknown element type `WORD`/);
+    expect(errors("tag a : ARRAY[0..9] OF WORD", "st m", "  x := 1;")[0]).toMatch(/^E409 unknown type `WORD`/);
     expect(errors("tag a : ARRAY 0..9 OF DINT", "st m", "  x := 1;")[0]).toMatch(/^E409 write an array as `ARRAY\[0\.\.9\] OF REAL`/);
   });
 
@@ -115,7 +115,7 @@ describe("arrays: simulation", () => {
     const s = new Simulator(compile(src("tag levels : ARRAY[0..2] OF REAL", "  [1] = 2.5", "tag i : DINT", "st main", "  levels[i] := levels[1] + i;", "  i := i + 1;"), { fileName: "t.qsfc" }));
     for (let k = 0; k < 4; k++) s.scan();
     expect([value(s, "levels[0]"), value(s, "levels[1]"), value(s, "levels[2]")]).toEqual([2.5, 3.5, 5.5]);
-    expect(s.trace.some((e) => e.kind === "note" && e.text.startsWith("levels[3] is outside the array (0 to 2)"))).toBe(true);
+    expect(s.trace.some((e) => e.kind === "note" && e.text.startsWith("levels[3] is outside its array"))).toBe(true);
   });
 
   it("ladder: MOV into a[i], a TIMER array element times out, contacts and comparisons on elements", () => {

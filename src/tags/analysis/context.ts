@@ -5,6 +5,7 @@
 import { type IoEntry, type ProgramNode, type TagType, key, pinnedOperand, walk } from "../../model/ast.js";
 import type { Diagnostic, Span } from "../../model/diagnostics.js";
 import type { Tok } from "../lexer.js";
+import { typeTable, type Shape, type TypeTable } from "../../model/structs.js";
 import { type CallRef, type EvType, type OutsideRef, type Rec, type Ref, spanOf } from "./shared.js";
 
 export class TagContext {
@@ -30,6 +31,10 @@ export class TagContext {
   readonly declType = new Map<string, TagType>();
   /** Declared arrays (Phase 6a-3): their number of elements. */
   readonly declDims = new Map<string, number>();
+  /** Declared structure tags (Phase 6a-4), and arrays of structures: what they hold. */
+  readonly structDecl = new Map<string, Shape>();
+  /** The file's `type` blocks by name. */
+  readonly types: TypeTable;
   /** Tags of TON / CTU boxes (SPEC §4.6). */
   readonly structured = new Map<string, { type: "TIMER" | "COUNTER"; span: Span }>();
   /** Presets of timer and counter boxes. */
@@ -41,6 +46,7 @@ export class TagContext {
   readonly aliasPaths: IoEntry[] = [];
 
   constructor(readonly program: ProgramNode) {
+    this.types = typeTable(program.types);
     for (const r of program.routines) {
       const name = r.kind === "sfc" ? r.name?.text : r.name.text;
       if (name) this.routineKeys.add(key(name));

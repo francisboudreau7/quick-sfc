@@ -23,6 +23,7 @@ function tagLines(ctx: TagContext): void {
     const r = ctx.getRec(k);
     r.decls.push(d);
     if (d.dims !== undefined) ctx.declDims.set(k, d.dims);
+    if (d.type === "STRUCT" && d.udt !== undefined) ctx.structDecl.set(k, d.dims !== undefined ? { type: "STRUCT", udt: d.udt, dims: d.dims } : { type: "STRUCT", udt: d.udt });
     if (d.type) {
       const prev = declType.get(k);
       if (!prev) declType.set(k, d.type);

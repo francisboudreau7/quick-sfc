@@ -24,7 +24,7 @@ Test pack: **testpack/tp16_ladder** (`.qsfc`, `.L5X`, `.diagram.txt`) covers L1�
 
 ## Phase 6a · data types
 
-Test packs: **testpack/tp18_integers** covers T1–T3, **tp20_strings** T4–T6, **tp21_arrays** T7–T9; their README sections say what to look at.
+Test packs: **testpack/tp18_integers** covers T1–T3, **tp20_strings** T4–T6, **tp21_arrays** T7–T9, **tp22_structures** T10–T12; their README sections say what to look at.
 
 | # | What | Where in the code | How to check |
 |---|---|---|---|
@@ -37,6 +37,9 @@ Test packs: **testpack/tp18_integers** covers T1–T3, **tp20_strings** T4–T6,
 | T7 | Array tags (testpack/tp21_arrays): `Dimensions="N"`; DINT as Studio's own (LogixLibraries); REAL, BOOL (32 bits per DINT in L5K), STRING, TIMER (a preset per element) in the same shape | `src/l5x/index.ts` arrayTag | Import; each array shows its size and the values written |
 | T8 | Elements in ladder: `MOV(7,counts[i])` (a variable index), `TON(timers[1],?,?)` with its preset in the tag, `XIC(flags[3])`, `timers[1].DN`, `ADD(levels[1],1.0,levels[2])` | (Studio itself) | Verify: 0 errors; optionally run: `done` after 3 s with `flags[3]` on |
 | T9 | Studio's export of arrays reads back as `tag x : ARRAY[0..N] OF T` and `[i] = v` lines | `src/import/index.ts` | Export the program, open it in QuickSFC: same lines |
+| T10 | User-defined types (testpack/tp22_structures): `<DataType>` in the context; BOOL members as `BIT` of a hidden `ZZZZZZZZZZ…` SINT; an array, a STRING, a TIMER and another type as members; `<Dependencies>` | `src/l5x/structs.ts` dataTypeLines | Import; Data Types → User-Defined shows Pump and Line with their members and descriptions |
+| T11 | Tags of those types with values: L5K and Decorated data (the shape of Studio's own, which tp19 reads back and writes again identically) | `src/l5x/structs.ts` | `p1` shows ready 1, speed 1500, faults[2] 7, name P-101, start_t PRE 3000; `line1.pumps[1]` speed 20, name P-202 |
+| T12 | Members in ladder and ST: `TON(p1.start_t,?,?)`, `XIC(p1.start_t.DN)OTE(p1.running)`, `MOV(2,line1.count)`, `line1.pumps[i].speed := p1.speed / 2.0` | (Studio itself) | Verify: 0 errors |
 
 ## Older lines still marked UNVERIFIED in the code
 

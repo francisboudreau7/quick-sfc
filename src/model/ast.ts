@@ -160,7 +160,27 @@ export type Sequence = Element[];
  * `SFC_STEP` / `SFC_ACTION` only declare the tag of an element of another routine
  * (`tag Step_016 : SFC_STEP`, SPEC §7.3): an operand name, never a tag of the code.
  */
-export type TagType = "BOOL" | "SINT" | "INT" | "DINT" | "LINT" | "REAL" | "STRING" | "TIMER" | "COUNTER" | "SFC_STEP" | "SFC_ACTION";
+export type TagType = "BOOL" | "SINT" | "INT" | "DINT" | "LINT" | "REAL" | "STRING" | "TIMER" | "COUNTER" | "SFC_STEP" | "SFC_ACTION" | "STRUCT";
+
+/** A member of a structure type (Phase 6a-4): `speed : REAL "rpm"`. */
+export interface TypeMember {
+  name: Name;
+  /** STRUCT when it is another structure (`udt`). Absent after an error. */
+  type?: TagType;
+  udt?: string;
+  /** An array member: its number of elements. */
+  dims?: number;
+  description?: string;
+  span: Span;
+}
+
+/** `type Pump "description"` … `end` (Phase 6a-4, decided 2026-11-30): a user-defined structure. */
+export interface TypeDecl {
+  name: Name;
+  description?: string;
+  members: TypeMember[];
+  span: Span;
+}
 
 export interface TagDecl {
   name: Name;
@@ -175,6 +195,10 @@ export interface TagDecl {
   dims?: number;
   /** An array's element values written below its `tag` line (`  [3] = 2.5`), those that aren't 0. */
   elements?: Array<{ index: number; value: number | string }>;
+  /** A structure tag (Phase 6a-4, type STRUCT): its type's name. */
+  udt?: string;
+  /** Values below a structure's `tag` line, or below an array of structures': `speed = 1500`, `[0].name = 'A'`. */
+  values?: Array<{ path: string; value: number | string; span: Span }>;
   /** Where the value is written (`= 5`, `3s`), for messages. */
   valueSpan?: Span;
   /** Written in the `controller` block (SPEC §7.7): a controller-scope tag. */
@@ -272,6 +296,8 @@ export interface ProgramNode {
   routines: RoutineNode[];
   /** Every `tag` line of the file (also copied into each chart's `tagDecls`). */
   tagDecls: TagDecl[];
+  /** `type … end` blocks (Phase 6a-4). */
+  types?: TypeDecl[];
 }
 
 /** Every step name of the program (all SFC routines), as written. */

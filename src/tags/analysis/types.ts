@@ -45,7 +45,7 @@ export function decideTypes(ctx: TagContext, sortedRecs: readonly Rec[]): Map<st
     } else if (D?.type) {
       T = D.type;
       const conflicts = (e: Ev): boolean => {
-        if (T === "TIMER" || T === "SFC_STEP" || T === "SFC_ACTION") return true;
+        if (T === "TIMER" || T === "SFC_STEP" || T === "SFC_ACTION" || T === "STRUCT") return true;
         if (T === "BOOL") return e.type !== "BOOL";
         if (T === "STRING") return e.type !== "STRING";
         if (e.type === "STRING") return true;

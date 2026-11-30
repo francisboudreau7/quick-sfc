@@ -220,6 +220,7 @@ export function exportL5X(source: string, options: ExportOptions): ExportResult 
   const reservedActions = reservedOperands(result.outside).action;
   if (reservedActions.size) l5xOptions.reservedActions = reservedActions;
   if (result.program.title !== undefined) l5xOptions.programDescription = result.program.title;
+  if (result.program.types?.length) l5xOptions.types = result.program.types;
   if (options.softwareRevision !== undefined) l5xOptions.softwareRevision = options.softwareRevision;
   if (options.exportDate !== undefined) l5xOptions.exportDate = options.exportDate;
   // an alias of a step member (`ejections  s17.Count`) points to the step's operand (SPEC §7.6)

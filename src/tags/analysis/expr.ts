@@ -7,6 +7,8 @@ import { type OperandKind, key, operandName } from "../../model/ast.js";
 import { type Span, error, warning } from "../../model/diagnostics.js";
 import type { Scan, Tok } from "../lexer.js";
 import type { TagContext } from "./context.js";
+import { resolvePath } from "../../model/structs.js";
+import { isInteger } from "../../model/types.js";
 import { ACTION_MEMBERS, type CallRef, type EvType, MEMBER_BY_KEY, READABLE, type Ref, STEP_MEMBERS, closest, spanOf } from "./shared.js";
 
 type Cls = "tag" | "arith" | "bool" | "lit" | "call" | "unk";
@@ -438,6 +440,45 @@ export class ExprParser {
     return E_UNK();
   }
 
+  /**
+   * The members and indexes after a structure tag (`pump1.speed`, `pumps[i].faults[2]`) name
+   * something of its type (E401, with the closest member as a suggestion). A variable index is
+   * read as 0 for the check; a member of a TIMER / COUNTER / STRING leaf (`.DN`, `.LEN`) is left.
+   */
+  private checkMembers(idTok: Tok, k: string, post: Post[], whole: () => Span): E {
+    const decl = this.ctx.structDecl.get(k);
+    if (!decl) return E_UNK();
+    let path = "";
+    for (const p of post) {
+      if (p.kind === "bit") break;
+      if (p.kind === "index") path += `[${p.constant ?? 0}]`;
+      else {
+        // the members of a TIMER, COUNTER or STRING leaf are Logix's own: not checked here
+        const so = resolvePath(this.ctx.types, decl, path);
+        if (path && so.shape && so.shape.type !== "STRUCT" && so.shape.dims === undefined) break;
+        path += path ? `.${p.tok.t}` : p.tok.t;
+      }
+    }
+    const r = resolvePath(this.ctx.types, decl, path);
+    if (r.error === undefined) {
+      // a leaf's type is evidence for what it is used with: `x := pump1.speed` makes x a REAL
+      const leaf = r.shape;
+      if (leaf.dims !== undefined || post[post.length - 1]?.kind === "bit") return E_UNK();
+      if (leaf.type === "REAL") return { cls: "arith", tags: [], real: true };
+      if (isInteger(leaf.type)) return { cls: "arith", tags: [], real: false };
+      if (leaf.type === "BOOL") return { cls: "bool", tags: [], real: false };
+      if (leaf.type === "STRING") return { cls: "lit", lit: "str", tags: [], real: false };
+      return E_UNK();
+    }
+    const last = path.split(".").pop() ?? "";
+    const ownerPath = path.slice(0, Math.max(0, path.length - last.length - 1));
+    const udt = ownerPath ? resolvePath(this.ctx.types, decl, ownerPath).shape?.udt : decl.udt;
+    const names = udt ? (this.ctx.types.get(key(udt))?.members.map((m) => m.name.text) ?? []) : [];
+    const sug = closest(last.replace(/\[.*$/, ""), names, 2);
+    this.ctx.diags.push(error("E401", whole(), `\`${idTok.t}${path.startsWith("[") ? "" : "."}${path}\`: ${r.error}${sug ? ` (did you mean \`${sug}\`?)` : ""}`));
+    return E_UNK();
+  }
+
   /** A tag: a use, and what its index, bit or member says (E402, E403). */
   private tagRef(idTok: Tok, post: Post[], whole: () => Span): E {
     const { diags } = this.ctx;
@@ -446,6 +487,10 @@ export class ExprParser {
     const index = post.find((p) => p.kind === "index");
     const member = post.find((p) => p.kind === "member");
     const dims = this.ctx.declDims.get(k);
+    if (this.ctx.declType.get(k) === "STRUCT" && dims === undefined && post[0]?.kind === "member") {
+      // a structure's member path, indexes inside it included (`l1.pumps[0].speed`)
+      return this.checkMembers(idTok, k, post, whole);
+    }
     if (index && index.kind === "index") {
       const text = index.close ? this.sliceText(idTok, index.close) : `${idTok.t}[`;
       if (dims === undefined) {
@@ -467,8 +512,13 @@ export class ExprParser {
       }
       const rest = post.slice(1);
       if (rest.length) {
-        // `bits[0].3`, `timers[1].DN`: a member or a bit of the element
+        // `bits[0].3`, `timers[1].DN`, `pumps[1].speed`: a member or a bit of the element
         if (rest[0]!.kind === "bit") this.ctx.evid(ref, "DINT");
+        if (this.ctx.declType.get(k) === "STRUCT") return this.checkMembers(idTok, k, post, whole);
+        return E_UNK();
+      }
+      if (this.ctx.declType.get(k) === "STRUCT") {
+        diags.push(error("E403", whole(), `\`${this.sliceText(idTok, index.close ?? idTok)}\` is a structure: use one of its members, \`${idTok.t}[i].member\``));
         return E_UNK();
       }
       return { cls: "tag", tag: ref, tags: [], real: false };
@@ -482,6 +532,14 @@ export class ExprParser {
     if (first && first.kind === "bit") {
       this.ctx.evid(ref, "DINT");
       return E_UNK();
+    }
+    if (this.ctx.declType.get(k) === "STRUCT") {
+      // a structure (Phase 6a-4): only through its members; Logix copies a whole one with COP
+      if (!member || post[0]?.kind !== "member") {
+        diags.push(error("E403", whole(), `\`${idTok.t}\` is a structure: use one of its members, \`${idTok.t}.member\``));
+        return E_UNK();
+      }
+      return this.checkMembers(idTok, k, post, whole);
     }
     if (member && member.kind === "member") {
       if (!this.ctx.declType.has(k) && !this.ctx.structured.has(k)) {

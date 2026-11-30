@@ -120,6 +120,10 @@ export interface TagInfo {
   dims?: number;
   /** An array's element values that aren't 0. */
   elements?: Array<{ index: number; value: number | string }>;
+  /** A structure tag (Phase 6a-4, type STRUCT): its type's name. */
+  udt?: string;
+  /** A structure's (or an array of structures') values that aren't 0, by member path: `speed`, `[0].name`. */
+  values?: Array<{ path: string; value: number | string }>;
   /** Declared in the `controller` block (SPEC §7.7): exported as a controller tag. */
   scope?: "controller";
   /** Every place the tag is used in ST (not the declaration). */

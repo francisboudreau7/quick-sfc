@@ -62,7 +62,19 @@ describe("ladder simulation (Phase 5c)", () => {
     s.setTag("a", true);
     s.scan();
     // parts in order: the rung, a, NOT b, ( out )
-    expect(s.ladderState("main")[0]).toEqual([{ power: true }, { closed: true, power: true }, { closed: true, power: true }, { power: true }]);
+    expect(s.ladderState("main")[0]).toEqual([{ power: true, pin: true }, { closed: true, power: true, pin: true }, { closed: true, power: true, pin: true }, { power: true, pin: true }]);
+  });
+
+  it("knows the power arriving at each part (the editor's power line), and which routines ran", () => {
+    const s = sim("rung a  NOT b  c  ( out )");
+    s.setTag("a", true);
+    s.setTag("b", true);
+    s.scan();
+    // a passes, NOT b blocks: power reaches a and NOT b, not c nor the coil
+    expect(s.ladderState("main")[0]!.slice(1).map((p) => p.pin)).toEqual([true, true, false, false]);
+    expect(s.ranLastScan("main")).toBe(true);
+    expect(s.valueOf("b")).toEqual({ value: true, bool: true });
+    expect(s.valueOf("nope")).toBeUndefined();
   });
 });
 

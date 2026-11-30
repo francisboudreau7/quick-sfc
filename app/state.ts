@@ -20,6 +20,8 @@ export interface ViewOptions {
   syntax: Syntax;
   /** The S / T column left of the editor's line numbers. */
   structureColumn: boolean;
+  /** While simulating: a line under the parts of a rung that power reaches (docs/mockups/values/not3.html, F2). */
+  rungPower: boolean;
 }
 
 export const DEFAULT_VIEW: Readonly<ViewOptions> = {
@@ -30,6 +32,7 @@ export const DEFAULT_VIEW: Readonly<ViewOptions> = {
   overview: true,
   syntax: "vivid",
   structureColumn: true,
+  rungPower: true,
 };
 
 export const STORAGE_KEY = "qsfc.view.v1";
@@ -53,6 +56,7 @@ export function parseViewOptions(raw: string | null | undefined): ViewOptions {
   if (typeof d["overview"] === "boolean") out.overview = d["overview"];
   if (d["syntax"] === "vivid" || d["syntax"] === "safe" || d["syntax"] === "classic") out.syntax = d["syntax"];
   if (typeof d["structureColumn"] === "boolean") out.structureColumn = d["structureColumn"];
+  if (typeof d["rungPower"] === "boolean") out.rungPower = d["rungPower"];
   return out;
 }
 
@@ -65,6 +69,7 @@ export function serializeViewOptions(v: ViewOptions): string {
     overview: v.overview,
     syntax: v.syntax,
     structureColumn: v.structureColumn,
+    rungPower: v.rungPower,
   });
 }
 

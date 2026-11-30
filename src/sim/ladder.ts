@@ -30,6 +30,8 @@ export function newStruct(type: "TIMER" | "COUNTER", pre: number): Struct {
 export interface PartState {
   closed?: boolean;
   power: boolean;
+  /** Power arriving at the part (from its left): the editor's power line (F2). */
+  pin?: boolean;
 }
 
 export interface LadderHost {
@@ -82,24 +84,24 @@ export function runRung(tree: LNode, host: LadderHost, states: Map<LNode, PartSt
       case "ser": {
         let p = pin;
         for (const it of n.items) p = go(it, p);
-        states.set(n, { power: p });
+        states.set(n, { power: p, pin });
         return p;
       }
       case "par": {
         let out = false;
         for (const r of n.rows) out = go(r, pin) || out;
-        states.set(n, { power: out });
+        states.set(n, { power: out, pin });
         return out;
       }
       case "no":
       case "nc": {
         const c = bool(n.tag.text) === (n.k === "no");
-        states.set(n, { closed: c, power: pin && c });
+        states.set(n, { closed: c, power: pin && c, pin });
         return pin && c;
       }
       case "cmp": {
         const c = bool(`${n.a.text} ${{ GEQ: ">=", GRT: ">", LEQ: "<=", LES: "<", EQU: "=", NEQ: "<>" }[n.op]} ${n.b.text}`);
-        states.set(n, { closed: c, power: pin && c });
+        states.set(n, { closed: c, power: pin && c, pin });
         return pin && c;
       }
       case "rising": {
@@ -108,19 +110,19 @@ export function runRung(tree: LNode, host: LadderHost, states: Map<LNode, PartSt
         const stored = bool(n.storage);
         host.write(n.storage.toLowerCase(), into);
         const out = into && !stored;
-        states.set(n, { closed: c, power: out });
+        states.set(n, { closed: c, power: out, pin });
         return out;
       }
       case "coil": {
         const k = n.tag.text.toLowerCase();
         if (n.q === "E") host.write(k, pin);
         else if (pin) host.write(k, n.q === "L");
-        states.set(n, { power: pin });
+        states.set(n, { power: pin, pin });
         return pin;
       }
       case "box": {
         const out = box(n, pin);
-        states.set(n, { power: pin });
+        states.set(n, { power: pin, pin, closed: out === pin ? undefined : out });
         return out;
       }
     }

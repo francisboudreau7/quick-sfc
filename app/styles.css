@@ -1099,6 +1099,35 @@ th[aria-sort] .sort { color: var(--text); }
 :root[data-syntax="safe"] :is(.qsfc-ladder, [class*="qsfc-look-"]) {
   --qsfc-on: var(--sim-on); --qsfc-off: var(--sim-off); --qsfc-on-fill: var(--sim-step-bg); --ld-on: var(--sim-on); --ld-on-fill: var(--sim-step-bg);
 }
+
+/* values in the code while simulating (app/simview.ts, docs/mockups/values: E, N3, F2) */
+.qsfc-simvals {
+  --syn-kw: var(--text); --syn-stkw: var(--text); --syn-def: var(--text); --syn-label: var(--text); --syn-num: var(--text);
+  --syn-str: var(--text); --syn-member: var(--text); --syn-func: var(--text); --syn-type: var(--text); --syn-op: var(--text);
+  --syn-ident: var(--text); --syn-action: var(--text); --syn-branch: var(--text); --syn-decl: var(--text); --syn-declname: var(--text);
+  --syn-logic: var(--text); --syn-ref: var(--text); --syn-ref-member: var(--text); --syn-ref-time: var(--text); --syn-stctl: var(--text);
+  --syn-step: var(--text); --syn-stepdef: var(--text); --syn-stepkw: var(--text); --syn-target: var(--text); --syn-time: var(--text);
+  --syn-trans: var(--text); --syn-value: var(--text);
+  --sv-wire: 2px;
+}
+/* taller lines: room for the power line under the text */
+.qsfc-simvals .cm-scroller { line-height: 2.05; }
+.sv-on, .sv-on * { color: var(--sim-on) !important; font-weight: 700; }
+.sv-off, .sv-off * { color: var(--sim-off) !important; }
+.sv-chip { display: inline-block; font: 600 10.5px/14px var(--mono); padding: 0 4px; margin-left: 2px; border-radius: 4px; vertical-align: 1px; }
+.sv-c1 { background: var(--sim-on-soft); color: var(--sim-on); }
+.sv-c0 { background: color-mix(in srgb, var(--sim-off) 15%, transparent); color: var(--sim-off); }
+.sv-cn { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+.sv-stop { color: var(--sim-off); font-weight: 700; padding: 0 2px; margin-left: 1px; }
+/* the power line: at the bottom of the line box, a few px under the text */
+.sv-pw { display: inline-block; vertical-align: top; background: linear-gradient(var(--sim-on), var(--sim-on)) no-repeat left bottom / 100% var(--sv-wire); }
+/* branch bars power reaches: the same line, vertical; on the branch's first row only from the wire down */
+.sv-bar, .sv-bar-first { display: inline-block; vertical-align: top; color: var(--sim-on) !important; font-weight: 700;
+  background: linear-gradient(var(--sim-on), var(--sim-on)) no-repeat center bottom / var(--sv-wire) 100%; }
+.sv-bar-first { background-size: var(--sv-wire) var(--sv-wire); }
+/* the rail right of `rung` while the ladder routine runs (the rung's left power rail) */
+.sv-rail { background-image: linear-gradient(var(--sim-on), var(--sim-on)); background-repeat: no-repeat;
+  background-size: var(--sv-wire) 100%; background-position: calc(6px + var(--rail) * 1ch + 0.5ch - 1px) 0; }
 .sim-btn { border-color: var(--border); background: var(--surface); }
 .sim-btn.on { border-color: var(--sim-on); color: var(--sim-on); font-weight: 600; }
 .sim-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 5px 12px; background: var(--sim-on-soft); border-bottom: 1px solid var(--sim-on); font-size: 13px; }

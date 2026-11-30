@@ -71,6 +71,7 @@ import {
   type ViewOptions,
 } from "./state.js";
 import { clampScroll, dragScroll, overviewGeometry, overviewMax, scrollToPoint } from "./overview.js";
+import { simView } from "./simview.js";
 import { buildPrintModel, DEFAULT_PRINT, printHtml, type PrintOptions } from "./print.js";
 import { cycleIndex, matchLabel, searchDiagram, type DiagramMatch } from "./search.js";
 import { nextUse, routinesUsing, splitOnName, tagElements, useIndex } from "./taguse.js";
@@ -435,6 +436,7 @@ function syncViewMenu(): void {
     else if (cmd === "actions") on = view.showActions;
     else if (cmd === "overview") on = view.overview;
     else if (cmd === "structure-column") on = view.structureColumn;
+    else if (cmd === "rung-power") on = view.rungPower;
     else if (cmd === "syntax") on = item.dataset["value"] === view.syntax;
     else if (cmd === "theme") on = item.dataset["value"] === view.theme;
     item.setAttribute("aria-checked", String(on));
@@ -1267,6 +1269,7 @@ function stopSim(): void {
   sim = undefined;
   editor.setReadOnly(!!watching);
   editor.setSimLines([], []);
+  editor.setSimView(null);
   ui.simBar.hidden = true;
   ui.simBtn.textContent = "▶ Simulate";
   ui.simBtn.classList.remove("on");
@@ -1304,6 +1307,7 @@ function renderSim(): void {
   renderSimPanels();
   const lines = activeLines(sim, result.routines);
   editor.setSimLines(lines.steps, lines.actions);
+  editor.setSimView(simView(editor.lines(), result, sim, { power: view.rungPower }));
   ui.simClock.textContent = clockText(sim.time, sim.scans);
   for (const b of ui.routineTabs.querySelectorAll<HTMLElement>('[role="tab"]')) {
     const r = result.routines[Number(b.dataset["index"])];
@@ -2969,6 +2973,10 @@ function runCommand(item: HTMLElement): void {
       break;
     case "actions":
       setView({ showActions: !view.showActions });
+      break;
+    case "rung-power":
+      setView({ rungPower: !view.rungPower });
+      if (sim) renderSim();
       break;
     case "overview":
       setView({ overview: !view.overview });

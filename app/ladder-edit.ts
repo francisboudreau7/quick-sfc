@@ -75,6 +75,15 @@ function code(l: string): string {
  * next bars are put one space after the longest row's content.
  */
 export function alignRung(rung: readonly string[]): string[] {
+  const rows = lineUp(rung);
+  // never change what a valid rung means (deep nested or side-by-side shapes can mislead the
+  // column rules): a rung that reads fine keeps its text unless the result reads the same
+  const was = rungStudioText(rung);
+  if (was !== undefined && rungStudioText(rows) !== was) return [...rung];
+  return rows;
+}
+
+function lineUp(rung: readonly string[]): string[] {
   const rows = [...rung];
   for (let pass = 0; pass < 12; pass++) {
     let changed = false;

@@ -12,64 +12,7 @@ import { runRung, rungTree } from "../../src/sim/ladder.js";
 import type { Diagnostic } from "../../src/model/diagnostics.js";
 import { rungInBars, rungInLogic } from "../../app/ladder-edit.js";
 
-type E =
-  | { k: "v"; n: string }
-  | { k: "cmp"; op: string; c: number }
-  | { k: "not"; a: E }
-  | { k: "and"; a: E; b: E; jux: boolean }
-  | { k: "or"; a: E; b: E };
-
-const ATOMS = ["a", "b", "c", "d", "e", "t1.DN"];
-
-function generator(seed: number) {
-  let s = seed;
-  const rnd = (): number => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
-  const pick = <T>(xs: readonly T[]): T => xs[Math.floor(rnd() * xs.length)]!;
-  const gen = (depth: number): E => {
-    const r = rnd();
-    if (depth <= 0 || r < 0.25) return rnd() < 0.15 ? { k: "cmp", op: pick([">=", ">", "<=", "<", "=", "<>"]), c: pick([3, 5]) } : { k: "v", n: pick(ATOMS) };
-    if (r < 0.4) return { k: "not", a: gen(depth - 1) };
-    if (r < 0.7) return { k: "and", a: gen(depth - 1), b: gen(depth - 1), jux: rnd() < 0.5 };
-    return { k: "or", a: gen(depth - 1), b: gen(depth - 1) };
-  };
-  const text = (e: E, ctx: "top" | "and" | "not"): string => {
-    const extra = rnd() < 0.1; // redundant parentheses
-    switch (e.k) {
-      case "v":
-        return e.n;
-      case "cmp": {
-        const t = `n ${e.op} ${e.c}`;
-        return ctx === "not" || extra ? `(${t})` : t;
-      }
-      case "not":
-        return `NOT ${text(e.a, "not")}`;
-      case "and": {
-        const t = `${text(e.a, "and")}${e.jux ? "  " : " AND "}${text(e.b, "and")}`;
-        return ctx === "not" || extra ? `(${t})` : t;
-      }
-      case "or": {
-        const t = `${text(e.a, "top")} OR ${text(e.b, "top")}`;
-        return ctx !== "top" || extra ? `(${t})` : t;
-      }
-    }
-  };
-  return { gen, text, rnd };
-}
-
-function truth(e: E, v: Record<string, boolean>, n: number): boolean {
-  switch (e.k) {
-    case "v":
-      return v[e.n]!;
-    case "cmp":
-      return ({ ">=": n >= e.c, ">": n > e.c, "<=": n <= e.c, "<": n < e.c, "=": n === e.c, "<>": n !== e.c } as Record<string, boolean>)[e.op]!;
-    case "not":
-      return !truth(e.a, v, n);
-    case "and":
-      return truth(e.a, v, n) && truth(e.b, v, n);
-    case "or":
-      return truth(e.a, v, n) || truth(e.b, v, n);
-  }
-}
+import { ATOMS, generator, truth, type E } from "./rung-gen.js";
 
 const parse = (lines: readonly string[]) => {
   const diags: Diagnostic[] = [];
@@ -204,5 +147,22 @@ describe("Studio operand forms in the bar syntax (checklist from radevgit/plc)",
     expect(studio(["rung Arr[i + 1]  NOT c  ( d )"])).toBe("XIC(Arr[i+1])XIO(c)OTE(d)");
     expect(studio(["rung [Arr[idx] := Arr[2]]"])).toBe("MOV(Arr[2],Arr[idx])");
     expect(studio(["rung [x := Arr[i] + 1]"])).toBe("ADD(Arr[i],1,x)");
+  });
+});
+
+describe("live alignment keeps valid rungs as they are", () => {
+  it("rungs written in bars by Rewrite in bars are not changed by alignRung (random, deep)", async () => {
+    const { alignRung } = await import("../../app/ladder-edit.js");
+    const changed: string[] = [];
+    for (const [seed, depth] of [[1, 4], [13, 7], [21, 5]] as const) {
+      const g = generator(seed);
+      for (let i = 0; i < 150; i++) {
+        const bars = rungInBars([`rung ${g.text(g.gen(1 + Math.floor(g.rnd() * depth)), "top")}  ( q )`]);
+        if (!bars) continue;
+        const al = alignRung(bars).map((l) => l.trimEnd());
+        if (al.join("\n") !== bars.join("\n")) changed.push(bars.join("\n"));
+      }
+    }
+    expect(changed.slice(0, 2)).toEqual([]);
   });
 });

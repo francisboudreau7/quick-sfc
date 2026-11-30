@@ -89,6 +89,8 @@ const autoClose = EditorView.inputHandler.of((view, from, to, text) => {
 
 const liveAlign = EditorState.transactionFilter.of((tr) => {
   if (!tr.docChanged || !(tr.isUserEvent("input") || tr.isUserEvent("delete"))) return tr;
+  // pasted or dropped text is kept as it is (Studio text has its own paste handler)
+  if (tr.isUserEvent("input.paste") || tr.isUserEvent("input.drop")) return tr;
   const doc = tr.newDoc;
   const lines = linesOf(doc);
   const mask = ladderMask(lines);

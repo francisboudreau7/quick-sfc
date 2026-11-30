@@ -102,6 +102,8 @@ export class Simulator {
   private noted = new Set<string>();
   private callDepth = 0;
   private outsideMain = false;
+  /** Routines run in the last scan (lower case): the editor's rung rail. */
+  private ran = new Set<string>();
 
   constructor(private readonly result: CompileResult) {
     this.reset();
@@ -181,6 +183,36 @@ export class Simulator {
     const r = this.byName.get(routine.toLowerCase());
     if (!r?.rungs) return [];
     return r.rungs.map((t, i) => (t ? [...parts(t)].map((p) => r.states![i]!.get(p) ?? { power: false }) : undefined));
+  }
+
+  /** Whether the routine ran in the last scan. */
+  ranLastScan(routine: string): boolean {
+    return this.ran.has(routine.toLowerCase());
+  }
+
+  /**
+   * A tag or member's value as the code reads it (`run`, `blink.DN`, `fill.T`, lower case or
+   * not), with whether it is a Boolean; undefined for a name that is no tag, member or step.
+   */
+  valueOf(path: string): { value: Value; bool: boolean; timer?: boolean } | undefined {
+    const p = path.toLowerCase();
+    const tag = this.tags.get(p);
+    const s0 = this.structs.get(p);
+    if (s0) return { value: s0.acc, bool: false, timer: s0.type === "TIMER" };
+    if (tag) return { value: tag.value, bool: tag.type === "BOOL" };
+    const dot = p.indexOf(".");
+    if (dot < 0) return undefined;
+    const base = p.slice(0, dot);
+    const member = p.slice(dot + 1);
+    const s = this.structs.get(base);
+    if (s) {
+      const v = structMember(s, member);
+      return v === undefined ? undefined : { value: v, bool: typeof v === "boolean" };
+    }
+    const step = this.stepByName.get(base);
+    if (!step || !["x", "fs", "t", "dn", "pre", "count"].includes(member)) return undefined;
+    const v = this.env(step.r, undefined).get(p);
+    return { value: v, bool: typeof v === "boolean" };
   }
 
   /** Whether a tag is set by the user (an input). */
@@ -291,6 +323,7 @@ export class Simulator {
   /** One scan. */
   scan(): void {
     this.scans++;
+    this.ran.clear();
     const main = this.routines[0];
     if (!main) return;
     if (this.outsideMain) {
@@ -309,6 +342,7 @@ export class Simulator {
 
   private run(r: Routine): void {
     if (this.callDepth > 8) return;
+    this.ran.add(r.name.toLowerCase());
     this.callDepth++;
     try {
       if (r.kind === "st") this.exec(r.st ?? [], r, undefined);

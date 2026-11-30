@@ -21,9 +21,11 @@ import {
   keymap,
   lineNumbers,
   ViewPlugin,
+  WidgetType,
   type DecorationSet,
   type ViewUpdate,
 } from "@codemirror/view";
+import type { SimView } from "./simview.js";
 import { tags as t } from "@lezer/highlight";
 import type { Diagnostic } from "../src/model/diagnostics.js";
 import { completeLine, type CompletionInfo } from "./complete.js";
@@ -277,6 +279,65 @@ const simLinesField = StateField.define<DecorationSet>({
   provide: (f) => EditorView.decorations.from(f),
 });
 
+// ---- values in the code while simulating (app/simview.ts; docs/mockups/values) ----
+
+class SimChipWidget extends WidgetType {
+  constructor(
+    readonly text: string,
+    readonly cls: string,
+  ) {
+    super();
+  }
+  override eq(o: SimChipWidget): boolean {
+    return o.text === this.text && o.cls === this.cls;
+  }
+  toDOM(): HTMLElement {
+    const el = document.createElement("span");
+    el.className = `sv-chip ${this.cls}`;
+    el.textContent = this.text;
+    if (this.cls === "sv-stop") el.title = "Power stops here";
+    return el;
+  }
+  override ignoreEvent(): boolean {
+    return false;
+  }
+}
+
+const setSimView = StateEffect.define<SimView | null>();
+const simViewField = StateField.define<{ deco: DecorationSet; on: boolean }>({
+  create: () => ({ deco: Decoration.none, on: false }),
+  update(value, tr) {
+    for (const e of tr.effects) {
+      if (!e.is(setSimView)) continue;
+      const v = e.value;
+      if (!v) return { deco: Decoration.none, on: false };
+      const doc = tr.state.doc;
+      const at = (line: number, col: number): number | undefined => {
+        if (line < 1 || line > doc.lines) return undefined;
+        const l = doc.line(line);
+        return Math.min(l.from + col, l.to);
+      };
+      const ranges = [];
+      for (const r of v.rails) {
+        const a = at(r.line, 0);
+        if (a !== undefined) ranges.push(Decoration.line({ class: "sv-rail", attributes: { style: `--rail: ${r.col}` } }).range(a));
+      }
+      for (const m of v.marks) {
+        const a = at(m.line, m.from);
+        const b = at(m.line, m.to);
+        if (a !== undefined && b !== undefined && b > a) ranges.push(Decoration.mark({ class: m.cls }).range(a, b));
+      }
+      for (const c of v.chips) {
+        const a = at(c.line, c.at);
+        if (a !== undefined) ranges.push(Decoration.widget({ widget: new SimChipWidget(c.text, c.cls), side: 1 }).range(a));
+      }
+      return { deco: Decoration.set(ranges, true), on: true };
+    }
+    return tr.docChanged ? { ...value, deco: value.deco.map(tr.changes) } : value;
+  },
+  provide: (f) => [EditorView.decorations.from(f, (v) => v.deco), EditorView.editorAttributes.from(f, (v): Record<string, string> => (v.on ? { class: "qsfc-simvals" } : {}))],
+});
+
 // ---- S / T column (View → Structure column): what each line is in the chart ----
 
 class StructureMarker extends GutterMarker {
@@ -432,6 +493,8 @@ export interface Editor {
   setStructureColumn(on: boolean): void;
   /** Simulation: light up the active steps' lines and their action lines (empty lists: none). */
   setSimLines(steps: readonly number[], actions: readonly number[]): void;
+  /** Values, NOT contacts, power lines and rails while simulating; null clears them. */
+  setSimView(view: SimView | null): void;
 }
 
 function renderDiag(d: Diagnostic): () => Node {
@@ -557,6 +620,7 @@ export function createEditor(parent: HTMLElement, cb: EditorCallbacks, extraKeys
       lintGutter(),
       stepNamesField.init(() => stepNames),
       simLinesField,
+      simViewField,
       stepRefs,
       qsfcLanguage,
       qsfcIndent,
@@ -680,6 +744,9 @@ export function createEditor(parent: HTMLElement, cb: EditorCallbacks, extraKeys
     },
     setSimLines(steps, actions) {
       view.dispatch({ effects: setSimLines.of({ steps, actions }) });
+    },
+    setSimView(v) {
+      view.dispatch({ effects: setSimView.of(v) });
     },
     setStructureColumn(on) {
       if (on === stOn) return;

@@ -10,10 +10,8 @@ import type { Layout } from "../src/layout/index.js";
 import { allSteps, key, programStepNames, sfcCharts } from "../src/model/ast.js";
 import type { Diagnostic } from "../src/model/diagnostics.js";
 import type { Graph } from "../src/model/graph.js";
-import { renderStudioSketch } from "../src/render/sketch.js";
 import { renderSvg, type SimDraw } from "../src/render/svg.js";
-import { ladderRoutineSvg, renderLadderSvg } from "../src/render/ladder.js";
-import { tidyL5X, type TidyReport } from "../src/tidy/index.js";
+import { ladderRoutineSvg } from "../src/render/ladder.js";
 import type { TagInfo } from "../src/model/graph.js";
 import type { CompletionInfo } from "./complete.js";
 import {
@@ -75,153 +73,20 @@ import { simView } from "./simview.js";
 import { buildPrintModel, DEFAULT_PRINT, printHtml, type PrintOptions } from "./print.js";
 import { cycleIndex, matchLabel, searchDiagram, type DiagramMatch } from "./search.js";
 import { nextUse, routinesUsing, splitOnName, tagElements, useIndex } from "./taguse.js";
-import { canTick, decodeL5X, defaultTicked, looksLikeL5X, programsLabel, statusLine, tidiedText, tidyFileName, tidyProblem } from "./tidy.js";
-import { importFileName, importProblem, noteItems, notesTitle, previewHtml, routineStatus } from "./importl5x.js";
+import { looksLikeL5X } from "./tidy.js";
 import { EXAMPLES, findExample } from "./examples.js";
 import { createHelp } from "./help/view.js";
 import { Simulator } from "../src/sim/index.js";
 import { activeLines, clockText, routineLive, simDraw, traceLines } from "./sim.js";
-import { importL5X, type ImportResult } from "../src/import/index.js";
 import { shouldApplyText, Watcher } from "./watch.js";
+import { cell, el, toast, ui } from "./dom.js";
+import { canPickOpen, canPickSave, download, fsWindow, PICKER_TYPES, writeHandle, type FileHandle } from "./files.js";
+import { openTidy, tidyCmd, tidyDebug, installTidyDialog } from "./tidy-dialog.js";
+import { acceptImport, chooseImportProgram, importCmd, importDebugState, installImportDialog, openImport } from "./import-dialog.js";
 
 /** Inlined at build time (scripts/build-app.ts): docs/cheatsheet.html and the package version. */
 declare const QSFC_CHEATSHEET: string;
 declare const QSFC_VERSION: string;
-
-// ---------------------------------------------------------------------------------------------
-// DOM handles
-// ---------------------------------------------------------------------------------------------
-
-function el<T extends HTMLElement = HTMLElement>(id: string): T {
-  const e = document.getElementById(id);
-  if (!e) throw new Error(`missing #${id}`);
-  return e as T;
-}
-
-const ui = {
-  fileInput: el<HTMLInputElement>("file-input"),
-  body: el("body"),
-  editorPane: el("editor-pane"),
-  editorHost: el("editor"),
-  canvas: el("canvas"),
-  stage: el("stage"),
-  routineTabs: el("routine-tabs"),
-  stView: el("st-view"),
-  staleBadge: el("stale-badge"),
-  welcome: el("welcome"),
-  broken: el("broken"),
-  brokenTitle: el("broken-title"),
-  brokenDetail: el("broken-detail"),
-  zoomReset: el<HTMLButtonElement>("zoom-reset"),
-  tagsToggle: el<HTMLButtonElement>("tags-toggle"),
-  tagsPane: el("tags-pane"),
-  splitEditor: el("split-editor"),
-  splitTags: el("split-tags"),
-  splitProblems: el("split-problems"),
-  fileInfo: el("file-info"),
-  fileDot: el("file-dot"),
-  fileDirty: el("file-dirty"),
-  fileName: el("file-name"),
-  fileRoutine: el("file-routine"),
-  exportBtn: el<HTMLButtonElement>("export-btn"),
-  simBtn: el<HTMLButtonElement>("sim-btn"),
-  simBar: el("sim-bar"),
-  simPlay: el<HTMLButtonElement>("sim-play"),
-  simSpeed: el<HTMLSelectElement>("sim-speed"),
-  simScan: el<HTMLSelectElement>("sim-scan"),
-  simClock: el("sim-clock"),
-  liveTags: el("live-tags"),
-  traceBtn: el<HTMLButtonElement>("trace-btn"),
-  traceList: el("trace-list"),
-  tagCount: el("tag-count"),
-  tagsEmpty: el("tags-empty"),
-  tagTable: el<HTMLTableElement>("tag-table"),
-  tagBody: el("tag-body"),
-  problems: el("problems"),
-  problemsToggle: el<HTMLButtonElement>("problems-toggle"),
-  problemsCopy: el<HTMLButtonElement>("problems-copy"),
-  problemList: el("problem-list"),
-  problemCount: el("problem-count"),
-  statusFile: el("status-file"),
-  statusCounts: el("status-counts"),
-  statusRoutines: el("status-routines"),
-  statusRoutine: el("status-routine"),
-  statusProblems: el("status-problems"),
-  statusCursor: el("status-cursor"),
-  watchBanner: el("watch-banner"),
-  watchName: el("watch-name"),
-  watchItem: el("watch-item"),
-  offlineItem: el("offline-item"),
-  offlineSep: el("offline-sep"),
-  reloadItem: el("reload-item"),
-  confirm: el<HTMLDialogElement>("confirm"),
-  confirmText: el("confirm-text"),
-  dropOverlay: el("drop-overlay"),
-  toast: el("toast"),
-  tidyInput: el<HTMLInputElement>("tidy-input"),
-  tidy: el<HTMLDialogElement>("tidy"),
-  tidyFile: el("tidy-file"),
-  tidyBody: el("tidy-body"),
-  tidyBefore: el("tidy-before"),
-  tidyAfter: el("tidy-after"),
-  tidyBeforeSub: el("tidy-before-sub"),
-  tidyAfterSub: el("tidy-after-sub"),
-  tidyNote: el("tidy-note"),
-  tidySave: el<HTMLButtonElement>("tidy-save"),
-  importInput: el<HTMLInputElement>("import-input"),
-  imp: el<HTMLDialogElement>("imp"),
-  impFile: el("imp-file"),
-  impProgramWrap: el("imp-program-wrap"),
-  impProgram: el<HTMLSelectElement>("imp-program"),
-  impMoveWrap: el("imp-move-wrap"),
-  impMove: el<HTMLInputElement>("imp-move"),
-  impMoveText: el("imp-move-text"),
-  impBody: el("imp-body"),
-  impStudio: el("imp-studio"),
-  impStudioSub: el("imp-studio-sub"),
-  impCode: el("imp-code"),
-  impCodeSub: el("imp-code-sub"),
-  impNotesTitle: el("imp-notes-title"),
-  impNotes: el("imp-notes"),
-  impNote: el("imp-note"),
-  impOpen: el<HTMLButtonElement>("imp-open"),
-  diagramArea: el("diagram-area"),
-  canvasWrap: el("diagram-area").parentElement!,
-  overview: el("overview"),
-  overviewMap: el("overview-map"),
-  overviewFrame: el("overview-frame"),
-  overviewHide: el("overview-hide"),
-  overviewShow: el("overview-show"),
-  search: el("diagram-search"),
-  searchInput: el<HTMLInputElement>("search-input"),
-  searchCount: el("search-count"),
-  printDlg: el<HTMLDialogElement>("print-dlg"),
-  printView: el("print-view"),
-};
-
-// ---------------------------------------------------------------------------------------------
-// File System Access API (Edge/Chrome); minimal types, not in every lib.dom.
-// ---------------------------------------------------------------------------------------------
-
-interface Writable {
-  write(data: string): Promise<void>;
-  close(): Promise<void>;
-}
-interface FileHandle {
-  kind: "file";
-  name: string;
-  getFile(): Promise<File>;
-  createWritable?: () => Promise<Writable>;
-}
-type OpenFilePicker = (options?: unknown) => Promise<FileHandle[]>;
-type SaveFilePicker = (options?: unknown) => Promise<FileHandle>;
-
-const fsWindow = window as unknown as { showOpenFilePicker?: OpenFilePicker; showSaveFilePicker?: SaveFilePicker };
-const canPickOpen = typeof fsWindow.showOpenFilePicker === "function";
-/** Checked at each save (the API can be missing or removed, e.g. by a test). */
-const canPickSave = (): boolean => typeof fsWindow.showSaveFilePicker === "function";
-const PICKER_TYPES = [{ description: "qSFC chart", accept: { "text/plain": [".qsfc"] } }];
-const L5X_TYPES = [{ description: "Studio 5000 L5X", accept: { "application/xml": [".L5X"] } }];
 
 // ---------------------------------------------------------------------------------------------
 // State
@@ -275,6 +140,18 @@ const perf = { compile: 0, render: 0, total: 0, count: 0 };
 // ---------------------------------------------------------------------------------------------
 // Editor and the live compile loop
 // ---------------------------------------------------------------------------------------------
+
+installTidyDialog();
+installImportDialog({
+  ladderPreview: (source, name) => ladderPreview(source, name),
+  async openAsNewFile(action, fileName, source) {
+    if (!(await confirmDiscard(action))) return false;
+    stopWatch(false);
+    setDoc(newFileState(fileName), source, undefined, "");
+    editor.goTo(1, 1, true);
+    return true;
+  },
+});
 
 const COMPILE_DELAY = 150;
 let compileTimer: number | undefined;
@@ -386,15 +263,15 @@ function runCompile(fit = false): void {
   tidy: {
     open: (file: File) => openTidy(file),
     get state() {
-      return tidyState && { fileName: tidyState.fileName, routines: tidyState.routines, ticked: [...tidyState.ticked], shown: tidyState.shown };
+      return tidyDebug.state;
     },
-    output: () => tidyState && tidiedText(tidyState.original, [...tidyState.ticked]),
+    output: () => tidyDebug.output(),
   },
   /** Phase 4d. Import dialog: open(file) as a drop would; accept() as "Open in the editor". */
   importL5X: {
     open: (file: File) => openImport(file),
     get state() {
-      return impState && { fileName: impState.fileName, program: impState.result.program, programs: impState.result.programs, shown: impState.shown, source: impState.result.source, notes: impState.result.notes };
+      return importDebugState();
     },
     accept: () => acceptImport(),
     program: (name: string) => chooseImportProgram(name),
@@ -455,14 +332,6 @@ function setView(patch: Partial<ViewOptions>): void {
 // ---------------------------------------------------------------------------------------------
 // Toast and confirm dialog
 // ---------------------------------------------------------------------------------------------
-
-let toastTimer: number | undefined;
-function toast(message: string, kind: "info" | "error" = "info"): void {
-  ui.toast.textContent = message;
-  ui.toast.className = `toast show ${kind}`;
-  window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => (ui.toast.className = "toast"), 3200);
-}
 
 /** Asks before discarding unsaved changes. Resolves true when it is OK to go on. */
 async function confirmDiscard(action: string): Promise<boolean> {
@@ -588,13 +457,6 @@ async function reloadFromDisk(): Promise<void> {
   reloading = true;
   ui.fileInput.value = "";
   ui.fileInput.click();
-}
-
-async function writeHandle(handle: FileHandle, text: string): Promise<void> {
-  if (!handle.createWritable) throw new Error("this file can't be written");
-  const w = await handle.createWritable();
-  await w.write(text);
-  await w.close();
 }
 
 /** Save or Save As. Resolves true when the text was saved (or downloaded). */
@@ -762,18 +624,6 @@ el("watch-stop").addEventListener("click", () => {
 // Export
 // ---------------------------------------------------------------------------------------------
 
-function download(fileName: string, text: string, type: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = fileName;
-  a.style.display = "none";
-  document.body.append(a);
-  a.click();
-  a.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}
-
 function exportReason(): string | undefined {
   if (!doc) return "Start a new chart or open a .qsfc file first";
   if (!exportable) {
@@ -835,388 +685,6 @@ function exportSvgCmd(): void {
   download(out, svgOf(d), "image/svg+xml");
   toast(`Exported ${out}`);
 }
-
-// ---------------------------------------------------------------------------------------------
-// Tidy an L5X (Phase 4a): a Studio export in, the same file with a clean SFC layout out.
-// Works with or without a chart open; never touches the editor.
-// ---------------------------------------------------------------------------------------------
-
-interface TidyState {
-  fileName: string;
-  /** The file's text as read, BOM and CRLF included. */
-  original: string;
-  /** tidyL5X(original).text: every tidiable routine tidied (for the After pane). */
-  tidied: string;
-  routines: TidyReport[];
-  ticked: Set<string>;
-  /** Index of the routine shown in the panes. */
-  shown: number;
-  /** Where the focus goes back when the dialog closes. */
-  returnFocus: HTMLElement | null;
-}
-
-let tidyState: TidyState | undefined;
-
-async function tidyCmd(): Promise<void> {
-  const back = el("file-btn");
-  if (canPickOpen) {
-    try {
-      const [handle] = await fsWindow.showOpenFilePicker!({ types: L5X_TYPES, excludeAcceptAllOption: false, multiple: false });
-      if (handle) await openTidy(await handle.getFile(), back);
-      return;
-    } catch (e) {
-      if ((e as DOMException).name === "AbortError") return;
-      // SecurityError and friends: plain input
-    }
-  }
-  ui.tidyInput.value = "";
-  ui.tidyInput.click();
-}
-
-ui.tidyInput.addEventListener("change", () => {
-  const file = ui.tidyInput.files?.[0];
-  if (file) void openTidy(file, el("file-btn"));
-});
-
-async function openTidy(file: File, returnFocus: HTMLElement | null = document.activeElement as HTMLElement | null): Promise<void> {
-  let original: string;
-  try {
-    original = decodeL5X(await file.arrayBuffer());
-  } catch (e) {
-    toast(`Could not read ${file.name}: ${(e as Error).message}`, "error");
-    return;
-  }
-  const result = tidyL5X(original);
-  const problem = tidyProblem(file.name, result);
-  if (problem) {
-    toast(problem, "error");
-    return;
-  }
-  const routines = result.routines;
-  const first = routines.findIndex(canTick);
-  tidyState = {
-    fileName: file.name,
-    original,
-    tidied: result.text,
-    routines,
-    ticked: new Set(defaultTicked(routines)),
-    shown: first >= 0 ? first : 0,
-    returnFocus: tidyState?.returnFocus ?? returnFocus,
-  };
-  const programs = programsLabel(original);
-  ui.tidyFile.textContent = programs ? `${file.name} · ${programs}` : file.name;
-  ui.tidyNote.textContent = routines.some(canTick)
-    ? "Only positions change. Import the saved file into Studio: right-click the program's task → Import Program, or replace the routine."
-    : "Nothing to tidy: every SFC routine is already tidy or is left as it is.";
-  renderTidyTable();
-  renderTidyPanes();
-  if (!ui.tidy.open) ui.tidy.showModal();
-  (ui.tidySave.disabled ? el("tidy-cancel") : ui.tidySave).focus();
-}
-
-function renderTidyTable(): void {
-  const t = tidyState;
-  if (!t) return;
-  const rows = t.routines.map((r, i) => {
-    const tr = document.createElement("tr");
-    tr.dataset["i"] = String(i);
-    if (i === t.shown) {
-      tr.className = "sel";
-      tr.setAttribute("aria-current", "true");
-    }
-    const box = document.createElement("input");
-    box.type = "checkbox";
-    box.checked = t.ticked.has(r.name);
-    box.disabled = !canTick(r);
-    box.setAttribute("aria-label", `Tidy ${r.name}`);
-    const show = document.createElement("button");
-    show.type = "button";
-    show.className = "tidy-show";
-    show.title = "Show it before and after";
-    const kind = document.createElement("span");
-    kind.className = "tidy-kind";
-    kind.textContent = "(SFC)";
-    show.append(`${r.name} `, kind);
-    const st = statusLine(r);
-    const tdTick = cell("td", "", "tick");
-    tdTick.append(box);
-    const tdName = cell("td", "");
-    tdName.append(show);
-    const extra = r.status === "tidied" ? "links, actions, conditions and tags unchanged" : "";
-    tr.append(tdTick, tdName, cell("td", st.text, `st-${st.kind}`), cell("td", extra, "tidy-extra"));
-    return tr;
-  });
-  ui.tidyBody.replaceChildren(...rows);
-  const n = t.ticked.size;
-  ui.tidySave.disabled = n === 0;
-  ui.tidySave.title = n ? `Save ${tidyFileName(t.fileName)} with ${plural(n, "routine")} tidied` : "Tick a routine to tidy first";
-}
-
-function renderTidyPanes(): void {
-  const t = tidyState;
-  const r = t?.routines[t.shown];
-  if (!t || !r) return;
-  const ticked = t.ticked.has(r.name);
-  ui.tidyBefore.innerHTML = renderStudioSketch(t.original, r.name);
-  ui.tidyAfter.innerHTML = renderStudioSketch(ticked ? t.tidied : t.original, r.name);
-  ui.tidyBeforeSub.textContent = `· ${r.name}`;
-  ui.tidyAfterSub.textContent =
-    r.status !== "tidied" ? `· ${r.name}, ${statusLine(r).text}` : ticked ? `· ${r.name}` : `· ${r.name}, not ticked: kept as it is`;
-  for (const pane of [ui.tidyBefore, ui.tidyAfter]) pane.scrollTo(0, 0);
-}
-
-function showTidyRoutine(i: number, focus: "name" | "box"): void {
-  const t = tidyState;
-  if (!t) return;
-  t.shown = i;
-  renderTidyTable();
-  renderTidyPanes();
-  ui.tidyBody.querySelector<HTMLElement>(`tr[data-i="${i}"] ${focus === "box" ? "input" : ".tidy-show"}`)?.focus();
-}
-
-ui.tidyBody.addEventListener("click", (e) => {
-  const tr = (e.target as Element).closest<HTMLElement>("tr[data-i]");
-  if (!tidyState || !tr || (e.target as Element).closest("input")) return; // a checkbox: the change handler
-  const i = Number(tr.dataset["i"]);
-  if (i !== tidyState.shown) showTidyRoutine(i, "name");
-});
-
-ui.tidyBody.addEventListener("change", (e) => {
-  const t = tidyState;
-  const box = e.target as HTMLInputElement;
-  const tr = box.closest<HTMLElement>("tr[data-i]");
-  if (!t || !tr) return;
-  const i = Number(tr.dataset["i"]);
-  const r = t.routines[i]!;
-  if (box.checked) t.ticked.add(r.name);
-  else t.ticked.delete(r.name);
-  showTidyRoutine(i, "box");
-});
-
-ui.tidySave.addEventListener("click", () => void saveTidy());
-
-ui.tidy.addEventListener("close", () => {
-  if (ui.tidy.open) return; // the close event is queued: reopened (another file) meanwhile
-  const back = tidyState?.returnFocus;
-  tidyState = undefined;
-  ui.tidyBefore.replaceChildren();
-  ui.tidyAfter.replaceChildren();
-  if (back?.isConnected && back.offsetParent !== null) back.focus();
-});
-
-/** Writes the original text with only the ticked routines tidied, as is (BOM, CRLF kept). */
-async function saveTidy(): Promise<void> {
-  const t = tidyState;
-  if (!t || !t.ticked.size) return;
-  const text = tidiedText(t.original, [...t.ticked]);
-  const name = tidyFileName(t.fileName);
-  if (canPickSave()) {
-    try {
-      const handle = await fsWindow.showSaveFilePicker!({ suggestedName: name, types: L5X_TYPES });
-      await writeHandle(handle, text);
-      ui.tidy.close();
-      toast(`Saved ${handle.name}`);
-      return;
-    } catch (e) {
-      if ((e as DOMException).name === "AbortError") return;
-      // writing refused or not available: download instead
-    }
-  }
-  download(name, text, "application/xml");
-  ui.tidy.close();
-  toast(`Downloaded ${name}: review and verify it in Studio 5000 before use`);
-}
-
-// ---------------------------------------------------------------------------------------------
-// Open an L5X (Phase 4d): a Studio program export back to qSFC, opened as a new unsaved file.
-// ---------------------------------------------------------------------------------------------
-
-interface ImportState {
-  file: File;
-  fileName: string;
-  /** The file's text as read. */
-  original: string;
-  result: ImportResult;
-  /** Index of the routine shown in the Studio pane. */
-  shown: number;
-  returnFocus: HTMLElement | null;
-}
-
-let impState: ImportState | undefined;
-
-async function importCmd(): Promise<void> {
-  const back = el("file-btn");
-  if (canPickOpen) {
-    try {
-      const [handle] = await fsWindow.showOpenFilePicker!({ types: L5X_TYPES, excludeAcceptAllOption: false, multiple: false });
-      if (handle) await openImport(await handle.getFile(), back);
-      return;
-    } catch (e) {
-      if ((e as DOMException).name === "AbortError") return;
-      // SecurityError and friends: plain input
-    }
-  }
-  ui.importInput.value = "";
-  ui.importInput.click();
-}
-
-ui.importInput.addEventListener("change", () => {
-  const file = ui.importInput.files?.[0];
-  if (file) void openImport(file, el("file-btn"));
-});
-
-async function openImport(file: File, returnFocus: HTMLElement | null = document.activeElement as HTMLElement | null): Promise<void> {
-  let original: string;
-  try {
-    original = decodeL5X(await file.arrayBuffer());
-  } catch (e) {
-    toast(`Could not read ${file.name}: ${(e as Error).message}`, "error");
-    return;
-  }
-  ui.impMove.checked = false;
-  const result = importL5X(original);
-  const problem = importProblem(file.name, result);
-  if (problem) {
-    toast(problem, "error");
-    return;
-  }
-  impState = { file, fileName: file.name, original, result, shown: firstSfc(result), returnFocus: impState?.returnFocus ?? returnFocus };
-  ui.impFile.textContent = file.name;
-  ui.impProgram.replaceChildren(...result.programs.map((p) => new Option(p, p, false, p === result.program)));
-  ui.impProgramWrap.hidden = result.programs.length < 2;
-  renderImport();
-  if (!ui.imp.open) ui.imp.showModal();
-  ui.impOpen.focus();
-}
-
-function firstSfc(result: ImportResult): number {
-  const i = result.routines.findIndex((r) => r.imported && r.type === "SFC");
-  return i >= 0 ? i : 0;
-}
-
-function chooseImportProgram(name: string): void {
-  const s = impState;
-  if (!s) return;
-  const result = importL5X(s.original, { program: name, sfcTagsAtProgram: ui.impMove.checked });
-  if (result.error) {
-    toast(`${s.fileName}: ${result.error}`, "error");
-    return;
-  }
-  s.result = result;
-  s.shown = firstSfc(result);
-  renderImport();
-}
-
-ui.impProgram.addEventListener("change", () => chooseImportProgram(ui.impProgram.value));
-// SPEC §7.7: the import mirrors the L5X; this moves controller-scope step tags to the program
-ui.impMove.addEventListener("change", () => impState && chooseImportProgram(impState.result.program));
-
-function renderImport(): void {
-  const s = impState;
-  if (!s) return;
-  const r = s.result;
-  ui.impMoveWrap.hidden = r.controllerSfcTags === 0;
-  ui.impMoveText.textContent = `Make the ${plural(r.controllerSfcTags, "controller-scope step tag")} program tags`;
-  ui.impMoveWrap.title =
-    "In Studio these step and transition tags are controller tags. Checked: they become program tags (the usual place). Unchecked: the file lists them on `sfc tags`, so the export keeps them at controller scope.";
-  ui.impBody.replaceChildren(
-    ...r.routines.map((x, i) => {
-      const tr = document.createElement("tr");
-      tr.dataset["i"] = String(i);
-      if (i === s.shown) {
-        tr.className = "sel";
-        tr.setAttribute("aria-current", "true");
-      }
-      const show = document.createElement("button");
-      show.type = "button";
-      show.className = "tidy-show";
-      show.title = "Show it as Studio draws it";
-      const kind = document.createElement("span");
-      kind.className = "tidy-kind";
-      kind.textContent = `(${x.type})`;
-      show.append(`${x.name} `, kind);
-      const tdName = cell("td", "");
-      tdName.append(show);
-      const st = routineStatus(x);
-      tr.append(tdName, cell("td", st.text, `st-${st.kind}`));
-      return tr;
-    }),
-  );
-  const shown = r.routines[s.shown];
-  if (shown?.type === "SFC") {
-    ui.impStudio.innerHTML = renderStudioSketch(s.original, shown.name);
-    ui.impStudioSub.textContent = `· ${shown.name}`;
-  } else if (shown?.type === "RLL" && ladderPreview(r.source, shown.name)) {
-    // a ladder routine: drawn from its rungs as imported (Phase 5b)
-    ui.impStudio.innerHTML = ladderPreview(r.source, shown.name)!;
-    ui.impStudioSub.textContent = `· ${shown.name}`;
-  } else {
-    const p = document.createElement("p");
-    p.className = "imp-sketch-none";
-    p.textContent = shown ? `${shown.name} is ${shown.type === "ST" ? "an ST routine" : `a ${shown.type} routine`}: no chart to draw.` : "";
-    ui.impStudio.replaceChildren(p);
-    ui.impStudioSub.textContent = shown ? `· ${shown.name}` : "";
-  }
-  const pre = document.createElement("pre");
-  pre.innerHTML = previewHtml(r.source);
-  ui.impCode.replaceChildren(pre);
-  ui.impCodeSub.textContent = r.errors ? `· ${plural(r.errors, "error")} to fix in the editor` : "· no errors";
-  ui.impNotesTitle.textContent = notesTitle(r.notes);
-  ui.impNotes.replaceChildren(
-    ...noteItems(r.notes).map((n) => {
-      const li = document.createElement("li");
-      li.className = n.level === "warning" ? "w" : "i";
-      li.textContent = n.text;
-      return li;
-    }),
-  );
-  ui.impNote.textContent = `Opens as a new file, ${importFileName(r.program)} (not saved yet). Check it against the original: the conversion may contain errors. Export it again with File → Export L5X.`;
-  for (const pane of [ui.impStudio, ui.impCode]) pane.scrollTo(0, 0);
-}
-
-ui.impBody.addEventListener("click", (e) => {
-  const tr = (e.target as Element).closest<HTMLElement>("tr[data-i]");
-  if (!impState || !tr) return;
-  const i = Number(tr.dataset["i"]);
-  if (i === impState.shown) return;
-  impState.shown = i;
-  renderImport();
-  ui.impBody.querySelector<HTMLElement>(`tr[data-i="${i}"] .tidy-show`)?.focus();
-});
-
-/** "Open in the editor": the imported text as a new, unsaved file (asks first about unsaved changes). */
-async function acceptImport(): Promise<boolean> {
-  const s = impState;
-  if (!s) return false;
-  const { source, program } = s.result;
-  ui.imp.close();
-  if (!(await confirmDiscard(`open the program imported from ${s.fileName}`))) return false;
-  stopWatch(false);
-  setDoc(newFileState(importFileName(program)), source, undefined, "");
-  editor.goTo(1, 1, true);
-  toast(`Imported ${program} from ${s.fileName}`);
-  return true;
-}
-
-ui.impOpen.addEventListener("click", () => void acceptImport());
-
-el("imp-tidy").addEventListener("click", () => {
-  const s = impState;
-  if (!s) return;
-  const file = s.file;
-  const back = s.returnFocus;
-  ui.imp.close();
-  void openTidy(file, back);
-});
-
-ui.imp.addEventListener("close", () => {
-  if (ui.imp.open) return; // reopened (another file) meanwhile
-  const back = impState?.returnFocus;
-  impState = undefined;
-  ui.impStudio.replaceChildren();
-  ui.impCode.replaceChildren();
-  if (back?.isConnected && back.offsetParent !== null && !ui.tidy.open) back.focus();
-});
 
 function diagramOf(r: CompiledRoutine): Diagram | undefined {
   return r.graph && r.layout ? { graph: r.graph, layout: r.layout, name: r.name } : undefined;
@@ -2000,13 +1468,6 @@ ui.tagBody.addEventListener("keydown", (e) => {
   } else return;
   e.preventDefault();
 });
-
-function cell(tag: string, text: string, className?: string): HTMLElement {
-  const e = document.createElement(tag);
-  e.textContent = text;
-  if (className) e.className = className;
-  return e;
-}
 
 function renderProblems(): void {
   const diags = orderProblems(diagnostics);

@@ -247,3 +247,32 @@ test("simulation bar: pause, step, reset, the trace, a live switch, a transition
   await expect(page.locator("#sim-bar")).toBeHidden();
   await expect(page.locator("#tag-table")).toBeVisible();
 });
+
+test("menus by keyboard: arrows open and move, a submenu opens to the right, Escape closes", async ({ page }) => {
+  await page.locator("#file-btn").focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.locator("#file-menu")).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: /New chart/ })).toBeFocused();
+  await page.keyboard.press("ArrowRight"); // next menu
+  await expect(page.locator("#file-menu")).toBeHidden();
+  await expect(page.locator("#view-menu")).toBeVisible();
+  await page.keyboard.press("ArrowLeft"); // back to File
+  await expect(page.locator("#file-menu")).toBeVisible();
+  // down to Import ▸, then right opens its submenu
+  for (let i = 0; i < 8 && !(await page.locator("#import-item").evaluate((e) => e === document.activeElement)); i++) await page.keyboard.press("ArrowDown");
+  await expect(page.locator("#import-item")).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("#import-menu")).toBeVisible();
+  await expect(page.locator("#import-menu [role=menuitem]").first()).toBeFocused();
+  await page.keyboard.press("Escape"); // closes the submenu, focus back on its trigger
+  await expect(page.locator("#import-menu")).toBeHidden();
+  await expect(page.locator("#import-item")).toBeFocused();
+  await page.keyboard.press("Escape"); // closes the menu, focus back on its button
+  await expect(page.locator("#file-menu")).toBeHidden();
+  await expect(page.locator("#file-btn")).toBeFocused();
+  // a click outside closes an open menu
+  await page.locator("#help-btn").click();
+  await expect(page.locator("#help-menu")).toBeVisible();
+  await page.locator("#status").click();
+  await expect(page.locator("#help-menu")).toBeHidden();
+});

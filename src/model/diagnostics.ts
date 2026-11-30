@@ -17,6 +17,8 @@ export interface Diagnostic {
   message: string;
   hint?: string;
   span: Span;
+  /** A quick fix: replace the span (one line) with `text`; the editor offers it as `label`. */
+  fix?: { label: string; text: string };
 }
 
 export function error(code: string, span: Span, message: string, hint?: string): Diagnostic {

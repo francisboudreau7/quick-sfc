@@ -902,6 +902,20 @@ export function analyzeTags(input: Chart | ProgramNode): TagAnalysis {
       sc.toks = [...sc.toks, ...synth].sort((a, b) => a.line - b.line || a.col - b.col);
     }
     const toks = sc.toks;
+    // `==` and `!=` (C style): Logix ST writes `=` and `<>`, and Studio rejects the others (E420)
+    for (let i = 0; i + 1 < toks.length; i++) {
+      const a = toks[i]!;
+      const b = toks[i + 1]!;
+      if (b.t !== "=" || a.line !== b.line || b.col !== a.end || (a.t !== "=" && a.t !== "!")) continue;
+      const want = a.t === "=" ? "=" : "<>";
+      const span = { line: a.line, col: a.col, endLine: b.line, endCol: b.end };
+      diags.push({
+        ...error("E420", span, `\`${a.t}=\` is not an operator in Logix ST: write \`${want}\``, a.t === "=" ? "`=` compares (`fill.Count = 5`); `:=` assigns" : "`<>` means not equal (`fill.Count <> 5`)"),
+        fix: { label: `Write ${want}`, text: want },
+      });
+      // read on as the operator meant, so the rest of the line is checked as usual
+      toks.splice(i, 2, { ...a, k: "op", t: want, u: want, end: b.end });
+    }
     const mkParser = (ts: Tok[]): Parser => new Parser(ts, sc);
 
     // E407: unterminated string, else unbalanced brackets (one per unit)

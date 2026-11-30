@@ -767,6 +767,7 @@ fill.qsfc:12:5: error E202: two steps in a row: 'fill' (line 10) and 'check'
 | E416 | `after` needs one step before the transition; this transition follows the `end` of a `parallel` block (§4.4) |
 | E418 | `x` is declared in the `controller` block here and as a program tag at line 4 / `ejections` is a controller tag: it can't alias `b`, a program tag (§7.7) |
 | E419 | `zz` is not a step or a named transition of this file (`sfc tags`, §7.7) |
+| E420 | `==` is not an operator in Logix ST: write `=` / `!=`: write `<>` (conditions, actions, ST, rungs; the editor's quick fix replaces it) |
 | E417 | `1.5` is not a DINT value; a value needs the tag's type first; an I/O point can't have a value (§7.4) |
 | W400 | `strat_btn` is used only once; did you mean `start_btn`? |
 | W401 | `Valve` and `valve` are the same tag; the first spelling is used |

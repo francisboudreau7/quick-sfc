@@ -721,6 +721,11 @@ export function createEditor(parent: HTMLElement, cb: EditorCallbacks, extraKeys
       const out: CmDiagnostic[] = diags.map((d) => {
         const r = spanToRange(d.span, lineFn, doc.lines);
         const cm: CmDiagnostic = { from: r.from, to: r.to, severity: d.severity, message: `${d.code} ${d.message}${d.hint ? `\nhint: ${d.hint}` : ""}`, source: d.code, renderMessage: renderDiag(d) };
+        // a fix the compiler gives (E420 `==` → `=`): replace the span's text
+        const fix = d.fix;
+        if (fix && d.span.endLine === d.span.line) {
+          cm.actions = [{ name: fix.label, apply: (v) => v.dispatch({ changes: { from: r.from, to: r.to, insert: fix.text } }) }];
+        }
         // ladder quick fix (Phase 5d): line the branch up, OR written as rows
         if (d.code === "E802" || d.code === "E803") {
           cm.actions = [

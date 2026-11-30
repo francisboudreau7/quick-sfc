@@ -190,8 +190,8 @@ class RungParser {
   private at(r: number, c: number): string {
     return this.rows[r]?.[c] ?? " ";
   }
-  private err(code: string, span: Span, msg: string, hint?: string): void {
-    this.diags.push(error(code, span, msg, hint));
+  private err(code: string, span: Span, msg: string, hint?: string, fix?: Diagnostic["fix"]): void {
+    this.diags.push(fix ? { ...error(code, span, msg, hint), fix } : error(code, span, msg, hint));
   }
 
   parse(): RungNode {
@@ -347,7 +347,7 @@ class RungParser {
     row: (r: number) => this.rows[r]!,
     span: (r: number, a: number, b: number) => this.span(r, a, b),
     src: (r: number, a: number, b: number) => this.src(r, a, b),
-    err: (code: string, span: Span, msg: string, hint?: string) => this.err(code, span, msg, hint),
+    err: (code: string, span: Span, msg: string, hint?: string, fix?: Diagnostic["fix"]) => this.err(code, span, msg, hint, fix),
     branch: (r: number, c: number, limit: number) => {
       const b = this.branch(r, c, limit);
       if (b.close !== undefined) this.after(b, r);
@@ -432,7 +432,8 @@ class SegmentParser {
       this.pos++;
       return this.lex();
     }
-    const op = /^(>=|<=|<>|>|<|=)/.exec(s.slice(c, this.to));
+    // `==` and `!=` are read so the rung can say what to write instead (E420)
+    const op = /^(>=|<=|<>|==|!=|>|<|=)/.exec(s.slice(c, this.to));
     if (op) {
       this.pos += op[0].length;
       return { t: "op", v: op[0], c };
@@ -605,6 +606,11 @@ class SegmentParser {
         const op = this.peek();
         if (op && op.t === "op") {
           this.next();
+          if (op.v === "==" || op.v === "!=") {
+            const want = op.v === "==" ? "=" : "<>";
+            this.rp.api.err("E420", this.rp.api.span(this.r, op.c, op.c + 2), `\`${op.v}\` is not an operator in Logix: write \`${want}\``, undefined, { label: `Write ${want}`, text: want });
+            op.v = want;
+          }
           const b = this.next();
           if (!b || (b.t !== "word" && b.t !== "num")) {
             this.rp.api.err("E810", this.rp.api.span(this.r, op.c, op.c + op.v.length), `\`${op.v}\` needs a tag or a number after it`);

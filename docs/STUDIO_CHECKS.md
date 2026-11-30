@@ -22,6 +22,16 @@ Test pack: **testpack/tp16_ladder** (`.qsfc`, `.L5X`, `.diagram.txt`) covers L1�
 | ✅ L10 | Instructions passed through unchecked (`[SFR seq, s1]`, `[OSR a b]`, `[MSG …]`) | `src/ladder/export.ts` | Import; Verify |
 | ✅ L11 | Import of a ladder routine with a COUNTER, OSR, CPT, nested branches (a Studio export, read back) | `src/import/index.ts` | Export a ladder routine from Studio, import it in QuickSFC, export again, re-import in Studio |
 
+## Phase 6a · data types
+
+Test pack: **testpack/tp18_integers** (`.qsfc`, `.L5X`, `.diagram.txt`) covers T1–T3; its README section says what to look at.
+
+| # | What | Where in the code | How to check |
+|---|---|---|---|
+| T1 | SINT, INT, LINT tags with a value: `DataType="INT"`, L5K and Decorated as DINT's | `src/l5x/index.ts` intTag | Import; the tags show their type and value |
+| T2 | They work in ST and ladder (`medium := medium + 1;`, `[MOV ratio medium]`, `medium > 30000`) | (Studio itself) | Verify: 0 errors; optionally run: `medium` reaches 32767 then wraps, MOV of 2.5 gives 2 |
+| T3 | Studio's export of them reads back as `tag x : INT = …` | `src/import/index.ts` | Export the program from Studio, open it in QuickSFC: same tag lines |
+
 ## Older lines still marked UNVERIFIED in the code
 
 Some of these may have been checked during Phase 4 (tp12, tp13, tp15): confirm, then tick.

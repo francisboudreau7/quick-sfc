@@ -4,6 +4,7 @@
  * DINT / REAL); conflicting evidence is E404.
  */
 import type { TagDecl, TagType } from "../../model/ast.js";
+import { isInteger } from "../../model/types.js";
 import { error } from "../../model/diagnostics.js";
 import type { TagContext } from "./context.js";
 import { type Ev, type Rec, cmpSpan } from "./shared.js";
@@ -46,7 +47,7 @@ export function decideTypes(ctx: TagContext, sortedRecs: readonly Rec[]): Map<st
       const conflicts = (e: Ev): boolean => {
         if (T === "TIMER" || T === "SFC_STEP" || T === "SFC_ACTION") return true;
         if (T === "BOOL") return e.type !== "BOOL";
-        if (T === "DINT") return (e.type === "BOOL" && !e.weak) || e.type === "REAL";
+        if (isInteger(T)) return (e.type === "BOOL" && !e.weak) || e.type === "REAL";
         return e.type === "BOOL" && !e.weak;
       };
       const badEv = evs.find(conflicts);

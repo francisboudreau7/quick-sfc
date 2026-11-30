@@ -451,7 +451,7 @@ export const REFERENCE: readonly RefEntry[] = [
     title: "tag lines and values",
     syntax: L('tag name [: TYPE [value]] ["description"]'),
     example: L('tag target : DINT = 10 "Parts per batch"', "tag t_cool : TIMER 3s", "tag ready : BOOL = 1", "", "init idle", "-- ready AND parts >= target", "step cool", "  TON(t_cool, 1, 0);", "-- t_cool.DN -> idle"),
-    rules: ["Types: BOOL, DINT, REAL, TIMER.", "Value after the type: `= 1`, `= 2.5`; a TIMER's preset as a duration.", "A tag line may appear anywhere."],
+    rules: ["Types: BOOL, SINT (8 bits), INT (16), DINT (32), LINT (64), REAL, TIMER, COUNTER.", "An integer that overflows in the simulation wraps, as in the controller (INT 32767 + 1 = -32768), with a note in the trace.", "Value after the type: `= 1`, `= 2.5`; a TIMER's preset as a duration.", "A tag line may appear anywhere."],
     problems: ["E408", "E409", "E417", "W404"],
     see: ["tags-auto", "io"],
   },

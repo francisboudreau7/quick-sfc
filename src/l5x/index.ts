@@ -2,6 +2,7 @@
  * L5X writer (Studio 5000, Program-level export) and self-check.
  * Serialization follows l5xgen.py / L5X_GUIDE.md, verified by real imports.
  */
+import type { IntegerType } from "../model/types.js";
 import { escapeXml } from "../escape.js";
 import type { Qualifier } from "../model/ast.js";
 import type { Graph, GStep, TagInfo } from "../model/graph.js";
@@ -176,8 +177,9 @@ function baseTag(name: string, type: string, body: string[], desc: string | unde
 const boolTag = (name: string, desc?: string, v = 0) =>
   baseTag(name, "BOOL", data(`${v}`, [`<DataValue DataType="BOOL" Radix="Decimal" Value="${v}"/>`]), desc, "Decimal");
 
-const dintTag = (name: string, desc?: string, v = 0) =>
-  baseTag(name, "DINT", data(`${v}`, [`<DataValue DataType="DINT" Radix="Decimal" Value="${v}"/>`]), desc, "Decimal");
+/** SINT, INT, DINT, LINT: the same shape as DINT's (MainProgram.L5X); SINT / INT / LINT UNVERIFIED (test pack tp18). */
+const intTag = (type: IntegerType, name: string, desc?: string, v = 0) =>
+  baseTag(name, type, data(`${v}`, [`<DataValue DataType="${type}" Radix="Decimal" Value="${v}"/>`]), desc, "Decimal");
 
 /** L5K `1.50000000e+000` (a 3-digit exponent, as in L5X_GUIDE 6c). */
 function realL5K(v: number): string {
@@ -310,8 +312,11 @@ function userTag(t: TagInfo): TagLines {
   switch (t.type) {
     case "BOOL":
       return boolTag(t.name, t.description, t.initial ? 1 : 0);
+    case "SINT":
+    case "INT":
     case "DINT":
-      return dintTag(t.name, t.description, t.initial);
+    case "LINT":
+      return intTag(t.type, t.name, t.description, t.initial);
     case "REAL":
       return realTag(t.name, t.description, t.initial);
     case "SFC_STEP":

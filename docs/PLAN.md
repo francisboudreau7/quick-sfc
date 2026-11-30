@@ -631,7 +631,7 @@ Decided 2026-11-30 (questions with examples):
     steps[1] = 7
   ```
 - **Integer overflow** in the simulation: wraps as the controller does (INT 32767 + 1 = -32768), with a note in the trace (Logix sets its overflow flag, a minor fault).
-- Slices: **6a-1** SINT, INT, LINT (declared, exported, imported, simulated with their width); **6a-2** STRING; **6a-3** arrays; **6a-4** structures, and the carried types (MESSAGE, CONTROL…). Each slice: parse, tag analysis, export, import, simulation, Help, a test pack line for Studio.
+- Slices: ✅ **6a-1** SINT, INT, LINT (declared, exported, imported, simulated with their width; done 2026-11-30, Studio checks T1–T3 with testpack/tp18; also fixed: a REAL stored in an integer now rounds, half to even, as Logix, where the simulation dropped the fraction); **6a-2** STRING; **6a-3** arrays; **6a-4** structures, and the carried types (MESSAGE, CONTROL…). Each slice: parse, tag analysis, export, import, simulation, Help, a test pack line for Studio.
 - INT, SINT, LINT, UINT…: declared, exported (L5K and decorated data), imported, simulated with their range (wrap or overflow note).
 - STRING (Logix STRING: LEN, DATA), TIME literals as DINT ms where Studio has no TIME type.
 - Arrays (`tag levels : REAL[10]`, `levels[i]`, rung operands `Out[idx]` already parse, E403 today) and user-defined types (structures) with members; the import keeps them (and the `<DataTypes>` of the export's context), the export writes the `<DataTypes>` they need.

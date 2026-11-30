@@ -160,7 +160,7 @@ export type Sequence = Element[];
  * `SFC_STEP` / `SFC_ACTION` only declare the tag of an element of another routine
  * (`tag Step_016 : SFC_STEP`, SPEC §7.3): an operand name, never a tag of the code.
  */
-export type TagType = "BOOL" | "DINT" | "REAL" | "TIMER" | "COUNTER" | "SFC_STEP" | "SFC_ACTION";
+export type TagType = "BOOL" | "SINT" | "INT" | "DINT" | "LINT" | "REAL" | "TIMER" | "COUNTER" | "SFC_STEP" | "SFC_ACTION";
 
 export interface TagDecl {
   name: Name;

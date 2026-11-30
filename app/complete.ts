@@ -104,9 +104,13 @@ export const TIMER_MEMBERS: ReadonlyArray<{ name: string; detail: string }> = [
 
 export const TAG_TYPES: ReadonlyArray<{ name: string; detail: string }> = [
   { name: "BOOL", detail: "TRUE / FALSE" },
+  { name: "SINT", detail: "8-bit integer (-128 to 127)" },
+  { name: "INT", detail: "16-bit integer (-32768 to 32767)" },
   { name: "DINT", detail: "32-bit integer" },
+  { name: "LINT", detail: "64-bit integer" },
   { name: "REAL", detail: "floating point" },
   { name: "TIMER", detail: "timer (.DN, .ACC, .PRE)" },
+  { name: "COUNTER", detail: "counter (.DN, .ACC, .PRE)" },
 ];
 
 /** Keywords offered at the start of a line, with what they insert. */

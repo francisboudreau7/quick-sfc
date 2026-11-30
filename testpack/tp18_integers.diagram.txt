@@ -1,0 +1,22 @@
+== sfc tp18_integers (main) ==
+calls: rounding
+
+╔═════════╗ ◄ from T3
+║  idle   ║
+╚════╤════╝
+     ┼ go
+┌────┴────┐
+│  count  │─[ N: medium := medium + 1; … ]
+└────┬────┘
+     ┼ count.T >= 2000
+┌────┴────┐
+│ convert │─[ N: call rounding; ]
+└────┬────┘
+     ┼ NOT go
+     → idle (T3)
+
+== ladder rounding ==
+called by: tp18_integers
+
+  rung [MOV ratio medium]  "T2: MOV REAL to INT: 2.5 rounds to 2 (half to even)"
+  rung medium > 30000  ( lamp )  "T2: a comparison on an INT"

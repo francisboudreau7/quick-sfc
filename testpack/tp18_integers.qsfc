@@ -1,0 +1,24 @@
+program tp18_integers "Phase 6a-1: SINT, INT, LINT (docs/STUDIO_CHECKS.md T1-T3)"
+
+// T1: one tag of each integer type, with a value in range; T2: they are used in ST and ladder
+tag small  : SINT = -5          "T1: SINT (8 bits), -128 to 127"
+tag medium : INT  = 32000       "T1: INT (16 bits), -32768 to 32767"
+tag big    : DINT = 100000      "T1: DINT (32 bits)"
+tag huge   : LINT = 5000000000  "T1: LINT (64 bits), past what a DINT holds"
+tag ratio  : REAL = 2.5         "a REAL, converted to INT by MOV (rounds)"
+
+sfc tp18_integers
+init idle
+-- go
+step count
+  N: medium := medium + 1;
+  N: small := small - 1;
+  N: huge := huge + big;
+-- count.T >= 2000
+step convert
+  N: call rounding;
+-- NOT go -> idle
+
+ladder rounding
+rung [MOV ratio medium]  "T2: MOV REAL to INT: 2.5 rounds to 2 (half to even)"
+rung medium > 30000  ( lamp )  "T2: a comparison on an INT"

@@ -1,0 +1,156 @@
+{
+ "tags": [
+  {
+   "name": "big",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 16,
+     "col": 21,
+     "endLine": 16,
+     "endCol": 24
+    }
+   ],
+   "description": "T1: DINT (32 bits)",
+   "initial": 100000
+  },
+  {
+   "name": "go",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 12,
+     "col": 4,
+     "endLine": 12,
+     "endCol": 6
+    },
+    {
+     "line": 20,
+     "col": 8,
+     "endLine": 20,
+     "endCol": 10
+    }
+   ]
+  },
+  {
+   "name": "huge",
+   "type": "LINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 16,
+     "col": 6,
+     "endLine": 16,
+     "endCol": 10
+    },
+    {
+     "line": 16,
+     "col": 14,
+     "endLine": 16,
+     "endCol": 18
+    }
+   ],
+   "description": "T1: LINT (64 bits), past what a DINT holds",
+   "initial": 5000000000
+  },
+  {
+   "name": "lamp",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 24,
+     "col": 24,
+     "endLine": 24,
+     "endCol": 28
+    }
+   ]
+  },
+  {
+   "name": "medium",
+   "type": "INT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 14,
+     "col": 6,
+     "endLine": 14,
+     "endCol": 12
+    },
+    {
+     "line": 14,
+     "col": 16,
+     "endLine": 14,
+     "endCol": 22
+    },
+    {
+     "line": 23,
+     "col": 17,
+     "endLine": 23,
+     "endCol": 23
+    },
+    {
+     "line": 24,
+     "col": 6,
+     "endLine": 24,
+     "endCol": 12
+    }
+   ],
+   "description": "T1: INT (16 bits), -32768 to 32767",
+   "initial": 32000
+  },
+  {
+   "name": "ratio",
+   "type": "REAL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 23,
+     "col": 11,
+     "endLine": 23,
+     "endCol": 16
+    }
+   ],
+   "description": "a REAL, converted to INT by MOV (rounds)",
+   "initial": 2.5
+  },
+  {
+   "name": "small",
+   "type": "SINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 15,
+     "col": 6,
+     "endLine": 15,
+     "endCol": 11
+    },
+    {
+     "line": 15,
+     "col": 15,
+     "endLine": 15,
+     "endCol": 20
+    }
+   ],
+   "description": "T1: SINT (8 bits), -128 to 127",
+   "initial": -5
+  }
+ ],
+ "diagnostics": [],
+ "calls": [
+  {
+   "name": "rounding",
+   "span": {
+    "line": 19,
+    "col": 11,
+    "endLine": 19,
+    "endCol": 19
+   },
+   "via": "call",
+   "from": "tp18_integers"
+  }
+ ],
+ "outside": []
+}

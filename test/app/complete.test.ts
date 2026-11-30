@@ -126,8 +126,8 @@ describe("tags and keywords in conditions and actions", () => {
 });
 
 describe("types after tag name :", () => {
-  it("offers the Phase 1 types", () => {
-    expect(at("tag count : |")?.labels).toEqual(["BOOL", "DINT", "REAL", "TIMER"]);
+  it("offers the types", () => {
+    expect(at("tag count : |")?.labels).toEqual(["BOOL", "SINT", "INT", "DINT", "LINT", "REAL", "TIMER", "COUNTER"]);
     expect(at("tag count :D|")?.word).toBe("D");
   });
 

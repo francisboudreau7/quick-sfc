@@ -529,7 +529,7 @@ function importProgram(
       if (t.description || t.controller) tagLines.push(`tag ${t.name} : ${type}${t.description ? ` ${quote(t.description)}` : ""}`);
       continue;
     }
-    if (!["BOOL", "DINT", "REAL", "TIMER", "COUNTER"].includes(type) || t.complex) {
+    if (!["BOOL", "SINT", "INT", "DINT", "LINT", "REAL", "TIMER", "COUNTER"].includes(type) || t.complex) {
       warn(`tag ${t.name} : ${t.dataType} can't be declared in qSFC yet: its type will be inferred from its use`);
       continue;
     }

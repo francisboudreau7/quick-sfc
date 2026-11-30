@@ -300,3 +300,14 @@ Today (before 6a / 6b) the Machine import gives 20 E402 errors (`Gma` and `CmdFr
 ### tp16_ladder_studio.L5X: tp16 exported back from Studio (added 2026-11-30)
 
 `tp16_ladder.L5X` imported in Studio, a **Stop** element added at the end of `seq` (after `NOT go`) and a rung `OSR(osr_mem,osr_out);` added, then exported (L11). The first Studio export in the repo with a Stop: it shows Studio's shape (`<Stop ID X Y Operand HideDesc DescX DescY DescWidth/>`, tag `Stop_000 : SFC_STOP`), read by Tidy (O7) and by the import (the Stop becomes a step that ends the chain, with a warning).
+
+## tp18_integers: SINT, INT, LINT (Phase 6a-1, added 2026-11-30)
+
+Covers T1–T3 of `docs/STUDIO_CHECKS.md`. Four integer tags with a value (`small : SINT = -5`, `medium : INT = 32000`, `big : DINT = 100000`, `huge : LINT = 5000000000`) and a REAL `ratio = 2.5`; the chart counts them up while `go` is on, then calls the ladder routine `rounding`.
+
+Check after the import (and **Verify**, expect 0 errors):
+- **T1:** the program tags show `small` SINT −5, `medium` INT 32000, `huge` LINT 5000000000, each with its description.
+- **T2:** Verify passes. Optionally run it: with `go` on, `medium` counts up past 32767 and wraps to −32768 (Studio sets its overflow flag); in `rounding`, `MOV(ratio,medium)` writes 2 (2.5 rounds to the even 2).
+- **T3:** export the program from Studio and open it in QuickSFC (File → Import): the same four `tag` lines come back.
+
+QuickSFC's simulation does the same: the wrap (with a note in the trace) and the rounding.

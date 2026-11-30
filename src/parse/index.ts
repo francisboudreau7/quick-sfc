@@ -3,6 +3,7 @@
  * Never throws: always returns a best-effort Chart plus diagnostics (E1xx and the
  * line-level E2xx codes: E204 E205 E206 E209 E210 E219).
  */
+import { INTEGER, integerValue, TAG_TYPES, USER_TYPES } from "../model/types.js";
 import type {
   ActionLine,
   ActionNode,
@@ -56,7 +57,6 @@ export function parse(source: string): ParseResult {
   return { program: p.program, chart, diagnostics: sortDiagnostics(p.diags) };
 }
 
-const TAG_TYPES: readonly TagType[] = ["BOOL", "DINT", "REAL", "TIMER", "COUNTER", "SFC_STEP", "SFC_ACTION"];
 const QUALIFIERS = new Set(["n", "s", "r", "l", "d", "p", "p0", "p1", "sd", "ds", "sl"]);
 /** Supported today (SPEC §4.3); the others give E110. */
 const SUPPORTED: ReadonlySet<string> = new Set(["N", "S", "R", "L", "D", "P"]);
@@ -770,13 +770,13 @@ class Parser {
       while (i < end && /\w/.test(raw[i]!)) i++;
       const typeText = raw.slice(ts, i);
       if (typeText === "") {
-        this.diags.push(error("E409", lineSpan(n, ts, ts + 1), "missing type after `:` (Phase 1 types: BOOL, DINT, REAL, TIMER)"));
+        this.diags.push(error("E409", lineSpan(n, ts, ts + 1), `missing type after \`:\` (types: ${USER_TYPES})`));
       } else {
         const upper = typeText.toUpperCase() as TagType;
         if (TAG_TYPES.includes(upper)) decl.type = upper;
         else {
           this.diags.push(
-            error("E409", lineSpan(n, ts, i), `unknown type \`${typeText}\` (Phase 1 types: BOOL, DINT, REAL, TIMER)`),
+            error("E409", lineSpan(n, ts, i), `unknown type \`${typeText}\` (types: ${USER_TYPES})`),
           );
         }
       }
@@ -834,11 +834,14 @@ class Parser {
         else decl.initial = v;
         return;
       }
-      case "DINT": {
-        const v = /^[+-]?\d+$/.test(text) ? Number(text) : NaN;
-        if (!Number.isInteger(v) || v < -2147483648 || v > 2147483647) {
-          bad(`\`${text}\` is not a DINT value: a whole number from -2147483648 to 2147483647`);
-        } else decl.initial = v;
+      case "SINT":
+      case "INT":
+      case "DINT":
+      case "LINT": {
+        const v = integerValue(decl.type, text);
+        const r = INTEGER[decl.type];
+        if (v === undefined) bad(`\`${text}\` is not a ${decl.type} value: a whole number from ${r.min} to ${r.max}`);
+        else decl.initial = v;
         return;
       }
       case "REAL": {

@@ -7,6 +7,7 @@
  */
 import type { CompileResult } from "../compile.js";
 import type { TagType } from "../model/ast.js";
+import { INTEGER, isInteger, wrapInteger } from "../model/types.js";
 import type { GAction, Graph, GraphId, GTransition } from "../model/graph.js";
 import { evaluate, parseExpr, truthy, type Env, type Expr, type Value } from "../st/expr.js";
 import { parseStatements, targets, type Stmt } from "../st/exec.js";
@@ -302,8 +303,10 @@ export class Simulator {
   setTag(name: string, value: Value): void {
     const t = this.tags.get(name.toLowerCase());
     if (!t) return;
-    t.value = coerce(t.type, value);
+    const c = coerce(t.type, value);
+    t.value = c.value;
     this.log("input", `you set ${t.name} = ${fmt(t.value)}`);
+    if (c.overflow) this.overflowNote(t.name, t.type, value);
   }
 
   toggle(name: string): void {
@@ -516,7 +519,9 @@ export class Simulator {
   private write(target: string, value: Value): void {
     const tag = this.tags.get(target);
     if (tag) {
-      tag.value = coerce(tag.type, value);
+      const c = coerce(tag.type, value);
+      tag.value = c.value;
+      if (c.overflow) this.overflowNote(tag.name, tag.type, value);
       return;
     }
     const dot = target.indexOf(".");
@@ -585,6 +590,13 @@ export class Simulator {
     };
   }
 
+  /** An integer wrapped (Logix sets its overflow flag, a minor fault): noted once per tag. */
+  private overflowNote(name: string, type: TagType, value: Value): void {
+    const r = isInteger(type) ? INTEGER[type] : undefined;
+    const range = r ? ` (${r.min} to ${r.max})` : "";
+    this.note(`overflow:${name.toLowerCase()}`, `${name}: ${fmt(value)} doesn't fit a ${type}${range}; it wrapped, as in the controller (which sets its overflow flag, a minor fault)`);
+  }
+
   private note(key: string, text: string): void {
     if (this.noted.has(key)) return;
     this.noted.add(key);
@@ -597,10 +609,11 @@ export class Simulator {
   }
 }
 
-function coerce(type: TagType, v: Value): Value {
-  if (type === "BOOL") return truthy(v);
+/** A value stored in a tag of `type`; an integer that doesn't fit wraps (`overflow`), as in the controller. */
+function coerce(type: TagType, v: Value): { value: Value; overflow: boolean } {
+  if (type === "BOOL") return { value: truthy(v), overflow: false };
   const n = typeof v === "boolean" ? (v ? 1 : 0) : v;
-  return type === "DINT" ? Math.trunc(n) : n;
+  return isInteger(type) ? wrapInteger(type, n) : { value: n, overflow: false };
 }
 
 function fmt(v: Value): string {

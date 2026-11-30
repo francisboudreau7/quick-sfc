@@ -11,7 +11,8 @@ import { afterAll, describe, expect, it } from "vitest";
 import { exportL5X } from "../../src/compile.js";
 import { l5xFileName, stripBom } from "../../app/state.js";
 
-const noDate = (text: string): string => text.replace(/ExportDate="[^"]*"/, 'ExportDate=""');
+// an Add-On Instruction's CreatedDate / EditedDate are the export's time too
+const noDate = (text: string): string => text.replace(/ExportDate="[^"]*"/, 'ExportDate=""').replace(/(Created|Edited)Date="[^"]*"/g, '$1Date=""');
 const dir = mkdtempSync(join(tmpdir(), "qsfc-parity-"));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 

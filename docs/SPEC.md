@@ -754,7 +754,7 @@ fill.qsfc:12:5: error E202: two steps in a row: 'fill' (line 10) and 'check'
 | E401 | `fill.DNE`: steps have no member `DNE` (did you mean `DN`?) |
 | E402 | type of `tmr` unknown (it has member `.DN`): add `tag tmr : TIMER` |
 | E403 | `a[3]` needs an array tag: declare it, e.g. `tag a : ARRAY[0..9] OF DINT` / `a[10]` is outside `a`: its indexes go from 0 to 9 / `a` is an array: use one of its elements, `a[0]` / one index for a one-dimension array |
-| E404 | `level` is used as BOOL (line 4) and as REAL (line 9): add `tag level : REAL` |
+| E404 | `level` is used as BOOL (line 4) and as REAL (line 9): add `tag level : REAL`. A declared integer in REAL math, written a REAL expression or tag, or compared with a decimal is not E404 (Logix converts, rounding on a write); a decimal literal written to it (`n := 1.5`) still is |
 | E405 | `Step_003` is a reserved name (used for generated operands) |
 | E406 | `:=` in a condition: did you mean `=`? |
 | E407 | unbalanced `(` / `[`, or an ST string `'` is not closed |

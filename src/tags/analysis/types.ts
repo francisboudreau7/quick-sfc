@@ -44,21 +44,33 @@ export function decideTypes(ctx: TagContext, sortedRecs: readonly Rec[]): Map<st
       }
     } else if (D?.type) {
       T = D.type;
+      // evidence on a declared tag is checked against its own declaration: tags of different
+      // numeric types may be assigned to each other (`n := x`), Logix converts
+      const ownDecl = (e: Ev): TagDecl | undefined => {
+        const m = members.find((x) => x.key === e.tag.toLowerCase());
+        return m ? typedDecl(m) : undefined;
+      };
       const conflicts = (e: Ev): boolean => {
-        if (T === "TIMER" || T === "SFC_STEP" || T === "SFC_ACTION" || T === "STRUCT") return true;
-        if (T === "BOOL") return e.type !== "BOOL";
-        if (T === "STRING") return e.type !== "STRING";
+        const own = ownDecl(e);
+        const t = own?.type ?? T;
+        if (t === "TIMER" || t === "SFC_STEP" || t === "SFC_ACTION" || t === "STRUCT") return true;
+        if (t === "BOOL") return e.type !== "BOOL";
+        if (t === "STRING") return e.type !== "STRING";
         if (e.type === "STRING") return true;
-        if (isInteger(T)) return (e.type === "BOOL" && !e.weak) || e.type === "REAL";
+        // a declared integer in REAL math (`v := n * 2.5`, `n := x * 2.5`, `n > 2.5`): Logix converts
+        // it, rounding to the nearest when it is written; REAL evidence on an undeclared tag of an
+        // integer's group still conflicts (its type is ambiguous)
+        if (isInteger(t)) return (e.type === "BOOL" && !e.weak) || (e.type === "REAL" && (!own || !!e.literal));
         return e.type === "BOOL" && !e.weak;
       };
       const badEv = evs.find(conflicts);
       if (badEv) {
+        const bd = ownDecl(badEv) ?? D;
         diags.push(
           error(
             "E404",
             badEv.span,
-            `\`${badEv.tag}\` is used as ${badEv.type} (line ${badEv.span.line}) but declared as ${D.type} (line ${D.name.span.line})`,
+            `\`${badEv.tag}\` is used as ${badEv.type} (line ${badEv.span.line}) but declared as ${bd.type} (line ${bd.name.span.line})`,
             "fix the use or the `tag` line",
           ),
         );

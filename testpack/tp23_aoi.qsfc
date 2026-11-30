@@ -16,9 +16,9 @@ aoi Seal rev 1.2 "Start / stop with a seal-in, and a delayed output"
   rung Run  ( Was )
 end
 
-// A1: an ST instruction; REAL Inputs (one with a default), a REAL Output
+// A1: an ST instruction; a DINT Input in REAL math, a REAL Input with a default, a REAL Output
 aoi Scale "Raw counts to engineering units"
-  in Raw    : REAL          "Raw counts, 0..27648"
+  in Raw    : DINT          "Raw counts, 0..27648"
   in Span   : REAL = 100.0  "Value at full scale"
   out Value : REAL          "Scaled value"
   st Logic

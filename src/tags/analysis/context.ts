@@ -6,7 +6,7 @@ import { type AoiDecl, type IoEntry, type ProgramNode, type TagType, key, pinned
 import type { Diagnostic, Span } from "../../model/diagnostics.js";
 import type { Tok } from "../lexer.js";
 import { programTypes, typeTable, type Shape, type TypeTable } from "../../model/structs.js";
-import { type CallRef, type EvType, type OutsideRef, type Rec, type Ref, spanOf } from "./shared.js";
+import { type CallRef, type Ev, type EvType, type OutsideRef, type Rec, type Ref, spanOf } from "./shared.js";
 
 export class TagContext {
   readonly diags: Diagnostic[] = [];
@@ -97,7 +97,9 @@ export class TagContext {
     return { key: k, name: t.t, span: spanOf(t) };
   }
   /** Evidence of a tag's type. */
-  evid(r: Ref, type: EvType, weak = false): void {
-    this.getRec(r.key).ev.push({ type, weak, span: r.span, tag: r.name });
+  evid(r: Ref, type: EvType, weak = false, literal = false): void {
+    const ev: Ev = { type, weak, span: r.span, tag: r.name };
+    if (literal) ev.literal = true;
+    this.getRec(r.key).ev.push(ev);
   }
 }

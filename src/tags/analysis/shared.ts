@@ -63,6 +63,8 @@ export interface Ev {
   type: EvType;
   /** Weak evidence: only `0`/`1` assigned (compatible with every numeric type). */
   weak: boolean;
+  /** A decimal literal written into the tag (`n := 1.5`): wrong for a declared integer. */
+  literal?: boolean;
   span: Span;
   tag: string;
 }

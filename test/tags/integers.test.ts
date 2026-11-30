@@ -98,3 +98,16 @@ describe("integer types: simulation", () => {
     expect(value(s, "q")).toBe(3);
   });
 });
+
+describe("integers in REAL math (Logix converts)", () => {
+  const ok = (...lines: string[]): string[] => diags(...lines).filter((d) => d.startsWith("E404"));
+  it("a declared integer in REAL math, written a REAL expression or tag, compared with a decimal: no E404", () => {
+    expect(ok("tag r : DINT", "tag s : REAL", "tag v : REAL", "init idle", "  v := r * s / 27648.0;", "-- go -> idle")).toEqual([]);
+    expect(ok("tag n : DINT", "tag x : REAL", "init idle", "  n := x * 2.5;", "  n := x;", "-- go -> idle")).toEqual([]);
+    expect(ok("tag k : INT", "init idle", "-- k > 2.5 -> idle")).toEqual([]);
+  });
+  it("a decimal literal written to an integer is still E404; so is an undeclared tag of an integer's group", () => {
+    expect(ok("tag n : DINT", "init idle", "  n := 1.5;", "-- go -> idle")[0]).toMatch(/^E404 `n` is used as REAL/);
+    expect(ok("tag n : DINT", "init idle", "  v := n;", "  v := 2.5;", "-- go -> idle")[0]).toMatch(/^E404 `v` is used as REAL/);
+  });
+});

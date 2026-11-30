@@ -1,0 +1,52 @@
+{
+ "tags": [
+  {
+   "name": "go",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 7,
+     "col": 4,
+     "endLine": 7,
+     "endCol": 6
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [
+  {
+   "name": "seq",
+   "span": {
+    "line": 2,
+    "col": 8,
+    "endLine": 2,
+    "endCol": 11
+   },
+   "via": "call",
+   "from": "main"
+  },
+  {
+   "name": "seq",
+   "span": {
+    "line": 3,
+    "col": 7,
+    "endLine": 3,
+    "endCol": 10
+   },
+   "via": "sfp",
+   "from": "main",
+   "arg": {
+    "text": "Run",
+    "span": {
+     "line": 3,
+     "col": 12,
+     "endLine": 3,
+     "endCol": 15
+    }
+   }
+  }
+ ],
+ "outside": []
+}

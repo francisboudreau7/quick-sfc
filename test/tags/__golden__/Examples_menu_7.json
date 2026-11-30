@@ -1,0 +1,221 @@
+{
+ "tags": [
+  {
+   "name": "ack_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 27,
+     "col": 9,
+     "endLine": 27,
+     "endCol": 16
+    }
+   ]
+  },
+  {
+   "name": "alarm_lamp",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 11,
+     "col": 29,
+     "endLine": 11,
+     "endCol": 39
+    }
+   ]
+  },
+  {
+   "name": "blink",
+   "type": "TIMER",
+   "declared": false,
+   "uses": [
+    {
+     "line": 10,
+     "col": 18,
+     "endLine": 10,
+     "endCol": 23
+    },
+    {
+     "line": 11,
+     "col": 17,
+     "endLine": 11,
+     "endCol": 22
+    },
+    {
+     "line": 12,
+     "col": 6,
+     "endLine": 12,
+     "endCol": 11
+    },
+    {
+     "line": 12,
+     "col": 21,
+     "endLine": 12,
+     "endCol": 26
+    }
+   ],
+   "initial": 500
+  },
+  {
+   "name": "fault",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 10,
+     "col": 6,
+     "endLine": 10,
+     "endCol": 11
+    },
+    {
+     "line": 11,
+     "col": 6,
+     "endLine": 11,
+     "endCol": 11
+    },
+    {
+     "line": 16,
+     "col": 16,
+     "endLine": 16,
+     "endCol": 21
+    },
+    {
+     "line": 26,
+     "col": 5,
+     "endLine": 26,
+     "endCol": 10
+    },
+    {
+     "line": 28,
+     "col": 5,
+     "endLine": 28,
+     "endCol": 10
+    }
+   ]
+  },
+  {
+   "name": "level_high",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 25,
+     "col": 6,
+     "endLine": 25,
+     "endCol": 16
+    }
+   ]
+  },
+  {
+   "name": "mixer_motor",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 21,
+     "col": 6,
+     "endLine": 21,
+     "endCol": 17
+    }
+   ]
+  },
+  {
+   "name": "run",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 6,
+     "col": 37,
+     "endLine": 6,
+     "endCol": 40
+    },
+    {
+     "line": 7,
+     "col": 8,
+     "endLine": 7,
+     "endCol": 11
+    },
+    {
+     "line": 16,
+     "col": 4,
+     "endLine": 16,
+     "endCol": 7
+    }
+   ]
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 6,
+     "col": 8,
+     "endLine": 6,
+     "endCol": 17
+    }
+   ]
+  },
+  {
+   "name": "stop_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 6,
+     "col": 25,
+     "endLine": 6,
+     "endCol": 33
+    }
+   ]
+  },
+  {
+   "name": "valve",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 18,
+     "col": 6,
+     "endLine": 18,
+     "endCol": 11
+    },
+    {
+     "line": 25,
+     "col": 21,
+     "endLine": 25,
+     "endCol": 26
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [
+  {
+   "name": "filling",
+   "span": {
+    "line": 8,
+    "col": 12,
+    "endLine": 8,
+    "endCol": 19
+   },
+   "via": "call",
+   "from": "main"
+  },
+  {
+   "name": "alarms",
+   "span": {
+    "line": 9,
+    "col": 12,
+    "endLine": 9,
+    "endCol": 18
+   },
+   "via": "call",
+   "from": "main"
+  }
+ ],
+ "outside": []
+}

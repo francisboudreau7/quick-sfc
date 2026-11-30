@@ -1,0 +1,194 @@
+{
+ "tags": [
+  {
+   "name": "brush",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 26,
+     "col": 8,
+     "endLine": 26,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "clamp",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 10,
+     "col": 6,
+     "endLine": 10,
+     "endCol": 11
+    }
+   ]
+  },
+  {
+   "name": "deburr_done",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 27,
+     "col": 6,
+     "endLine": 27,
+     "endCol": 17
+    }
+   ]
+  },
+  {
+   "name": "drill_alarm",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 18,
+     "col": 7,
+     "endLine": 18,
+     "endCol": 18
+    },
+    {
+     "line": 21,
+     "col": 25,
+     "endLine": 21,
+     "endCol": 36
+    },
+    {
+     "line": 23,
+     "col": 8,
+     "endLine": 23,
+     "endCol": 19
+    }
+   ]
+  },
+  {
+   "name": "drill_depth",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 17,
+     "col": 8,
+     "endLine": 17,
+     "endCol": 19
+    }
+   ]
+  },
+  {
+   "name": "drill_motor",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 16,
+     "col": 5,
+     "endLine": 16,
+     "endCol": 16
+    }
+   ]
+  },
+  {
+   "name": "eject",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 34,
+     "col": 6,
+     "endLine": 34,
+     "endCol": 11
+    }
+   ]
+  },
+  {
+   "name": "lamp",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 7,
+     "col": 9,
+     "endLine": 7,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "more_parts",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 36,
+     "col": 20,
+     "endLine": 36,
+     "endCol": 30
+    },
+    {
+     "line": 38,
+     "col": 24,
+     "endLine": 38,
+     "endCol": 34
+    }
+   ]
+  },
+  {
+   "name": "part_bad",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 29,
+     "col": 6,
+     "endLine": 29,
+     "endCol": 14
+    }
+   ]
+  },
+  {
+   "name": "part_missing",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 31,
+     "col": 6,
+     "endLine": 31,
+     "endCol": 18
+    }
+   ]
+  },
+  {
+   "name": "part_ok",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 14,
+     "col": 6,
+     "endLine": 14,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 8,
+     "col": 4,
+     "endLine": 8,
+     "endCol": 13
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

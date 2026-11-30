@@ -1,0 +1,44 @@
+{
+ "tags": [
+  {
+   "name": "e_stop",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 10,
+     "col": 4,
+     "endLine": 10,
+     "endCol": 10
+    }
+   ],
+   "address": "Local:1:I.Data.15",
+   "scope": "controller"
+  },
+  {
+   "name": "stop_req",
+   "type": "BOOL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 10,
+     "col": 19,
+     "endLine": 10,
+     "endCol": 27
+    },
+    {
+     "line": 12,
+     "col": 4,
+     "endLine": 12,
+     "endCol": 12
+    }
+   ],
+   "description": "Stop at end of cycle",
+   "scope": "controller",
+   "initial": 1
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

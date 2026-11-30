@@ -1,0 +1,46 @@
+{
+ "tags": [
+  {
+   "name": "go",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 5,
+     "col": 4,
+     "endLine": 5,
+     "endCol": 6
+    }
+   ]
+  },
+  {
+   "name": "level_ok",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 3,
+     "col": 4,
+     "endLine": 3,
+     "endCol": 12
+    }
+   ]
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 4,
+     "endLine": 2,
+     "endCol": 13
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

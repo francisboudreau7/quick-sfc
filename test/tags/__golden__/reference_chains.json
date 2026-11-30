@@ -1,0 +1,78 @@
+{
+ "tags": [
+  {
+   "name": "fault",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 5,
+     "col": 6,
+     "endLine": 5,
+     "endCol": 11
+    },
+    {
+     "line": 7,
+     "col": 23,
+     "endLine": 7,
+     "endCol": 28
+    }
+   ]
+  },
+  {
+   "name": "horn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 15,
+     "col": 6,
+     "endLine": 15,
+     "endCol": 10
+    }
+   ]
+  },
+  {
+   "name": "reset_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 16,
+     "col": 4,
+     "endLine": 16,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 4,
+     "endLine": 2,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "stop_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 7,
+     "col": 6,
+     "endLine": 7,
+     "endCol": 14
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

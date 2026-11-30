@@ -1,0 +1,56 @@
+{
+ "tags": [
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 4,
+     "col": 4,
+     "endLine": 4,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "stop_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 7,
+     "col": 4,
+     "endLine": 7,
+     "endCol": 12
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": [
+  {
+   "kind": "step",
+   "number": 17,
+   "name": "Step_017",
+   "span": {
+    "line": 4,
+    "col": 18,
+    "endLine": 4,
+    "endCol": 26
+   }
+  },
+  {
+   "kind": "step",
+   "number": 16,
+   "name": "Step_016",
+   "span": {
+    "line": 6,
+    "col": 3,
+    "endLine": 6,
+    "endCol": 11
+   }
+  }
+ ]
+}

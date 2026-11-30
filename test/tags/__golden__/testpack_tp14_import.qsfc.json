@@ -1,0 +1,513 @@
+{
+ "tags": [
+  {
+   "name": "a0",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 83,
+     "col": 12,
+     "endLine": 83,
+     "endCol": 14
+    },
+    {
+     "line": 107,
+     "col": 12,
+     "endLine": 107,
+     "endCol": 14
+    }
+   ],
+   "address": "Local:1:I.Data.4"
+  },
+  {
+   "name": "a1",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 95,
+     "col": 12,
+     "endLine": 95,
+     "endCol": 14
+    }
+   ],
+   "address": "Local:1:I.Data.5"
+  },
+  {
+   "name": "A_moins",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 82,
+     "col": 5,
+     "endLine": 82,
+     "endCol": 12
+    },
+    {
+     "line": 106,
+     "col": 5,
+     "endLine": 106,
+     "endCol": 12
+    }
+   ],
+   "address": "Local:1:O.Data.2"
+  },
+  {
+   "name": "A_plus",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 94,
+     "col": 5,
+     "endLine": 94,
+     "endCol": 11
+    }
+   ],
+   "address": "Local:1:O.Data.1"
+  },
+  {
+   "name": "B",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 85,
+     "col": 5,
+     "endLine": 85,
+     "endCol": 6
+    },
+    {
+     "line": 91,
+     "col": 5,
+     "endLine": 91,
+     "endCol": 6
+    },
+    {
+     "line": 97,
+     "col": 5,
+     "endLine": 97,
+     "endCol": 6
+    },
+    {
+     "line": 103,
+     "col": 5,
+     "endLine": 103,
+     "endCol": 6
+    }
+   ],
+   "address": "Local:1:O.Data.3"
+  },
+  {
+   "name": "b0",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 92,
+     "col": 12,
+     "endLine": 92,
+     "endCol": 14
+    },
+    {
+     "line": 104,
+     "col": 12,
+     "endLine": 104,
+     "endCol": 14
+    }
+   ],
+   "address": "Local:1:I.Data.6"
+  },
+  {
+   "name": "b1",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 86,
+     "col": 12,
+     "endLine": 86,
+     "endCol": 14
+    },
+    {
+     "line": 98,
+     "col": 12,
+     "endLine": 98,
+     "endCol": 14
+    }
+   ],
+   "address": "Local:1:I.Data.7"
+  },
+  {
+   "name": "Bonsens",
+   "type": "BOOL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 58,
+     "col": 5,
+     "endLine": 58,
+     "endCol": 12
+    },
+    {
+     "line": 63,
+     "col": 5,
+     "endLine": 63,
+     "endCol": 12
+    },
+    {
+     "line": 80,
+     "col": 11,
+     "endLine": 80,
+     "endCol": 18
+    },
+    {
+     "line": 109,
+     "col": 15,
+     "endLine": 109,
+     "endCol": 22
+    }
+   ],
+   "initial": 1
+  },
+  {
+   "name": "C",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 111,
+     "col": 5,
+     "endLine": 111,
+     "endCol": 6
+    }
+   ],
+   "address": "Local:1:O.Data.5"
+  },
+  {
+   "name": "D",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 54,
+     "col": 3,
+     "endLine": 54,
+     "endCol": 4
+    },
+    {
+     "line": 67,
+     "col": 3,
+     "endLine": 67,
+     "endCol": 4
+    }
+   ],
+   "address": "Local:1:O.Data.6"
+  },
+  {
+   "name": "d1",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 49,
+     "col": 22,
+     "endLine": 49,
+     "endCol": 24
+    },
+    {
+     "line": 56,
+     "col": 16,
+     "endLine": 56,
+     "endCol": 18
+    },
+    {
+     "line": 61,
+     "col": 26,
+     "endLine": 61,
+     "endCol": 28
+    }
+   ],
+   "address": "Local:1:I.Data.9"
+  },
+  {
+   "name": "E",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 73,
+     "col": 3,
+     "endLine": 73,
+     "endCol": 4
+    },
+    {
+     "line": 78,
+     "col": 3,
+     "endLine": 78,
+     "endCol": 4
+    }
+   ],
+   "address": "Local:1:O.Data.7"
+  },
+  {
+   "name": "e1",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 49,
+     "col": 34,
+     "endLine": 49,
+     "endCol": 36
+    },
+    {
+     "line": 74,
+     "col": 9,
+     "endLine": 74,
+     "endCol": 11
+    }
+   ],
+   "address": "Local:1:I.Data.10"
+  },
+  {
+   "name": "F",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 51,
+     "col": 3,
+     "endLine": 51,
+     "endCol": 4
+    },
+    {
+     "line": 70,
+     "col": 3,
+     "endLine": 70,
+     "endCol": 4
+    }
+   ],
+   "address": "Local:1:O.Data.8"
+  },
+  {
+   "name": "f0",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 49,
+     "col": 11,
+     "endLine": 49,
+     "endCol": 13
+    },
+    {
+     "line": 71,
+     "col": 9,
+     "endLine": 71,
+     "endCol": 11
+    }
+   ],
+   "address": "Local:1:I.Data.11"
+  },
+  {
+   "name": "f1",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 52,
+     "col": 4,
+     "endLine": 52,
+     "endCol": 6
+    }
+   ],
+   "address": "Local:1:I.Data.12"
+  },
+  {
+   "name": "L",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 48,
+     "col": 3,
+     "endLine": 48,
+     "endCol": 4
+    }
+   ],
+   "address": "Local:1:O.Data.9"
+  },
+  {
+   "name": "pp",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 49,
+     "col": 4,
+     "endLine": 49,
+     "endCol": 6
+    }
+   ],
+   "address": "Local:1:I.Data.13"
+  },
+  {
+   "name": "reset",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [],
+   "address": "Local:1:I.Data.3"
+  },
+  {
+   "name": "start",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 49,
+     "col": 42,
+     "endLine": 49,
+     "endCol": 47
+    }
+   ],
+   "address": "Local:1:I.Data.0"
+  },
+  {
+   "name": "stop",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [],
+   "address": "Local:1:I.Data.1"
+  },
+  {
+   "name": "T1",
+   "type": "TIMER",
+   "declared": true,
+   "uses": [],
+   "initial": 1500
+  },
+  {
+   "name": "T10",
+   "type": "TIMER",
+   "declared": true,
+   "uses": [],
+   "initial": 1500
+  },
+  {
+   "name": "T13",
+   "type": "TIMER",
+   "declared": true,
+   "uses": [],
+   "initial": 500
+  },
+  {
+   "name": "T17",
+   "type": "TIMER",
+   "declared": true,
+   "uses": [],
+   "initial": 500
+  },
+  {
+   "name": "T2",
+   "type": "TIMER",
+   "declared": true,
+   "uses": [],
+   "initial": 3000
+  },
+  {
+   "name": "T3",
+   "type": "TIMER",
+   "declared": true,
+   "uses": [],
+   "initial": 1500
+  },
+  {
+   "name": "T4",
+   "type": "TIMER",
+   "declared": true,
+   "uses": [],
+   "initial": 500
+  },
+  {
+   "name": "T7",
+   "type": "TIMER",
+   "declared": true,
+   "uses": [],
+   "initial": 1250
+  },
+  {
+   "name": "T9",
+   "type": "TIMER",
+   "declared": true,
+   "uses": [],
+   "initial": 1500
+  },
+  {
+   "name": "V",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 88,
+     "col": 5,
+     "endLine": 88,
+     "endCol": 6
+    },
+    {
+     "line": 100,
+     "col": 5,
+     "endLine": 100,
+     "endCol": 6
+    }
+   ],
+   "address": "Local:1:O.Data.4"
+  },
+  {
+   "name": "X",
+   "type": "DINT",
+   "declared": true,
+   "uses": [],
+   "initial": 1
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "W404",
+   "severity": "warning",
+   "message": "tag `Y` is declared but never used",
+   "span": {
+    "line": 18,
+    "col": 5,
+    "endLine": 18,
+    "endCol": 6
+   }
+  },
+  {
+   "code": "W404",
+   "severity": "warning",
+   "message": "tag `Y5a` is declared but never used",
+   "span": {
+    "line": 19,
+    "col": 5,
+    "endLine": 19,
+    "endCol": 8
+   }
+  },
+  {
+   "code": "W404",
+   "severity": "warning",
+   "message": "tag `Y5b` is declared but never used",
+   "span": {
+    "line": 20,
+    "col": 5,
+    "endLine": 20,
+    "endCol": 8
+   }
+  }
+ ],
+ "calls": [],
+ "outside": []
+}

@@ -1,0 +1,110 @@
+{
+ "tags": [
+  {
+   "name": "ack_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 17,
+     "col": 4,
+     "endLine": 17,
+     "endCol": 11
+    }
+   ]
+  },
+  {
+   "name": "buzzer",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 8,
+     "col": 5,
+     "endLine": 8,
+     "endCol": 11
+    }
+   ]
+  },
+  {
+   "name": "cycles",
+   "type": "DINT",
+   "declared": false,
+   "uses": [
+    {
+     "line": 12,
+     "col": 5,
+     "endLine": 12,
+     "endCol": 11
+    },
+    {
+     "line": 12,
+     "col": 15,
+     "endLine": 12,
+     "endCol": 21
+    }
+   ]
+  },
+  {
+   "name": "door_lock",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 6,
+     "col": 5,
+     "endLine": 6,
+     "endCol": 14
+    },
+    {
+     "line": 16,
+     "col": 5,
+     "endLine": 16,
+     "endCol": 14
+    }
+   ]
+  },
+  {
+   "name": "heater",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 4,
+     "col": 6,
+     "endLine": 4,
+     "endCol": 12
+    }
+   ]
+  },
+  {
+   "name": "light",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 10,
+     "col": 5,
+     "endLine": 10,
+     "endCol": 10
+    }
+   ]
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 4,
+     "endLine": 2,
+     "endCol": 13
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

@@ -1,0 +1,97 @@
+{
+ "tags": [
+  {
+   "name": "ack_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 8,
+     "col": 6,
+     "endLine": 8,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "alarm",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 16,
+     "col": 8,
+     "endLine": 16,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "motor",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 4,
+     "col": 6,
+     "endLine": 4,
+     "endCol": 11
+    }
+   ]
+  },
+  {
+   "name": "part_ok",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 6,
+     "col": 6,
+     "endLine": 6,
+     "endCol": 13
+    },
+    {
+     "line": 10,
+     "col": 23,
+     "endLine": 10,
+     "endCol": 30
+    },
+    {
+     "line": 14,
+     "col": 23,
+     "endLine": 14,
+     "endCol": 30
+    }
+   ]
+  },
+  {
+   "name": "reset_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 17,
+     "col": 6,
+     "endLine": 17,
+     "endCol": 15
+    }
+   ]
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 4,
+     "endLine": 2,
+     "endCol": 13
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

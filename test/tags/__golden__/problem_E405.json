@@ -1,0 +1,19 @@
+{
+ "tags": [],
+ "diagnostics": [
+  {
+   "code": "E405",
+   "severity": "error",
+   "message": "`Step_003` is the step `s3` of this file: write `s3`",
+   "hint": "operand names are for steps and transitions of other routines",
+   "span": {
+    "line": 2,
+    "col": 4,
+    "endLine": 2,
+    "endCol": 12
+   }
+  }
+ ],
+ "calls": [],
+ "outside": []
+}

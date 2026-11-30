@@ -1,0 +1,65 @@
+{
+ "tags": [
+  {
+   "name": "alarm",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 8,
+     "col": 5,
+     "endLine": 8,
+     "endCol": 10
+    }
+   ]
+  },
+  {
+   "name": "level",
+   "type": "DINT",
+   "declared": false,
+   "uses": [
+    {
+     "line": 7,
+     "col": 6,
+     "endLine": 7,
+     "endCol": 11
+    }
+   ]
+  },
+  {
+   "name": "motor",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 3,
+     "col": 3,
+     "endLine": 3,
+     "endCol": 8
+    },
+    {
+     "line": 6,
+     "col": 3,
+     "endLine": 6,
+     "endCol": 8
+    }
+   ]
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 4,
+     "col": 4,
+     "endLine": 4,
+     "endCol": 13
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

@@ -1,0 +1,548 @@
+{
+ "tags": [
+  {
+   "name": "a",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 25,
+     "col": 8,
+     "endLine": 25,
+     "endCol": 9
+    },
+    {
+     "line": 27,
+     "col": 8,
+     "endLine": 27,
+     "endCol": 9
+    },
+    {
+     "line": 30,
+     "col": 8,
+     "endLine": 30,
+     "endCol": 9
+    }
+   ]
+  },
+  {
+   "name": "b",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 27,
+     "col": 13,
+     "endLine": 27,
+     "endCol": 14
+    },
+    {
+     "line": 31,
+     "col": 8,
+     "endLine": 31,
+     "endCol": 9
+    }
+   ]
+  },
+  {
+   "name": "c1",
+   "type": "COUNTER",
+   "declared": false,
+   "uses": [
+    {
+     "line": 19,
+     "col": 18,
+     "endLine": 19,
+     "endCol": 20
+    },
+    {
+     "line": 20,
+     "col": 6,
+     "endLine": 20,
+     "endCol": 8
+    },
+    {
+     "line": 22,
+     "col": 24,
+     "endLine": 22,
+     "endCol": 26
+    }
+   ],
+   "initial": 10
+  },
+  {
+   "name": "d",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 29,
+     "col": 8,
+     "endLine": 29,
+     "endCol": 9
+    }
+   ]
+  },
+  {
+   "name": "e",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 28,
+     "col": 13,
+     "endLine": 28,
+     "endCol": 14
+    }
+   ]
+  },
+  {
+   "name": "full",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 20,
+     "col": 15,
+     "endLine": 20,
+     "endCol": 19
+    },
+    {
+     "line": 23,
+     "col": 6,
+     "endLine": 23,
+     "endCol": 10
+    }
+   ]
+  },
+  {
+   "name": "go",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 24,
+     "col": 6,
+     "endLine": 24,
+     "endCol": 8
+    },
+    {
+     "line": 33,
+     "col": 6,
+     "endLine": 33,
+     "endCol": 8
+    },
+    {
+     "line": 34,
+     "col": 6,
+     "endLine": 34,
+     "endCol": 8
+    },
+    {
+     "line": 35,
+     "col": 6,
+     "endLine": 35,
+     "endCol": 8
+    },
+    {
+     "line": 36,
+     "col": 6,
+     "endLine": 36,
+     "endCol": 8
+    },
+    {
+     "line": 47,
+     "col": 4,
+     "endLine": 47,
+     "endCol": 6
+    },
+    {
+     "line": 49,
+     "col": 8,
+     "endLine": 49,
+     "endCol": 10
+    }
+   ]
+  },
+  {
+   "name": "lamp",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 21,
+     "col": 22,
+     "endLine": 21,
+     "endCol": 26
+    },
+    {
+     "line": 23,
+     "col": 15,
+     "endLine": 23,
+     "endCol": 19
+    }
+   ]
+  },
+  {
+   "name": "mix",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 35,
+     "col": 11,
+     "endLine": 35,
+     "endCol": 14
+    }
+   ]
+  },
+  {
+   "name": "motor",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 13,
+     "col": 37,
+     "endLine": 13,
+     "endCol": 42
+    },
+    {
+     "line": 14,
+     "col": 8,
+     "endLine": 14,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "n",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 32,
+     "col": 25,
+     "endLine": 32,
+     "endCol": 26
+    },
+    {
+     "line": 32,
+     "col": 30,
+     "endLine": 32,
+     "endCol": 31
+    },
+    {
+     "line": 34,
+     "col": 20,
+     "endLine": 34,
+     "endCol": 21
+    },
+    {
+     "line": 35,
+     "col": 19,
+     "endLine": 35,
+     "endCol": 20
+    }
+   ]
+  },
+  {
+   "name": "osr_mem",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 36,
+     "col": 15,
+     "endLine": 36,
+     "endCol": 22
+    },
+    {
+     "line": 40,
+     "col": 11,
+     "endLine": 40,
+     "endCol": 18
+    }
+   ]
+  },
+  {
+   "name": "osr_out",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 36,
+     "col": 23,
+     "endLine": 36,
+     "endCol": 30
+    },
+    {
+     "line": 40,
+     "col": 19,
+     "endLine": 40,
+     "endCol": 26
+    }
+   ]
+  },
+  {
+   "name": "out_a",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 24,
+     "col": 12,
+     "endLine": 24,
+     "endCol": 17
+    }
+   ]
+  },
+  {
+   "name": "out_b",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 24,
+     "col": 23,
+     "endLine": 24,
+     "endCol": 28
+    }
+   ]
+  },
+  {
+   "name": "out_c",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 25,
+     "col": 15,
+     "endLine": 25,
+     "endCol": 20
+    }
+   ]
+  },
+  {
+   "name": "out_d",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 27,
+     "col": 22,
+     "endLine": 27,
+     "endCol": 27
+    }
+   ]
+  },
+  {
+   "name": "out_e",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 30,
+     "col": 22,
+     "endLine": 30,
+     "endCol": 27
+    }
+   ]
+  },
+  {
+   "name": "part_in",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 18,
+     "col": 6,
+     "endLine": 18,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "ratio",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 34,
+     "col": 11,
+     "endLine": 34,
+     "endCol": 16
+    }
+   ]
+  },
+  {
+   "name": "reset_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 21,
+     "col": 6,
+     "endLine": 21,
+     "endCol": 15
+    },
+    {
+     "line": 37,
+     "col": 6,
+     "endLine": 37,
+     "endCol": 15
+    }
+   ]
+  },
+  {
+   "name": "speed",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 33,
+     "col": 11,
+     "endLine": 33,
+     "endCol": 16
+    }
+   ]
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 13,
+     "col": 8,
+     "endLine": 13,
+     "endCol": 17
+    },
+    {
+     "line": 32,
+     "col": 13,
+     "endLine": 32,
+     "endCol": 22
+    }
+   ]
+  },
+  {
+   "name": "start_btn_ons",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 32,
+     "col": 13,
+     "endLine": 32,
+     "endCol": 22
+    }
+   ]
+  },
+  {
+   "name": "stop_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 13,
+     "col": 25,
+     "endLine": 13,
+     "endCol": 33
+    }
+   ]
+  },
+  {
+   "name": "t1",
+   "type": "TIMER",
+   "declared": false,
+   "uses": [
+    {
+     "line": 18,
+     "col": 20,
+     "endLine": 18,
+     "endCol": 22
+    },
+    {
+     "line": 19,
+     "col": 6,
+     "endLine": 19,
+     "endCol": 8
+    }
+   ],
+   "initial": 2000
+  },
+  {
+   "name": "x",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 30,
+     "col": 15,
+     "endLine": 30,
+     "endCol": 16
+    }
+   ]
+  },
+  {
+   "name": "y",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 31,
+     "col": 15,
+     "endLine": 31,
+     "endCol": 16
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [
+  {
+   "name": "seq",
+   "span": {
+    "line": 37,
+    "col": 22,
+    "endLine": 37,
+    "endCol": 25
+   },
+   "via": "sfr",
+   "from": "tp16_ladder",
+   "arg": {
+    "text": "s0",
+    "span": {
+     "line": 37,
+     "col": 27,
+     "endLine": 37,
+     "endCol": 29
+    }
+   }
+  },
+  {
+   "name": "seq",
+   "span": {
+    "line": 38,
+    "col": 12,
+    "endLine": 38,
+    "endCol": 15
+   },
+   "via": "call",
+   "from": "tp16_ladder"
+  },
+  {
+   "name": "empty_one",
+   "span": {
+    "line": 39,
+    "col": 12,
+    "endLine": 39,
+    "endCol": 21
+   },
+   "via": "call",
+   "from": "tp16_ladder"
+  }
+ ],
+ "outside": []
+}

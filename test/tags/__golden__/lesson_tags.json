@@ -1,0 +1,91 @@
+{
+ "tags": [
+  {
+   "name": "ack_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 14,
+     "col": 4,
+     "endLine": 14,
+     "endCol": 11
+    }
+   ]
+  },
+  {
+   "name": "done_lamp",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 13,
+     "col": 7,
+     "endLine": 13,
+     "endCol": 16
+    }
+   ]
+  },
+  {
+   "name": "motor",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 10,
+     "col": 6,
+     "endLine": 10,
+     "endCol": 11
+    }
+   ],
+   "description": "Motor contactor",
+   "address": "Local:1:O.Data.0"
+  },
+  {
+   "name": "parts",
+   "type": "DINT",
+   "declared": false,
+   "uses": [
+    {
+     "line": 11,
+     "col": 4,
+     "endLine": 11,
+     "endCol": 9
+    }
+   ]
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 8,
+     "col": 4,
+     "endLine": 8,
+     "endCol": 13
+    }
+   ],
+   "description": "Start push button",
+   "address": "Local:1:I.Data.0"
+  },
+  {
+   "name": "target",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 11,
+     "col": 13,
+     "endLine": 11,
+     "endCol": 19
+    }
+   ],
+   "description": "Parts per batch",
+   "initial": 10
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

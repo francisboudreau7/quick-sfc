@@ -1,0 +1,46 @@
+{
+ "tags": [
+  {
+   "name": "done",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 5,
+     "col": 4,
+     "endLine": 5,
+     "endCol": 8
+    }
+   ]
+  },
+  {
+   "name": "go",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 3,
+     "col": 4,
+     "endLine": 3,
+     "endCol": 6
+    }
+   ]
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "E410",
+   "severity": "error",
+   "message": "`fill` is both a step and a tag",
+   "hint": "names are shared by steps, transitions and tags: rename one",
+   "span": {
+    "line": 1,
+    "col": 5,
+    "endLine": 1,
+    "endCol": 9
+   }
+  }
+ ],
+ "calls": [],
+ "outside": []
+}

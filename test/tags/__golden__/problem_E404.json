@@ -1,0 +1,39 @@
+{
+ "tags": [
+  {
+   "name": "n",
+   "type": "DINT",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 3,
+     "endLine": 2,
+     "endCol": 4
+    },
+    {
+     "line": 3,
+     "col": 4,
+     "endLine": 3,
+     "endCol": 5
+    }
+   ]
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "E404",
+   "severity": "error",
+   "message": "`n` is used as DINT (line 2) and as BOOL (line 3): add `tag n : DINT`",
+   "hint": "declare the type, e.g. `tag n : DINT`",
+   "span": {
+    "line": 3,
+    "col": 4,
+    "endLine": 3,
+    "endCol": 5
+   }
+  }
+ ],
+ "calls": [],
+ "outside": []
+}

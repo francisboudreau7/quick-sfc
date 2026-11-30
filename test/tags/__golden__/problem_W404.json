@@ -1,0 +1,32 @@
+{
+ "tags": [
+  {
+   "name": "go",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 3,
+     "col": 4,
+     "endLine": 3,
+     "endCol": 6
+    }
+   ]
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "W404",
+   "severity": "warning",
+   "message": "tag `spare` is declared but never used",
+   "span": {
+    "line": 1,
+    "col": 5,
+    "endLine": 1,
+    "endCol": 10
+   }
+  }
+ ],
+ "calls": [],
+ "outside": []
+}

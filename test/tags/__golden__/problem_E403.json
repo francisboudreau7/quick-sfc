@@ -1,0 +1,32 @@
+{
+ "tags": [
+  {
+   "name": "a",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 4,
+     "endLine": 2,
+     "endCol": 5
+    }
+   ]
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "E403",
+   "severity": "error",
+   "message": "`a[1]` needs a declared array tag (not supported yet)",
+   "span": {
+    "line": 2,
+    "col": 4,
+    "endLine": 2,
+    "endCol": 8
+   }
+  }
+ ],
+ "calls": [],
+ "outside": []
+}

@@ -1,0 +1,219 @@
+{
+ "tags": [
+  {
+   "name": "alarm",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 15,
+     "col": 28,
+     "endLine": 15,
+     "endCol": 33
+    }
+   ]
+  },
+  {
+   "name": "full_lamp",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 12,
+     "col": 19,
+     "endLine": 12,
+     "endCol": 28
+    },
+    {
+     "line": 13,
+     "col": 22,
+     "endLine": 13,
+     "endCol": 31
+    }
+   ]
+  },
+  {
+   "name": "jam",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 9,
+     "col": 15,
+     "endLine": 9,
+     "endCol": 18
+    },
+    {
+     "line": 15,
+     "col": 8,
+     "endLine": 15,
+     "endCol": 11
+    }
+   ]
+  },
+  {
+   "name": "motor",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 9,
+     "col": 22,
+     "endLine": 9,
+     "endCol": 27
+    }
+   ]
+  },
+  {
+   "name": "part_eye",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 10,
+     "col": 11,
+     "endLine": 10,
+     "endCol": 19
+    }
+   ]
+  },
+  {
+   "name": "parts",
+   "type": "COUNTER",
+   "declared": false,
+   "uses": [
+    {
+     "line": 11,
+     "col": 29,
+     "endLine": 11,
+     "endCol": 34
+    },
+    {
+     "line": 12,
+     "col": 6,
+     "endLine": 12,
+     "endCol": 11
+    },
+    {
+     "line": 14,
+     "col": 24,
+     "endLine": 14,
+     "endCol": 29
+    },
+    {
+     "line": 16,
+     "col": 8,
+     "endLine": 16,
+     "endCol": 13
+    }
+   ],
+   "initial": 5
+  },
+  {
+   "name": "reset_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 13,
+     "col": 6,
+     "endLine": 13,
+     "endCol": 15
+    }
+   ]
+  },
+  {
+   "name": "run",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 7,
+     "col": 37,
+     "endLine": 7,
+     "endCol": 40
+    },
+    {
+     "line": 8,
+     "col": 8,
+     "endLine": 8,
+     "endCol": 11
+    },
+    {
+     "line": 9,
+     "col": 6,
+     "endLine": 9,
+     "endCol": 9
+    },
+    {
+     "line": 10,
+     "col": 6,
+     "endLine": 10,
+     "endCol": 9
+    }
+   ]
+  },
+  {
+   "name": "settle",
+   "type": "TIMER",
+   "declared": false,
+   "uses": [
+    {
+     "line": 10,
+     "col": 26,
+     "endLine": 10,
+     "endCol": 32
+    },
+    {
+     "line": 11,
+     "col": 13,
+     "endLine": 11,
+     "endCol": 19
+    }
+   ],
+   "initial": 1000
+  },
+  {
+   "name": "settle_DN_ons",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 11,
+     "col": 13,
+     "endLine": 11,
+     "endCol": 22
+    }
+   ]
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 7,
+     "col": 8,
+     "endLine": 7,
+     "endCol": 17
+    }
+   ]
+  },
+  {
+   "name": "stop_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 7,
+     "col": 25,
+     "endLine": 7,
+     "endCol": 33
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

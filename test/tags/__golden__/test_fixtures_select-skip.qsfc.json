@@ -1,0 +1,52 @@
+{
+ "tags": [
+  {
+   "name": "dry_done",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 14,
+     "col": 4,
+     "endLine": 14,
+     "endCol": 12
+    }
+   ]
+  },
+  {
+   "name": "skip_wash",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 7,
+     "col": 6,
+     "endLine": 7,
+     "endCol": 15
+    },
+    {
+     "line": 9,
+     "col": 10,
+     "endLine": 9,
+     "endCol": 19
+    }
+   ]
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 4,
+     "col": 4,
+     "endLine": 4,
+     "endCol": 13
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

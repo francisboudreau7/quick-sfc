@@ -1,0 +1,33 @@
+{
+ "tags": [
+  {
+   "name": "t1",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 4,
+     "endLine": 2,
+     "endCol": 6
+    }
+   ]
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "E402",
+   "severity": "error",
+   "message": "type of `t1` unknown (it has member `.DN`): add `tag t1 : TIMER` (or `COUNTER`)",
+   "hint": "declare the type with a `tag` line",
+   "span": {
+    "line": 2,
+    "col": 4,
+    "endLine": 2,
+    "endCol": 6
+   }
+  }
+ ],
+ "calls": [],
+ "outside": []
+}

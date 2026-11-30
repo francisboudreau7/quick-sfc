@@ -1,0 +1,111 @@
+{
+ "tags": [
+  {
+   "name": "all_done",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 22,
+     "col": 4,
+     "endLine": 22,
+     "endCol": 12
+    }
+   ]
+  },
+  {
+   "name": "go_a",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 7,
+     "col": 6,
+     "endLine": 7,
+     "endCol": 10
+    }
+   ]
+  },
+  {
+   "name": "level_b",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 19,
+     "col": 6,
+     "endLine": 19,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "level_ok",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 13,
+     "col": 8,
+     "endLine": 13,
+     "endCol": 16
+    }
+   ]
+  },
+  {
+   "name": "retry",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 11,
+     "col": 8,
+     "endLine": 11,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "start",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 4,
+     "col": 4,
+     "endLine": 4,
+     "endCol": 9
+    }
+   ]
+  },
+  {
+   "name": "valve_a",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 9,
+     "col": 5,
+     "endLine": 9,
+     "endCol": 12
+    }
+   ]
+  },
+  {
+   "name": "valve_b",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 18,
+     "col": 5,
+     "endLine": 18,
+     "endCol": 12
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

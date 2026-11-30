@@ -1,0 +1,33 @@
+{
+ "tags": [
+  {
+   "name": "go",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 4,
+     "col": 4,
+     "endLine": 4,
+     "endCol": 6
+    }
+   ]
+  },
+  {
+   "name": "x",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 3,
+     "col": 5,
+     "endLine": 3,
+     "endCol": 6
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

@@ -1,0 +1,59 @@
+{
+ "tags": [
+  {
+   "name": "a",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 3,
+     "col": 6,
+     "endLine": 3,
+     "endCol": 7
+    }
+   ]
+  },
+  {
+   "name": "b",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 5,
+     "col": 6,
+     "endLine": 5,
+     "endCol": 7
+    }
+   ]
+  },
+  {
+   "name": "c",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 7,
+     "col": 6,
+     "endLine": 7,
+     "endCol": 7
+    }
+   ]
+  },
+  {
+   "name": "d",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 9,
+     "col": 6,
+     "endLine": 9,
+     "endCol": 7
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

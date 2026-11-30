@@ -1,0 +1,85 @@
+{
+ "tags": [
+  {
+   "name": "drain_valve",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 21,
+     "col": 6,
+     "endLine": 21,
+     "endCol": 17
+    }
+   ]
+  },
+  {
+   "name": "fill_valve",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 10,
+     "col": 8,
+     "endLine": 10,
+     "endCol": 18
+    }
+   ]
+  },
+  {
+   "name": "level_high",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 11,
+     "col": 6,
+     "endLine": 11,
+     "endCol": 16
+    }
+   ]
+  },
+  {
+   "name": "mixer",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 15,
+     "col": 8,
+     "endLine": 15,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "outlet_ok",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 19,
+     "col": 4,
+     "endLine": 19,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 7,
+     "col": 4,
+     "endLine": 7,
+     "endCol": 13
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

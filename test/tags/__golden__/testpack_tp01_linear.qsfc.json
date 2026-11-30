@@ -1,0 +1,71 @@
+{
+ "tags": [
+  {
+   "name": "count",
+   "type": "DINT",
+   "declared": false,
+   "uses": [
+    {
+     "line": 9,
+     "col": 3,
+     "endLine": 9,
+     "endCol": 8
+    },
+    {
+     "line": 13,
+     "col": 6,
+     "endLine": 13,
+     "endCol": 11
+    },
+    {
+     "line": 14,
+     "col": 5,
+     "endLine": 14,
+     "endCol": 10
+    },
+    {
+     "line": 14,
+     "col": 14,
+     "endLine": 14,
+     "endCol": 19
+    }
+   ]
+  },
+  {
+   "name": "motor",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 8,
+     "col": 3,
+     "endLine": 8,
+     "endCol": 8
+    },
+    {
+     "line": 12,
+     "col": 3,
+     "endLine": 12,
+     "endCol": 8
+    }
+   ]
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 10,
+     "col": 4,
+     "endLine": 10,
+     "endCol": 13
+    }
+   ],
+   "description": "Start push button"
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

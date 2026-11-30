@@ -1,0 +1,45 @@
+{
+ "tags": [
+  {
+   "name": "busy",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 3,
+     "col": 3,
+     "endLine": 3,
+     "endCol": 7
+    }
+   ]
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 7,
+     "col": 4,
+     "endLine": 7,
+     "endCol": 13
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [
+  {
+   "name": "fill",
+   "span": {
+    "line": 2,
+    "col": 8,
+    "endLine": 2,
+    "endCol": 12
+   },
+   "via": "call",
+   "from": "main"
+  }
+ ],
+ "outside": []
+}

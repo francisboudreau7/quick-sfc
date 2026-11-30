@@ -1,0 +1,34 @@
+{
+ "tags": [
+  {
+   "name": "n",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 6,
+     "col": 4,
+     "endLine": 6,
+     "endCol": 5
+    }
+   ],
+   "address": "Local:1:I.Data.0"
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "E414",
+   "severity": "error",
+   "message": "`n` is mapped to the bit `Local:1:I.Data.0` but declared as DINT (line 1)",
+   "hint": "a bit is a BOOL: remove the type from the `tag` line, or map a word address",
+   "span": {
+    "line": 3,
+    "col": 6,
+    "endLine": 3,
+    "endCol": 22
+   }
+  }
+ ],
+ "calls": [],
+ "outside": []
+}

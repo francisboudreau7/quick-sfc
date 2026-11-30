@@ -1,0 +1,46 @@
+{
+ "tags": [
+  {
+   "name": "go",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 7,
+     "col": 4,
+     "endLine": 7,
+     "endCol": 6
+    }
+   ]
+  },
+  {
+   "name": "x",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 6,
+     "col": 3,
+     "endLine": 6,
+     "endCol": 4
+    }
+   ]
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "E418",
+   "severity": "error",
+   "message": "`x` is declared as a program tag here and in the `controller` block at line 2",
+   "hint": "a tag lives at one scope: keep one of the two lines",
+   "span": {
+    "line": 4,
+    "col": 5,
+    "endLine": 4,
+    "endCol": 6
+   }
+  }
+ ],
+ "calls": [],
+ "outside": []
+}

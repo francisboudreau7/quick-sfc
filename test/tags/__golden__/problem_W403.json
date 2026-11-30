@@ -1,0 +1,46 @@
+{
+ "tags": [
+  {
+   "name": "go",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 3,
+     "col": 4,
+     "endLine": 3,
+     "endCol": 6
+    }
+   ]
+  },
+  {
+   "name": "valve",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 3,
+     "endLine": 2,
+     "endCol": 8
+    }
+   ]
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "W403",
+   "severity": "warning",
+   "message": "`valve = 1;` compares and does nothing; did you mean `:=`?",
+   "hint": "assignment is `:=`; `=` only compares",
+   "span": {
+    "line": 2,
+    "col": 3,
+    "endLine": 2,
+    "endCol": 8
+   }
+  }
+ ],
+ "calls": [],
+ "outside": []
+}

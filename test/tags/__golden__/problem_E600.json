@@ -1,0 +1,32 @@
+{
+ "tags": [
+  {
+   "name": "go",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 6,
+     "col": 4,
+     "endLine": 6,
+     "endCol": 6
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [
+  {
+   "name": "fil_seq",
+   "span": {
+    "line": 2,
+    "col": 8,
+    "endLine": 2,
+    "endCol": 15
+   },
+   "via": "call",
+   "from": "main"
+  }
+ ],
+ "outside": []
+}

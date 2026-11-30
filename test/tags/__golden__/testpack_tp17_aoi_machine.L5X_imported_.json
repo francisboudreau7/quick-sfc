@@ -1,0 +1,1296 @@
+{
+ "tags": [
+  {
+   "name": "Abort",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 90,
+     "col": 46,
+     "endLine": 90,
+     "endCol": 51
+    }
+   ],
+   "description": "Commande « Abort » (valeur de CmdFromLine.Commande)",
+   "initial": 8
+  },
+  {
+   "name": "am",
+   "type": "BOOL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 99,
+     "col": 26,
+     "endLine": 99,
+     "endCol": 28
+    }
+   ],
+   "description": "Auto / Man"
+  },
+  {
+   "name": "ANNULATION_DEFAUT",
+   "type": "BOOL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 83,
+     "col": 77,
+     "endLine": 83,
+     "endCol": 94
+    },
+    {
+     "line": 127,
+     "col": 6,
+     "endLine": 127,
+     "endCol": 23
+    }
+   ],
+   "description": "« Clear »"
+  },
+  {
+   "name": "ARRET_CYCLE",
+   "type": "BOOL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 91,
+     "col": 76,
+     "endLine": 91,
+     "endCol": 87
+    },
+    {
+     "line": 124,
+     "col": 6,
+     "endLine": 124,
+     "endCol": 17
+    }
+   ],
+   "description": "« Stop Cycle »"
+  },
+  {
+   "name": "ARRET_FIN_CYCLE",
+   "type": "BOOL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 75,
+     "col": 76,
+     "endLine": 75,
+     "endCol": 91
+    },
+    {
+     "line": 123,
+     "col": 6,
+     "endLine": 123,
+     "endCol": 21
+    }
+   ],
+   "description": "« Stop End Cycle »"
+  },
+  {
+   "name": "Clear",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 86,
+     "col": 46,
+     "endLine": 86,
+     "endCol": 51
+    }
+   ],
+   "description": "Commande « Clear » (valeur de CmdFromLine.Commande)",
+   "initial": 9
+  },
+  {
+   "name": "CmdFromLine",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 74,
+     "col": 25,
+     "endLine": 74,
+     "endCol": 36
+    },
+    {
+     "line": 78,
+     "col": 25,
+     "endLine": 78,
+     "endCol": 36
+    },
+    {
+     "line": 82,
+     "col": 25,
+     "endLine": 82,
+     "endCol": 36
+    },
+    {
+     "line": 86,
+     "col": 25,
+     "endLine": 86,
+     "endCol": 36
+    },
+    {
+     "line": 90,
+     "col": 25,
+     "endLine": 90,
+     "endCol": 36
+    },
+    {
+     "line": 94,
+     "col": 25,
+     "endLine": 94,
+     "endCol": 36
+    },
+    {
+     "line": 98,
+     "col": 25,
+     "endLine": 98,
+     "endCol": 36
+    },
+    {
+     "line": 102,
+     "col": 25,
+     "endLine": 102,
+     "endCol": 36
+    }
+   ]
+  },
+  {
+   "name": "DEFAUT",
+   "type": "BOOL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 87,
+     "col": 77,
+     "endLine": 87,
+     "endCol": 83
+    },
+    {
+     "line": 126,
+     "col": 6,
+     "endLine": 126,
+     "endCol": 12
+    }
+   ],
+   "description": "« Abort »"
+  },
+  {
+   "name": "di_PB_Clear",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 83,
+     "col": 26,
+     "endLine": 83,
+     "endCol": 37
+    }
+   ]
+  },
+  {
+   "name": "di_PB_Estop",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 87,
+     "col": 26,
+     "endLine": 87,
+     "endCol": 37
+    }
+   ]
+  },
+  {
+   "name": "di_PB_Hold",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 91,
+     "col": 26,
+     "endLine": 91,
+     "endCol": 36
+    }
+   ]
+  },
+  {
+   "name": "di_PB_UnHold",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 95,
+     "col": 26,
+     "endLine": 95,
+     "endCol": 38
+    }
+   ]
+  },
+  {
+   "name": "EN_ARRET",
+   "type": "BOOL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 104,
+     "col": 8,
+     "endLine": 104,
+     "endCol": 16
+    },
+    {
+     "line": 131,
+     "col": 6,
+     "endLine": 131,
+     "endCol": 14
+    }
+   ],
+   "description": "« à l'arrêt » (État de la machine)",
+   "initial": 1
+  },
+  {
+   "name": "EN_FIN_CYCLE",
+   "type": "BOOL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 106,
+     "col": 8,
+     "endLine": 106,
+     "endCol": 20
+    },
+    {
+     "line": 130,
+     "col": 6,
+     "endLine": 130,
+     "endCol": 18
+    }
+   ],
+   "description": "« en fin de cycle » (État de la machine)",
+   "initial": 1
+  },
+  {
+   "name": "EN_REFERENCE",
+   "type": "BOOL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 103,
+     "col": 8,
+     "endLine": 103,
+     "endCol": 20
+    },
+    {
+     "line": 132,
+     "col": 6,
+     "endLine": 132,
+     "endCol": 18
+    }
+   ],
+   "description": "« à l'origine » (État de la machine)",
+   "initial": 1
+  },
+  {
+   "name": "EN_SURETE",
+   "type": "BOOL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 105,
+     "col": 8,
+     "endLine": 105,
+     "endCol": 17
+    },
+    {
+     "line": 129,
+     "col": 6,
+     "endLine": 129,
+     "endCol": 15
+    }
+   ],
+   "description": "«en état sécurisée» (État de la machine)",
+   "initial": 1
+  },
+  {
+   "name": "Gma",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 121,
+     "col": 15,
+     "endLine": 121,
+     "endCol": 18
+    },
+    {
+     "line": 122,
+     "col": 22,
+     "endLine": 122,
+     "endCol": 25
+    },
+    {
+     "line": 123,
+     "col": 25,
+     "endLine": 123,
+     "endCol": 28
+    },
+    {
+     "line": 124,
+     "col": 21,
+     "endLine": 124,
+     "endCol": 24
+    },
+    {
+     "line": 125,
+     "col": 23,
+     "endLine": 125,
+     "endCol": 26
+    },
+    {
+     "line": 126,
+     "col": 16,
+     "endLine": 126,
+     "endCol": 19
+    },
+    {
+     "line": 127,
+     "col": 27,
+     "endLine": 127,
+     "endCol": 30
+    },
+    {
+     "line": 128,
+     "col": 26,
+     "endLine": 128,
+     "endCol": 29
+    },
+    {
+     "line": 129,
+     "col": 19,
+     "endLine": 129,
+     "endCol": 22
+    },
+    {
+     "line": 130,
+     "col": 22,
+     "endLine": 130,
+     "endCol": 25
+    },
+    {
+     "line": 131,
+     "col": 18,
+     "endLine": 131,
+     "endCol": 21
+    },
+    {
+     "line": 132,
+     "col": 22,
+     "endLine": 132,
+     "endCol": 25
+    },
+    {
+     "line": 135,
+     "col": 13,
+     "endLine": 135,
+     "endCol": 16
+    }
+   ]
+  },
+  {
+   "name": "hmi_PB_Clear",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 84,
+     "col": 26,
+     "endLine": 84,
+     "endCol": 38
+    }
+   ]
+  },
+  {
+   "name": "hmi_PB_Estop",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 88,
+     "col": 26,
+     "endLine": 88,
+     "endCol": 38
+    }
+   ]
+  },
+  {
+   "name": "hmi_PB_Hold",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 92,
+     "col": 26,
+     "endLine": 92,
+     "endCol": 37
+    }
+   ]
+  },
+  {
+   "name": "hmi_PB_Reset",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 80,
+     "col": 26,
+     "endLine": 80,
+     "endCol": 38
+    }
+   ]
+  },
+  {
+   "name": "hmi_PB_Start",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 72,
+     "col": 26,
+     "endLine": 72,
+     "endCol": 38
+    }
+   ]
+  },
+  {
+   "name": "hmi_PB_Stop",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 76,
+     "col": 26,
+     "endLine": 76,
+     "endCol": 37
+    }
+   ]
+  },
+  {
+   "name": "hmi_PB_UnHold",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 96,
+     "col": 26,
+     "endLine": 96,
+     "endCol": 39
+    }
+   ]
+  },
+  {
+   "name": "hmi_SS_Mode",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 100,
+     "col": 26,
+     "endLine": 100,
+     "endCol": 37
+    }
+   ]
+  },
+  {
+   "name": "Hold",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 94,
+     "col": 46,
+     "endLine": 94,
+     "endCol": 50
+    }
+   ],
+   "description": "Commande « Hold » (valeur de CmdFromLine.Commande)",
+   "initial": 4
+  },
+  {
+   "name": "m",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 71,
+     "col": 26,
+     "endLine": 71,
+     "endCol": 27
+    }
+   ],
+   "description": "Start",
+   "address": "Local:4:I.Data.0"
+  },
+  {
+   "name": "Manual",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 102,
+     "col": 46,
+     "endLine": 102,
+     "endCol": 52
+    }
+   ],
+   "description": "Commande « Manual » (valeur de CmdFromLine.Commande)",
+   "initial": 11
+  },
+  {
+   "name": "MARCHE_CYCLE",
+   "type": "BOOL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 71,
+     "col": 77,
+     "endLine": 71,
+     "endCol": 89
+    },
+    {
+     "line": 122,
+     "col": 6,
+     "endLine": 122,
+     "endCol": 18
+    }
+   ],
+   "description": "« Start Cycle »"
+  },
+  {
+   "name": "MODES",
+   "type": "BOOL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 99,
+     "col": 59,
+     "endLine": 99,
+     "endCol": 64
+    },
+    {
+     "line": 121,
+     "col": 6,
+     "endLine": 121,
+     "endCol": 11
+    }
+   ],
+   "description": "« Auto / Man »"
+  },
+  {
+   "name": "MonoStable1",
+   "type": "BOOL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 74,
+     "col": 59,
+     "endLine": 74,
+     "endCol": 70
+    }
+   ],
+   "description": "Mémoire du front montant (ONS)"
+  },
+  {
+   "name": "MonoStable2",
+   "type": "BOOL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 78,
+     "col": 58,
+     "endLine": 78,
+     "endCol": 69
+    }
+   ],
+   "description": "Mémoire du front montant (ONS)"
+  },
+  {
+   "name": "MonoStable3",
+   "type": "BOOL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 82,
+     "col": 59,
+     "endLine": 82,
+     "endCol": 70
+    }
+   ],
+   "description": "Mémoire du front montant (ONS)"
+  },
+  {
+   "name": "MonoStable4",
+   "type": "BOOL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 86,
+     "col": 59,
+     "endLine": 86,
+     "endCol": 70
+    }
+   ],
+   "description": "Mémoire du front montant (ONS)"
+  },
+  {
+   "name": "MonoStable5",
+   "type": "BOOL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 90,
+     "col": 59,
+     "endLine": 90,
+     "endCol": 70
+    }
+   ],
+   "description": "Mémoire du front montant (ONS)"
+  },
+  {
+   "name": "MonoStable6",
+   "type": "BOOL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 94,
+     "col": 58,
+     "endLine": 94,
+     "endCol": 69
+    }
+   ],
+   "description": "Mémoire du front montant (ONS)"
+  },
+  {
+   "name": "MonoStable7",
+   "type": "BOOL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 98,
+     "col": 60,
+     "endLine": 98,
+     "endCol": 71
+    }
+   ],
+   "description": "Mémoire du front montant (ONS)"
+  },
+  {
+   "name": "p",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 75,
+     "col": 26,
+     "endLine": 75,
+     "endCol": 27
+    }
+   ],
+   "description": "Stop",
+   "address": "Local:4:I.Data.1"
+  },
+  {
+   "name": "r",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 79,
+     "col": 26,
+     "endLine": 79,
+     "endCol": 27
+    }
+   ],
+   "description": "Reset",
+   "address": "Local:4:I.Data.2"
+  },
+  {
+   "name": "RemoteMode",
+   "type": "BOOL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 71,
+     "col": 12,
+     "endLine": 71,
+     "endCol": 22
+    },
+    {
+     "line": 74,
+     "col": 8,
+     "endLine": 74,
+     "endCol": 18
+    },
+    {
+     "line": 75,
+     "col": 12,
+     "endLine": 75,
+     "endCol": 22
+    },
+    {
+     "line": 78,
+     "col": 8,
+     "endLine": 78,
+     "endCol": 18
+    },
+    {
+     "line": 79,
+     "col": 12,
+     "endLine": 79,
+     "endCol": 22
+    },
+    {
+     "line": 82,
+     "col": 8,
+     "endLine": 82,
+     "endCol": 18
+    },
+    {
+     "line": 83,
+     "col": 12,
+     "endLine": 83,
+     "endCol": 22
+    },
+    {
+     "line": 86,
+     "col": 8,
+     "endLine": 86,
+     "endCol": 18
+    },
+    {
+     "line": 87,
+     "col": 12,
+     "endLine": 87,
+     "endCol": 22
+    },
+    {
+     "line": 90,
+     "col": 8,
+     "endLine": 90,
+     "endCol": 18
+    },
+    {
+     "line": 91,
+     "col": 12,
+     "endLine": 91,
+     "endCol": 22
+    },
+    {
+     "line": 94,
+     "col": 8,
+     "endLine": 94,
+     "endCol": 18
+    },
+    {
+     "line": 95,
+     "col": 12,
+     "endLine": 95,
+     "endCol": 22
+    },
+    {
+     "line": 98,
+     "col": 8,
+     "endLine": 98,
+     "endCol": 18
+    },
+    {
+     "line": 99,
+     "col": 12,
+     "endLine": 99,
+     "endCol": 22
+    },
+    {
+     "line": 102,
+     "col": 8,
+     "endLine": 102,
+     "endCol": 18
+    }
+   ],
+   "description": "Mode à distance : commandes reçues par CmdFromLine"
+  },
+  {
+   "name": "REPRISE_CYCLE",
+   "type": "BOOL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 95,
+     "col": 78,
+     "endLine": 95,
+     "endCol": 91
+    },
+    {
+     "line": 125,
+     "col": 6,
+     "endLine": 125,
+     "endCol": 19
+    }
+   ],
+   "description": "« UnHold »"
+  },
+  {
+   "name": "Reset",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 82,
+     "col": 46,
+     "endLine": 82,
+     "endCol": 51
+    }
+   ],
+   "description": "Commande « Reset » (valeur de CmdFromLine.Commande)",
+   "initial": 1
+  },
+  {
+   "name": "RETOUR_REFERENCE",
+   "type": "BOOL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 79,
+     "col": 77,
+     "endLine": 79,
+     "endCol": 93
+    },
+    {
+     "line": 128,
+     "col": 6,
+     "endLine": 128,
+     "endCol": 22
+    }
+   ],
+   "description": "« Home »"
+  },
+  {
+   "name": "Sim_PB_Clear",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 85,
+     "col": 26,
+     "endLine": 85,
+     "endCol": 38
+    }
+   ]
+  },
+  {
+   "name": "Sim_PB_Estop",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 89,
+     "col": 26,
+     "endLine": 89,
+     "endCol": 38
+    }
+   ]
+  },
+  {
+   "name": "Sim_PB_Hold",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 93,
+     "col": 26,
+     "endLine": 93,
+     "endCol": 37
+    }
+   ]
+  },
+  {
+   "name": "Sim_PB_Reset",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 81,
+     "col": 26,
+     "endLine": 81,
+     "endCol": 38
+    }
+   ]
+  },
+  {
+   "name": "Sim_PB_Start",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 73,
+     "col": 26,
+     "endLine": 73,
+     "endCol": 38
+    }
+   ]
+  },
+  {
+   "name": "Sim_PB_Stop",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 77,
+     "col": 26,
+     "endLine": 77,
+     "endCol": 37
+    }
+   ]
+  },
+  {
+   "name": "Sim_PB_UnHold",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 97,
+     "col": 26,
+     "endLine": 97,
+     "endCol": 39
+    }
+   ]
+  },
+  {
+   "name": "Sim_SS_Mode",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 101,
+     "col": 26,
+     "endLine": 101,
+     "endCol": 37
+    }
+   ]
+  },
+  {
+   "name": "Start",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 74,
+     "col": 46,
+     "endLine": 74,
+     "endCol": 51
+    }
+   ],
+   "description": "Commande « Start » (valeur de CmdFromLine.Commande)",
+   "initial": 2
+  },
+  {
+   "name": "Stop",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 78,
+     "col": 46,
+     "endLine": 78,
+     "endCol": 50
+    }
+   ],
+   "description": "Commande « Stop » (valeur de CmdFromLine.Commande)",
+   "initial": 3
+  },
+  {
+   "name": "UnHold",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 98,
+     "col": 46,
+     "endLine": 98,
+     "endCol": 52
+    }
+   ],
+   "description": "Commande « UnHold » (valeur de CmdFromLine.Commande)",
+   "initial": 5
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "E402",
+   "severity": "error",
+   "message": "type of `CmdFromLine` unknown (it has member `.Commande`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
+   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
+   "span": {
+    "line": 74,
+    "col": 25,
+    "endLine": 74,
+    "endCol": 36
+   }
+  },
+  {
+   "code": "E402",
+   "severity": "error",
+   "message": "type of `CmdFromLine` unknown (it has member `.Commande`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
+   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
+   "span": {
+    "line": 78,
+    "col": 25,
+    "endLine": 78,
+    "endCol": 36
+   }
+  },
+  {
+   "code": "E402",
+   "severity": "error",
+   "message": "type of `CmdFromLine` unknown (it has member `.Commande`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
+   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
+   "span": {
+    "line": 82,
+    "col": 25,
+    "endLine": 82,
+    "endCol": 36
+   }
+  },
+  {
+   "code": "E402",
+   "severity": "error",
+   "message": "type of `CmdFromLine` unknown (it has member `.Commande`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
+   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
+   "span": {
+    "line": 86,
+    "col": 25,
+    "endLine": 86,
+    "endCol": 36
+   }
+  },
+  {
+   "code": "E402",
+   "severity": "error",
+   "message": "type of `CmdFromLine` unknown (it has member `.Commande`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
+   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
+   "span": {
+    "line": 90,
+    "col": 25,
+    "endLine": 90,
+    "endCol": 36
+   }
+  },
+  {
+   "code": "E402",
+   "severity": "error",
+   "message": "type of `CmdFromLine` unknown (it has member `.Commande`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
+   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
+   "span": {
+    "line": 94,
+    "col": 25,
+    "endLine": 94,
+    "endCol": 36
+   }
+  },
+  {
+   "code": "E402",
+   "severity": "error",
+   "message": "type of `CmdFromLine` unknown (it has member `.Commande`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
+   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
+   "span": {
+    "line": 98,
+    "col": 25,
+    "endLine": 98,
+    "endCol": 36
+   }
+  },
+  {
+   "code": "E402",
+   "severity": "error",
+   "message": "type of `CmdFromLine` unknown (it has member `.Commande`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
+   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
+   "span": {
+    "line": 102,
+    "col": 25,
+    "endLine": 102,
+    "endCol": 36
+   }
+  },
+  {
+   "code": "E402",
+   "severity": "error",
+   "message": "type of `Gma` unknown (it has member `.Cde_Mode`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
+   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
+   "span": {
+    "line": 121,
+    "col": 15,
+    "endLine": 121,
+    "endCol": 18
+   }
+  },
+  {
+   "code": "E402",
+   "severity": "error",
+   "message": "type of `Gma` unknown (it has member `.Cde_Start`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
+   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
+   "span": {
+    "line": 122,
+    "col": 22,
+    "endLine": 122,
+    "endCol": 25
+   }
+  },
+  {
+   "code": "E402",
+   "severity": "error",
+   "message": "type of `Gma` unknown (it has member `.Cde_EndCycle`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
+   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
+   "span": {
+    "line": 123,
+    "col": 25,
+    "endLine": 123,
+    "endCol": 28
+   }
+  },
+  {
+   "code": "E402",
+   "severity": "error",
+   "message": "type of `Gma` unknown (it has member `.Cde_Hold`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
+   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
+   "span": {
+    "line": 124,
+    "col": 21,
+    "endLine": 124,
+    "endCol": 24
+   }
+  },
+  {
+   "code": "E402",
+   "severity": "error",
+   "message": "type of `Gma` unknown (it has member `.Cde_UnHold`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
+   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
+   "span": {
+    "line": 125,
+    "col": 23,
+    "endLine": 125,
+    "endCol": 26
+   }
+  },
+  {
+   "code": "E402",
+   "severity": "error",
+   "message": "type of `Gma` unknown (it has member `.Cde_Abort`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
+   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
+   "span": {
+    "line": 126,
+    "col": 16,
+    "endLine": 126,
+    "endCol": 19
+   }
+  },
+  {
+   "code": "E402",
+   "severity": "error",
+   "message": "type of `Gma` unknown (it has member `.Cde_Clear`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
+   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
+   "span": {
+    "line": 127,
+    "col": 27,
+    "endLine": 127,
+    "endCol": 30
+   }
+  },
+  {
+   "code": "E402",
+   "severity": "error",
+   "message": "type of `Gma` unknown (it has member `.Cde_Reset`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
+   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
+   "span": {
+    "line": 128,
+    "col": 26,
+    "endLine": 128,
+    "endCol": 29
+   }
+  },
+  {
+   "code": "E402",
+   "severity": "error",
+   "message": "type of `Gma` unknown (it has member `.Cde_Aborting_SC`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
+   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
+   "span": {
+    "line": 129,
+    "col": 19,
+    "endLine": 129,
+    "endCol": 22
+   }
+  },
+  {
+   "code": "E402",
+   "severity": "error",
+   "message": "type of `Gma` unknown (it has member `.Cde_Completing_SC`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
+   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
+   "span": {
+    "line": 130,
+    "col": 22,
+    "endLine": 130,
+    "endCol": 25
+   }
+  },
+  {
+   "code": "E402",
+   "severity": "error",
+   "message": "type of `Gma` unknown (it has member `.Cde_Holding_SC`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
+   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
+   "span": {
+    "line": 131,
+    "col": 18,
+    "endLine": 131,
+    "endCol": 21
+   }
+  },
+  {
+   "code": "E402",
+   "severity": "error",
+   "message": "type of `Gma` unknown (it has member `.Cde_Resetting_SC`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
+   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
+   "span": {
+    "line": 132,
+    "col": 22,
+    "endLine": 132,
+    "endCol": 25
+   }
+  }
+ ],
+ "calls": [
+  {
+   "name": "_a_Communications_avec_la_machine",
+   "span": {
+    "line": 55,
+    "col": 12,
+    "endLine": 55,
+    "endCol": 45
+   },
+   "via": "call",
+   "from": "Principale"
+  },
+  {
+   "name": "_b_Gestion_du_Fonctionnement",
+   "span": {
+    "line": 56,
+    "col": 12,
+    "endLine": 56,
+    "endCol": 40
+   },
+   "via": "call",
+   "from": "Principale"
+  }
+ ],
+ "outside": []
+}

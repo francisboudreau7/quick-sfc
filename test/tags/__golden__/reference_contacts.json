@@ -1,0 +1,58 @@
+{
+ "tags": [
+  {
+   "name": "count",
+   "type": "DINT",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 24,
+     "endLine": 2,
+     "endCol": 29
+    },
+    {
+     "line": 2,
+     "col": 37,
+     "endLine": 2,
+     "endCol": 42
+    },
+    {
+     "line": 2,
+     "col": 46,
+     "endLine": 2,
+     "endCol": 51
+    }
+   ]
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 13,
+     "endLine": 2,
+     "endCol": 22
+    }
+   ]
+  },
+  {
+   "name": "start_btn_ons",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 13,
+     "endLine": 2,
+     "endCol": 22
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

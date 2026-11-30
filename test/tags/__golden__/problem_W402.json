@@ -1,0 +1,46 @@
+{
+ "tags": [
+  {
+   "name": "go",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 3,
+     "col": 4,
+     "endLine": 3,
+     "endCol": 6
+    }
+   ]
+  },
+  {
+   "name": "valve",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 3,
+     "endLine": 2,
+     "endCol": 8
+    }
+   ]
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "W402",
+   "severity": "warning",
+   "message": "the action of `idle` doesn't end with `;`",
+   "hint": "end the last statement with `;`",
+   "span": {
+    "line": 2,
+    "col": 14,
+    "endLine": 2,
+    "endCol": 15
+   }
+  }
+ ],
+ "calls": [],
+ "outside": []
+}

@@ -1,0 +1,98 @@
+{
+ "tags": [
+  {
+   "name": "alarm",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 17,
+     "col": 6,
+     "endLine": 17,
+     "endCol": 11
+    }
+   ]
+  },
+  {
+   "name": "done_sig",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 11,
+     "col": 6,
+     "endLine": 11,
+     "endCol": 14
+    }
+   ]
+  },
+  {
+   "name": "fault",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 9,
+     "col": 6,
+     "endLine": 9,
+     "endCol": 11
+    }
+   ]
+  },
+  {
+   "name": "motor",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 7,
+     "col": 6,
+     "endLine": 7,
+     "endCol": 11
+    }
+   ]
+  },
+  {
+   "name": "pusher",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 14,
+     "col": 6,
+     "endLine": 14,
+     "endCol": 12
+    }
+   ]
+  },
+  {
+   "name": "reset_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 18,
+     "col": 4,
+     "endLine": 18,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 5,
+     "col": 4,
+     "endLine": 5,
+     "endCol": 13
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

@@ -1,0 +1,19 @@
+{
+ "tags": [],
+ "diagnostics": [
+  {
+   "code": "E601",
+   "severity": "error",
+   "message": "write `call routine_name;`",
+   "hint": "one routine name after `call`, then `;`",
+   "span": {
+    "line": 2,
+    "col": 3,
+    "endLine": 2,
+    "endCol": 11
+   }
+  }
+ ],
+ "calls": [],
+ "outside": []
+}

@@ -1,0 +1,84 @@
+{
+ "tags": [
+  {
+   "name": "batches",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 14,
+     "col": 5,
+     "endLine": 14,
+     "endCol": 12
+    }
+   ]
+  },
+  {
+   "name": "fan",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 11,
+     "col": 14,
+     "endLine": 11,
+     "endCol": 17
+    },
+    {
+     "line": 17,
+     "col": 6,
+     "endLine": 17,
+     "endCol": 9
+    }
+   ]
+  },
+  {
+   "name": "half_lamp",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 12,
+     "col": 3,
+     "endLine": 12,
+     "endCol": 12
+    }
+   ]
+  },
+  {
+   "name": "heater",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 8,
+     "col": 6,
+     "endLine": 8,
+     "endCol": 12
+    },
+    {
+     "line": 11,
+     "col": 6,
+     "endLine": 11,
+     "endCol": 12
+    }
+   ]
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 6,
+     "col": 4,
+     "endLine": 6,
+     "endCol": 13
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

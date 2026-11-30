@@ -1,0 +1,162 @@
+{
+ "tags": [
+  {
+   "name": "box_full",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 4,
+     "col": 18,
+     "endLine": 4,
+     "endCol": 26
+    }
+   ]
+  },
+  {
+   "name": "part_in",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 6,
+     "endLine": 2,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "parts",
+   "type": "COUNTER",
+   "declared": false,
+   "uses": [
+    {
+     "line": 3,
+     "col": 22,
+     "endLine": 3,
+     "endCol": 27
+    },
+    {
+     "line": 4,
+     "col": 6,
+     "endLine": 4,
+     "endCol": 11
+    },
+    {
+     "line": 5,
+     "col": 24,
+     "endLine": 5,
+     "endCol": 29
+    },
+    {
+     "line": 6,
+     "col": 37,
+     "endLine": 6,
+     "endCol": 42
+    }
+   ],
+   "initial": 5
+  },
+  {
+   "name": "reset_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 5,
+     "col": 6,
+     "endLine": 5,
+     "endCol": 15
+    }
+   ]
+  },
+  {
+   "name": "settle",
+   "type": "TIMER",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 20,
+     "endLine": 2,
+     "endCol": 26
+    },
+    {
+     "line": 3,
+     "col": 6,
+     "endLine": 3,
+     "endCol": 12
+    }
+   ],
+   "initial": 2000
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 7,
+     "col": 13,
+     "endLine": 7,
+     "endCol": 22
+    }
+   ]
+  },
+  {
+   "name": "start_btn_ons",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 7,
+     "col": 13,
+     "endLine": 7,
+     "endCol": 22
+    }
+   ]
+  },
+  {
+   "name": "starts",
+   "type": "DINT",
+   "declared": false,
+   "uses": [
+    {
+     "line": 7,
+     "col": 25,
+     "endLine": 7,
+     "endCol": 31
+    },
+    {
+     "line": 7,
+     "col": 35,
+     "endLine": 7,
+     "endCol": 41
+    }
+   ]
+  },
+  {
+   "name": "total",
+   "type": "DINT",
+   "declared": false,
+   "uses": [
+    {
+     "line": 6,
+     "col": 20,
+     "endLine": 6,
+     "endCol": 25
+    },
+    {
+     "line": 6,
+     "col": 29,
+     "endLine": 6,
+     "endCol": 34
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

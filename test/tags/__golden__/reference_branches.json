@@ -1,0 +1,72 @@
+{
+ "tags": [
+  {
+   "name": "a",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 8,
+     "endLine": 2,
+     "endCol": 9
+    }
+   ]
+  },
+  {
+   "name": "b",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 13,
+     "endLine": 2,
+     "endCol": 14
+    }
+   ]
+  },
+  {
+   "name": "c",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 3,
+     "col": 13,
+     "endLine": 3,
+     "endCol": 14
+    }
+   ]
+  },
+  {
+   "name": "d",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 4,
+     "col": 8,
+     "endLine": 4,
+     "endCol": 9
+    }
+   ]
+  },
+  {
+   "name": "out",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 23,
+     "endLine": 2,
+     "endCol": 26
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

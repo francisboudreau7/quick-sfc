@@ -1,0 +1,159 @@
+{
+ "tags": [
+  {
+   "name": "bottles",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 12,
+     "col": 3,
+     "endLine": 12,
+     "endCol": 10
+    },
+    {
+     "line": 18,
+     "col": 5,
+     "endLine": 18,
+     "endCol": 12
+    },
+    {
+     "line": 18,
+     "col": 16,
+     "endLine": 18,
+     "endCol": 23
+    },
+    {
+     "line": 21,
+     "col": 20,
+     "endLine": 21,
+     "endCol": 27
+    },
+    {
+     "line": 23,
+     "col": 20,
+     "endLine": 23,
+     "endCol": 27
+    }
+   ],
+   "description": "Bottles in the box"
+  },
+  {
+   "name": "box_lamp",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 25,
+     "col": 8,
+     "endLine": 25,
+     "endCol": 16
+    }
+   ]
+  },
+  {
+   "name": "box_ready",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 14,
+     "col": 4,
+     "endLine": 14,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "box_removed",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 26,
+     "col": 6,
+     "endLine": 26,
+     "endCol": 17
+    }
+   ]
+  },
+  {
+   "name": "fill_valve",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 16,
+     "col": 6,
+     "endLine": 16,
+     "endCol": 16
+    }
+   ]
+  },
+  {
+   "name": "litres",
+   "type": "REAL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 13,
+     "col": 3,
+     "endLine": 13,
+     "endCol": 9
+    },
+    {
+     "line": 19,
+     "col": 5,
+     "endLine": 19,
+     "endCol": 11
+    },
+    {
+     "line": 19,
+     "col": 15,
+     "endLine": 19,
+     "endCol": 21
+    }
+   ],
+   "description": "Litres in the box"
+  },
+  {
+   "name": "target",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 21,
+     "col": 30,
+     "endLine": 21,
+     "endCol": 36
+    },
+    {
+     "line": 23,
+     "col": 31,
+     "endLine": 23,
+     "endCol": 37
+    }
+   ],
+   "description": "Bottles per box",
+   "initial": 3
+  },
+  {
+   "name": "volume",
+   "type": "REAL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 19,
+     "col": 24,
+     "endLine": 19,
+     "endCol": 30
+    }
+   ],
+   "description": "Litres per bottle",
+   "initial": 0.75
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

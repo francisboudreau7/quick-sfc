@@ -1,0 +1,46 @@
+{
+ "tags": [
+  {
+   "name": "a",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 6,
+     "endLine": 2,
+     "endCol": 7
+    }
+   ]
+  },
+  {
+   "name": "t9",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 14,
+     "endLine": 2,
+     "endCol": 16
+    }
+   ]
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "E811",
+   "severity": "error",
+   "message": "`[RES t9]` resets a timer or a counter: `t9` is neither",
+   "hint": "use it in a box like `[TON t9 2s]`, or declare it: `tag t9 : TIMER`",
+   "span": {
+    "line": 2,
+    "col": 14,
+    "endLine": 2,
+    "endCol": 16
+   }
+  }
+ ],
+ "calls": [],
+ "outside": []
+}

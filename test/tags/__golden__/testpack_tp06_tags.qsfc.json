@@ -1,0 +1,104 @@
+{
+ "tags": [
+  {
+   "name": "batch",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 11,
+     "col": 18,
+     "endLine": 11,
+     "endCol": 23
+    },
+    {
+     "line": 15,
+     "col": 5,
+     "endLine": 15,
+     "endCol": 10
+    },
+    {
+     "line": 15,
+     "col": 14,
+     "endLine": 15,
+     "endCol": 19
+    }
+   ]
+  },
+  {
+   "name": "lamp",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 19,
+     "col": 3,
+     "endLine": 19,
+     "endCol": 7
+    }
+   ]
+  },
+  {
+   "name": "speed",
+   "type": "REAL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 10,
+     "col": 3,
+     "endLine": 10,
+     "endCol": 8
+    },
+    {
+     "line": 13,
+     "col": 3,
+     "endLine": 13,
+     "endCol": 8
+    },
+    {
+     "line": 13,
+     "col": 12,
+     "endLine": 13,
+     "endCol": 17
+    },
+    {
+     "line": 17,
+     "col": 16,
+     "endLine": 17,
+     "endCol": 21
+    }
+   ],
+   "description": "Motor speed setpoint"
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 11,
+     "col": 4,
+     "endLine": 11,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "tmr",
+   "type": "TIMER",
+   "declared": true,
+   "uses": [
+    {
+     "line": 17,
+     "col": 33,
+     "endLine": 17,
+     "endCol": 36
+    }
+   ],
+   "description": "Spare timer"
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

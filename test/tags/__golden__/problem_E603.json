@@ -1,0 +1,41 @@
+{
+ "tags": [
+  {
+   "name": "x",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 5,
+     "col": 3,
+     "endLine": 5,
+     "endCol": 4
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [
+  {
+   "name": "calc",
+   "span": {
+    "line": 2,
+    "col": 7,
+    "endLine": 2,
+    "endCol": 11
+   },
+   "via": "sfr",
+   "from": "main",
+   "arg": {
+    "text": "idle",
+    "span": {
+     "line": 2,
+     "col": 13,
+     "endLine": 2,
+     "endCol": 17
+    }
+   }
+  }
+ ],
+ "outside": []
+}

@@ -1,0 +1,280 @@
+{
+ "tags": [
+  {
+   "name": "all_off",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 11,
+     "col": 7,
+     "endLine": 11,
+     "endCol": 14
+    }
+   ]
+  },
+  {
+   "name": "correction_factor_a",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 18,
+     "col": 44,
+     "endLine": 18,
+     "endCol": 63
+    }
+   ]
+  },
+  {
+   "name": "dose_ok",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 33,
+     "col": 6,
+     "endLine": 33,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "drain_valve",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 51,
+     "col": 6,
+     "endLine": 51,
+     "endCol": 17
+    }
+   ]
+  },
+  {
+   "name": "flow_2",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 40,
+     "col": 10,
+     "endLine": 40,
+     "endCol": 16
+    }
+   ]
+  },
+  {
+   "name": "flow_alarm",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 41,
+     "col": 9,
+     "endLine": 41,
+     "endCol": 19
+    }
+   ]
+  },
+  {
+   "name": "flow_min",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 40,
+     "col": 19,
+     "endLine": 40,
+     "endCol": 27
+    }
+   ]
+  },
+  {
+   "name": "heater",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 24,
+     "col": 10,
+     "endLine": 24,
+     "endCol": 16
+    }
+   ]
+  },
+  {
+   "name": "mix_a_done",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 19,
+     "col": 6,
+     "endLine": 19,
+     "endCol": 16
+    }
+   ]
+  },
+  {
+   "name": "mixer_a",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 17,
+     "col": 8,
+     "endLine": 17,
+     "endCol": 15
+    }
+   ]
+  },
+  {
+   "name": "prep_ok",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 14,
+     "col": 4,
+     "endLine": 14,
+     "endCol": 11
+    }
+   ]
+  },
+  {
+   "name": "pump1",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 36,
+     "col": 10,
+     "endLine": 36,
+     "endCol": 15
+    }
+   ]
+  },
+  {
+   "name": "pump2",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 39,
+     "col": 7,
+     "endLine": 39,
+     "endCol": 12
+    }
+   ]
+  },
+  {
+   "name": "pumps_done",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 44,
+     "col": 6,
+     "endLine": 44,
+     "endCol": 16
+    }
+   ]
+  },
+  {
+   "name": "ready_all",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 49,
+     "col": 4,
+     "endLine": 49,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "speed_a",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 18,
+     "col": 5,
+     "endLine": 18,
+     "endCol": 12
+    }
+   ]
+  },
+  {
+   "name": "speed_setpoint_for_line_a",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 18,
+     "col": 16,
+     "endLine": 18,
+     "endCol": 41
+    }
+   ]
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 12,
+     "col": 4,
+     "endLine": 12,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "temp_low",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 22,
+     "col": 8,
+     "endLine": 22,
+     "endCol": 16
+    }
+   ]
+  },
+  {
+   "name": "temp_ok",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 27,
+     "col": 8,
+     "endLine": 27,
+     "endCol": 15
+    }
+   ]
+  },
+  {
+   "name": "valve_d",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 32,
+     "col": 8,
+     "endLine": 32,
+     "endCol": 15
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

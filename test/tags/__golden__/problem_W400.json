@@ -1,0 +1,65 @@
+{
+ "tags": [
+  {
+   "name": "start_bnt",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 5,
+     "col": 4,
+     "endLine": 5,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 4,
+     "endLine": 2,
+     "endCol": 13
+    },
+    {
+     "line": 5,
+     "col": 18,
+     "endLine": 5,
+     "endCol": 27
+    }
+   ]
+  },
+  {
+   "name": "valve",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 4,
+     "col": 3,
+     "endLine": 4,
+     "endCol": 8
+    }
+   ]
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "W400",
+   "severity": "warning",
+   "message": "`start_bnt` is used only once; did you mean `start_btn`?",
+   "hint": "if it is a typo, write `start_btn`",
+   "span": {
+    "line": 5,
+    "col": 4,
+    "endLine": 5,
+    "endCol": 13
+   }
+  }
+ ],
+ "calls": [],
+ "outside": []
+}

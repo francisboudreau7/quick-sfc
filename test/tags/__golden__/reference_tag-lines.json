@@ -1,0 +1,69 @@
+{
+ "tags": [
+  {
+   "name": "parts",
+   "type": "DINT",
+   "declared": false,
+   "uses": [
+    {
+     "line": 6,
+     "col": 14,
+     "endLine": 6,
+     "endCol": 19
+    }
+   ]
+  },
+  {
+   "name": "ready",
+   "type": "BOOL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 6,
+     "col": 4,
+     "endLine": 6,
+     "endCol": 9
+    }
+   ],
+   "initial": 1
+  },
+  {
+   "name": "t_cool",
+   "type": "TIMER",
+   "declared": true,
+   "uses": [
+    {
+     "line": 8,
+     "col": 7,
+     "endLine": 8,
+     "endCol": 13
+    },
+    {
+     "line": 9,
+     "col": 4,
+     "endLine": 9,
+     "endCol": 10
+    }
+   ],
+   "initial": 3000
+  },
+  {
+   "name": "target",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 6,
+     "col": 23,
+     "endLine": 6,
+     "endCol": 29
+    }
+   ],
+   "description": "Parts per batch",
+   "initial": 10
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

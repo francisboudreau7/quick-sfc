@@ -1,0 +1,33 @@
+{
+ "tags": [
+  {
+   "name": "go",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 5,
+     "col": 4,
+     "endLine": 5,
+     "endCol": 6
+    }
+   ]
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "E419",
+   "severity": "error",
+   "message": "`zz` is not a step or a named transition of this file",
+   "hint": "`sfc tags` lists steps and transitions whose tags are controller tags",
+   "span": {
+    "line": 2,
+    "col": 12,
+    "endLine": 2,
+    "endCol": 14
+   }
+  }
+ ],
+ "calls": [],
+ "outside": []
+}

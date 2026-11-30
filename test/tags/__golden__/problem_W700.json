@@ -1,0 +1,52 @@
+{
+ "tags": [
+  {
+   "name": "big",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 7,
+     "col": 6,
+     "endLine": 7,
+     "endCol": 9
+    }
+   ]
+  },
+  {
+   "name": "ok",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 3,
+     "col": 6,
+     "endLine": 3,
+     "endCol": 8
+    }
+   ]
+  },
+  {
+   "name": "stop",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 5,
+     "col": 6,
+     "endLine": 5,
+     "endCol": 10
+    },
+    {
+     "line": 9,
+     "col": 6,
+     "endLine": 9,
+     "endCol": 10
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

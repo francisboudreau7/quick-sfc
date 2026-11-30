@@ -1,0 +1,479 @@
+{
+ "tags": [
+  {
+   "name": "a0",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 78,
+     "col": 12,
+     "endLine": 78,
+     "endCol": 14
+    },
+    {
+     "line": 102,
+     "col": 12,
+     "endLine": 102,
+     "endCol": 14
+    }
+   ],
+   "address": "Local:1:I.Data.4"
+  },
+  {
+   "name": "a1",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 90,
+     "col": 12,
+     "endLine": 90,
+     "endCol": 14
+    }
+   ],
+   "address": "Local:1:I.Data.5"
+  },
+  {
+   "name": "A_moins",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 77,
+     "col": 5,
+     "endLine": 77,
+     "endCol": 12
+    },
+    {
+     "line": 101,
+     "col": 5,
+     "endLine": 101,
+     "endCol": 12
+    }
+   ],
+   "address": "Local:1:O.Data.2"
+  },
+  {
+   "name": "A_plus",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 89,
+     "col": 5,
+     "endLine": 89,
+     "endCol": 11
+    }
+   ],
+   "address": "Local:1:O.Data.1"
+  },
+  {
+   "name": "B",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 80,
+     "col": 5,
+     "endLine": 80,
+     "endCol": 6
+    },
+    {
+     "line": 86,
+     "col": 5,
+     "endLine": 86,
+     "endCol": 6
+    },
+    {
+     "line": 92,
+     "col": 5,
+     "endLine": 92,
+     "endCol": 6
+    },
+    {
+     "line": 98,
+     "col": 5,
+     "endLine": 98,
+     "endCol": 6
+    }
+   ],
+   "address": "Local:1:O.Data.3"
+  },
+  {
+   "name": "b0",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 87,
+     "col": 12,
+     "endLine": 87,
+     "endCol": 14
+    },
+    {
+     "line": 99,
+     "col": 12,
+     "endLine": 99,
+     "endCol": 14
+    }
+   ],
+   "address": "Local:1:I.Data.6"
+  },
+  {
+   "name": "b1",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 81,
+     "col": 12,
+     "endLine": 81,
+     "endCol": 14
+    },
+    {
+     "line": 93,
+     "col": 12,
+     "endLine": 93,
+     "endCol": 14
+    }
+   ],
+   "address": "Local:1:I.Data.7"
+  },
+  {
+   "name": "Bonsens",
+   "type": "BOOL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 53,
+     "col": 5,
+     "endLine": 53,
+     "endCol": 12
+    },
+    {
+     "line": 58,
+     "col": 5,
+     "endLine": 58,
+     "endCol": 12
+    },
+    {
+     "line": 75,
+     "col": 11,
+     "endLine": 75,
+     "endCol": 18
+    },
+    {
+     "line": 104,
+     "col": 15,
+     "endLine": 104,
+     "endCol": 22
+    }
+   ],
+   "initial": 1
+  },
+  {
+   "name": "C",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 106,
+     "col": 5,
+     "endLine": 106,
+     "endCol": 6
+    }
+   ],
+   "address": "Local:1:O.Data.5"
+  },
+  {
+   "name": "D",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 49,
+     "col": 3,
+     "endLine": 49,
+     "endCol": 4
+    },
+    {
+     "line": 62,
+     "col": 3,
+     "endLine": 62,
+     "endCol": 4
+    }
+   ],
+   "address": "Local:1:O.Data.6"
+  },
+  {
+   "name": "d1",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 44,
+     "col": 22,
+     "endLine": 44,
+     "endCol": 24
+    },
+    {
+     "line": 51,
+     "col": 16,
+     "endLine": 51,
+     "endCol": 18
+    },
+    {
+     "line": 56,
+     "col": 26,
+     "endLine": 56,
+     "endCol": 28
+    }
+   ],
+   "address": "Local:1:I.Data.9"
+  },
+  {
+   "name": "E",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 68,
+     "col": 3,
+     "endLine": 68,
+     "endCol": 4
+    },
+    {
+     "line": 73,
+     "col": 3,
+     "endLine": 73,
+     "endCol": 4
+    }
+   ],
+   "address": "Local:1:O.Data.7"
+  },
+  {
+   "name": "e1",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 44,
+     "col": 34,
+     "endLine": 44,
+     "endCol": 36
+    },
+    {
+     "line": 69,
+     "col": 9,
+     "endLine": 69,
+     "endCol": 11
+    }
+   ],
+   "address": "Local:1:I.Data.10"
+  },
+  {
+   "name": "F",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 46,
+     "col": 3,
+     "endLine": 46,
+     "endCol": 4
+    },
+    {
+     "line": 65,
+     "col": 3,
+     "endLine": 65,
+     "endCol": 4
+    }
+   ],
+   "address": "Local:1:O.Data.8"
+  },
+  {
+   "name": "f0",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 44,
+     "col": 11,
+     "endLine": 44,
+     "endCol": 13
+    },
+    {
+     "line": 66,
+     "col": 9,
+     "endLine": 66,
+     "endCol": 11
+    }
+   ],
+   "address": "Local:1:I.Data.11"
+  },
+  {
+   "name": "f1",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 47,
+     "col": 4,
+     "endLine": 47,
+     "endCol": 6
+    }
+   ],
+   "address": "Local:1:I.Data.12"
+  },
+  {
+   "name": "L",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 43,
+     "col": 3,
+     "endLine": 43,
+     "endCol": 4
+    }
+   ],
+   "address": "Local:1:O.Data.9"
+  },
+  {
+   "name": "pp",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 44,
+     "col": 4,
+     "endLine": 44,
+     "endCol": 6
+    }
+   ],
+   "address": "Local:1:I.Data.13"
+  },
+  {
+   "name": "reset",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [],
+   "address": "Local:1:I.Data.3"
+  },
+  {
+   "name": "start",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 44,
+     "col": 42,
+     "endLine": 44,
+     "endCol": 47
+    }
+   ],
+   "address": "Local:1:I.Data.0"
+  },
+  {
+   "name": "stop",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [],
+   "address": "Local:1:I.Data.1"
+  },
+  {
+   "name": "T1",
+   "type": "TIMER",
+   "declared": true,
+   "uses": [],
+   "initial": 1500
+  },
+  {
+   "name": "T10",
+   "type": "TIMER",
+   "declared": true,
+   "uses": [],
+   "initial": 1500
+  },
+  {
+   "name": "T13",
+   "type": "TIMER",
+   "declared": true,
+   "uses": [],
+   "initial": 500
+  },
+  {
+   "name": "T17",
+   "type": "TIMER",
+   "declared": true,
+   "uses": [],
+   "initial": 500
+  },
+  {
+   "name": "T2",
+   "type": "TIMER",
+   "declared": true,
+   "uses": [],
+   "initial": 3000
+  },
+  {
+   "name": "T3",
+   "type": "TIMER",
+   "declared": true,
+   "uses": [],
+   "initial": 1500
+  },
+  {
+   "name": "T4",
+   "type": "TIMER",
+   "declared": true,
+   "uses": [],
+   "initial": 500
+  },
+  {
+   "name": "T7",
+   "type": "TIMER",
+   "declared": true,
+   "uses": [],
+   "initial": 1250
+  },
+  {
+   "name": "T9",
+   "type": "TIMER",
+   "declared": true,
+   "uses": [],
+   "initial": 1500
+  },
+  {
+   "name": "V",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 83,
+     "col": 5,
+     "endLine": 83,
+     "endCol": 6
+    },
+    {
+     "line": 95,
+     "col": 5,
+     "endLine": 95,
+     "endCol": 6
+    }
+   ],
+   "address": "Local:1:O.Data.4"
+  },
+  {
+   "name": "X",
+   "type": "DINT",
+   "declared": true,
+   "uses": [],
+   "initial": 1
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

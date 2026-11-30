@@ -1,0 +1,175 @@
+{
+ "tags": [
+  {
+   "name": "again_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 34,
+     "col": 13,
+     "endLine": 34,
+     "endCol": 22
+    }
+   ]
+  },
+  {
+   "name": "bypass",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 21,
+     "col": 12,
+     "endLine": 21,
+     "endCol": 18
+    }
+   ]
+  },
+  {
+   "name": "conveyor",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 24,
+     "col": 3,
+     "endLine": 24,
+     "endCol": 11
+    }
+   ]
+  },
+  {
+   "name": "count",
+   "type": "DINT",
+   "declared": false,
+   "uses": [
+    {
+     "line": 26,
+     "col": 12,
+     "endLine": 26,
+     "endCol": 17
+    },
+    {
+     "line": 28,
+     "col": 12,
+     "endLine": 28,
+     "endCol": 17
+    }
+   ]
+  },
+  {
+   "name": "pack_done",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 14,
+     "col": 6,
+     "endLine": 14,
+     "endCol": 15
+    }
+   ]
+  },
+  {
+   "name": "packer",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 13,
+     "col": 5,
+     "endLine": 13,
+     "endCol": 11
+    }
+   ]
+  },
+  {
+   "name": "pusher",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 18,
+     "col": 5,
+     "endLine": 18,
+     "endCol": 11
+    }
+   ]
+  },
+  {
+   "name": "quality_ok",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 11,
+     "col": 12,
+     "endLine": 11,
+     "endCol": 22
+    },
+    {
+     "line": 16,
+     "col": 15,
+     "endLine": 16,
+     "endCol": 25
+    }
+   ]
+  },
+  {
+   "name": "reset_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 32,
+     "col": 6,
+     "endLine": 32,
+     "endCol": 15
+    }
+   ]
+  },
+  {
+   "name": "retry_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 19,
+     "col": 13,
+     "endLine": 19,
+     "endCol": 22
+    }
+   ]
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 5,
+     "col": 4,
+     "endLine": 5,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "valve",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 7,
+     "col": 3,
+     "endLine": 7,
+     "endCol": 8
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

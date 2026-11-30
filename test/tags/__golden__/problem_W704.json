@@ -1,0 +1,51 @@
+{
+ "tags": [
+  {
+   "name": "go",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 3,
+     "col": 6,
+     "endLine": 3,
+     "endCol": 8
+    },
+    {
+     "line": 7,
+     "col": 10,
+     "endLine": 7,
+     "endCol": 12
+    }
+   ]
+  },
+  {
+   "name": "stop",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 5,
+     "col": 6,
+     "endLine": 5,
+     "endCol": 10
+    },
+    {
+     "line": 9,
+     "col": 6,
+     "endLine": 9,
+     "endCol": 10
+    },
+    {
+     "line": 13,
+     "col": 6,
+     "endLine": 13,
+     "endCol": 10
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

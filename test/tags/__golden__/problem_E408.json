@@ -1,0 +1,46 @@
+{
+ "tags": [
+  {
+   "name": "go",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 5,
+     "col": 4,
+     "endLine": 5,
+     "endCol": 6
+    }
+   ]
+  },
+  {
+   "name": "n",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 4,
+     "col": 3,
+     "endLine": 4,
+     "endCol": 4
+    }
+   ]
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "E408",
+   "severity": "error",
+   "message": "tag `n` declared twice with different types (DINT at line 1, REAL here)",
+   "hint": "keep a single `tag` line with the right type",
+   "span": {
+    "line": 2,
+    "col": 5,
+    "endLine": 2,
+    "endCol": 6
+   }
+  }
+ ],
+ "calls": [],
+ "outside": []
+}

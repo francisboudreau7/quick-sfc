@@ -1,0 +1,33 @@
+{
+ "tags": [
+  {
+   "name": "x",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 4,
+     "endLine": 2,
+     "endCol": 5
+    }
+   ]
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "E406",
+   "severity": "error",
+   "message": "`:=` in a condition: did you mean `=`?",
+   "hint": "a condition compares with `=`; assignments belong in actions",
+   "span": {
+    "line": 2,
+    "col": 6,
+    "endLine": 2,
+    "endCol": 8
+   }
+  }
+ ],
+ "calls": [],
+ "outside": []
+}

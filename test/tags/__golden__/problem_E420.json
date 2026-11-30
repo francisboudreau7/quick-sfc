@@ -1,0 +1,37 @@
+{
+ "tags": [
+  {
+   "name": "start",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 4,
+     "endLine": 2,
+     "endCol": 9
+    }
+   ]
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "E420",
+   "severity": "error",
+   "message": "`==` is not an operator in Logix ST: write `=`",
+   "hint": "`=` compares (`fill.Count = 5`); `:=` assigns",
+   "span": {
+    "line": 4,
+    "col": 15,
+    "endLine": 4,
+    "endCol": 17
+   },
+   "fix": {
+    "label": "Write =",
+    "text": "="
+   }
+  }
+ ],
+ "calls": [],
+ "outside": []
+}

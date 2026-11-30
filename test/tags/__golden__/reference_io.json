@@ -1,0 +1,56 @@
+{
+ "tags": [
+  {
+   "name": "level",
+   "type": "DINT",
+   "declared": false,
+   "uses": [
+    {
+     "line": 8,
+     "col": 18,
+     "endLine": 8,
+     "endCol": 23
+    }
+   ],
+   "address": "Local:3:I.Ch0Data"
+  },
+  {
+   "name": "motor",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 10,
+     "col": 6,
+     "endLine": 10,
+     "endCol": 11
+    }
+   ],
+   "address": "Local:1:O.Data.0"
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 8,
+     "col": 4,
+     "endLine": 8,
+     "endCol": 13
+    },
+    {
+     "line": 11,
+     "col": 8,
+     "endLine": 11,
+     "endCol": 17
+    }
+   ],
+   "description": "Start",
+   "address": "Local:1:I.Data.0"
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

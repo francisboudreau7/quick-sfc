@@ -1,0 +1,39 @@
+{
+ "tags": [
+  {
+   "name": "Start",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 4,
+     "endLine": 2,
+     "endCol": 9
+    },
+    {
+     "line": 2,
+     "col": 14,
+     "endLine": 2,
+     "endCol": 19
+    }
+   ]
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "W401",
+   "severity": "warning",
+   "message": "`Start` and `start` are the same tag; the first spelling is used",
+   "hint": "write it as `Start`",
+   "span": {
+    "line": 2,
+    "col": 14,
+    "endLine": 2,
+    "endCol": 19
+   }
+  }
+ ],
+ "calls": [],
+ "outside": []
+}

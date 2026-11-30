@@ -1,0 +1,336 @@
+{
+ "tags": [
+  {
+   "name": "ack_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 43,
+     "col": 6,
+     "endLine": 43,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "alarm_lamp",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 20,
+     "col": 29,
+     "endLine": 20,
+     "endCol": 39
+    }
+   ]
+  },
+  {
+   "name": "batch_end",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 22,
+     "col": 13,
+     "endLine": 22,
+     "endCol": 22
+    },
+    {
+     "line": 35,
+     "col": 19,
+     "endLine": 35,
+     "endCol": 28
+    }
+   ]
+  },
+  {
+   "name": "batch_end_ons",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 22,
+     "col": 13,
+     "endLine": 22,
+     "endCol": 22
+    }
+   ]
+  },
+  {
+   "name": "batches",
+   "type": "COUNTER",
+   "declared": false,
+   "uses": [
+    {
+     "line": 13,
+     "col": 22,
+     "endLine": 13,
+     "endCol": 29
+    },
+    {
+     "line": 14,
+     "col": 6,
+     "endLine": 14,
+     "endCol": 13
+    },
+    {
+     "line": 22,
+     "col": 29,
+     "endLine": 22,
+     "endCol": 36
+    }
+   ],
+   "initial": 3
+  },
+  {
+   "name": "blink",
+   "type": "TIMER",
+   "declared": false,
+   "uses": [
+    {
+     "line": 19,
+     "col": 18,
+     "endLine": 19,
+     "endCol": 23
+    },
+    {
+     "line": 20,
+     "col": 17,
+     "endLine": 20,
+     "endCol": 22
+    },
+    {
+     "line": 21,
+     "col": 6,
+     "endLine": 21,
+     "endCol": 11
+    },
+    {
+     "line": 21,
+     "col": 21,
+     "endLine": 21,
+     "endCol": 26
+    }
+   ],
+   "initial": 500
+  },
+  {
+   "name": "done",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 14,
+     "col": 20,
+     "endLine": 14,
+     "endCol": 24
+    },
+    {
+     "line": 15,
+     "col": 39,
+     "endLine": 15,
+     "endCol": 43
+    }
+   ]
+  },
+  {
+   "name": "drain_valve",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 35,
+     "col": 6,
+     "endLine": 35,
+     "endCol": 17
+    }
+   ]
+  },
+  {
+   "name": "fault",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 19,
+     "col": 6,
+     "endLine": 19,
+     "endCol": 11
+    },
+    {
+     "line": 20,
+     "col": 6,
+     "endLine": 20,
+     "endCol": 11
+    },
+    {
+     "line": 27,
+     "col": 16,
+     "endLine": 27,
+     "endCol": 21
+    },
+    {
+     "line": 30,
+     "col": 22,
+     "endLine": 30,
+     "endCol": 27
+    },
+    {
+     "line": 41,
+     "col": 5,
+     "endLine": 41,
+     "endCol": 10
+    },
+    {
+     "line": 44,
+     "col": 5,
+     "endLine": 44,
+     "endCol": 10
+    }
+   ]
+  },
+  {
+   "name": "level_high",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 40,
+     "col": 6,
+     "endLine": 40,
+     "endCol": 16
+    },
+    {
+     "line": 43,
+     "col": 22,
+     "endLine": 43,
+     "endCol": 32
+    }
+   ]
+  },
+  {
+   "name": "mixer",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 32,
+     "col": 6,
+     "endLine": 32,
+     "endCol": 11
+    }
+   ]
+  },
+  {
+   "name": "reset_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 13,
+     "col": 6,
+     "endLine": 13,
+     "endCol": 15
+    }
+   ]
+  },
+  {
+   "name": "run",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 15,
+     "col": 47,
+     "endLine": 15,
+     "endCol": 50
+    },
+    {
+     "line": 16,
+     "col": 8,
+     "endLine": 16,
+     "endCol": 11
+    },
+    {
+     "line": 27,
+     "col": 4,
+     "endLine": 27,
+     "endCol": 7
+    }
+   ]
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 15,
+     "col": 8,
+     "endLine": 15,
+     "endCol": 17
+    }
+   ]
+  },
+  {
+   "name": "stop_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 15,
+     "col": 25,
+     "endLine": 15,
+     "endCol": 33
+    }
+   ]
+  },
+  {
+   "name": "valve",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 29,
+     "col": 6,
+     "endLine": 29,
+     "endCol": 11
+    },
+    {
+     "line": 40,
+     "col": 21,
+     "endLine": 40,
+     "endCol": 26
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [
+  {
+   "name": "filling",
+   "span": {
+    "line": 17,
+    "col": 12,
+    "endLine": 17,
+    "endCol": 19
+   },
+   "via": "call",
+   "from": "main"
+  },
+  {
+   "name": "alarms",
+   "span": {
+    "line": 18,
+    "col": 12,
+    "endLine": 18,
+    "endCol": 18
+   },
+   "via": "call",
+   "from": "main"
+  }
+ ],
+ "outside": []
+}

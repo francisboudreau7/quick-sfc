@@ -1,0 +1,73 @@
+{
+ "tags": [
+  {
+   "name": "part_in",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 6,
+     "endLine": 2,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "parts",
+   "type": "COUNTER",
+   "declared": false,
+   "uses": [
+    {
+     "line": 3,
+     "col": 22,
+     "endLine": 3,
+     "endCol": 27
+    },
+    {
+     "line": 4,
+     "col": 22,
+     "endLine": 4,
+     "endCol": 27
+    }
+   ],
+   "initial": 5
+  },
+  {
+   "name": "reset_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 4,
+     "col": 6,
+     "endLine": 4,
+     "endCol": 15
+    }
+   ]
+  },
+  {
+   "name": "settle",
+   "type": "TIMER",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 20,
+     "endLine": 2,
+     "endCol": 26
+    },
+    {
+     "line": 3,
+     "col": 6,
+     "endLine": 3,
+     "endCol": 12
+    }
+   ],
+   "initial": 2000
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

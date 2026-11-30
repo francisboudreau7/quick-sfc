@@ -1,0 +1,143 @@
+{
+ "tags": [
+  {
+   "name": "bypass",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 23,
+     "col": 12,
+     "endLine": 23,
+     "endCol": 18
+    }
+   ]
+  },
+  {
+   "name": "motor",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 6,
+     "col": 3,
+     "endLine": 6,
+     "endCol": 8
+    }
+   ]
+  },
+  {
+   "name": "pack_done",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 16,
+     "col": 6,
+     "endLine": 16,
+     "endCol": 15
+    }
+   ]
+  },
+  {
+   "name": "packer",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 15,
+     "col": 5,
+     "endLine": 15,
+     "endCol": 11
+    }
+   ]
+  },
+  {
+   "name": "pusher",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 20,
+     "col": 5,
+     "endLine": 20,
+     "endCol": 11
+    }
+   ]
+  },
+  {
+   "name": "quality_ok",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 13,
+     "col": 12,
+     "endLine": 13,
+     "endCol": 22
+    },
+    {
+     "line": 18,
+     "col": 15,
+     "endLine": 18,
+     "endCol": 25
+    }
+   ]
+  },
+  {
+   "name": "reject_done",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 21,
+     "col": 6,
+     "endLine": 21,
+     "endCol": 17
+    }
+   ]
+  },
+  {
+   "name": "safety_ok",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 7,
+     "col": 25,
+     "endLine": 7,
+     "endCol": 34
+    }
+   ]
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 7,
+     "col": 11,
+     "endLine": 7,
+     "endCol": 20
+    }
+   ]
+  },
+  {
+   "name": "valve",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 9,
+     "col": 3,
+     "endLine": 9,
+     "endCol": 8
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

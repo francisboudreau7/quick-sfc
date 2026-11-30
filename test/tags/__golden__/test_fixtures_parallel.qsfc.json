@@ -1,0 +1,85 @@
+{
+ "tags": [
+  {
+   "name": "level_a",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 8,
+     "col": 6,
+     "endLine": 8,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "level_b",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 14,
+     "col": 4,
+     "endLine": 14,
+     "endCol": 11
+    }
+   ]
+  },
+  {
+   "name": "mix_done",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 16,
+     "col": 4,
+     "endLine": 16,
+     "endCol": 12
+    }
+   ]
+  },
+  {
+   "name": "start",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 4,
+     "col": 4,
+     "endLine": 4,
+     "endCol": 9
+    }
+   ]
+  },
+  {
+   "name": "valve_a",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 7,
+     "col": 5,
+     "endLine": 7,
+     "endCol": 12
+    }
+   ]
+  },
+  {
+   "name": "valve_b",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 12,
+     "col": 5,
+     "endLine": 12,
+     "endCol": 12
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

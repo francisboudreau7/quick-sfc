@@ -1,0 +1,98 @@
+{
+ "tags": [
+  {
+   "name": "auto_mode",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 5,
+     "col": 6,
+     "endLine": 5,
+     "endCol": 15
+    }
+   ]
+  },
+  {
+   "name": "finish_ack",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 23,
+     "col": 4,
+     "endLine": 23,
+     "endCol": 14
+    }
+   ]
+  },
+  {
+   "name": "manual_done",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 20,
+     "col": 6,
+     "endLine": 20,
+     "endCol": 17
+    }
+   ]
+  },
+  {
+   "name": "manual_mode",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 18,
+     "col": 6,
+     "endLine": 18,
+     "endCol": 17
+    }
+   ]
+  },
+  {
+   "name": "ready",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 7,
+     "col": 6,
+     "endLine": 7,
+     "endCol": 11
+    }
+   ]
+  },
+  {
+   "name": "stir_done",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 16,
+     "col": 6,
+     "endLine": 16,
+     "endCol": 15
+    }
+   ]
+  },
+  {
+   "name": "stirrer",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 14,
+     "col": 7,
+     "endLine": 14,
+     "endCol": 14
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

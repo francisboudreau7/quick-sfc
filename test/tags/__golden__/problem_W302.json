@@ -1,0 +1,33 @@
+{
+ "tags": [
+  {
+   "name": "go",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 4,
+     "endLine": 2,
+     "endCol": 6
+    }
+   ]
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "W302",
+   "severity": "warning",
+   "message": "`fill.DN` is used but `fill` has no preset, so it is TRUE immediately",
+   "hint": "add a duration to the step, e.g. `step name 5s`",
+   "span": {
+    "line": 4,
+    "col": 4,
+    "endLine": 4,
+    "endCol": 11
+   }
+  }
+ ],
+ "calls": [],
+ "outside": []
+}

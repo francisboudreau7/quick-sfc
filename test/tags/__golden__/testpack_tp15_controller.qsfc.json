@@ -1,0 +1,167 @@
+{
+ "tags": [
+  {
+   "name": "cycles_max",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 26,
+     "col": 25,
+     "endLine": 26,
+     "endCol": 35
+    }
+   ],
+   "scope": "controller",
+   "initial": 3
+  },
+  {
+   "name": "fills",
+   "type": "DINT",
+   "declared": false,
+   "uses": [
+    {
+     "line": 26,
+     "col": 16,
+     "endLine": 26,
+     "endCol": 21
+    }
+   ],
+   "address": "fill.Count",
+   "scope": "controller"
+  },
+  {
+   "name": "lamp",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 24,
+     "col": 6,
+     "endLine": 24,
+     "endCol": 10
+    }
+   ],
+   "address": "Local:1:O.Data.0",
+   "scope": "controller"
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 22,
+     "col": 8,
+     "endLine": 22,
+     "endCol": 17
+    }
+   ],
+   "description": "Start",
+   "address": "Local:1:I.Data.0",
+   "scope": "controller"
+  },
+  {
+   "name": "stop_req",
+   "type": "BOOL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 29,
+     "col": 4,
+     "endLine": 29,
+     "endCol": 12
+    }
+   ],
+   "description": "Stop at end of cycle",
+   "scope": "controller",
+   "initial": 1
+  }
+ ],
+ "diagnostics": [],
+ "calls": [
+  {
+   "name": "cycle",
+   "span": {
+    "line": 16,
+    "col": 8,
+    "endLine": 16,
+    "endCol": 13
+   },
+   "via": "call",
+   "from": "main"
+  },
+  {
+   "name": "seq",
+   "span": {
+    "line": 17,
+    "col": 8,
+    "endLine": 17,
+    "endCol": 11
+   },
+   "via": "call",
+   "from": "main"
+  },
+  {
+   "name": "seq",
+   "span": {
+    "line": 21,
+    "col": 7,
+    "endLine": 21,
+    "endCol": 10
+   },
+   "via": "sfr",
+   "from": "cycle",
+   "arg": {
+    "text": "wait",
+    "span": {
+     "line": 21,
+     "col": 12,
+     "endLine": 21,
+     "endCol": 16
+    }
+   }
+  },
+  {
+   "name": "seq",
+   "span": {
+    "line": 25,
+    "col": 7,
+    "endLine": 25,
+    "endCol": 10
+   },
+   "via": "sfp",
+   "from": "cycle",
+   "arg": {
+    "text": "Execute",
+    "span": {
+     "line": 25,
+     "col": 12,
+     "endLine": 25,
+     "endCol": 19
+    }
+   }
+  },
+  {
+   "name": "seq",
+   "span": {
+    "line": 28,
+    "col": 7,
+    "endLine": 28,
+    "endCol": 10
+   },
+   "via": "sfp",
+   "from": "cycle",
+   "arg": {
+    "text": "Pause",
+    "span": {
+     "line": 28,
+     "col": 12,
+     "endLine": 28,
+     "endCol": 17
+    }
+   }
+  }
+ ],
+ "outside": []
+}

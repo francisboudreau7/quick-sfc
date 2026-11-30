@@ -1,0 +1,175 @@
+{
+ "tags": [
+  {
+   "name": "ack_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 25,
+     "col": 4,
+     "endLine": 25,
+     "endCol": 11
+    }
+   ]
+  },
+  {
+   "name": "alarm_lamp",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 13,
+     "col": 5,
+     "endLine": 13,
+     "endCol": 15
+    },
+    {
+     "line": 24,
+     "col": 5,
+     "endLine": 24,
+     "endCol": 15
+    }
+   ]
+  },
+  {
+   "name": "count",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 19,
+     "col": 5,
+     "endLine": 19,
+     "endCol": 10
+    },
+    {
+     "line": 19,
+     "col": 14,
+     "endLine": 19,
+     "endCol": 19
+    }
+   ],
+   "description": "Parts filled"
+  },
+  {
+   "name": "done_lamp",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 8,
+     "col": 16,
+     "endLine": 8,
+     "endCol": 25
+    },
+    {
+     "line": 22,
+     "col": 14,
+     "endLine": 22,
+     "endCol": 23
+    }
+   ]
+  },
+  {
+   "name": "horn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 15,
+     "col": 5,
+     "endLine": 15,
+     "endCol": 9
+    }
+   ]
+  },
+  {
+   "name": "level_high",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 20,
+     "col": 15,
+     "endLine": 20,
+     "endCol": 25
+    }
+   ]
+  },
+  {
+   "name": "mixer",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 17,
+     "col": 5,
+     "endLine": 17,
+     "endCol": 10
+    }
+   ]
+  },
+  {
+   "name": "pump",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 11,
+     "col": 13,
+     "endLine": 11,
+     "endCol": 17
+    }
+   ]
+  },
+  {
+   "name": "ready",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 8,
+     "col": 9,
+     "endLine": 8,
+     "endCol": 14
+    },
+    {
+     "line": 22,
+     "col": 7,
+     "endLine": 22,
+     "endCol": 12
+    }
+   ]
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 9,
+     "col": 4,
+     "endLine": 9,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "valve",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 11,
+     "col": 6,
+     "endLine": 11,
+     "endCol": 11
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

@@ -1,0 +1,18 @@
+{
+ "tags": [],
+ "diagnostics": [],
+ "calls": [
+  {
+   "name": "main",
+   "span": {
+    "line": 2,
+    "col": 8,
+    "endLine": 2,
+    "endCol": 12
+   },
+   "via": "call",
+   "from": "main"
+  }
+ ],
+ "outside": []
+}

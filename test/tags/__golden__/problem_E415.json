@@ -1,0 +1,34 @@
+{
+ "tags": [
+  {
+   "name": "b",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 6,
+     "col": 4,
+     "endLine": 6,
+     "endCol": 5
+    }
+   ],
+   "address": "Local:1:I.Data.0"
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "E415",
+   "severity": "error",
+   "message": "`b` is already mapped to `Local:1:I.Data.0` (line 2)",
+   "hint": "keep one `io` line per tag",
+   "span": {
+    "line": 3,
+    "col": 3,
+    "endLine": 3,
+    "endCol": 4
+   }
+  }
+ ],
+ "calls": [],
+ "outside": []
+}

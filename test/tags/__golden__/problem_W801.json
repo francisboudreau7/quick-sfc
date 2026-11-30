@@ -1,0 +1,33 @@
+{
+ "tags": [
+  {
+   "name": "a",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 8,
+     "endLine": 2,
+     "endCol": 9
+    }
+   ]
+  },
+  {
+   "name": "m",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 15,
+     "endLine": 2,
+     "endCol": 16
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

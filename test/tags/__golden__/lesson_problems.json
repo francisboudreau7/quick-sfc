@@ -1,0 +1,58 @@
+{
+ "tags": [
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 4,
+     "endLine": 2,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "valve",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 4,
+     "col": 3,
+     "endLine": 4,
+     "endCol": 8
+    }
+   ]
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "W402",
+   "severity": "warning",
+   "message": "the action of `fill` doesn't end with `;`",
+   "hint": "end the last statement with `;`",
+   "span": {
+    "line": 4,
+    "col": 14,
+    "endLine": 4,
+    "endCol": 15
+   }
+  },
+  {
+   "code": "W302",
+   "severity": "warning",
+   "message": "`fill.done` is used but `fill` has no preset, so it is TRUE immediately",
+   "hint": "add a duration to the step, e.g. `step name 5s`",
+   "span": {
+    "line": 5,
+    "col": 4,
+    "endLine": 5,
+    "endCol": 13
+   }
+  }
+ ],
+ "calls": [],
+ "outside": []
+}

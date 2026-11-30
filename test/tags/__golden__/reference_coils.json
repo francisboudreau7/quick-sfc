@@ -1,0 +1,71 @@
+{
+ "tags": [
+  {
+   "name": "ack_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 3,
+     "col": 6,
+     "endLine": 3,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "alarm",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 16,
+     "endLine": 2,
+     "endCol": 21
+    },
+    {
+     "line": 3,
+     "col": 18,
+     "endLine": 3,
+     "endCol": 23
+    },
+    {
+     "line": 4,
+     "col": 6,
+     "endLine": 4,
+     "endCol": 11
+    }
+   ]
+  },
+  {
+   "name": "fault",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 6,
+     "endLine": 2,
+     "endCol": 11
+    }
+   ]
+  },
+  {
+   "name": "horn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 4,
+     "col": 15,
+     "endLine": 4,
+     "endCol": 19
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

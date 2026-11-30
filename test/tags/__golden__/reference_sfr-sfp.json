@@ -1,0 +1,135 @@
+{
+ "tags": [
+  {
+   "name": "auto_sw",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 9,
+     "col": 4,
+     "endLine": 9,
+     "endCol": 11
+    },
+    {
+     "line": 12,
+     "col": 8,
+     "endLine": 12,
+     "endCol": 15
+    }
+   ]
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 16,
+     "col": 4,
+     "endLine": 16,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "stop_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 18,
+     "col": 4,
+     "endLine": 18,
+     "endCol": 12
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [
+  {
+   "name": "modes",
+   "span": {
+    "line": 2,
+    "col": 8,
+    "endLine": 2,
+    "endCol": 13
+   },
+   "via": "call",
+   "from": "main"
+  },
+  {
+   "name": "cycle",
+   "span": {
+    "line": 3,
+    "col": 8,
+    "endLine": 3,
+    "endCol": 13
+   },
+   "via": "call",
+   "from": "main"
+  },
+  {
+   "name": "cycle",
+   "span": {
+    "line": 7,
+    "col": 7,
+    "endLine": 7,
+    "endCol": 12
+   },
+   "via": "sfr",
+   "from": "modes",
+   "arg": {
+    "text": "wait",
+    "span": {
+     "line": 7,
+     "col": 14,
+     "endLine": 7,
+     "endCol": 18
+    }
+   }
+  },
+  {
+   "name": "cycle",
+   "span": {
+    "line": 8,
+    "col": 7,
+    "endLine": 8,
+    "endCol": 12
+   },
+   "via": "sfp",
+   "from": "modes",
+   "arg": {
+    "text": "Pause",
+    "span": {
+     "line": 8,
+     "col": 14,
+     "endLine": 8,
+     "endCol": 19
+    }
+   }
+  },
+  {
+   "name": "cycle",
+   "span": {
+    "line": 11,
+    "col": 7,
+    "endLine": 11,
+    "endCol": 12
+   },
+   "via": "sfp",
+   "from": "modes",
+   "arg": {
+    "text": "Execute",
+    "span": {
+     "line": 11,
+     "col": 14,
+     "endLine": 11,
+     "endCol": 21
+    }
+   }
+  }
+ ],
+ "outside": []
+}

@@ -1,0 +1,31 @@
+{
+ "tags": [],
+ "diagnostics": [
+  {
+   "code": "E602",
+   "severity": "error",
+   "message": "`call` is a statement: it can't be used in a condition",
+   "hint": "call the routine from an action, or test its result in the condition",
+   "span": {
+    "line": 6,
+    "col": 4,
+    "endLine": 6,
+    "endCol": 8
+   }
+  }
+ ],
+ "calls": [
+  {
+   "name": "seq",
+   "span": {
+    "line": 2,
+    "col": 8,
+    "endLine": 2,
+    "endCol": 11
+   },
+   "via": "call",
+   "from": "main"
+  }
+ ],
+ "outside": []
+}

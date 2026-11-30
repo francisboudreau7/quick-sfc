@@ -1,0 +1,52 @@
+{
+ "tags": [
+  {
+   "name": "in_place",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 17,
+     "col": 6,
+     "endLine": 17,
+     "endCol": 14
+    }
+   ]
+  },
+  {
+   "name": "ok",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 6,
+     "col": 8,
+     "endLine": 6,
+     "endCol": 10
+    },
+    {
+     "line": 10,
+     "col": 12,
+     "endLine": 10,
+     "endCol": 14
+    }
+   ]
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 4,
+     "endLine": 2,
+     "endCol": 13
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

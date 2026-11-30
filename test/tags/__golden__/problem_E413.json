@@ -1,0 +1,21 @@
+{
+ "tags": [
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 5,
+     "col": 4,
+     "endLine": 5,
+     "endCol": 13
+    }
+   ],
+   "address": "Local1"
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

@@ -1,0 +1,59 @@
+{
+ "tags": [
+  {
+   "name": "auto",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 19,
+     "endLine": 2,
+     "endCol": 23
+    }
+   ]
+  },
+  {
+   "name": "manual_ok",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 27,
+     "endLine": 2,
+     "endCol": 36
+    }
+   ]
+  },
+  {
+   "name": "speed",
+   "type": "DINT",
+   "declared": false,
+   "uses": [
+    {
+     "line": 4,
+     "col": 16,
+     "endLine": 4,
+     "endCol": 21
+    }
+   ]
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 4,
+     "endLine": 2,
+     "endCol": 13
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

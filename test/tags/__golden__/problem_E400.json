@@ -1,0 +1,33 @@
+{
+ "tags": [
+  {
+   "name": "go",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 4,
+     "endLine": 2,
+     "endCol": 6
+    }
+   ]
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "E400",
+   "severity": "error",
+   "message": "`fill` is a step; use `fill.X` (active) or another member",
+   "hint": "use `fill.X` for \"the step is active\"",
+   "span": {
+    "line": 4,
+    "col": 4,
+    "endLine": 4,
+    "endCol": 8
+   }
+  }
+ ],
+ "calls": [],
+ "outside": []
+}

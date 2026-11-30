@@ -1,0 +1,78 @@
+{
+ "tags": [
+  {
+   "name": "e_stop",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 19,
+     "col": 4,
+     "endLine": 19,
+     "endCol": 10
+    }
+   ],
+   "address": "Local:1:I.Data.15",
+   "scope": "controller"
+  },
+  {
+   "name": "ejections",
+   "type": "DINT",
+   "declared": false,
+   "uses": [
+    {
+     "line": 23,
+     "col": 16,
+     "endLine": 23,
+     "endCol": 25
+    }
+   ],
+   "address": "s3.Count",
+   "scope": "controller"
+  },
+  {
+   "name": "part_bad",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 21,
+     "col": 4,
+     "endLine": 21,
+     "endCol": 12
+    }
+   ]
+  },
+  {
+   "name": "stop_req",
+   "type": "BOOL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 19,
+     "col": 19,
+     "endLine": 19,
+     "endCol": 27
+    }
+   ],
+   "description": "Stop at the end of the cycle",
+   "scope": "controller",
+   "initial": 1
+  }
+ ],
+ "diagnostics": [],
+ "calls": [
+  {
+   "name": "INIT",
+   "span": {
+    "line": 18,
+    "col": 7,
+    "endLine": 18,
+    "endCol": 11
+   },
+   "via": "jsr",
+   "from": "GEMMA"
+  }
+ ],
+ "outside": []
+}

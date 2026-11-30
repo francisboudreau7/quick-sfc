@@ -1,0 +1,182 @@
+{
+ "tags": [
+  {
+   "name": "ack_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 16,
+     "col": 8,
+     "endLine": 16,
+     "endCol": 15
+    }
+   ]
+  },
+  {
+   "name": "fault_a",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 13,
+     "col": 8,
+     "endLine": 13,
+     "endCol": 15
+    }
+   ]
+  },
+  {
+   "name": "go",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 6,
+     "col": 4,
+     "endLine": 6,
+     "endCol": 6
+    },
+    {
+     "line": 30,
+     "col": 6,
+     "endLine": 30,
+     "endCol": 8
+    }
+   ]
+  },
+  {
+   "name": "horn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 15,
+     "col": 7,
+     "endLine": 15,
+     "endCol": 11
+    }
+   ]
+  },
+  {
+   "name": "left_out",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 33,
+     "col": 7,
+     "endLine": 33,
+     "endCol": 15
+    }
+   ]
+  },
+  {
+   "name": "level_a",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 11,
+     "col": 8,
+     "endLine": 11,
+     "endCol": 15
+    }
+   ]
+  },
+  {
+   "name": "level_b",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 22,
+     "col": 6,
+     "endLine": 22,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "mode_auto",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 28,
+     "col": 6,
+     "endLine": 28,
+     "endCol": 15
+    }
+   ]
+  },
+  {
+   "name": "mode_manual",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 40,
+     "col": 6,
+     "endLine": 40,
+     "endCol": 17
+    }
+   ]
+  },
+  {
+   "name": "right_out",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 36,
+     "col": 7,
+     "endLine": 36,
+     "endCol": 16
+    }
+   ]
+  },
+  {
+   "name": "stop_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 42,
+     "col": 6,
+     "endLine": 42,
+     "endCol": 14
+    }
+   ]
+  },
+  {
+   "name": "valve_a",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 9,
+     "col": 5,
+     "endLine": 9,
+     "endCol": 12
+    }
+   ]
+  },
+  {
+   "name": "valve_b",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 21,
+     "col": 5,
+     "endLine": 21,
+     "endCol": 12
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

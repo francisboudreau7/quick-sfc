@@ -1,0 +1,65 @@
+{
+ "tags": [
+  {
+   "name": "next_done",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 14,
+     "col": 4,
+     "endLine": 14,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "pack_done",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 7,
+     "col": 6,
+     "endLine": 7,
+     "endCol": 15
+    }
+   ]
+  },
+  {
+   "name": "quality_ok",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 5,
+     "col": 6,
+     "endLine": 5,
+     "endCol": 16
+    },
+    {
+     "line": 9,
+     "col": 10,
+     "endLine": 9,
+     "endCol": 20
+    }
+   ]
+  },
+  {
+   "name": "reject_done",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 11,
+     "col": 6,
+     "endLine": 11,
+     "endCol": 17
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

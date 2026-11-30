@@ -1,0 +1,45 @@
+{
+ "tags": [
+  {
+   "name": "a",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 5,
+     "endLine": 2,
+     "endCol": 6
+    }
+   ]
+  },
+  {
+   "name": "b",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 11,
+     "endLine": 2,
+     "endCol": 12
+    }
+   ]
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "E407",
+   "severity": "error",
+   "message": "unbalanced `(`: missing `)`",
+   "span": {
+    "line": 2,
+    "col": 4,
+    "endLine": 2,
+    "endCol": 5
+   }
+  }
+ ],
+ "calls": [],
+ "outside": []
+}

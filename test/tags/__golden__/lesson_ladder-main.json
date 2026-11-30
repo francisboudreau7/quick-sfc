@@ -1,0 +1,132 @@
+{
+ "tags": [
+  {
+   "name": "fault",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 9,
+     "col": 16,
+     "endLine": 9,
+     "endCol": 21
+    },
+    {
+     "line": 15,
+     "col": 3,
+     "endLine": 15,
+     "endCol": 8
+    }
+   ]
+  },
+  {
+   "name": "level_high",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 15,
+     "col": 12,
+     "endLine": 15,
+     "endCol": 22
+    }
+   ]
+  },
+  {
+   "name": "run",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 37,
+     "endLine": 2,
+     "endCol": 40
+    },
+    {
+     "line": 3,
+     "col": 8,
+     "endLine": 3,
+     "endCol": 11
+    },
+    {
+     "line": 9,
+     "col": 4,
+     "endLine": 9,
+     "endCol": 7
+    }
+   ]
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 8,
+     "endLine": 2,
+     "endCol": 17
+    }
+   ]
+  },
+  {
+   "name": "stop_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 25,
+     "endLine": 2,
+     "endCol": 33
+    }
+   ]
+  },
+  {
+   "name": "valve",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 11,
+     "col": 6,
+     "endLine": 11,
+     "endCol": 11
+    },
+    {
+     "line": 15,
+     "col": 27,
+     "endLine": 15,
+     "endCol": 32
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [
+  {
+   "name": "cycle",
+   "span": {
+    "line": 4,
+    "col": 12,
+    "endLine": 4,
+    "endCol": 17
+   },
+   "via": "call",
+   "from": "main"
+  },
+  {
+   "name": "alarms",
+   "span": {
+    "line": 5,
+    "col": 12,
+    "endLine": 5,
+    "endCol": 18
+   },
+   "via": "call",
+   "from": "main"
+  }
+ ],
+ "outside": []
+}

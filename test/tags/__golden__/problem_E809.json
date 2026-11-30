@@ -1,0 +1,66 @@
+{
+ "tags": [
+  {
+   "name": "a",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 6,
+     "endLine": 2,
+     "endCol": 7
+    }
+   ]
+  },
+  {
+   "name": "b",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 3,
+     "col": 6,
+     "endLine": 3,
+     "endCol": 7
+    }
+   ]
+  },
+  {
+   "name": "t1",
+   "type": "TIMER",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 14,
+     "endLine": 2,
+     "endCol": 16
+    },
+    {
+     "line": 3,
+     "col": 14,
+     "endLine": 3,
+     "endCol": 16
+    }
+   ],
+   "initial": 2000
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "E809",
+   "severity": "error",
+   "message": "`t1` has two presets (here and line 2)",
+   "hint": "a timer or counter has one preset, kept in its tag: write it in one box only",
+   "span": {
+    "line": 3,
+    "col": 17,
+    "endLine": 3,
+    "endCol": 19
+   }
+  }
+ ],
+ "calls": [],
+ "outside": []
+}

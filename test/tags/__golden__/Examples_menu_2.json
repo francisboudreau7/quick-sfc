@@ -1,0 +1,85 @@
+{
+ "tags": [
+  {
+   "name": "big_out",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 13,
+     "col": 6,
+     "endLine": 13,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "part_present",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 7,
+     "col": 4,
+     "endLine": 7,
+     "endCol": 16
+    }
+   ]
+  },
+  {
+   "name": "pusher_big",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 12,
+     "col": 8,
+     "endLine": 12,
+     "endCol": 18
+    }
+   ]
+  },
+  {
+   "name": "pusher_small",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 17,
+     "col": 8,
+     "endLine": 17,
+     "endCol": 20
+    }
+   ]
+  },
+  {
+   "name": "size_big",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 10,
+     "col": 28,
+     "endLine": 10,
+     "endCol": 36
+    }
+   ]
+  },
+  {
+   "name": "small_out",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 18,
+     "col": 6,
+     "endLine": 18,
+     "endCol": 15
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

@@ -1,0 +1,32 @@
+{
+ "tags": [
+  {
+   "name": "go",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 4,
+     "endLine": 2,
+     "endCol": 6
+    }
+   ]
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "E401",
+   "severity": "error",
+   "message": "`fill.Done2`: steps have no member `Done2` (did you mean `done`?)",
+   "span": {
+    "line": 4,
+    "col": 4,
+    "endLine": 4,
+    "endCol": 14
+   }
+  }
+ ],
+ "calls": [],
+ "outside": []
+}

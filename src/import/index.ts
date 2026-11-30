@@ -17,7 +17,9 @@
  * Pure, no I/O, never throws.
  */
 import { readDataTypes, typeBlocks, valueLines, type ImportedTypes } from "./structs.js";
-import type { Shape } from "../model/structs.js";
+import { quote, rllRungs, rungLines, stLines } from "./routines.js";
+import { programTypes, typeTable, type Shape } from "../model/structs.js";
+import { aoiBlocks, aoiValueLines, readAois, type ImportedAoi } from "./aoi.js";
 import { readStringLiteral, stringLiteral } from "../model/types.js";
 import { compile, exportedTexts } from "../compile.js";
 import { key } from "../model/ast.js";
@@ -29,9 +31,6 @@ import { operandName, pinnedOperand } from "../model/ast.js";
 import { IO_ADDRESS_RE, TAG_PATH_RE } from "../model/ast.js";
 import { checkName } from "../parse/names.js";
 import { formatDuration } from "../render/ascii.js";
-import { formatRung, parseNeutral, withComment } from "../ladder/format.js";
-import { nodeText } from "../ladder/export.js";
-import { parseLadder } from "../ladder/parse.js";
 import { renameIdentifiers } from "../tags/rewrite.js";
 import { rebuild } from "../tidy/index.js";
 import { readSfc, type SfcChart, type SfcNode } from "../tidy/read.js";
@@ -103,15 +102,6 @@ interface L5XTag {
   controller?: boolean;
 }
 
-const lineText = (el: ScanElement): string => el.text.replace(/^\r?\n|\r?\n$/g, "");
-
-function stLines(el: ScanElement | undefined): string[] {
-  if (!el) return [];
-  const lines = scanDescendants(el, "Line");
-  const num = (l: ScanElement) => Number(attr(l, "Number") ?? 0);
-  return [...lines].sort((a, b) => num(a) - num(b)).map(lineText);
-}
-
 function descriptionOf(el: ScanElement): string | undefined {
   const d = el.children.find((c) => c.name === "Description");
   if (!d) return undefined;
@@ -171,7 +161,6 @@ const opNumber = (operand: string, prefix: string): number | undefined => {
   return m ? Number(m[1]) : undefined;
 };
 
-const quote = (s: string): string => `"${s.replace(/\s*\n\s*/g, " ").replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
 
 interface Element {
   /** `routine index/ID` */
@@ -207,21 +196,6 @@ interface LadderPart {
 
 type Part = SfcPart | StPart | LadderPart;
 
-/** Rungs of an RLL routine: neutral text and comment (L5X_GUIDE §5). */
-function rllRungs(el: ScanElement | undefined): Array<{ text: string; comment?: string }> {
-  if (!el) return [];
-  const num = (r: ScanElement) => Number(attr(r, "Number") ?? 0);
-  return scanDescendants(el, "Rung")
-    .sort((a, b) => num(a) - num(b))
-    .map((r) => {
-      const t = r.children.find((c) => c.name === "Text");
-      const c = r.children.find((x) => x.name === "Comment");
-      const text = t ? t.text.replace(/\s+/g, " ").trim() : "NOP();";
-      const comment = c?.text.replace(/\r\n/g, "\n").trim();
-      return comment ? { text, comment } : { text };
-    });
-}
-
 // ---- entry ------------------------------------------------------------------------------------
 
 export function importL5X(xml: string, options: ImportOptions = {}): ImportResult {
@@ -241,7 +215,13 @@ export function importL5X(xml: string, options: ImportOptions = {}): ImportResul
   }
   const programEls = scanDescendants(root, "Program");
   const programs = programEls.map((p) => attr(p, "Name") ?? "?");
-  if (!programEls.length) return empty("the file has no Program (export a program, or the whole controller, from Studio 5000)");
+  if (!programEls.length) {
+    const target = scanDescendants(root, "RSLogix5000Content")[0];
+    if (target && attr(target, "TargetType") === "AddOnInstructionDefinition") {
+      return empty("the file is an Add-On Instruction's export: export a program that uses it (its definition comes along) and import that");
+    }
+    return empty("the file has no Program (export a program, or the whole controller, from Studio 5000)");
+  }
   const wanted = options.program?.toLowerCase();
   const program =
     (wanted !== undefined ? programEls.find((p) => (attr(p, "Name") ?? "").toLowerCase() === wanted) : undefined) ??
@@ -252,8 +232,15 @@ export function importL5X(xml: string, options: ImportOptions = {}): ImportResul
     const controllerEl = content?.children.find((c) => c.name === "Controller");
     const controllerTags = readTags(controllerEl?.children.find((c) => c.name === "Tags"));
     const whole = content !== undefined && attr(content, "TargetType") === "Controller";
-    const types = readDataTypes(controllerEl?.children.find((c) => c.name === "DataTypes"));
-    return { ...importProgram(program, controllerTags, whole, options, types), programs };
+    const dataTypes = readDataTypes(controllerEl?.children.find((c) => c.name === "DataTypes"));
+    // Phase 6b: the context's Add-On Instructions; their instances are tags of their types
+    const read = readAois(controllerEl?.children.find((c) => c.name === "AddOnInstructionDefinitions"), dataTypes);
+    const types: ImportedTypes = {
+      decls: dataTypes.decls,
+      table: typeTable(programTypes({ types: dataTypes.decls, aois: read.aois.map((a) => a.decl) })),
+      skipped: new Map([...dataTypes.skipped, ...read.skipped]),
+    };
+    return { ...importProgram(program, controllerTags, whole, options, types, read.aois, read.notes), programs };
   } catch (e) {
     return empty(`internal error: ${(e as Error).message}`, programs);
   }
@@ -269,11 +256,14 @@ function importProgram(
   whole: boolean,
   options: ImportOptions,
   types: ImportedTypes = readDataTypes(undefined),
+  aois: readonly ImportedAoi[] = [],
+  aoiNotes: readonly string[] = [],
 ): Omit<ImportResult, "programs"> {
   const programName = attr(program, "Name") ?? "program";
   const notes: ImportNote[] = [];
   const warn = (text: string, routine?: string) => notes.push(routine ? { level: "warning", routine, text } : { level: "warning", text });
   const info = (text: string, routine?: string) => notes.push(routine ? { level: "info", routine, text } : { level: "info", text });
+  for (const n of aoiNotes) warn(n);
 
   const programTags = readTags(program.children.find((c) => c.name === "Tags"));
   // a program tag hides a controller tag of the same name inside the program (Studio 5000)
@@ -558,6 +548,14 @@ function importProgram(
       if (t.description || t.controller) tagLines.push(`tag ${t.name} : ${type}${t.description ? ` ${quote(t.description)}` : ""}`);
       continue;
     }
+    const aoi = aois.find((a) => key(a.decl.name.text) === key(type));
+    if (aoi) {
+      // Phase 6b: an instance (or an array of them), and its values that aren't the defaults
+      const name = aoi.decl.name.text;
+      tagLines.push(`tag ${t.name} : ${t.dims !== undefined ? `ARRAY[0..${t.dims - 1}] OF ${name}` : name}${t.description ? ` ${quote(t.description)}` : ""}`);
+      tagLines.push(...aoiValueLines(aoi, t.decorated));
+      continue;
+    }
     if (types.table.has(key(type))) {
       // Phase 6a-4: a tag of a structure type (or an array of them), and its values below
       const udt = types.table.get(key(type))!.name.text;
@@ -626,7 +624,8 @@ function importProgram(
     uses: usesNames,
     mainName,
     tagLines: scoped.program.tagLines,
-    typeLines: typeBlocks(types, usedTypes),
+    typeLines: typeBlocks(types, [...usedTypes, ...aois.flatMap((a) => a.decl.params.filter((p) => p.udt !== undefined).map((p) => p.udt!))]),
+    aoiLines: aoiBlocks(aois),
     ioLines: ioBlock(scoped.program.io, "  "),
     controller: { tagLines: scoped.controller.tagLines.map((l) => `  ${l}`), ioLines: ioBlock(scoped.controller.io, "    "), sfcTags },
   };
@@ -744,6 +743,8 @@ interface Header {
   tagLines: string[];
   /** `type` blocks (Phase 6a-4). */
   typeLines: string[];
+  /** Phase 6b: the `aoi` blocks, each followed by an empty line. */
+  aoiLines: string[];
   ioLines: string[];
 }
 
@@ -810,6 +811,10 @@ function generate(ctx: GenContext, plain: "all" | Set<string>): Generated {
   if (header.typeLines.length) {
     if (out.length) push("");
     for (const l of header.typeLines.slice(0, -1)) push(l);
+  }
+  if (header.aoiLines.length) {
+    if (out.length) push("");
+    for (const l of header.aoiLines.slice(0, -1)) push(l);
   }
   if (header.tagLines.length) {
     if (out.length) push("");
@@ -948,23 +953,8 @@ function codeLine(ctx: GenContext, raw: string, sugar: boolean, notes: ImportNot
  * text; else it is kept as Studio's text (`rung XIC(a)…;`), so the file mirrors the L5X.
  */
 function ladderRung(ctx: GenContext, g: { text: string; comment?: string }): string[] {
-  const text = renameIdentifiers(g.text, ctx.rename);
-  const comment = g.comment;
-  const plain = withComment([`rung ${text}`], comment);
-  const body = parseNeutral(text);
-  if (!body || text === "NOP();") return plain;
-  const preset = (tag: string, box: string): string | undefined => {
-    const t = ctx.tagByKey.get(key(tag));
-    const pre = Number(t?.members.get("pre") ?? 0);
-    if (!Number.isInteger(pre) || pre <= 0) return undefined;
-    return box === "CTU" || box === "CTD" ? String(pre) : formatDuration(pre);
-  };
-  const lines = formatRung(body, comment, { isRoutine: (n) => ctx.parts.some((p) => key(p.name) === key(n)), preset });
-  const diags: Parameters<typeof parseLadder>[1] = [];
-  const back = parseLadder(lines.map((raw, i) => ({ line: i + 1, raw })), diags);
-  const same = back.length === 1 && back[0]!.body && !diags.some((d) => d.severity === "error") &&
-    `${nodeText(back[0]!.body, (t) => t)};`.replace(/\s+/g, "").replace(/JSR\((\w+)\)/g, "JSR($1,0)").toLowerCase() === text.replace(/\s+/g, "").toLowerCase();
-  return same ? lines : plain;
+  const preset = (tag: string): number => Number(ctx.tagByKey.get(key(tag))?.members.get("pre") ?? 0);
+  return rungLines(renameIdentifiers(g.text, ctx.rename), g.comment, (n) => ctx.parts.some((p) => key(p.name) === key(n)), preset);
 }
 
 function isBool(ctx: GenContext, name: string): boolean {

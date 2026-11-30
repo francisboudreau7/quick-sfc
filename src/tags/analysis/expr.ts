@@ -603,8 +603,8 @@ export class ExprParser {
             ? error("E402", spanOf(idTok), `${head}: add \`tag ${idTok.t} : STRING\``, "declare the type with a `tag` line")
             : timer || counter || both
             ? error("E402", spanOf(idTok), `${head}: add \`tag ${idTok.t} : ${counter ? "COUNTER" : "TIMER"}\`${both ? ` (or \`COUNTER\`)` : ""}`, "declare the type with a `tag` line")
-            : error("E402", spanOf(idTok), `${head}: not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet`,
-                "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged"),
+            : error("E402", spanOf(idTok), `${head}: not a TIMER or COUNTER member; declare it with its type, \`tag ${idTok.t} : MyType\` (a \`type\` block or an \`aoi\` block)`,
+                "declare the type with a `type` block (a structure) or an `aoi` block (an Add-On Instruction)"),
         );
       }
       return E_UNK();

@@ -117,3 +117,32 @@ rung go [Mix k1 lv] ( x )
     expect(errs("program m\naoi A\n  in s : STRING\n  ladder Logic\n  rung EnableIn ( EnableOut )\nend\n")).toContain("E409 3");
   });
 });
+
+import { readFileSync } from "node:fs";
+import { importL5X } from "../../src/import/index.js";
+
+describe("aoi import (6b-3)", () => {
+  const studio = readFileSync("testpack/tp19_udt_machine.L5X", "utf8");
+  const imported = importL5X(studio);
+  const back = exportL5X(imported.source, { fileName: "Machine.qsfc" }).text!;
+  const section = (xml: string, re: RegExp): string => {
+    const lines = xml.replace(/\r/g, "").split("\n");
+    const i = lines.findIndex((l) => re.test(l));
+    const end = lines.findIndex((l, j) => j > i && /^<\/(AddOnInstructionDefinition|Tag)>$/.test(l));
+    return lines.slice(i, end + 1).join("\n").replace(/ Use="\w+"/, "").replace(/CreatedDate="[^"]*" CreatedBy="[^"]*" EditedDate="[^"]*" EditedBy="[^"]*" /, "");
+  };
+  it("reads GEMMA as an aoi block and its instance as a tag: 0 errors", () => {
+    expect(imported.errors).toBe(0);
+    expect(imported.source).toContain('aoi GEMMA rev 1.0 "Modes de marches et d\'arrêts"');
+    expect(imported.source).toMatch(/\n  local Gemma_FS +: BOOL  "Premier balayage"\n  ladder Logic\n/);
+    expect(imported.source).toContain('tag Gma : GEMMA "Instance du bloc-fonction GEMMA"\n');
+    expect(imported.source).toContain("rung [GEMMA Gma]");
+  });
+  it("an Add-On Instruction's own export says to import a program that uses it", () => {
+    expect(importL5X(readFileSync("testpack/tp17_aoi_gemma.L5X", "utf8")).error).toMatch(/Add-On Instruction's export/);
+  });
+  it("writes the definition and the instance back as Studio wrote them", () => {
+    expect(section(back, /^<AddOnInstructionDefinition /)).toBe(section(studio, /^<AddOnInstructionDefinition /));
+    expect(section(back, /^<Tag Name="Gma"/)).toBe(section(studio, /^<Tag Name="Gma"/));
+  });
+});

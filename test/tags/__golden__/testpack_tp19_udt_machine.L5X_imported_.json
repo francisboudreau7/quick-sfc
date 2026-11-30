@@ -6,9 +6,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 187,
+     "line": 246,
      "col": 46,
-     "endLine": 187,
+     "endLine": 246,
      "endCol": 51
     }
    ],
@@ -21,9 +21,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 196,
+     "line": 255,
      "col": 26,
-     "endLine": 196,
+     "endLine": 255,
      "endCol": 28
     }
    ],
@@ -35,15 +35,15 @@
    "declared": true,
    "uses": [
     {
-     "line": 180,
+     "line": 239,
      "col": 77,
-     "endLine": 180,
+     "endLine": 239,
      "endCol": 94
     },
     {
-     "line": 224,
+     "line": 283,
      "col": 6,
-     "endLine": 224,
+     "endLine": 283,
      "endCol": 23
     }
    ],
@@ -55,15 +55,15 @@
    "declared": true,
    "uses": [
     {
-     "line": 188,
+     "line": 247,
      "col": 76,
-     "endLine": 188,
+     "endLine": 247,
      "endCol": 87
     },
     {
-     "line": 221,
+     "line": 280,
      "col": 6,
-     "endLine": 221,
+     "endLine": 280,
      "endCol": 17
     }
    ],
@@ -75,15 +75,15 @@
    "declared": true,
    "uses": [
     {
-     "line": 172,
+     "line": 231,
      "col": 76,
-     "endLine": 172,
+     "endLine": 231,
      "endCol": 91
     },
     {
-     "line": 220,
+     "line": 279,
      "col": 6,
-     "endLine": 220,
+     "endLine": 279,
      "endCol": 21
     }
    ],
@@ -95,9 +95,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 183,
+     "line": 242,
      "col": 46,
-     "endLine": 183,
+     "endLine": 242,
      "endCol": 51
     }
    ],
@@ -110,51 +110,51 @@
    "declared": true,
    "uses": [
     {
-     "line": 171,
+     "line": 230,
      "col": 25,
-     "endLine": 171,
+     "endLine": 230,
      "endCol": 36
     },
     {
-     "line": 175,
+     "line": 234,
      "col": 25,
-     "endLine": 175,
+     "endLine": 234,
      "endCol": 36
     },
     {
-     "line": 179,
+     "line": 238,
      "col": 25,
-     "endLine": 179,
+     "endLine": 238,
      "endCol": 36
     },
     {
-     "line": 183,
+     "line": 242,
      "col": 25,
-     "endLine": 183,
+     "endLine": 242,
      "endCol": 36
     },
     {
-     "line": 187,
+     "line": 246,
      "col": 25,
-     "endLine": 187,
+     "endLine": 246,
      "endCol": 36
     },
     {
-     "line": 191,
+     "line": 250,
      "col": 25,
-     "endLine": 191,
+     "endLine": 250,
      "endCol": 36
     },
     {
-     "line": 195,
+     "line": 254,
      "col": 25,
-     "endLine": 195,
+     "endLine": 254,
      "endCol": 36
     },
     {
-     "line": 199,
+     "line": 258,
      "col": 25,
-     "endLine": 199,
+     "endLine": 258,
      "endCol": 36
     }
    ],
@@ -317,15 +317,15 @@
    "declared": true,
    "uses": [
     {
-     "line": 184,
+     "line": 243,
      "col": 77,
-     "endLine": 184,
+     "endLine": 243,
      "endCol": 83
     },
     {
-     "line": 223,
+     "line": 282,
      "col": 6,
-     "endLine": 223,
+     "endLine": 282,
      "endCol": 12
     }
    ],
@@ -337,9 +337,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 180,
+     "line": 239,
      "col": 26,
-     "endLine": 180,
+     "endLine": 239,
      "endCol": 37
     }
    ]
@@ -350,9 +350,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 184,
+     "line": 243,
      "col": 26,
-     "endLine": 184,
+     "endLine": 243,
      "endCol": 37
     }
    ]
@@ -363,9 +363,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 188,
+     "line": 247,
      "col": 26,
-     "endLine": 188,
+     "endLine": 247,
      "endCol": 36
     }
    ]
@@ -376,9 +376,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 192,
+     "line": 251,
      "col": 26,
-     "endLine": 192,
+     "endLine": 251,
      "endCol": 38
     }
    ]
@@ -389,15 +389,15 @@
    "declared": true,
    "uses": [
     {
-     "line": 201,
+     "line": 260,
      "col": 8,
-     "endLine": 201,
+     "endLine": 260,
      "endCol": 16
     },
     {
-     "line": 228,
+     "line": 287,
      "col": 6,
-     "endLine": 228,
+     "endLine": 287,
      "endCol": 14
     }
    ],
@@ -409,15 +409,15 @@
    "declared": true,
    "uses": [
     {
-     "line": 203,
+     "line": 262,
      "col": 8,
-     "endLine": 203,
+     "endLine": 262,
      "endCol": 20
     },
     {
-     "line": 227,
+     "line": 286,
      "col": 6,
-     "endLine": 227,
+     "endLine": 286,
      "endCol": 18
     }
    ],
@@ -429,15 +429,15 @@
    "declared": true,
    "uses": [
     {
-     "line": 200,
+     "line": 259,
      "col": 8,
-     "endLine": 200,
+     "endLine": 259,
      "endCol": 20
     },
     {
-     "line": 229,
+     "line": 288,
      "col": 6,
-     "endLine": 229,
+     "endLine": 288,
      "endCol": 18
     }
    ],
@@ -449,15 +449,15 @@
    "declared": true,
    "uses": [
     {
-     "line": 202,
+     "line": 261,
      "col": 8,
-     "endLine": 202,
+     "endLine": 261,
      "endCol": 17
     },
     {
-     "line": 226,
+     "line": 285,
      "col": 6,
-     "endLine": 226,
+     "endLine": 285,
      "endCol": 15
     }
    ],
@@ -465,88 +465,90 @@
   },
   {
    "name": "Gma",
-   "type": "BOOL",
-   "declared": false,
+   "type": "STRUCT",
+   "declared": true,
    "uses": [
     {
-     "line": 218,
+     "line": 277,
      "col": 15,
-     "endLine": 218,
+     "endLine": 277,
      "endCol": 18
     },
     {
-     "line": 219,
+     "line": 278,
      "col": 22,
-     "endLine": 219,
+     "endLine": 278,
      "endCol": 25
     },
     {
-     "line": 220,
+     "line": 279,
      "col": 25,
-     "endLine": 220,
+     "endLine": 279,
      "endCol": 28
     },
     {
-     "line": 221,
+     "line": 280,
      "col": 21,
-     "endLine": 221,
+     "endLine": 280,
      "endCol": 24
     },
     {
-     "line": 222,
+     "line": 281,
      "col": 23,
-     "endLine": 222,
+     "endLine": 281,
      "endCol": 26
     },
     {
-     "line": 223,
+     "line": 282,
      "col": 16,
-     "endLine": 223,
+     "endLine": 282,
      "endCol": 19
     },
     {
-     "line": 224,
+     "line": 283,
      "col": 27,
-     "endLine": 224,
+     "endLine": 283,
      "endCol": 30
     },
     {
-     "line": 225,
+     "line": 284,
      "col": 26,
-     "endLine": 225,
+     "endLine": 284,
      "endCol": 29
     },
     {
-     "line": 226,
+     "line": 285,
      "col": 19,
-     "endLine": 226,
+     "endLine": 285,
      "endCol": 22
     },
     {
-     "line": 227,
+     "line": 286,
      "col": 22,
-     "endLine": 227,
+     "endLine": 286,
      "endCol": 25
     },
     {
-     "line": 228,
+     "line": 287,
      "col": 18,
-     "endLine": 228,
+     "endLine": 287,
      "endCol": 21
     },
     {
-     "line": 229,
+     "line": 288,
      "col": 22,
-     "endLine": 229,
+     "endLine": 288,
      "endCol": 25
     },
     {
-     "line": 232,
+     "line": 291,
      "col": 13,
-     "endLine": 232,
+     "endLine": 291,
      "endCol": 16
     }
-   ]
+   ],
+   "description": "Instance du bloc-fonction GEMMA",
+   "udt": "GEMMA"
   },
   {
    "name": "hmi_PB_Clear",
@@ -554,9 +556,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 181,
+     "line": 240,
      "col": 26,
-     "endLine": 181,
+     "endLine": 240,
      "endCol": 38
     }
    ]
@@ -567,9 +569,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 185,
+     "line": 244,
      "col": 26,
-     "endLine": 185,
+     "endLine": 244,
      "endCol": 38
     }
    ]
@@ -580,9 +582,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 189,
+     "line": 248,
      "col": 26,
-     "endLine": 189,
+     "endLine": 248,
      "endCol": 37
     }
    ]
@@ -593,9 +595,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 177,
+     "line": 236,
      "col": 26,
-     "endLine": 177,
+     "endLine": 236,
      "endCol": 38
     }
    ]
@@ -606,9 +608,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 169,
+     "line": 228,
      "col": 26,
-     "endLine": 169,
+     "endLine": 228,
      "endCol": 38
     }
    ]
@@ -619,9 +621,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 173,
+     "line": 232,
      "col": 26,
-     "endLine": 173,
+     "endLine": 232,
      "endCol": 37
     }
    ]
@@ -632,9 +634,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 193,
+     "line": 252,
      "col": 26,
-     "endLine": 193,
+     "endLine": 252,
      "endCol": 39
     }
    ]
@@ -645,9 +647,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 197,
+     "line": 256,
      "col": 26,
-     "endLine": 197,
+     "endLine": 256,
      "endCol": 37
     }
    ]
@@ -658,9 +660,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 191,
+     "line": 250,
      "col": 46,
-     "endLine": 191,
+     "endLine": 250,
      "endCol": 50
     }
    ],
@@ -673,9 +675,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 168,
+     "line": 227,
      "col": 26,
-     "endLine": 168,
+     "endLine": 227,
      "endCol": 27
     }
    ],
@@ -695,9 +697,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 199,
+     "line": 258,
      "col": 42,
-     "endLine": 199,
+     "endLine": 258,
      "endCol": 48
     }
    ],
@@ -710,15 +712,15 @@
    "declared": true,
    "uses": [
     {
-     "line": 168,
+     "line": 227,
      "col": 77,
-     "endLine": 168,
+     "endLine": 227,
      "endCol": 89
     },
     {
-     "line": 219,
+     "line": 278,
      "col": 6,
-     "endLine": 219,
+     "endLine": 278,
      "endCol": 18
     }
    ],
@@ -730,15 +732,15 @@
    "declared": true,
    "uses": [
     {
-     "line": 196,
+     "line": 255,
      "col": 55,
-     "endLine": 196,
+     "endLine": 255,
      "endCol": 60
     },
     {
-     "line": 218,
+     "line": 277,
      "col": 6,
-     "endLine": 218,
+     "endLine": 277,
      "endCol": 11
     }
    ],
@@ -750,9 +752,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 171,
+     "line": 230,
      "col": 59,
-     "endLine": 171,
+     "endLine": 230,
      "endCol": 70
     }
    ],
@@ -764,9 +766,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 175,
+     "line": 234,
      "col": 58,
-     "endLine": 175,
+     "endLine": 234,
      "endCol": 69
     }
    ],
@@ -778,9 +780,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 179,
+     "line": 238,
      "col": 59,
-     "endLine": 179,
+     "endLine": 238,
      "endCol": 70
     }
    ],
@@ -792,9 +794,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 183,
+     "line": 242,
      "col": 59,
-     "endLine": 183,
+     "endLine": 242,
      "endCol": 70
     }
    ],
@@ -806,9 +808,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 187,
+     "line": 246,
      "col": 59,
-     "endLine": 187,
+     "endLine": 246,
      "endCol": 70
     }
    ],
@@ -820,9 +822,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 191,
+     "line": 250,
      "col": 58,
-     "endLine": 191,
+     "endLine": 250,
      "endCol": 69
     }
    ],
@@ -834,9 +836,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 195,
+     "line": 254,
      "col": 60,
-     "endLine": 195,
+     "endLine": 254,
      "endCol": 71
     }
    ],
@@ -848,9 +850,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 172,
+     "line": 231,
      "col": 26,
-     "endLine": 172,
+     "endLine": 231,
      "endCol": 27
     }
    ],
@@ -870,9 +872,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 176,
+     "line": 235,
      "col": 26,
-     "endLine": 176,
+     "endLine": 235,
      "endCol": 27
     }
    ],
@@ -884,99 +886,99 @@
    "declared": true,
    "uses": [
     {
-     "line": 168,
+     "line": 227,
      "col": 12,
-     "endLine": 168,
+     "endLine": 227,
      "endCol": 22
     },
     {
-     "line": 171,
+     "line": 230,
      "col": 8,
-     "endLine": 171,
+     "endLine": 230,
      "endCol": 18
     },
     {
-     "line": 172,
+     "line": 231,
      "col": 12,
-     "endLine": 172,
+     "endLine": 231,
      "endCol": 22
     },
     {
-     "line": 175,
+     "line": 234,
      "col": 8,
-     "endLine": 175,
+     "endLine": 234,
      "endCol": 18
     },
     {
-     "line": 176,
+     "line": 235,
      "col": 12,
-     "endLine": 176,
+     "endLine": 235,
      "endCol": 22
     },
     {
-     "line": 179,
+     "line": 238,
      "col": 8,
-     "endLine": 179,
+     "endLine": 238,
      "endCol": 18
     },
     {
-     "line": 180,
+     "line": 239,
      "col": 12,
-     "endLine": 180,
+     "endLine": 239,
      "endCol": 22
     },
     {
-     "line": 183,
+     "line": 242,
      "col": 8,
-     "endLine": 183,
+     "endLine": 242,
      "endCol": 18
     },
     {
-     "line": 184,
+     "line": 243,
      "col": 12,
-     "endLine": 184,
+     "endLine": 243,
      "endCol": 22
     },
     {
-     "line": 187,
+     "line": 246,
      "col": 8,
-     "endLine": 187,
+     "endLine": 246,
      "endCol": 18
     },
     {
-     "line": 188,
+     "line": 247,
      "col": 12,
-     "endLine": 188,
+     "endLine": 247,
      "endCol": 22
     },
     {
-     "line": 191,
+     "line": 250,
      "col": 8,
-     "endLine": 191,
+     "endLine": 250,
      "endCol": 18
     },
     {
-     "line": 192,
+     "line": 251,
      "col": 12,
-     "endLine": 192,
+     "endLine": 251,
      "endCol": 22
     },
     {
-     "line": 195,
+     "line": 254,
      "col": 8,
-     "endLine": 195,
+     "endLine": 254,
      "endCol": 18
     },
     {
-     "line": 196,
+     "line": 255,
      "col": 12,
-     "endLine": 196,
+     "endLine": 255,
      "endCol": 22
     },
     {
-     "line": 199,
+     "line": 258,
      "col": 8,
-     "endLine": 199,
+     "endLine": 258,
      "endCol": 18
     }
    ],
@@ -988,15 +990,15 @@
    "declared": true,
    "uses": [
     {
-     "line": 192,
+     "line": 251,
      "col": 78,
-     "endLine": 192,
+     "endLine": 251,
      "endCol": 91
     },
     {
-     "line": 222,
+     "line": 281,
      "col": 6,
-     "endLine": 222,
+     "endLine": 281,
      "endCol": 19
     }
    ],
@@ -1008,9 +1010,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 179,
+     "line": 238,
      "col": 46,
-     "endLine": 179,
+     "endLine": 238,
      "endCol": 51
     }
    ],
@@ -1023,15 +1025,15 @@
    "declared": true,
    "uses": [
     {
-     "line": 176,
+     "line": 235,
      "col": 77,
-     "endLine": 176,
+     "endLine": 235,
      "endCol": 93
     },
     {
-     "line": 225,
+     "line": 284,
      "col": 6,
-     "endLine": 225,
+     "endLine": 284,
      "endCol": 22
     }
    ],
@@ -1043,9 +1045,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 182,
+     "line": 241,
      "col": 26,
-     "endLine": 182,
+     "endLine": 241,
      "endCol": 38
     }
    ]
@@ -1056,9 +1058,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 186,
+     "line": 245,
      "col": 26,
-     "endLine": 186,
+     "endLine": 245,
      "endCol": 38
     }
    ]
@@ -1069,9 +1071,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 190,
+     "line": 249,
      "col": 26,
-     "endLine": 190,
+     "endLine": 249,
      "endCol": 37
     }
    ]
@@ -1082,9 +1084,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 178,
+     "line": 237,
      "col": 26,
-     "endLine": 178,
+     "endLine": 237,
      "endCol": 38
     }
    ]
@@ -1095,9 +1097,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 170,
+     "line": 229,
      "col": 26,
-     "endLine": 170,
+     "endLine": 229,
      "endCol": 38
     }
    ]
@@ -1108,9 +1110,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 174,
+     "line": 233,
      "col": 26,
-     "endLine": 174,
+     "endLine": 233,
      "endCol": 37
     }
    ]
@@ -1121,9 +1123,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 194,
+     "line": 253,
      "col": 26,
-     "endLine": 194,
+     "endLine": 253,
      "endCol": 39
     }
    ]
@@ -1134,9 +1136,9 @@
    "declared": false,
    "uses": [
     {
-     "line": 198,
+     "line": 257,
      "col": 26,
-     "endLine": 198,
+     "endLine": 257,
      "endCol": 37
     }
    ]
@@ -1147,9 +1149,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 171,
+     "line": 230,
      "col": 46,
-     "endLine": 171,
+     "endLine": 230,
      "endCol": 51
     }
    ],
@@ -1162,9 +1164,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 175,
+     "line": 234,
      "col": 46,
-     "endLine": 175,
+     "endLine": 234,
      "endCol": 50
     }
    ],
@@ -1192,9 +1194,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 195,
+     "line": 254,
      "col": 46,
-     "endLine": 195,
+     "endLine": 254,
      "endCol": 52
     }
    ],
@@ -1210,159 +1212,14 @@
    "initial": 7
   }
  ],
- "diagnostics": [
-  {
-   "code": "E402",
-   "severity": "error",
-   "message": "type of `Gma` unknown (it has member `.Cde_Mode`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
-   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
-   "span": {
-    "line": 218,
-    "col": 15,
-    "endLine": 218,
-    "endCol": 18
-   }
-  },
-  {
-   "code": "E402",
-   "severity": "error",
-   "message": "type of `Gma` unknown (it has member `.Cde_Start`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
-   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
-   "span": {
-    "line": 219,
-    "col": 22,
-    "endLine": 219,
-    "endCol": 25
-   }
-  },
-  {
-   "code": "E402",
-   "severity": "error",
-   "message": "type of `Gma` unknown (it has member `.Cde_EndCycle`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
-   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
-   "span": {
-    "line": 220,
-    "col": 25,
-    "endLine": 220,
-    "endCol": 28
-   }
-  },
-  {
-   "code": "E402",
-   "severity": "error",
-   "message": "type of `Gma` unknown (it has member `.Cde_Hold`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
-   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
-   "span": {
-    "line": 221,
-    "col": 21,
-    "endLine": 221,
-    "endCol": 24
-   }
-  },
-  {
-   "code": "E402",
-   "severity": "error",
-   "message": "type of `Gma` unknown (it has member `.Cde_UnHold`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
-   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
-   "span": {
-    "line": 222,
-    "col": 23,
-    "endLine": 222,
-    "endCol": 26
-   }
-  },
-  {
-   "code": "E402",
-   "severity": "error",
-   "message": "type of `Gma` unknown (it has member `.Cde_Abort`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
-   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
-   "span": {
-    "line": 223,
-    "col": 16,
-    "endLine": 223,
-    "endCol": 19
-   }
-  },
-  {
-   "code": "E402",
-   "severity": "error",
-   "message": "type of `Gma` unknown (it has member `.Cde_Clear`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
-   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
-   "span": {
-    "line": 224,
-    "col": 27,
-    "endLine": 224,
-    "endCol": 30
-   }
-  },
-  {
-   "code": "E402",
-   "severity": "error",
-   "message": "type of `Gma` unknown (it has member `.Cde_Reset`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
-   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
-   "span": {
-    "line": 225,
-    "col": 26,
-    "endLine": 225,
-    "endCol": 29
-   }
-  },
-  {
-   "code": "E402",
-   "severity": "error",
-   "message": "type of `Gma` unknown (it has member `.Cde_Aborting_SC`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
-   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
-   "span": {
-    "line": 226,
-    "col": 19,
-    "endLine": 226,
-    "endCol": 22
-   }
-  },
-  {
-   "code": "E402",
-   "severity": "error",
-   "message": "type of `Gma` unknown (it has member `.Cde_Completing_SC`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
-   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
-   "span": {
-    "line": 227,
-    "col": 22,
-    "endLine": 227,
-    "endCol": 25
-   }
-  },
-  {
-   "code": "E402",
-   "severity": "error",
-   "message": "type of `Gma` unknown (it has member `.Cde_Holding_SC`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
-   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
-   "span": {
-    "line": 228,
-    "col": 18,
-    "endLine": 228,
-    "endCol": 21
-   }
-  },
-  {
-   "code": "E402",
-   "severity": "error",
-   "message": "type of `Gma` unknown (it has member `.Cde_Resetting_SC`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
-   "hint": "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged",
-   "span": {
-    "line": 229,
-    "col": 22,
-    "endLine": 229,
-    "endCol": 25
-   }
-  }
- ],
+ "diagnostics": [],
  "calls": [
   {
    "name": "_a_Communications_avec_la_machine",
    "span": {
-    "line": 151,
+    "line": 210,
     "col": 12,
-    "endLine": 151,
+    "endLine": 210,
     "endCol": 45
    },
    "via": "call",
@@ -1371,9 +1228,9 @@
   {
    "name": "_b_Gestion_du_Fonctionnement",
    "span": {
-    "line": 152,
+    "line": 211,
     "col": 12,
-    "endLine": 152,
+    "endLine": 211,
     "endCol": 40
    },
    "via": "call",

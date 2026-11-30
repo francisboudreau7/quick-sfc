@@ -111,7 +111,7 @@ export function typeBlocks(types: ImportedTypes, used: Iterable<string>): string
 }
 
 /** The leaves of a tag's Decorated data, as (path, value written in the L5X). */
-function leavesOf(el: ScanElement, path: string, out: Array<[string, string]>): void {
+export function leavesOf(el: ScanElement, path: string, out: Array<[string, string]>): void {
   const child = (name: string): string => (path ? `${path}.${name}` : name);
   const type = (attr(el, "DataType") ?? "").toUpperCase();
   if ((el.name === "Structure" || el.name === "StructureMember") && type === "STRING") {

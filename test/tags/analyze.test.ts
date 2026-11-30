@@ -225,7 +225,7 @@ describe("E402 / E403 member and array access", () => {
     expect(msg("t.TT")).toBe("type of `t` unknown (it has member `.TT`): add `tag t : TIMER`");
     expect(msg("c.CU")).toBe("type of `c` unknown (it has member `.CU`): add `tag c : COUNTER`");
     expect(msg("Gma.Cde_Start")).toBe(
-      "type of `Gma` unknown (it has member `.Cde_Start`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
+      "type of `Gma` unknown (it has member `.Cde_Start`): not a TIMER or COUNTER member; declare it with its type, `tag Gma : MyType` (a `type` block or an `aoi` block)",
     );
   });
   it("no E402 when a declaration gives the type", () => {

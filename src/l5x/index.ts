@@ -215,7 +215,7 @@ const timerTag = (name: string, desc?: string, pre = 0) =>
     null,
   );
 
-/** L5K `[control, PRE, ACC]` like TIMER. UNVERIFIED in Studio (Phase 5 test pack). */
+/** L5K `[control, PRE, ACC]` like TIMER. VERIFIED by a Studio import of tp16 (2026-11-30). */
 const counterTag = (name: string, desc?: string, pre = 0) =>
   baseTag(
     name,

@@ -35,6 +35,7 @@
  * on an ancestor forces the light colors).
  */
 import type { GBranch, Graph, GraphId, GStep, GTransition } from "../model/graph.js";
+import { READABLE_MEMBERS } from "../model/ast.js";
 import type { GridPoint, Layout } from "../layout/index.js";
 import { formatDuration, qualifierLabel } from "./ascii.js";
 import {
@@ -70,13 +71,18 @@ export interface SimDraw {
   /** A step's timer, shown beside it ("1.4 / 3 s"). */
   badges?: ReadonlyMap<GraphId, string>;
   transitions: ReadonlyMap<GraphId, SimTransition>;
+  /** Phase 5f-c: a tag or member's value (`valve`, `fill.T`), for the action boxes; undefined for other names. */
+  values?: (path: string) => { value: number | boolean; bool: boolean } | undefined;
 }
+
+/** The values for the action boxes while drawing (set by renderSvg from options.sim). */
+let actionValues: SimDraw["values"];
 
 export interface SimTransition {
   /** true / false: a step before it is active (it can fire, click to fire it); idle: not now. */
   state: "true" | "false" | "idle";
   /** The parts of its condition, each true or false (offsets in the condition text). */
-  parts: ReadonlyArray<{ from: number; to: number; value: boolean; input?: string; label?: string }>;
+  parts: ReadonlyArray<{ from: number; to: number; value: boolean; input?: string; label?: string; badge?: "0" | "1" }>;
 }
 
 /** Room around an input button in a condition (each side), and its extra height. */
@@ -106,9 +112,13 @@ function simCondition(x: number, y: number, text: string, sim: SimTransition): {
       const px = x + p.from * cw + shift;
       back +=
         `<rect class="qsfc-pill ${p.value ? "qsfc-pill-on" : "qsfc-pill-off"}" data-input="${escapeXml(p.input)}" x="${n(px - PILL_PAD)}" y="${n(y - 12)}" width="${n(w + 2 * PILL_PAD)}" height="17" rx="8.5">` +
-        `<title>${escapeXml(`${p.input} = ${p.value ? 1 : 0} · click to toggle, Shift+click for one scan`)}</title></rect>`;
+        `<title>${escapeXml(`${p.input} = ${p.badge ?? (p.value ? 1 : 0)} · click to toggle, Shift+click for one scan`)}</title></rect>`;
       spans += `<tspan x="${n(px)}" class="${p.value ? "qsfc-pt-on" : "qsfc-pt-off"}" data-input="${escapeXml(p.input)}">${escapeXml(text.slice(p.from, p.to))}</tspan>`;
       shift += PILL_PAD;
+      if (p.badge) {
+        back += badgeAt(x + p.to * cw + shift + 2, y, p.badge);
+        shift += 14;
+      }
     } else {
       const px = x + p.from * cw + shift;
       spans += `<tspan x="${n(px)}" class="${cls}">${escapeXml(text.slice(p.from, p.to))}</tspan>`;
@@ -118,6 +128,10 @@ function simCondition(x: number, y: number, text: string, sim: SimTransition): {
         back += `<text class="qsfc-chip-t" x="${n(px + 2)}" y="${n(y + 13.2)}">${escapeXml(p.label)}</text>`;
         back += `<path class="${p.value ? "qsfc-u-true" : "qsfc-u-false"}" d="M${n(px)} ${n(y + 3)}H${n(px + w)}"/>`;
       }
+      if (p.badge) {
+        back += badgeAt(px + w + 2, y, p.badge);
+        shift += 14;
+      }
     }
     at = p.to;
   }
@@ -126,6 +140,11 @@ function simCondition(x: number, y: number, text: string, sim: SimTransition): {
   const res =
     sim.state === "idle" ? "" : `<text class="qsfc-res ${sim.state === "true" ? "qsfc-p-true" : "qsfc-p-false"}" x="${n(x + width + 8)}" y="${n(y)}">${sim.state === "true" ? "✓" : "✗"}</text>`;
   return { svg: `${back}<text class="qsfc-code qsfc-cond" y="${n(y)}">${spans}</text>${res}`, width: width + (res ? 18 : 0) };
+}
+
+/** A NOT part's badge: the tag's own value, 0 or 1 (the part itself shows what NOT does). */
+function badgeAt(x: number, y: number, v: "0" | "1"): string {
+  return `<rect class="qsfc-badge qsfc-badge-${v}" x="${n(x)}" y="${n(y - 10)}" width="11" height="12" rx="3"/><text class="qsfc-badge-t qsfc-badge-t${v}" x="${n(x + 5.5)}" y="${n(y - 1)}" text-anchor="middle">${v}</text>`;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -498,9 +517,41 @@ export function renderSvg(graph: Graph, layout: Layout, options: SvgOptions = {}
   // Which wires become cross-references is decided once, in the default view (textbook look,
   // actions shown), so every view and the L5X (Show="false") hide the same ones.
   const canonical = (options.look ?? "studio") === "textbook" && (options.showActions ?? true);
-  if (canonical) return decide(graph, layout, options).svg;
-  return decide(graph, layout, options, hiddenJumpLinks(graph, layout)).svg;
+  actionValues = options.sim?.values;
+  try {
+    if (canonical) return decide(graph, layout, options).svg;
+    return decide(graph, layout, options, hiddenJumpLinks(graph, layout)).svg;
+  } finally {
+    actionValues = undefined;
+  }
 }
+
+/**
+ * An action line while simulating (Phase 5f-c, as the editor's variant E): a Boolean tag colored
+ * by its value, a number followed by its value. Plain text when the line has no known tag.
+ */
+function actionLineEl(x: number, y: number, fitted: Fitted, full: string): string {
+  const values = actionValues;
+  if (!values) return textEl("qsfc-code", x, y, fitted, full);
+  const text = fitted.text;
+  let out = "";
+  let at = 0;
+  let any = false;
+  for (const m of text.matchAll(/[A-Za-z_]\w*(?:\.\w+)*/g)) {
+    const path = m[0].split(".").map((p, i) => (i === 0 ? p : (READABLE_MEMBERS[p.toLowerCase()] ?? p))).join(".");
+    const v = values(path);
+    if (!v) continue;
+    any = true;
+    out += escapeXml(text.slice(at, m.index));
+    if (v.bool) out += `<tspan class="${v.value ? "qsfc-p-true" : "qsfc-p-false"}">${escapeXml(m[0])}</tspan>`;
+    else out += `${escapeXml(m[0])}<tspan class="qsfc-aval">=${escapeXml(fmtNum(v.value))}</tspan>`;
+    at = m.index + m[0].length;
+  }
+  if (!any) return textEl("qsfc-code", x, y, fitted, full);
+  const title = fitted.truncated ? `<title>${escapeXml(full)}</title>` : "";
+  return `<text class="qsfc-code" x="${n(x)}" y="${n(y)}">${title}${out}${escapeXml(text.slice(at))}</text>`;
+}
+const fmtNum = (v: number | boolean): string => (typeof v === "boolean" ? (v ? "1" : "0") : Number.isInteger(v) ? String(v) : v.toFixed(2));
 
 /**
  * Jump wires drawn as cross-references (hidden wires) with these options, as graph link ids
@@ -1260,7 +1311,7 @@ function drawAction(
       textY = ry + (r.h - rows * M.lineH) / 2 + M.lineH - 4;
     }
     r.lines.forEach((l, k) => {
-      parts.push(textEl("qsfc-code", textX, textY + k * M.lineH, l, r.raw[k] ?? ""));
+      parts.push(actionLineEl(textX, textY + k * M.lineH, l, r.raw[k] ?? ""));
     });
     if (r.more) parts.push(`<text class="qsfc-code qsfc-more" x="${n(textX)}" y="${n(textY + r.lines.length * M.lineH)}">…</text>`);
     return `<g class="qsfc-action">${parts.join("")}</g>`;
@@ -1397,6 +1448,12 @@ function css(look: SvgLook): string {
     `${L} .qsfc-sim-active .qsfc-step-box{fill:var(--qsfc-on-fill);stroke:var(--qsfc-on);stroke-width:2.5}`,
     `${L} .qsfc-sim-active .qsfc-step-inner{stroke:var(--qsfc-on)}`,
     `${L} .qsfc-sim-badge{fill:var(--qsfc-on)}`,
+    `${L} .qsfc-badge-1{fill:var(--qsfc-on);fill-opacity:.22}`,
+    `${L} .qsfc-badge-0{fill:var(--qsfc-off);fill-opacity:.2}`,
+    `${L} .qsfc-badge-t{font-size:9.5px;font-weight:800}`,
+    `${L} .qsfc-badge-t1{fill:var(--qsfc-on)}`,
+    `${L} .qsfc-badge-t0{fill:var(--qsfc-off)}`,
+    `${L} .qsfc-aval{font-size:9px;font-weight:700;fill:var(--qsfc-ring)}`,
     `${L} .qsfc-sim-badge-t{font-size:10px;font-weight:600;fill:var(--qsfc-bg)}`,
     `${L} .qsfc-sim-true .qsfc-trans-bar{fill:var(--qsfc-on)}`,
     `${L} .qsfc-sim-false .qsfc-trans-bar{fill:var(--qsfc-off)}`,

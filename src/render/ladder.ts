@@ -317,14 +317,15 @@ function boxAt(b: Extract<LNode, { k: "box" | "cmp" | "rising" }>, left: number,
       `<text class="ld-barg" x="${n(left + 6)}" y="${n(bt + 40)}">ACC <tspan class="ld-val ld-acc">${live ? fmtV(acc) : "—"}${live ? c.unit : ""}</tspan></text>` +
       c.bits.map((bit, k) => `<text class="ld-bit${live && liveValue?.(`${c.tag}.${bit}`) === true ? " ld-biton" : ""}" x="${n(left + w - 5)}" y="${n(bt + 25 + k * 11)}" text-anchor="end">${bit}</text>`).join("");
   } else inside = lines.map((l, i) => `<text class="ld-barg" x="${n(left + w / 2)}" y="${n(bt + 27 + i * 13)}" text-anchor="middle">${esc(l)}</text>`).join("");
-  // a comparison: its tag's value above the box
-  const cmpVal = b.k === "cmp" && live && liveValue && /^[A-Za-z_]/.test(b.a.text) ? liveValue(b.a.text) : undefined;
+  // a comparison: its tag's value above the box; a box that writes a tag (MOV, ADD, CPT…): its value
+  const shown = b.k === "cmp" ? (/^[A-Za-z_]/.test(b.a.text) ? b.a.text : undefined) : b.k === "box" ? writtenTag(b) : undefined;
+  const cmpVal = shown && live && liveValue ? liveValue(shown) : undefined;
   return (
     `<g class="ld-part ld-box${onCls(b, test)}"${where}>` +
     `<rect class="ld-boxr" x="${n(left)}" y="${n(bt)}" width="${n(w)}" height="${n(bh)}" rx="2"/>` +
     `<text class="ld-bname" x="${n(left + w / 2)}" y="${n(bt + 13)}" text-anchor="middle">${esc(title)}</text>` +
     inside +
-    (cmpVal !== undefined ? `<text class="ld-cval" x="${n(left + w / 2)}" y="${n(bt - 4)}" text-anchor="middle">${esc(b.k === "cmp" ? b.a.text : "")} = ${fmtV(cmpVal)}</text>` : "") +
+    (cmpVal !== undefined ? `<text class="ld-cval" x="${n(left + w / 2)}" y="${n(bt - 4)}" text-anchor="middle">${esc(shown ?? "")} = ${fmtV(cmpVal)}</text>` : "") +
     `</g>`
   );
 }
@@ -473,4 +474,12 @@ function notBadge(x: LNode, mid: number, y: number): string {
     `<rect x="${n(bx)}" y="${n(y - 26)}" width="11" height="12" rx="3" fill="${v ? "var(--ld-on-fill)" : "var(--ld-off)"}" fill-opacity="${v ? 1 : 0.2}"/>` +
     `<text class="ld-badge" x="${n(bx + 5.5)}" y="${n(y - 17)}" text-anchor="middle" fill="${v ? "var(--ld-on)" : "var(--ld-off)"}">${v}</text>`
   );
+}
+
+/** The tag a box writes: `[x := …]`'s target, MOV's destination, ADD / SUB / MUL / DIV's third argument, CPT's first. */
+function writtenTag(b: Extract<LNode, { k: "box" }>): string | undefined {
+  if (b.assign) return b.assign.target.text;
+  const a = b.args.map((x) => x.text);
+  const t = b.name === "MOV" ? a[1] : ["ADD", "SUB", "MUL", "DIV"].includes(b.name) ? a[2] : b.name === "CPT" ? a[0] : undefined;
+  return t && /^[A-Za-z_]/.test(t) ? t : undefined;
 }

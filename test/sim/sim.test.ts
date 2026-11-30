@@ -117,7 +117,8 @@ describe("simulation: one step forward per scan, like the PLC", () => {
     s.setTag("go", true);
     const g = compile("init a\n-- go AND NOT stop AND count < 10 AND a.done\nstep b 1s\n-- after 300ms -> a\n", { fileName: "t.qsfc" }).graph!;
     const parts = s.conditionParts("t", g.transitions[0]!.id);
-    expect(parts.map((p) => `${p.input ?? ""}${p.label ?? ""}:${p.value}`)).toEqual(["go:true", "stop:false", "count=7:true", ":false"]);
+    // NOT stop: one part, true (stop is 0), with stop's own value as its badge
+    expect(parts.map((p) => `${p.input ?? ""}${p.label ?? ""}:${p.value}${p.badge ? `/${p.badge}` : ""}`)).toEqual(["go:true", "stop:true/0", "count=7:true", ":false"]);
     s.scan();
     expect(active(s)).toEqual(["b"]);
     scans(s, 3); // b has been active 200 ms

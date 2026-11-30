@@ -112,3 +112,21 @@ describe("the ladder drawing while simulating: random rungs", () => {
     expect(litWires(ladderRoutineSvg(node.rungs, 2))).toEqual([]);
   });
 });
+
+describe("values in the ladder drawing (Phase 5f-b)", () => {
+  it("a box that writes a tag shows its value; a timer its PRE and ACC", () => {
+    const src = "ladder main\nrung go  [speed := 1500]\nrung go  [TON t1 1s]\n";
+    const r = compile(src, { fileName: "t.qsfc" });
+    const node = r.routines[0]!.node;
+    if (node.kind !== "ladder") throw new Error("ladder");
+    const s = new Simulator(r);
+    s.setTag("go", true);
+    s.scan();
+    s.scan();
+    const svg = ladderRoutineSvg(node.rungs, 3, { sim: { rungs: s.ladderState("main"), isInput: (t) => s.isInput(t), ran: true, power: true, value: (p) => s.valueOf(p)?.value } });
+    expect(svg).toContain(">speed = 1500</text>");
+    expect(svg).toContain("PRE <tspan class=\"ld-val\">1000 ms</tspan>");
+    expect(svg).toContain("ACC <tspan class=\"ld-val ld-acc\">100 ms</tspan>");
+    expect(svg).toMatch(/class="ld-bit ld-biton"[^>]*>EN</);
+  });
+});

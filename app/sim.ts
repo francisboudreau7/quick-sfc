@@ -22,7 +22,7 @@ export function simDraw(sim: Simulator, routine: CompiledRoutine): SimDraw | und
     const v = sim.transition(routine.name, t.id);
     transitions.set(t.id, { state: v.enabled ? (v.value ? "true" : "false") : "idle", parts: sim.conditionParts(routine.name, t.id) });
   }
-  return { active, badges, transitions };
+  return { active, badges, transitions, values: (p: string) => sim.valueOf(p) };
 }
 
 /** Editor lines to light up: each active step's line, and its action lines. */

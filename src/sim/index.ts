@@ -52,6 +52,8 @@ export interface CondPart {
   input?: string;
   /** A comparison: the value of its tag (`count=7`). */
   label?: string;
+  /** `NOT x` (docs/mockups/values, N3): the part is colored by what it does; the badge gives x's own value. */
+  badge?: "0" | "1";
 }
 
 interface StepState {
@@ -248,6 +250,7 @@ export class Simulator {
     if (!r || !e) return [];
     const env = this.env(r, id);
     const out: CondPart[] = [];
+    const text = r.graph?.transitions.find((t) => t.id === id)?.condition ?? "";
     const walk = (x: Expr): void => {
       switch (x.k) {
         case "var": {
@@ -267,9 +270,20 @@ export class Simulator {
           out.push(p);
           return;
         }
-        case "not":
+        case "not": {
+          // NOT x: one part from NOT to x, true when x is false, and x's own value as a badge
+          const m = x.a.k === "var" ? /NOT\s+$/i.exec(text.slice(0, x.a.from)) : null;
+          if (x.a.k === "var" && m) {
+            const v = truthy(env.get(x.a.path));
+            const p: CondPart = { from: m.index, to: x.a.to, value: !v, badge: v ? "1" : "0" };
+            const tag = this.tags.get(x.a.path);
+            if (tag?.input && tag.type === "BOOL") p.input = tag.name;
+            out.push(p);
+            return;
+          }
           walk(x.a);
           return;
+        }
         case "bin":
           if (x.op === "AND" || x.op === "OR" || x.op === "XOR") {
             walk(x.a);

@@ -198,3 +198,22 @@ test("setText round trip: what the editor holds is what was set", async ({ page 
   const text = await page.evaluate(() => (window as unknown as { qsfc: { editor: { getText(): string } } }).qsfc.editor.getText());
   expect(text).toBe("sfc other\ninit a\n-- go -> a");
 });
+
+test("print: the dialog asks which parts; the print layout holds the diagram, then clears", async ({ page }) => {
+  await newChart(page, SFC);
+  await menu(page, "#file-btn", /^Print/);
+  await expect(page.locator("#print-dlg")).toBeVisible();
+  for (const id of ["#print-diagram", "#print-tags", "#print-code"]) await page.locator(id).uncheck();
+  await expect(page.locator("#print-go")).toBeDisabled();
+  await page.locator("#print-code").check();
+  await expect(page.locator("#print-go")).toBeEnabled();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#print-dlg")).toBeHidden();
+  type Print = { qsfc: { print: { build(o?: object): number; clear(): void } } };
+  expect(await page.evaluate(() => (window as unknown as Print).qsfc.print.build())).toBe(1);
+  await expect(page.locator("#print-view svg").first()).toBeAttached();
+  await expect(page.locator("html")).toHaveClass(/qsfc-printing/);
+  await page.evaluate(() => (window as unknown as Print).qsfc.print.clear());
+  await expect(page.locator("#print-view svg")).toHaveCount(0);
+  await expect(page.locator("html")).not.toHaveClass(/qsfc-printing/);
+});

@@ -64,7 +64,8 @@ import {
 } from "./state.js";
 import { currentZoom, installCanvasView, placed, scheduleOverview, setOverviewSvg } from "./canvas-view.js";
 import { simView } from "./simview.js";
-import { buildPrintModel, DEFAULT_PRINT, printHtml, type PrintOptions } from "./print.js";
+import { DEFAULT_PRINT, type PrintOptions } from "./print.js";
+import { buildPrintView, clearPrintView, installPrint, printCmd } from "./print-dialog.js";
 import { cycleIndex, matchLabel, searchDiagram, type DiagramMatch } from "./search.js";
 import { nextUse, routinesUsing, splitOnName, tagElements, useIndex } from "./taguse.js";
 import { looksLikeL5X } from "./tidy.js";
@@ -1763,91 +1764,29 @@ el("search-prev").addEventListener("click", () => stepSearch(-1));
 el("search-close").addEventListener("click", () => closeSearch(true));
 
 // ---------------------------------------------------------------------------------------------
-// Print / PDF view (Phase 4c): File → Print… builds a print-only layout, then window.print()
+// Print / PDF view (Phase 4c): app/print-dialog.ts
 // ---------------------------------------------------------------------------------------------
 
-/** window.print() was called by File → Print (the layout is already built). */
-let printing = false;
-
-function printCmd(): void {
-  flushCompile();
-  if (!doc || !result) {
-    toast("Open a chart first: there is nothing to print", "error");
-    return;
-  }
-  ui.printDlg.returnValue = "";
-  syncPrintGo();
-  ui.printDlg.showModal();
-  el("print-go").focus();
-}
-
-const printBox = (id: string): HTMLInputElement => el<HTMLInputElement>(id);
-function printChoice(): PrintOptions {
-  return { diagram: printBox("print-diagram").checked, tags: printBox("print-tags").checked, code: printBox("print-code").checked };
-}
-function syncPrintGo(): void {
-  const c = printChoice();
-  const go = el<HTMLButtonElement>("print-go");
-  go.disabled = !c.diagram && !c.tags && !c.code;
-  go.title = go.disabled ? "Tick at least one part" : "";
-}
-for (const id of ["print-diagram", "print-tags", "print-code"]) printBox(id).addEventListener("change", syncPrintGo);
-
-ui.printDlg.addEventListener("close", () => {
-  if (ui.printDlg.returnValue !== "print") return;
-  const choice = printChoice();
-  // After the dialog has left the screen.
-  window.setTimeout(() => {
-    if (!buildPrintView(choice)) return;
-    printing = true;
-    window.print();
-  }, 0);
-});
-
-/** Builds the print-only layout (light colors, whatever the theme). Returns the number of routines. */
-function buildPrintView(include: PrintOptions): number {
-  flushCompile();
-  const r = result;
-  if (!doc || !r) return 0;
-  const model = buildPrintModel({
-    program: r.program,
-    routines: r.routines,
-    tags: r.tags,
-    source: editor.getText(),
-    date: new Date(),
-    include,
-    diagram: (i) => {
-      const routine = r.routines[i];
-      if (routine?.node.kind === "ladder") return ladderSvgOf(routine);
-      const d = routine && diagramOf(routine);
-      return d && svgOf(d);
-    },
-  });
-  ui.printView.innerHTML = printHtml(model);
-  for (const svg of ui.printView.querySelectorAll("svg")) {
-    svg.removeAttribute("role");
-    svg.setAttribute("aria-hidden", "true");
-  }
-  // Light colors when printing: the diagrams' dark palette follows the root's classes.
-  const root = document.documentElement;
-  root.classList.remove("qsfc-dark");
-  root.classList.add("qsfc-light", "qsfc-printing");
-  return model.routines.length;
-}
-
-function clearPrintView(): void {
-  ui.printView.replaceChildren();
-  document.documentElement.classList.remove("qsfc-printing");
-  applyTheme(view.theme);
-}
-
-// The browser's own Print command (its menu) prints the same layout, everything ticked.
-window.addEventListener("beforeprint", () => {
-  if (!printing && doc && result) buildPrintView(DEFAULT_PRINT);
-});
-window.addEventListener("afterprint", () => {
-  printing = false;
-  clearPrintView();
+installPrint({
+  input() {
+    flushCompile();
+    const r = result;
+    if (!doc || !r) return undefined;
+    return {
+      program: r.program,
+      routines: r.routines,
+      tags: r.tags,
+      source: editor.getText(),
+      date: new Date(),
+      diagram: (i) => {
+        const routine = r.routines[i];
+        if (routine?.node.kind === "ladder") return ladderSvgOf(routine);
+        const d = routine && diagramOf(routine);
+        return d && svgOf(d);
+      },
+    };
+  },
+  restoreTheme: () => applyTheme(view.theme),
 });
 
 // ---------------------------------------------------------------------------------------------

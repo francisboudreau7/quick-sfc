@@ -1,0 +1,41 @@
+{
+ "tags": [
+  {
+   "name": "go",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 11,
+     "col": 4,
+     "endLine": 11,
+     "endCol": 6
+    }
+   ]
+  },
+  {
+   "name": "m1",
+   "type": "STRUCT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 13,
+     "col": 11,
+     "endLine": 13,
+     "endCol": 13
+    },
+    {
+     "line": 14,
+     "col": 4,
+     "endLine": 14,
+     "endCol": 6
+    }
+   ],
+   "description": "Conveyor motor",
+   "udt": "Seal"
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

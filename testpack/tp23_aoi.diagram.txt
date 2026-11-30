@@ -1,0 +1,20 @@
+== sfc tp23_aoi (main) ==
+calls: motors
+
+╔═══════╗ ◄ from T2
+║ idle  ║
+╚═══╤═══╝
+    ┼ go
+┌───┴───┐
+│  run  │─[ N: Scale(lvl); … ]
+└───┬───┘
+    ┼ NOT go
+    → idle (T2)
+
+== ladder motors ==
+called by: tp23_aoi
+
+  rung start_btn  [MOV 1 i]  "A3: the pump in use"
+  rung [Seal m1 starts]  "A3: EnableIn on, every scan"
+  rung m1.Late  [Seal pumps[i] pump_starts]  ( pumps_on )  "A3: EnableOut is the rung's output"
+  rung lvl.Value > 200.0  ( high )

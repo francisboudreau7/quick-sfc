@@ -1,0 +1,33 @@
+{
+ "tags": [
+  {
+   "name": "go",
+   "type": "BOOL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 8,
+     "col": 4,
+     "endLine": 8,
+     "endCol": 6
+    }
+   ]
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "E421",
+   "severity": "error",
+   "message": "`go` isn't a parameter or a local tag of `Lamp`: an Add-On Instruction sees only its own; add `local go : BOOL` (or `in`, `out`) to its block",
+   "hint": "local go : BOOL",
+   "span": {
+    "line": 4,
+    "col": 13,
+    "endLine": 4,
+    "endCol": 15
+   }
+  }
+ ],
+ "calls": [],
+ "outside": []
+}

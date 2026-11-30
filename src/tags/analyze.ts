@@ -43,7 +43,7 @@ export function reservedOperands(outside: readonly OutsideRef[]): Record<Operand
  * Analyzes the tags of a chart or of a whole program (every SFC routine and ST routine;
  * one namespace, SPEC §3.4 and §4.5).
  */
-export function analyzeTags(input: Chart | ProgramNode): TagAnalysis {
+export function analyzeTags(input: Chart | ProgramNode, nested = false): TagAnalysis {
   const program: ProgramNode =
     "routines" in input ? input : { routines: [{ kind: "sfc", chart: input }], tagDecls: input.tagDecls };
   const ctx = new TagContext(program);
@@ -53,7 +53,8 @@ export function analyzeTags(input: Chart | ProgramNode): TagAnalysis {
   const sorted = sortedRecords(ctx);
   const typeOf = decideTypes(ctx, sorted);
   const tags = reportTags(ctx, sorted, typeOf);
-  for (const aoi of program.aois ?? []) ctx.diags.push(...aoiDiagnostics(program, aoi));
+  // each instruction's logic once, at the top (an instruction's own analysis knows the others only as types)
+  if (!nested) for (const aoi of program.aois ?? []) ctx.diags.push(...aoiDiagnostics(program, aoi));
   return { tags, diagnostics: sortDiagnostics(ctx.diags), calls: ctx.calls, outside: ctx.outside };
 }
 
@@ -72,7 +73,7 @@ function aoiDiagnostics(program: ProgramNode, aoi: AoiDecl): Diagnostic[] {
     tagDecls.push(d);
   }
   const inner: ProgramNode = { routines: aoi.routines, tagDecls, types: program.types ?? [], aois: (program.aois ?? []).filter((a) => a !== aoi) };
-  const r = analyzeTags(inner);
+  const r = analyzeTags(inner, true);
   const known = new Set(tagDecls.map((d) => key(d.name.text)));
   // a box's preset (`[TON T 2s]`) is the default of a TIMER or COUNTER that has none
   for (const p of aoi.params) {

@@ -1,0 +1,50 @@
+program tp23_aoi "Phase 6b: Add-On Instructions (docs/STUDIO_CHECKS.md A1-A4)"
+
+// A1: a ladder instruction; Input / Output BOOLs, an InOut DINT, local tags (a BOOL, a TIMER)
+aoi Seal rev 1.2 "Start / stop with a seal-in, and a delayed output"
+  in Start, Stop : BOOL          "Commands"
+  out Run        : BOOL          "Running"
+  out Late       : BOOL          "Running for 3 s"
+  inout Starts   : DINT          "Counts the starts"
+  local Was      : BOOL          "Run, last scan"
+  local T        : TIMER         "Delay"
+  ladder Logic
+  rung | Start |  NOT Stop  ( Run )  "Seal-in"
+       | Run   |
+  rung Run  [TON T 3s]  ( Late )
+  rung Run  NOT Was  [Starts := Starts + 1]  "Counts each start"
+  rung Run  ( Was )
+end
+
+// A1: an ST instruction; REAL Inputs (one with a default), a REAL Output
+aoi Scale "Raw counts to engineering units"
+  in Raw    : REAL          "Raw counts, 0..27648"
+  in Span   : REAL = 100.0  "Value at full scale"
+  out Value : REAL          "Scaled value"
+  st Logic
+    Value := Raw * Span / 27648.0;
+end
+
+// A2: instances, with values on the lines below (those that differ from the defaults)
+tag m1 : Seal "Conveyor motor"
+tag pumps : ARRAY[0..1] OF Seal "Pumps"
+tag lvl : Scale "Tank level"
+  Span = 250.0
+tag starts : DINT "Starts of m1"
+tag pump_starts : DINT "Starts of the pumps"
+tag i : DINT "Pump in use"
+
+sfc tp23_aoi
+init idle
+-- go
+step run
+  N: Scale(lvl);
+  N: call motors;
+-- NOT go -> idle
+
+// A3: calls in ladder: an instance, an element of an array of them; members read and written
+ladder motors
+rung start_btn  [MOV 1 i]  "A3: the pump in use"
+rung [Seal m1 starts]  "A3: EnableIn on, every scan"
+rung m1.Late  [Seal pumps[i] pump_starts]  ( pumps_on )  "A3: EnableOut is the rung's output"
+rung lvl.Value > 200.0  ( high )

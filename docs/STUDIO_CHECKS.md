@@ -24,7 +24,7 @@ Test pack: **testpack/tp16_ladder** (`.qsfc`, `.L5X`, `.diagram.txt`) covers L1�
 
 ## Phase 6a · data types
 
-Test packs: **testpack/tp18_integers** covers T1–T3, **tp20_strings** T4–T6, **tp21_arrays** T7–T9, **tp22_structures** T10–T12; their README sections say what to look at.
+Test packs: **testpack/tp18_integers** covers T1–T3, **tp20_strings** T4–T6, **tp21_arrays** T7–T9, **tp22_structures** T10–T12, **tp23_aoi** A1–A4; their README sections say what to look at.
 
 | # | What | Where in the code | How to check |
 |---|---|---|---|
@@ -40,6 +40,10 @@ Test packs: **testpack/tp18_integers** covers T1–T3, **tp20_strings** T4–T6,
 | T10 | User-defined types (testpack/tp22_structures): `<DataType>` in the context; BOOL members as `BIT` of a hidden `ZZZZZZZZZZ…` SINT; an array, a STRING, a TIMER and another type as members; `<Dependencies>` | `src/l5x/structs.ts` dataTypeLines | Import; Data Types → User-Defined shows Pump and Line with their members and descriptions |
 | T11 | Tags of those types with values: L5K and Decorated data (the shape of Studio's own, which tp19 reads back and writes again identically) | `src/l5x/structs.ts` | `p1` shows ready 1, speed 1500, faults[2] 7, name P-101, start_t PRE 3000; `line1.pumps[1]` speed 20, name P-202 |
 | T12 | Members in ladder and ST: `TON(p1.start_t,?,?)`, `XIC(p1.start_t.DN)OTE(p1.running)`, `MOV(2,line1.count)`, `line1.pumps[i].speed := p1.speed / 2.0` | (Studio itself) | Verify: 0 errors |
+| A1 | Add-On Instruction definitions (testpack/tp23_aoi): `<AddOnInstructionDefinitions>` in the context; EnableIn / EnableOut, Input / Output parameters with default data, an InOut parameter, local tags (a BOOL, a TIMER), a ladder Logic and an ST Logic | `src/l5x/aoi.ts` | Import; Add-On Instructions shows Seal (rev 1.2) and Scale with their parameters, local tags and logic |
+| A2 | Instances: L5K with the BOOLs packed in a leading DINT, then the other members (tp19's GEMMA instance writes back identically) | `src/l5x/structs.ts` aoiL5K | `m1` EnableIn 1; `lvl.Span` 250; `pumps` two instances |
+| A3 | Calls: `Seal(m1,starts)` in a rung, `Seal(pumps[i],pump_starts)` (an element, EnableOut as the rung's output), `Scale(lvl);` in an SFC action | (Studio itself) | Verify: 0 errors |
+| A4 | Studio's export of a program with AOIs reads back as `aoi` blocks, instances and calls | `src/import/aoi.ts` | Export the program, open it in QuickSFC: the same blocks (tp19's GEMMA already does) |
 
 ## Older lines still marked UNVERIFIED in the code
 

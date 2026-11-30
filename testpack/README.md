@@ -344,3 +344,15 @@ Check after the import (and **Verify**, expect 0 errors):
 - **T12:** Verify passes. Optionally run it: with `p1.ready` on, `p1.running` turns on after 3 s.
 
 Report any import message verbatim: the definitions follow Studio's own exports (tp19, LogixLibraries), but no qSFC export with types has been imported yet.
+
+## tp23_aoi: Add-On Instructions (Phase 6b, added 2026-11-30)
+
+Covers A1–A4 of `docs/STUDIO_CHECKS.md`. Two instructions written in qSFC: **Seal** (rev 1.2, ladder: `Start` / `Stop` inputs, `Run` / `Late` outputs, an InOut `Starts : DINT` counted at each start, local tags `Was : BOOL` and `T : TIMER` with a 3 s preset from its TON box) and **Scale** (ST: `Value := Raw * Span / 27648.0`, `Span` defaults to 100.0). Instances `m1 : Seal`, `pumps : ARRAY[0..1] OF Seal`, `lvl : Scale` (`Span = 250.0` on the line below). The SFC calls `Scale(lvl);` in its step and the ladder routine `motors`, which calls `[Seal m1 starts]` and `[Seal pumps[i] pump_starts]`.
+
+Check after the import (and **Verify**, expect 0 errors):
+- **A1:** Assets → Add-On Instructions has **Seal** (revision 1.2) and **Scale** with their parameters (Starts as InOut, Required), local tags and Logic routine (ladder for Seal, ST for Scale).
+- **A2:** `m1` shows EnableIn = 1; `lvl.Span` = 250; `pumps` has two elements; each local `T` has PRE 3000.
+- **A3:** Verify passes. Optionally run it: with `m1.Start` pulsed, `m1.Run` stays on, `starts` counts 1, `m1.Late` after 3 s.
+- **A4:** export the program from Studio and open it in QuickSFC (File → Import): the `aoi` blocks, the instances and the calls come back.
+
+Report any import message verbatim. The definition's shape follows Studio's own exports (tp17, tp19: GEMMA reads back and writes again identically, LogixLibraries); no qSFC export with AOIs has been imported yet. Known gap: an instance with more than 32 BOOLs (a second DINT in its L5K) has no Studio sample yet.

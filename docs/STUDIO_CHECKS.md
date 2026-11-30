@@ -20,7 +20,7 @@ Test pack: **testpack/tp16_ladder** (`.qsfc`, `.L5X`, `.diagram.txt`) covers L1�
 | ✅ L8 | `ONS(x_ons)` storage bit created as a BOOL program tag | `src/tags/analyze.ts` (rising) | Import `rising start_btn` |
 | ✅ L9 | `[x := expr]` as MOV / ADD / SUB / MUL / DIV / CPT | `src/ladder/export.ts` | Import; Verify |
 | ✅ L10 | Instructions passed through unchecked (`[SFR seq, s1]`, `[OSR a b]`, `[MSG …]`) | `src/ladder/export.ts` | Import; Verify |
-| L11 | Import of a ladder routine with a COUNTER, OSR, CPT, nested branches (a Studio export, read back) | `src/import/index.ts` | Export a ladder routine from Studio, import it in QuickSFC, export again, re-import in Studio |
+| ✅ L11 | Import of a ladder routine with a COUNTER, OSR, CPT, nested branches (a Studio export, read back) | `src/import/index.ts` | Export a ladder routine from Studio, import it in QuickSFC, export again, re-import in Studio |
 
 ## Older lines still marked UNVERIFIED in the code
 
@@ -34,4 +34,4 @@ Some of these may have been checked during Phase 4 (tp12, tp13, tp15): confirm, 
 | ✅ O4 | Program `<Description>`: shown in Program Properties (2026-11-30) | `src/l5x/index.ts` programDescription (tp13) |
 | ✅ O5 | `<Description>` inside an alias tag; module context entries: imported; once `valve` was remapped to a real slot, Verify passed, and Studio's export of it read back into qSFC (2026-11-30) | `src/l5x/index.ts` aliasTag, moduleLines (tp13) |
 | ✅ O6 | Height of a multi-line transition condition: tp13's two-line condition drawn on its two rows, clear of the wire below (2026-11-30) | `src/layout/index.ts` L5X_COND_X |
-| O7 | Tidy reading Stop, SbrRet, TextBox, Attachment | `src/tidy/read.ts` |
+| O7 | Tidy reading Stop, SbrRet, TextBox, Attachment: **Stop verified** (2026-11-30, a Stop drawn in Studio in tp16's `seq`: `testpack/tp16_ladder_studio.L5X`, read and tidied); SbrRet, TextBox, Attachment still to see | `src/tidy/read.ts` |

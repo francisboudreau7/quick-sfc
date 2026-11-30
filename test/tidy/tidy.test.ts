@@ -303,3 +303,17 @@ describe("CLI: qsfc tidy", () => {
     expect(run("tidy", bad, "--program", "x").code).toBe(2);
   });
 });
+
+describe("Tidy on Studio's own Stop element (O7, testpack/tp16_ladder_studio.L5X)", () => {
+  it("keeps the Stop, its tag and its link; only its position changes", () => {
+    const before = readFileSync("testpack/tp16_ladder_studio.L5X", "utf8");
+    const r = tidyL5X(before);
+    expect(r.routines.map((x) => x.name)).toEqual(["seq"]);
+    expect(r.text).toMatch(/<Stop ID="6" X="\d+" Y="\d+" Operand="Stop_000" HideDesc="false" DescX="\d+" DescY="\d+" DescWidth="0"\/>/);
+    expect(r.text).toContain('<DirectedLink FromID="5" ToID="6" Show="true"/>');
+    expect(r.text).toContain('<Tag Name="Stop_000" TagType="Base" DataType="SFC_STOP"');
+    // the Stop sits under the transition before it
+    const y = (id: string, t: string) => Number(new RegExp(`ID="${id}" X="[0-9]+" Y="([0-9]+)"`).exec(t)![1]);
+    expect(y("6", r.text)).toBeGreaterThan(y("5", r.text));
+  });
+});

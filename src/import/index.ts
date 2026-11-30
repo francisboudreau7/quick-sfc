@@ -460,8 +460,9 @@ function importProgram(
   if (moved.length) {
     warn(`operands renumbered on export: ${moved.slice(0, 5).join(", ")}${moved.length > 5 ? `, and ${moved.length - 5} more` : ""} (a step named s<N> or a transition tr<N> keeps its operand${blocked.length ? `; ${blocked.slice(0, 4).join(", ")} ${blocked.length > 1 ? "are" : "is"} already used by other names here` : ""})`);
   }
-  const plainNamed = steps.filter((e) => e.plain).length;
-  if (plainNamed) info(`${plainNamed} step${plainNamed > 1 ? "s have" : " has"} no name in Studio: named from the operand (Step_003 → s3), which keeps the operand on export`);
+  const unnamed = steps.filter((e) => e.plain);
+  const eg = unnamed[0];
+  if (eg) info(`${unnamed.length} step${unnamed.length > 1 ? "s have" : " has"} no name in Studio: named from the operand (${eg.node.operand} → ${eg.name ?? "?"}${unnamed.length > 1 ? ", …" : ""}), which keeps the operand on export`);
 
   // ---- operand → name map for the code
   const rename = new Map<string, string>();

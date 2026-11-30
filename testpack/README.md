@@ -296,3 +296,7 @@ Two exports from Studio (v32.01), kept as they were: the input and the finish li
 - `tp17_aoi_machine.L5X`: the program **Machine**, exported with its dependencies: the GEMMA definition in its context, the user-defined types `ST_Composants` and `ST_Inst_Machine`, the instance `tag Gma : GEMMA`, rungs that write `Gma.Cde_*`, and the call `GEMMA(Gma);`.
 
 Today (before 6a / 6b) the Machine import gives 20 E402 errors (`Gma` and `CmdFromLine` have no type) and passes `[GEMMA Gma]` through. Finish line: it imports with 0 errors, simulates (Gma's states follow the commands) and exports back unchanged; then import that export in Studio (**Verify**, expect 0 errors) and compare GEMMA's rungs.
+
+### tp16_ladder_studio.L5X: tp16 exported back from Studio (added 2026-11-30)
+
+`tp16_ladder.L5X` imported in Studio, a **Stop** element added at the end of `seq` (after `NOT go`) and a rung `OSR(osr_mem,osr_out);` added, then exported (L11). The first Studio export in the repo with a Stop: it shows Studio's shape (`<Stop ID X Y Operand HideDesc DescX DescY DescWidth/>`, tag `Stop_000 : SFC_STOP`), read by Tidy (O7) and by the import (the Stop becomes a step that ends the chain, with a warning).

@@ -35,7 +35,7 @@ export interface L5XProgramOptions extends Omit<L5XOptions, "routineName"> {
   controllerElements?: ReadonlySet<string>;
   /**
    * `program name "Title"` (SPEC §4.5): the Program's `<Description>`, right after the `<Program>`
-   * start tag. UNVERIFIED in Studio (test pack tp13); same shape as a routine description.
+   * start tag. VERIFIED by a Studio import of test pack tp13 (2026-11-30).
    */
   programDescription?: string;
 }
@@ -275,7 +275,7 @@ const operand = (prefix: string, n: number) => `${prefix}_${pad(n, 3)}`;
  * aliases (L5X_GUIDE §4, reference export). Studio writes `Radix="Decimal"` on word aliases and
  * aliases of tag members too (STATION2 export: `Local:2:I.Ch0Data`, `Step_017.Count`); without it
  * Studio reported the word alias as "doesn't reference valid object" (2026-11-27). A declared REAL
- * takes `Float`. UNVERIFIED: the `<Description>` inside an alias tag.
+ * takes `Float`. The `<Description>` inside an alias tag: VERIFIED (tp13, 2026-11-30).
  */
 function aliasTag(name: string, address: string, desc: string | undefined, real = false): TagLines {
   if (!/^[A-Za-z_][\w:.\[\]]*$/.test(address)) throw new Error(`L5X: invalid I/O address ${JSON.stringify(address)}`);
@@ -288,7 +288,9 @@ function aliasTag(name: string, address: string, desc: string | undefined, real 
  * Modules the alias tags point to, as `<Module Use="Reference">` context entries (L5X_GUIDE §3:
  * every module an alias refers to is listed, `Local` included). Only the first part of each
  * address is known (`Local`, `Rack1`); the module at a slot (`Local:1`) has a name of its own in
- * the project, which qSFC can't know. UNVERIFIED (test pack tp13).
+ * the project, which qSFC can't know. VERIFIED (tp13 imported, 2026-11-30): Studio accepts the
+ * entries; an alias whose slot has no module is reported at Verify ("The target of this alias was
+ * not found"), as expected.
  */
 function moduleLines(tags: TagInfo[]): string[] {
   const names = new Map<string, string>();

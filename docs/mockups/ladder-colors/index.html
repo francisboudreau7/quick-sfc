@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ladder text colors</title>
+<style>
+  :root {
+    --bg: #111418; --surface: #1c1f24; --border: #2f343c; --text: #e3e7eb; --muted: #8b949e;
+    --mono: "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+    /* the app's dark "By role" palette (app/styles.css) */
+    --stepkw: #f5a524; --target: #f5a524; --ref: #f5a524; --trans: #6ea8ff; --branch: #c4a7ff; --action: #4ade80;
+    --time: #22d3ee; --value: #f472b6; --logic: #e6e8eb; --func: #e6e8eb; --comment: #9aa3ad; --op: #9aa3ad; --ident: #e6e8eb;
+    --time-style: normal; --value-style: normal;
+  }
+  /* the app's dark "By role, color-blind safe" palette */
+  body.safe { --stepkw: #ff8a4c; --target: #ff8a4c; --ref: #ff8a4c; --trans: #56b4e9; --branch: #e48bc0; --action: #3fcf7a; --time: #ff8a4c; --value: #e6e8eb; --time-style: italic; --value-style: italic; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { max-width: 1400px; margin: 0 auto; padding: 20px 24px 6px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  header p { color: var(--muted); margin: 4px 0; max-width: 980px; }
+  .toggle { display: inline-flex; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; margin-top: 8px; }
+  .toggle button { font: 13px system-ui; background: var(--surface); color: var(--muted); border: 0; padding: 5px 12px; cursor: pointer; }
+  .toggle button.on { background: #2d333b; color: var(--text); font-weight: 600; }
+  main { display: grid; grid-template-columns: repeat(auto-fill, minmax(620px, 1fr)); gap: 18px; padding: 12px 24px 40px; max-width: 1400px; margin: 0 auto; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  section h2 { font-size: 15px; margin: 0; padding: 12px 14px 2px; }
+  section h2 span { color: var(--muted); font-weight: 500; }
+  .rec { color: var(--action); font-size: 12px; font-weight: 600; margin-left: 6px; }
+  .desc { margin: 2px 14px 10px; color: var(--muted); font-size: 13px; }
+  .editor { background: #15181c; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 8px 0; font: 13px/21px var(--mono); color: var(--ident); overflow-x: auto; }
+  .ln { display: flex; white-space: pre; }
+  .ln .n { width: 34px; text-align: right; padding-right: 12px; color: #5b636d; flex: none; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 10px 14px 14px; font-size: 12px; color: var(--muted); }
+  .legend i { font-style: normal; font-family: var(--mono); font-size: 12px; }
+  .pc { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; margin: 0 14px 14px; font-size: 12.5px; }
+  .pc .pro::before { content: "+ "; color: var(--action); font-weight: 700; } .pc .con::before { content: "− "; color: #f85149; font-weight: 700; }
+  footer { max-width: 1400px; margin: 0 auto; padding: 0 24px 40px; color: var(--muted); font-size: 13px; }
+  @media (max-width: 680px) { main { grid-template-columns: 1fr; padding: 12px 16px 32px; } header, footer { padding-left: 16px; padding-right: 16px; } .pc { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Colors for ladder rungs in the editor</h1>
+  <p>Today a ladder routine is almost all one color. Three ways to color it, each reusing the roles (and colors) the SFC already has, so a color means the same job in both languages. Same code in each; the switch shows the color-blind palette (View → Colors).</p>
+  <div class="toggle" role="group" aria-label="Palette"><button type="button" class="on" data-p="vivid">By role</button><button type="button" data-p="safe">By role, color-blind safe</button></div>
+</header>
+<main id="variants"></main>
+<footer>SFC for comparison, in the same palette: <span id="sfc"></span></footer>
+<script>
+const CODE = [
+  "ladder main",
+  "// Start / stop, held by its own contact (seal-in)",
+  "rung | start_btn |  NOT stop_btn  ( run )  \"Start / stop\"",
+  "     | run       |",
+  "rung run  NOT jam  ( motor )",
+  "rung run  part_eye  [TON settle 1s]",
+  "rung rising settle.DN  [CTU parts 5]",
+  "rung parts.DN  (L full_lamp)",
+  "rung reset_btn  | (U full_lamp)",
+  "                | [RES parts]",
+  "rung | jam            |  ( alarm )",
+  "     | parts.ACC >= 4 |",
+  "rung auto AND (level < 80 OR fill_btn)  [count := count + 1]",
+  "rung [call filling]",
+];
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const C = (v, t, extra = "") => `<span style="color:var(--${v});${extra}">${esc(t)}</span>`;
+// a tiny ladder tokenizer: what each piece of a rung is
+function pieces(line) {
+  const out = [];
+  const re = /\/\/.*$|"(?:[^"\\]|\\.)*"|\[[^\]]*(?:\[[^\]]*\][^\]]*)*\]|\((?:L|U|set|reset)?\s*[A-Za-z_][\w.]*\s*\)|\||>=|<=|<>|[<>=]|-?\d+(?:\.\d+)?(?:ms|s|m|h)?|[A-Za-z_][\w.]*|\s+|./g;
+  let m;
+  while ((m = re.exec(line))) {
+    const t = m[0];
+    let k = "other";
+    if (t.startsWith("//")) k = "comment";
+    else if (t.startsWith('"')) k = "str";
+    else if (t.startsWith("[")) k = "box";
+    else if (t.startsWith("(") && t.endsWith(")")) k = "coil";
+    else if (t === "|") k = "bar";
+    else if (/^(>=|<=|<>|[<>=])$/.test(t)) k = "cmp";
+    else if (/^-?\d/.test(t)) k = "num";
+    else if (/^rung$/i.test(t)) k = "rung";
+    else if (/^(ladder)$/i.test(t)) k = "header";
+    else if (/^(NOT|AND|OR|rising)$/i.test(t)) k = "logic";
+    else if (/^[A-Za-z_]/.test(t)) k = "tag";
+    else if (/^\s+$/.test(t)) k = "ws";
+    out.push([k, t]);
+  }
+  return out;
+}
+function box(t, style) {
+  if (!t.startsWith("[")) return esc(t);
+  const inner = t.slice(1, -1);
+  const asg = /^(\s*)([A-Za-z_][\w.]*)(\s*:=\s*)(.*)$/.exec(inner);
+  if (asg) {
+    const expr = asg[4].replace(/(-?\d+(?:\.\d+)?)/g, "\u0001$1\u0002");
+    const ex = esc(expr).replace(/\u0001([^\u0002]*)\u0002/g, (_, n) => style === "role" ? `<span style="color:var(--value);font-style:var(--value-style)">${n}</span>` : n);
+    if (style === "role") return C("op", "[") + C("target", asg[2], "font-weight:600") + C("op", asg[3]) + ex + C("op", "]");
+    if (style === "io") return C("action", t);
+    return esc(t);
+  }
+  const call = /^call\s+(\w+)$/i.exec(inner);
+  if (call) {
+    if (style === "role") return C("op", "[") + C("func", "call ", "font-weight:700") + C("ref", call[1], "font-weight:600") + C("op", "]");
+    if (style === "io") return C("action", t);
+    return esc(t);
+  }
+  const [name, ...args] = inner.split(/\s+/);
+  if (style === "role") {
+    const a = args.map((x, i) => (/^\d+(ms|s|m|h)$/.test(x) ? `<span style="color:var(--time);font-style:var(--time-style);font-weight:600">${x}</span>` : /^\d+$/.test(x) ? `<span style="color:var(--value);font-style:var(--value-style)">${x}</span>` : i === 0 ? C("target", x, "font-weight:600") : esc(x)));
+    return C("op", "[") + C("func", name, "font-weight:700") + " " + a.join(" ") + C("op", "]");
+  }
+  if (style === "io") return C("action", t);
+  return esc(t);
+}
+function coil(t, style) {
+  const m = /^\((L|U|set|reset)?(\s*)([A-Za-z_][\w.]*)(\s*)\)$/.exec(t);
+  if (!m) return esc(t);
+  if (style === "role") return C("action", "(") + (m[1] ? C("action", m[1], "font-weight:800") : "") + m[2] + C("action", m[3], "font-weight:600") + m[4] + C("action", ")");
+  if (style === "io") return C("action", t);
+  return esc(t);
+}
+const STYLES = {
+  // A: by role
+  role: ([k, t]) => ({
+    rung: C("stepkw", t, "font-weight:700"), header: C("logic", t, "font-weight:800"), bar: C("branch", t, "font-weight:700"),
+    logic: C("logic", t, "font-weight:700"), tag: C("trans", t), cmp: C("op", t), num: `<span style="color:var(--value);font-style:var(--value-style)">${t}</span>`,
+    coil: coil(t, "role"), box: box(t, "role"), str: C("comment", t, "font-style:italic"), comment: C("comment", t, "font-style:italic"),
+  })[k] ?? esc(t),
+  // B: structure only
+  struct: ([k, t]) => ({
+    rung: C("stepkw", t, "font-weight:700"), header: C("logic", t, "font-weight:800"), bar: C("branch", t, "font-weight:700"),
+    str: C("comment", t, "font-style:italic"), comment: C("comment", t, "font-style:italic"),
+  })[k] ?? esc(t),
+  // C: inputs / outputs, two tones
+  io: ([k, t]) => ({
+    rung: C("stepkw", t, "font-weight:700"), header: C("logic", t, "font-weight:800"), bar: C("branch", t, "font-weight:700"),
+    tag: C("trans", t), logic: C("trans", t, "font-weight:700"), cmp: C("trans", t), num: C("trans", t),
+    coil: coil(t, "io"), box: box(t, "io"), str: C("comment", t, "font-style:italic"), comment: C("comment", t, "font-style:italic"),
+  })[k] ?? esc(t),
+};
+const VARIANTS = [
+  { id: "role", title: "A · By role", sub: "as the SFC", rec: true,
+    desc: "Each piece in the color of its SFC role: rung as a step (orange), bars as branches (purple), contacts as conditions (blue), NOT / AND / OR bold as logic, numbers as values, coils and their tag as outputs (green, L / U bold), boxes: instruction bold, the timer or counter as a target, the preset as a time.",
+    legend: [["rung", "stepkw", "rung"], ["|", "branch", "branch"], ["start_btn", "trans", "contact"], ["( run )", "action", "output"], ["2s", "time", "preset"], ["10", "value", "value"]],
+    pros: ["Reads like the drawing: tested on the left, outputs on the right", "A color means the same job in SFC and ladder"], cons: ["The most colors at once", "Boxes have three colors inside"] },
+  { id: "struct", title: "B · Structure only", sub: "rung and bars",
+    desc: "Only the structure is colored: rung (orange) and the branch bars (purple). Everything else stays the text color.",
+    legend: [["rung", "stepkw", "rung"], ["|", "branch", "branch"]],
+    pros: ["Calm: the bars and rungs stand out alone", "Fine with the live alignment: you see the columns"], cons: ["Contacts and outputs look the same", "Unlike the SFC, which colors roles"] },
+  { id: "io", title: "C · Inputs and outputs", sub: "two tones",
+    desc: "Structure as B, plus two tones: everything tested (contacts, logic, comparisons) in blue, everything driven (coils and boxes, whole) in green.",
+    legend: [["rung", "stepkw", "rung"], ["|", "branch", "branch"], ["NOT stop_btn", "trans", "tested"], ["[TON settle 1s]", "action", "driven"]],
+    pros: ["One glance: what's tested, what's driven", "Fewer colors than A"], cons: ["Inside a box nothing stands out (preset, target)", "NOT / AND / OR not set apart from tags"] },
+];
+function draw() {
+  document.getElementById("variants").innerHTML = VARIANTS.map((v) => `
+    <section><h2>${v.title} <span>— ${v.sub}</span>${v.rec ? '<span class="rec">my pick</span>' : ""}</h2>
+    <p class="desc">${v.desc}</p>
+    <div class="editor">${CODE.map((l, i) => `<div class="ln"><span class="n">${i + 1}</span><span>${pieces(l).map(STYLES[v.id]).join("")}</span></div>`).join("")}</div>
+    <div class="legend">${v.legend.map(([t, c, w]) => `<span><i style="color:var(--${c})">${esc(t)}</i> ${w}</span>`).join("")}</div>
+    <div class="pc">${v.pros.map((p) => `<div class="pro">${p}</div>`).join("")}${v.cons.map((c) => `<div class="con">${c}</div>`).join("")}</div></section>`).join("");
+  document.getElementById("sfc").innerHTML = `<code style="font-family:var(--mono)">${C("stepkw", "step", "font-weight:700")} ${C("step", "fill", "font-weight:600")} <span style="color:var(--time);font-weight:600;font-style:var(--time-style)">2s</span> · ${C("trans", "--")} level_high ${C("logic", "AND NOT", "font-weight:700")} fault · ${C("action", "on")} valve · ${C("branch", "select")} … ${C("branch", "|")} … ${C("branch", "end")}</code>`;
+}
+draw();
+for (const b of document.querySelectorAll(".toggle button")) b.addEventListener("click", () => {
+  document.body.classList.toggle("safe", b.dataset.p === "safe");
+  for (const x of document.querySelectorAll(".toggle button")) x.classList.toggle("on", x === b);
+});
+</script>
+</body>
+</html>

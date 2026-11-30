@@ -1131,7 +1131,7 @@ th[aria-sort] .sort { color: var(--text); }
 .sv-pw-r { background-position: right calc(100% - var(--sv-y)); }
 .sv-pw-l { background-position: left calc(100% - var(--sv-y)); }
 /* a branch bar the power goes through: the bar character becomes the vertical wire */
-.sv-bar, .sv-bar-first, .sv-bar-last, .sv-bar-cross { color: transparent !important; }
+.sv-bar, .sv-bar-first, .sv-bar-last, .sv-bar-cross, .sv-bar *, .sv-bar-first *, .sv-bar-last *, .sv-bar-cross * { color: transparent !important; }
 .sv-bar, .sv-bar-first, .sv-bar-last { background-image: linear-gradient(var(--sv-c), var(--sv-c)); }
 .sv-bar { background-position: center 0; background-size: var(--sv-wire) 100%; }
 .sv-bar-first { background-position: center bottom; background-size: var(--sv-wire) calc(var(--sv-y) + var(--sv-wire)); }

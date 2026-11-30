@@ -159,6 +159,21 @@ test("zoom and the overview map", async ({ page }) => {
   expect(await zoom()).toBe(1);
 });
 
+test("a chart larger than the window: fit, the overview map, hide and show it", async ({ page }) => {
+  // a long chart (testpack/tp09: many steps and loops)
+  await newChart(page, readFileSync("testpack/tp09_stress_loops.qsfc", "utf8").replace(/\r\n/g, "\n").split("\n"));
+  const zoom = () => page.evaluate(() => (window as unknown as { qsfc: { zoom: number } }).qsfc.zoom);
+  await page.locator("#zoom-reset").click();
+  await expect(page.locator("#overview")).toBeVisible();
+  await page.locator("#overview-hide").click();
+  await expect(page.locator("#overview")).toBeHidden();
+  await expect(page.locator("#overview-show")).toBeVisible();
+  await page.locator("#overview-show").click();
+  await expect(page.locator("#overview")).toBeVisible();
+  await page.locator("#zoom-fit").click();
+  await expect.poll(zoom).toBeLessThan(1);
+});
+
 test("routines: a file with several routines shows its tabs and draws each", async ({ page }) => {
   await newChart(page, [...SFC, "", "st helper", "  x := x + 1;", "", "ladder lad", "rung a  ( b )"]);
   const tabs = page.locator("#routine-tabs");

@@ -2,10 +2,10 @@
  * The state shared by the stages of the tag analysis: what each tag is (records, unified through
  * assignments), the file's namespaces, and what the stages report.
  */
-import { type IoEntry, type ProgramNode, type TagType, key, pinnedOperand, walk } from "../../model/ast.js";
+import { type AoiDecl, type IoEntry, type ProgramNode, type TagType, key, pinnedOperand, walk } from "../../model/ast.js";
 import type { Diagnostic, Span } from "../../model/diagnostics.js";
 import type { Tok } from "../lexer.js";
-import { typeTable, type Shape, type TypeTable } from "../../model/structs.js";
+import { programTypes, typeTable, type Shape, type TypeTable } from "../../model/structs.js";
 import { type CallRef, type EvType, type OutsideRef, type Rec, type Ref, spanOf } from "./shared.js";
 
 export class TagContext {
@@ -35,6 +35,8 @@ export class TagContext {
   readonly structDecl = new Map<string, Shape>();
   /** The file's `type` blocks by name. */
   readonly types: TypeTable;
+  /** The file's Add-On Instructions by name (Phase 6b): `GEMMA(Gma)` and `[GEMMA Gma]` call them. */
+  readonly aois = new Map<string, AoiDecl>();
   /** Tags of TON / CTU boxes (SPEC §4.6). */
   readonly structured = new Map<string, { type: "TIMER" | "COUNTER"; span: Span }>();
   /** Presets of timer and counter boxes. */
@@ -46,7 +48,8 @@ export class TagContext {
   readonly aliasPaths: IoEntry[] = [];
 
   constructor(readonly program: ProgramNode) {
-    this.types = typeTable(program.types);
+    this.types = typeTable(programTypes(program));
+    for (const a of program.aois ?? []) if (!this.aois.has(key(a.name.text))) this.aois.set(key(a.name.text), a);
     for (const r of program.routines) {
       const name = r.kind === "sfc" ? r.name?.text : r.name.text;
       if (name) this.routineKeys.add(key(name));

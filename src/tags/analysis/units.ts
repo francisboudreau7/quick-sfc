@@ -394,6 +394,13 @@ function ladderUnits(ctx: TagContext, body: LNode): void {
           processUnit(ctx, [{ text: `${p.stmt.text};`, line: p.stmt.span.line, col: p.stmt.span.col }], false);
           break;
         }
+        if (ctx.aois.has(key(p.name))) {
+          // an Add-On Instruction (Phase 6b): checked as its ST call, `GEMMA(Gma)`
+          const at = p.args[0]?.span ?? p.span;
+          const text = `${p.name}(${p.args.map((a) => a.text).join(", ")});`;
+          processUnit(ctx, [{ text, line: at.line, col: Math.max(1, at.col - p.name.length - 1) }], false);
+          break;
+        }
         const [a0, a1] = p.args;
         if (!a0) break;
         if (TIMER_BOXES.has(p.name) || COUNTER_BOXES.has(p.name) || p.name === "RES") {

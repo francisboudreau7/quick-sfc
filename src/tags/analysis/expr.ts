@@ -3,7 +3,7 @@
  * arithmetic or Boolean result, a call) and the type evidence it gives its tags; steps, members,
  * other routines' elements and calls are checked on the way (E400–E403, E405, E413, W302).
  */
-import { type OperandKind, key, operandName } from "../../model/ast.js";
+import { type AoiDecl, type OperandKind, key, operandName } from "../../model/ast.js";
 import { type Span, error, warning } from "../../model/diagnostics.js";
 import type { Scan, Tok } from "../lexer.js";
 import type { TagContext } from "./context.js";
@@ -326,6 +326,8 @@ export class ExprParser {
     const target = this.peek();
     // SFR(routine, step) / SFP(routine, Execute|Pause): a routine and a step (or a state), not tags
     const fn = key(idTok.t);
+    const aoi = this.ctx.aois.get(fn);
+    if (aoi) return this.aoiCall(idTok, aoi);
     if ((fn === "sfr" || fn === "sfp") && target && target.k === "id" && this.isP(this.toks[this.pos + 1], ",")) {
       const ref: CallRef = { name: target.t, span: spanOf(target), via: fn, from: this.ctx.currentRoutine };
       this.pos += 2;
@@ -348,6 +350,52 @@ export class ExprParser {
       if (this.isP(this.peek(), ",")) this.pos++;
     }
     this.args();
+    return { cls: "call", tags: [], real: false };
+  }
+
+  /**
+   * `GEMMA(Gma)`, `[GEMMA Gma]` (Phase 6b): an Add-On Instruction's call. Its first argument is
+   * an instance (a tag of the instruction's type, used whole), then one tag per InOut parameter.
+   */
+  private aoiCall(idTok: Tok, aoi: AoiDecl): E {
+    const diags = this.ctx.diags;
+    const name = aoi.name.text;
+    const inouts = aoi.params.filter((p) => p.usage === "inout");
+    const open = this.toks[this.pos - 1] as Tok;
+    let count = 0;
+    const first = this.peek();
+    if (first && first.k === "id" && !this.isP(this.toks[this.pos + 1], "(")) {
+      this.pos++;
+      const post = this.postfix();
+      const shape = this.ctx.structDecl.get(key(first.t));
+      const last = post[post.length - 1];
+      const end = last ? (last.kind === "index" ? (last.close ?? last.open) : last.tok) : first;
+      const span: Span = { line: first.line, col: first.col, endLine: end.line, endCol: end.end };
+      const whole = post.length === 0 && shape?.dims === undefined;
+      const element = post.length === 1 && post[0]!.kind === "index" && shape?.dims !== undefined;
+      if (shape && key(shape.udt ?? "") === key(name) && (whole || element)) this.ctx.use(first);
+      else {
+        const text = this.sliceText(first, end);
+        diags.push(error("E403", span, `\`${name}\`'s first argument is its instance: \`${text}\` isn't one; declare \`tag ${first.t} : ${name}\``,
+          `tag ${first.t} : ${name}`));
+      }
+      count++;
+      if (this.isP(this.peek(), ",")) this.pos++;
+    }
+    while (this.pos < this.toks.length && !this.isP(this.peek(), ")")) {
+      const before = this.pos;
+      consumeArg(this.ctx, this.or());
+      if (this.pos === before) this.pos++;
+      count++;
+      if (this.isP(this.peek(), ",")) this.pos++;
+    }
+    const close = this.isP(this.peek(), ")") ? this.toks[this.pos++]! : open;
+    const want = 1 + inouts.length;
+    if (count !== want) {
+      const what = inouts.length ? `its instance, then ${inouts.map((p) => `\`${p.name.text}\``).join(", ")} (InOut)` : "its instance";
+      diags.push(error("E403", { line: idTok.line, col: idTok.col, endLine: close.line, endCol: close.end },
+        `\`${name}\` takes ${want} argument${want > 1 ? "s" : ""}, ${what}; this call gives ${count}`));
+    }
     return { cls: "call", tags: [], real: false };
   }
 

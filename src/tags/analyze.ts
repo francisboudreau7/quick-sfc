@@ -10,8 +10,8 @@
  *   4. types.ts: one type per group of tags;
  *   5. report.ts: the tag table and the per-tag checks.
  */
-import type { Chart, OperandKind, ProgramNode } from "../model/ast.js";
-import { type Diagnostic, sortDiagnostics } from "../model/diagnostics.js";
+import { type AoiDecl, type Chart, type OperandKind, type ProgramNode, type TagDecl, key } from "../model/ast.js";
+import { type Diagnostic, error, sortDiagnostics } from "../model/diagnostics.js";
 import type { TagInfo } from "../model/graph.js";
 import { collectDeclarations } from "./analysis/collect.js";
 import { checkReferences } from "./analysis/checks.js";
@@ -53,5 +53,38 @@ export function analyzeTags(input: Chart | ProgramNode): TagAnalysis {
   const sorted = sortedRecords(ctx);
   const typeOf = decideTypes(ctx, sorted);
   const tags = reportTags(ctx, sorted, typeOf);
+  for (const aoi of program.aois ?? []) ctx.diags.push(...aoiDiagnostics(program, aoi));
   return { tags, diagnostics: sortDiagnostics(ctx.diags), calls: ctx.calls, outside: ctx.outside };
+}
+
+/**
+ * An Add-On Instruction's logic (Phase 6b) is read on its own: its names are its parameters,
+ * its local tags, EnableIn and EnableOut, and nothing of the program's (E421).
+ */
+function aoiDiagnostics(program: ProgramNode, aoi: AoiDecl): Diagnostic[] {
+  const sys = (n: string): TagDecl => ({ name: { text: n, span: aoi.name.span }, type: "BOOL", span: aoi.span });
+  const tagDecls: TagDecl[] = [sys("EnableIn"), sys("EnableOut")];
+  for (const p of aoi.params) {
+    const d: TagDecl = { name: p.name, span: p.span };
+    if (p.type !== undefined) d.type = p.type;
+    if (p.udt !== undefined) d.udt = p.udt;
+    if (p.dims !== undefined) d.dims = p.dims;
+    tagDecls.push(d);
+  }
+  const inner: ProgramNode = { routines: aoi.routines, tagDecls, types: program.types ?? [], aois: (program.aois ?? []).filter((a) => a !== aoi) };
+  const r = analyzeTags(inner);
+  const known = new Set(tagDecls.map((d) => key(d.name.text)));
+  const out = r.diagnostics.filter((d) => d.code !== "W404");
+  for (const t of r.tags) {
+    if (known.has(key(t.name))) continue;
+    for (const u of t.uses ?? []) {
+      out.push(error("E421", u, `\`${t.name}\` isn't a parameter or a local tag of \`${aoi.name.text}\`: an Add-On Instruction sees only its own; add \`local ${t.name} : ${t.type ?? "BOOL"}\` (or \`in\`, \`out\`) to its block`,
+        `local ${t.name} : ${t.type ?? "BOOL"}`));
+    }
+  }
+  for (const c of r.calls) {
+    if (c.via === "jsr" && !aoi.routines.some((x) => key(x.name.text) === key(c.name)))
+      out.push(error("E421", c.span, `\`${c.name}\` isn't a routine of \`${aoi.name.text}\`: an Add-On Instruction calls only its own routines`));
+  }
+  return out;
 }

@@ -180,6 +180,31 @@ export interface TypeDecl {
   description?: string;
   members: TypeMember[];
   span: Span;
+  /** The Add-On Instruction this type is the public face of (Phase 6b): its instances' type. */
+  aoi?: AoiDecl;
+}
+
+/** A parameter or local tag of an Add-On Instruction (Phase 6b): `in speed : REAL = 5 "rpm"`. */
+export interface AoiParam extends TypeMember {
+  usage: "in" | "out" | "inout" | "local";
+  /** A default value (a BOOL / number, a TIMER's preset in ms), or a STRING's. */
+  initial?: number;
+  initialText?: string;
+}
+
+/**
+ * `aoi GEMMA rev 1.0 "description"` … `end` (Phase 6b, decided 2026-11-30): an Add-On
+ * Instruction written in qSFC: its parameters and local tags, then its logic as routines
+ * (`ladder Logic`, `st Logic`).
+ */
+export interface AoiDecl {
+  name: Name;
+  /** `rev 1.0`; default "1.0". */
+  revision: string;
+  description?: string;
+  params: AoiParam[];
+  routines: Array<StRoutineNode | LadderRoutineNode>;
+  span: Span;
 }
 
 export interface TagDecl {
@@ -298,6 +323,8 @@ export interface ProgramNode {
   tagDecls: TagDecl[];
   /** `type … end` blocks (Phase 6a-4). */
   types?: TypeDecl[];
+  /** `aoi … end` blocks (Phase 6b). */
+  aois?: AoiDecl[];
 }
 
 /** Every step name of the program (all SFC routines), as written. */

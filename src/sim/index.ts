@@ -8,7 +8,7 @@
 import type { CompileResult } from "../compile.js";
 import type { TagType } from "../model/ast.js";
 import { INTEGER, isInteger, STRING_MAX, wrapInteger } from "../model/types.js";
-import { leaves, typeTable, type Shape } from "../model/structs.js";
+import { leaves, programTypes, typeTable, type Shape } from "../model/structs.js";
 import type { GAction, Graph, GraphId, GTransition } from "../model/graph.js";
 import { evaluate, parseExpr, truthy, type Env, type Expr, type Value } from "../st/expr.js";
 import { parseStatements, targets, type Stmt } from "../st/exec.js";
@@ -159,7 +159,7 @@ export class Simulator {
     this.tags.clear();
     this.structs.clear();
     this.dims.clear();
-    const types = typeTable(this.result.program.types);
+    const types = typeTable(programTypes(this.result.program));
     for (const t of this.result.tags) {
       if (t.type === "SFC_STEP" || t.type === "SFC_ACTION") continue;
       if (t.dims !== undefined || t.type === "STRUCT") {

@@ -4,7 +4,7 @@
  * line-level E2xx codes: E204 E205 E206 E209 E210 E219).
  */
 import { INTEGER, integerValue, readStringLiteral, STRING_MAX, TAG_TYPES, USER_TYPES } from "../model/types.js";
-import { resolvePath, typeTable, usedTypes, type Shape } from "../model/structs.js";
+import { programTypes, resolvePath, typeTable, usedTypes, type Shape } from "../model/structs.js";
 import type {
   ActionLine,
   ActionNode,
@@ -25,6 +25,8 @@ import type {
   TagType,
   TypeDecl,
   TypeMember,
+  AoiDecl,
+  AoiParam,
   TransitionNode,
 } from "../model/ast.js";
 import { IO_ADDRESS_RE, key, TAG_PATH_RE } from "../model/ast.js";
@@ -186,6 +188,8 @@ class Parser {
   private valuesFor: TagDecl | undefined;
   /** The `type` block being read (Phase 6a-4). */
   private typeBlock: TypeDecl | null = null;
+  /** The `aoi` block being read (Phase 6b), and where its routines start in the program's list. */
+  private aoiBlock: { decl: AoiDecl; firstRoutine: number } | null = null;
   /** Structure names used as types, checked once the file is read. */
   private structureRefs: Array<{ name: string; span: Span; target: { type?: TagType; udt?: string } }> = [];
   /** Value lines of structures, checked once the file is read. */
@@ -227,8 +231,113 @@ class Parser {
     this.closeIo();
     this.closeController();
     this.closeType();
+    this.closeAoi(true);
     this.checkStructures();
     this.assignAutoNames();
+  }
+
+  // ---- Add-On Instructions (Phase 6b) -----------------------------------------------------
+
+  /** `aoi GEMMA [rev 1.0] ["description"]`: starts an Add-On Instruction's block. */
+  private aoiStart(n: number, raw: string, indent: number): void {
+    const end = contentEnd(raw);
+    const span = lineSpan(n, indent, end);
+    const m = /^aoi\s+([A-Za-z_]\w*)(?:\s+rev\s+(\d+\.\d+))?\s*/i.exec(raw.slice(indent, end));
+    if (!m) {
+      this.diags.push(error("E101", span, 'an `aoi` line names the instruction: `aoi Name [rev 1.0] ["description"]`'));
+      return;
+    }
+    const s = indent + raw.slice(indent).indexOf(m[1]!, 3);
+    const name: Name = { text: m[1]!, span: lineSpan(n, s, s + m[1]!.length) };
+    this.diags.push(...checkName(name.text, name.span));
+    const decl: AoiDecl = { name, revision: m[2] ?? "1.0", params: [], routines: [], span };
+    let i = indent + m[0].length;
+    if (raw[i] === '"') {
+      const d = this.description(n, raw, i, end);
+      decl.description = d.value;
+      i = d.next;
+    }
+    this.extraText(n, raw, i, end, `the \`aoi\` line of \`${name.text}\``);
+    const all = [...(this.program.types ?? []).map((t) => t.name.text), ...(this.program.aois ?? []).map((a) => a.name.text)];
+    if (all.some((x) => key(x) === key(name.text))) this.diags.push(error("E408", name.span, `the type \`${name.text}\` is declared twice`));
+    (this.program.aois ??= []).push(decl);
+    this.aoiBlock = { decl, firstRoutine: this.program.routines.length };
+  }
+
+  /** `in|out|inout|local name[, name] : TYPE [= value] ["description"]` inside an `aoi` block. */
+  private aoiParamLine(n: number, raw: string, indent: number, word: string): void {
+    const decl = this.aoiBlock!.decl;
+    const end = contentEnd(raw);
+    const span = lineSpan(n, indent, end);
+    let i = skipWs(raw, indent + word.length, end);
+    const names: Name[] = [];
+    for (;;) {
+      const s = i;
+      while (i < end && /\w/.test(raw[i]!)) i++;
+      if (s === i) break;
+      names.push({ text: raw.slice(s, i), span: lineSpan(n, s, i) });
+      i = skipWs(raw, i, end);
+      if (raw[i] !== ",") break;
+      i = skipWs(raw, i + 1, end);
+    }
+    if (!names.length || raw[i] !== ":") {
+      this.diags.push(error("E101", span, `a ${word === "local" ? "local tag" : "parameter"} of \`${decl.name.text}\`: \`${word} name[, name] : TYPE [= value] ["description"]\``));
+      return;
+    }
+    const shape: { type?: TagType; udt?: string; dims?: number } = {};
+    i = skipWs(raw, this.typeSpec(n, raw, skipWs(raw, i + 1, end), end, shape), end);
+    let value: number | string | undefined;
+    if (raw[i] === "=") {
+      i = skipWs(raw, i + 1, end);
+      const vs = i;
+      if (raw[i] === "'") i = Math.min(end, readStringLiteral(raw, i).end);
+      else while (i < end && !isWs(raw[i]) && raw[i] !== '"') i++;
+      const vspan = lineSpan(n, vs, Math.max(i, vs + 1));
+      if (!shape.type || shape.type === "STRUCT" || shape.dims !== undefined) this.diags.push(error("E417", vspan, "a default value is for a BOOL, a number, a STRING or a TIMER's preset"));
+      else value = this.typedValue(shape.type, raw.slice(vs, i), vspan);
+      i = skipWs(raw, i, end);
+    }
+    let description: string | undefined;
+    if (raw[i] === '"') {
+      const d = this.description(n, raw, i, end);
+      description = d.value;
+      i = d.next;
+    }
+    this.extraText(n, raw, i, end, `the ${word === "local" ? "local tag" : "parameter"} line`);
+    for (const name of names) {
+      this.diags.push(...checkName(name.text, name.span));
+      if (["enablein", "enableout"].includes(key(name.text))) {
+        this.diags.push(error("E405", name.span, `\`${name.text}\` is written by Logix for every Add-On Instruction: it can't be declared`));
+        continue;
+      }
+      if (decl.params.some((p) => key(p.name.text) === key(name.text))) {
+        this.diags.push(error("E408", name.span, `\`${decl.name.text}\` has a parameter or local tag \`${name.text}\` already`));
+        continue;
+      }
+      const p: AoiParam = { name, usage: word as AoiParam["usage"], span, ...shape };
+      if (shape.type === "STRUCT") this.structureRefs.push({ name: shape.udt!, span: name.span, target: p });
+      if (description !== undefined) p.description = description;
+      if (typeof value === "string") p.initialText = value;
+      else if (value !== undefined) p.initial = value;
+      decl.params.push(p);
+    }
+  }
+
+  /** `end` of an `aoi` block: its routines are its logic, not the program's. */
+  private closeAoi(missing = false): void {
+    const b = this.aoiBlock;
+    if (!b) return;
+    this.closeRoutine();
+    const mine = this.program.routines.splice(b.firstRoutine);
+    for (const r of mine) {
+      if (r.kind === "sfc") this.diags.push(error("E409", r.span ?? b.decl.span, `an Add-On Instruction's logic is ladder or ST, not SFC (\`${b.decl.name.text}\`)`));
+      else b.decl.routines.push(r);
+    }
+    if (missing) this.diags.push(error("E206", b.decl.span, `\`aoi ${b.decl.name.text}\` at line ${b.decl.span.line} is never closed: add \`end\``));
+    else if (!b.decl.routines.some((r) => key(r.name.text) === "logic")) {
+      this.diags.push(error("E409", b.decl.name.span, `\`${b.decl.name.text}\` has no logic: write \`ladder Logic\` (or \`st Logic\`) and its rungs before \`end\``));
+    }
+    this.aoiBlock = null;
   }
 
   // ---- structures (Phase 6a-4) --------------------------------------------------------------
@@ -350,7 +459,7 @@ class Parser {
 
   /** Once the file is read: structure names exist, types aren't used inside themselves, value lines fit. */
   private checkStructures(): void {
-    const table = typeTable(this.program.types);
+    const table = typeTable(programTypes(this.program));
     for (const ref of this.structureRefs) {
       const t = table.get(key(ref.name));
       if (!t) {
@@ -456,6 +565,23 @@ class Parser {
     const headerShape = rest.trim() === "" || /^\s+(?![:=])\S/.test(rest) || /^\s*\/\//.test(rest);
     if (this.ioBlock && this.ioLine(n, raw, indent, t, word, headerShape)) return;
     if (this.ctrlBlock && this.controllerLine(n, raw, indent, t, word, headerShape)) return;
+    // an Add-On Instruction's block (Phase 6b): parameters, then its routines, then `end`
+    if (word === "aoi" && headerShape && !this.aoiBlock) {
+      this.closeRoutine();
+      this.structure("an `aoi` block");
+      this.aoiStart(n, raw, indent);
+      return;
+    }
+    if (this.aoiBlock) {
+      if (word === "end" && (rest.trim() === "" || /^\s*\/\//.test(rest))) {
+        this.closeAoi();
+        return;
+      }
+      if (!this.st && !this.ladder && (word === "in" || word === "out" || word === "inout" || word === "local") && headerShape) {
+        this.aoiParamLine(n, raw, indent, word);
+        return;
+      }
+    }
     if (word === "controller" && headerShape) {
       this.controllerStart(n, raw, indent);
       return;

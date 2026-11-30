@@ -4,7 +4,7 @@
  * TIMER or a COUNTER). One logic for the parser, the tag analysis, the export, the import and
  * the simulation. Pure.
  */
-import { key, type TagType, type TypeDecl, type TypeMember } from "./ast.js";
+import { key, type AoiDecl, type TagType, type TypeDecl, type TypeMember } from "./ast.js";
 
 /** What a tag, a member or an element holds. */
 export interface Shape {
@@ -16,6 +16,27 @@ export interface Shape {
 }
 
 export type TypeTable = ReadonlyMap<string, TypeDecl>;
+
+/**
+ * An Add-On Instruction's public face as a structure type (Phase 6b): EnableIn, EnableOut, then
+ * its parameters, in order; its local tags stay inside (as in Logix, they aren't members).
+ */
+export function aoiType(aoi: AoiDecl): TypeDecl {
+  const sys = (name: string): TypeMember => ({ name: { text: name, span: aoi.name.span }, type: "BOOL", span: aoi.span });
+  return {
+    name: aoi.name,
+    ...(aoi.description !== undefined ? { description: aoi.description } : {}),
+    members: [sys("EnableIn"), sys("EnableOut"), ...aoi.params.filter((p) => p.usage !== "local")],
+    span: aoi.span,
+    aoi,
+  };
+}
+
+/** A file's types for instances and members: its `type` blocks and its Add-On Instructions. */
+export const programTypes = (program: { types?: readonly TypeDecl[]; aois?: readonly AoiDecl[] }): TypeDecl[] => [
+  ...(program.types ?? []),
+  ...(program.aois ?? []).map(aoiType),
+];
 
 /** The file's types by name (case-insensitive). */
 export function typeTable(types: readonly TypeDecl[] | undefined): Map<string, TypeDecl> {

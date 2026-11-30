@@ -9,8 +9,9 @@ import type { Graph, GStep, TagInfo } from "../model/graph.js";
 import type { L5XPositions } from "../model/positions.js";
 import { cdata, description, realL5K } from "./encode.js";
 import { dataTypeLines, l5kOf, structTagDecorated } from "./structs.js";
-import { typeTable, type Shape, type TypeTable } from "../model/structs.js";
-import type { TypeDecl } from "../model/ast.js";
+import { programTypes, typeTable, type Shape, type TypeTable } from "../model/structs.js";
+import type { AoiDecl, TypeDecl } from "../model/ast.js";
+import { aoiDefinitionLines } from "./aoi.js";
 import { wrapCondition } from "./wrap.js";
 import { descendants, parseXml, textOf, XmlError, type XmlElement } from "./xml.js";
 
@@ -45,6 +46,8 @@ export interface L5XProgramOptions extends Omit<L5XOptions, "routineName"> {
   programDescription?: string;
   /** The file's `type` blocks (Phase 6a-4): the definitions the export's tags need go in its context. */
   types?: readonly TypeDecl[];
+  /** The file's Add-On Instructions (Phase 6b), each with its routines as exported: all go in the context. */
+  aois?: ReadonlyArray<{ decl: AoiDecl; routines: Array<Extract<L5XRoutine, { kind: "st" | "ladder" }>> }>;
 }
 
 export interface L5XOptions {
@@ -597,7 +600,19 @@ export function writeProgramL5X(routines: L5XRoutine[], tags: TagInfo[], options
   );
   const tagLines = counters.tagLines;
 
-  const table = typeTable(options.types);
+  const aois = options.aois ?? [];
+  const table = typeTable(programTypes({ types: options.types ?? [], aois: aois.map((a) => a.decl) }));
+  const date = options.exportDate ?? new Date();
+  const aoiLines = aois.flatMap((a) => {
+    assertName(a.decl.name.text, "Add-On Instruction");
+    const rl = a.routines.flatMap((r) => (r.kind === "ladder" ? rllRoutine(r.name, r.rungs) : stRoutine(r.name, r.lines)));
+    return aoiDefinitionLines(table, a.decl, rl, date, revision);
+  });
+  // structure types the tags and the instructions use; an instruction isn't a `<DataType>`
+  const typeNames = [
+    ...tags.filter((t) => t.udt !== undefined).map((t) => t.udt!),
+    ...aois.flatMap((a) => a.decl.params.filter((p) => p.udt !== undefined).map((p) => p.udt!)),
+  ];
   for (const t of tags) tagLines.push(atController(userTag(t, table), t.scope === "controller"));
   const seen = new Set<string>();
   for (const t of tagLines) {
@@ -614,14 +629,15 @@ export function writeProgramL5X(routines: L5XRoutine[], tags: TagInfo[], options
   const lines = [
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
     `<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="${esc(revision)}" TargetName="${programName}" TargetType="Program" ContainsContext="true" ` +
-      `ExportDate="${exportDate(options.exportDate ?? new Date())}" ExportOptions="${EXPORT_OPTIONS}">`,
+      `ExportDate="${exportDate(date)}" ExportOptions="${EXPORT_OPTIONS}">`,
     `<Controller Use="Context" Name="${esc(controller)}">`,
     '<DataTypes Use="Context">',
-    ...dataTypeLines(table, tags.filter((t) => t.udt !== undefined).map((t) => t.udt!)),
+    ...dataTypeLines(table, typeNames),
     "</DataTypes>",
     '<Modules Use="Context">',
     ...moduleLines(tags),
     "</Modules>",
+    ...(aoiLines.length ? ['<AddOnInstructionDefinitions Use="Context">', ...aoiLines, "</AddOnInstructionDefinitions>"] : []),
     '<Tags Use="Context">',
     ...tagLines.filter((t) => t.controller).flatMap((t) => t.lines),
     "</Tags>",

@@ -76,3 +76,44 @@ rung lv ( q )
     expect(errs("program m\naoi A\n  in Run : BOOL\n  ladder Logic\n  rung Run ( EnableOut )\n")).toContain("E206 2");
   });
 });
+
+import { exportL5X } from "../../src/compile.js";
+
+describe("aoi export (6b-2)", () => {
+  const src = `program m
+aoi Mix rev 2.1 "Mixer"
+  in a, b : BOOL
+  in n : DINT = 5
+  out c : BOOL = 1
+  inout lv : REAL
+  local f : BOOL = 1
+  local t : TIMER
+  ladder Logic
+  rung a [TON t 2s] ( f )
+  rung t.DN ( c )
+end
+tag k1 : Mix
+  b = 1
+tag lv : REAL
+ladder r
+rung go [Mix k1 lv] ( x )
+`;
+  const xml = exportL5X(src, { fileName: "m.qsfc", exportDate: new Date(2026, 10, 30) }).text!;
+  it("writes the definition in the context, between Modules and Tags", () => {
+    expect(xml).toMatch(/<\/Modules>\r\n<AddOnInstructionDefinitions Use="Context">\r\n<AddOnInstructionDefinition Use="Context" Name="Mix" Revision="2.1"/);
+    expect(xml).toContain('<Parameter Name="lv" TagType="Base" DataType="REAL" Usage="InOut" Radix="Float" Required="true" Visible="true" Constant="false"/>');
+    expect(xml).toContain('<LocalTag Name="t" DataType="TIMER" ExternalAccess="None">');
+    expect(xml).toContain("<![CDATA[[0,2000,0]]]>"); // the box's preset is t's default
+    expect(xml).toContain("<![CDATA[XIC(a)TON(t,?,?)OTE(f);]]>");
+    expect(xml).not.toContain('<DataType Name="Mix"');
+  });
+  it("packs an instance's BOOLs in a leading DINT, then the rest in order", () => {
+    // EnableIn 1 (bit 0), b 1 (bit 3), c 1 (bit 4), f 1 (bit 5): 57; then n, then t
+    expect(xml).toMatch(/<Tag Name="k1" TagType="Base" DataType="Mix"[^]*?<!\[CDATA\[\[57,5,\[0,2000,0\]\]\]\]>/);
+    expect(xml).toContain('<DataValueMember Name="EnableIn" DataType="BOOL" Value="1"/>');
+    expect(xml).not.toMatch(/<DataValueMember Name="(f|t|lv)"/);
+  });
+  it("E409: an in or out parameter is atomic", () => {
+    expect(errs("program m\naoi A\n  in s : STRING\n  ladder Logic\n  rung EnableIn ( EnableOut )\nend\n")).toContain("E409 3");
+  });
+});

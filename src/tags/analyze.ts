@@ -74,6 +74,11 @@ function aoiDiagnostics(program: ProgramNode, aoi: AoiDecl): Diagnostic[] {
   const inner: ProgramNode = { routines: aoi.routines, tagDecls, types: program.types ?? [], aois: (program.aois ?? []).filter((a) => a !== aoi) };
   const r = analyzeTags(inner);
   const known = new Set(tagDecls.map((d) => key(d.name.text)));
+  // a box's preset (`[TON T 2s]`) is the default of a TIMER or COUNTER that has none
+  for (const p of aoi.params) {
+    const t = (p.type === "TIMER" || p.type === "COUNTER") && p.initial === undefined && p.dims === undefined ? r.tags.find((x) => key(x.name) === key(p.name.text)) : undefined;
+    if (t?.initial !== undefined) p.initial = t.initial;
+  }
   const out = r.diagnostics.filter((d) => d.code !== "W404");
   for (const t of r.tags) {
     if (known.has(key(t.name))) continue;

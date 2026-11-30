@@ -221,6 +221,17 @@ export function exportL5X(source: string, options: ExportOptions): ExportResult 
   if (reservedActions.size) l5xOptions.reservedActions = reservedActions;
   if (result.program.title !== undefined) l5xOptions.programDescription = result.program.title;
   if (result.program.types?.length) l5xOptions.types = result.program.types;
+  // Add-On Instructions (Phase 6b): their routines, written as the program's (no step operands inside)
+  if (result.program.aois?.length) {
+    l5xOptions.aois = result.program.aois.map((decl) => ({
+      decl,
+      routines: decl.routines.map((r) =>
+        r.kind === "st"
+          ? { kind: "st" as const, name: r.name.text, lines: rewriteLines(r.body.map((l) => l.text), new Map()) }
+          : { kind: "ladder" as const, name: r.name.text, rungs: ladderRungs(r, new Map()) },
+      ),
+    }));
+  }
   if (options.softwareRevision !== undefined) l5xOptions.softwareRevision = options.softwareRevision;
   if (options.exportDate !== undefined) l5xOptions.exportDate = options.exportDate;
   // an alias of a step member (`ejections  s17.Count`) points to the step's operand (SPEC §7.6)

@@ -13,7 +13,7 @@
  *    holding its BOOLs.
  * UNVERIFIED as a whole by a Studio import of a qSFC export (test pack tp22).
  */
-import { key, type TagType, type TypeDecl, type TypeMember } from "../model/ast.js";
+import { type AoiDecl, key, type TagType, type TypeDecl, type TypeMember } from "../model/ast.js";
 import { shapeOf, usedTypes, type Shape, type TypeTable } from "../model/structs.js";
 import { STRING_MAX, stringL5K, stringLiteral } from "../model/types.js";
 import { cdata, description, realL5K, realShown } from "./encode.js";
@@ -59,6 +59,8 @@ export function dataTypeLines(table: TypeTable, names: Iterable<string>): string
     all.add(key(n));
     for (const u of usedTypes(table, n)) all.add(u);
   }
+  // an Add-On Instruction is written apart (src/l5x/aoi.ts)
+  for (const k of [...all]) if (table.get(k)!.aoi) all.delete(k);
   const sorted = [...all].map((k) => table.get(k)!).sort((a, b) => (key(a.name.text) < key(b.name.text) ? -1 : 1));
   return sorted.flatMap((t) => {
     const members = physical(t).flatMap((p) => {
@@ -120,6 +122,7 @@ export function l5kOf(table: TypeTable, s: Shape, values: Values, path: string):
     case "STRUCT": {
       const t = table.get(key(s.udt!));
       if (!t) return "[]";
+      if (t.aoi) return aoiL5K(table, t.aoi, withDefaults(t.aoi, values, path), path);
       const parts = physical(t).map((p) => {
         if ("host" in p) return String(p.bits.reduce((acc, b, i) => (num(values, child(path, b.name.text)) ? acc | (1 << i) : acc), 0));
         return l5kOf(table, p.shape, values, child(path, p.member.name.text));
@@ -166,6 +169,7 @@ const shown = (type: TagType, v: number): string => (type === "REAL" ? realShown
 /** The inside of a structure (its members' Decorated data). */
 function structureBody(table: TypeTable, udt: string, values: Values, path: string): string[] {
   const t = table.get(key(udt));
+  if (t?.aoi) values = withDefaults(t.aoi, values, path);
   return (t?.members ?? []).flatMap((m) => {
     const s = shapeOf(m);
     return s ? memberData(table, m.name.text, s, values, child(path, m.name.text)) : [];
@@ -221,3 +225,59 @@ export function structTagDecorated(table: TypeTable, s: Shape, values: Values): 
   return [`<Structure DataType="${s.udt}">`, ...structureBody(table, s.udt!, values, ""), "</Structure>"];
 }
 
+/** A shape's Decorated data on its own (an Add-On Instruction's default data, Phase 6b). */
+export function decoratedOf(table: TypeTable, s: Shape, values: Values, path = ""): string[] {
+  if (s.dims !== undefined) {
+    if (s.type === "STRUCT") return structTagDecorated(table, s, values);
+    const el = element(s);
+    const radix = radixOf(s) === "NullType" ? "" : ` Radix="${radixOf(s)}"`;
+    return [`<Array DataType="${s.type}" Dimensions="${s.dims}"${radix}>`, ...[...Array(s.dims).keys()].flatMap((i) => elementData(table, el, values, `${path}[${i}]`, i)), "</Array>"];
+  }
+  switch (s.type) {
+    case "STRUCT":
+      return [`<Structure DataType="${s.udt}">`, ...structureBody(table, s.udt!, values, path), "</Structure>"];
+    case "STRING":
+      return ['<Structure DataType="STRING">', ...stringMembers(text(values, path)), "</Structure>"];
+    case "TIMER":
+    case "COUNTER":
+      return [`<Structure DataType="${s.type}">`, ...timerMembers(s.type, num(values, path)), "</Structure>"];
+    default:
+      return [`<DataValue DataType="${s.type}" Radix="${radixOf(s)}" Value="${shown(s.type, num(values, path))}"/>`];
+  }
+}
+
+/** An instance's values with its instruction's defaults where none is given; EnableIn is 1. */
+function withDefaults(aoi: AoiDecl, values: Values, path: string): Values {
+  const out = new Map(values);
+  const put = (name: string, v: number | string | undefined): void => {
+    const k = child(path, name).toLowerCase();
+    if (v !== undefined && !out.has(k)) out.set(k, v);
+  };
+  put("EnableIn", 1);
+  for (const p of aoi.params) put(p.name.text, p.initialText ?? p.initial);
+  return out;
+}
+
+/**
+ * An Add-On Instruction instance's L5K data: first its BOOLs packed in DINTs (EnableIn bit 0,
+ * EnableOut bit 1, the BOOL Input and Output parameters, then the BOOL local tags), then the
+ * other parameters and local tags in order; InOut parameters aren't stored. As Studio writes it:
+ * GEMMA `[20972843]` (testpack/tp17), RTC_PulseGen `[63,1000,…]` (LogixLibraries). More than 32
+ * BOOLs (a second DINT): UNVERIFIED.
+ */
+function aoiL5K(table: TypeTable, aoi: AoiDecl, values: Values, path: string): string {
+  const stored = aoi.params.filter((p) => p.usage !== "inout");
+  const ordered = [...stored.filter((p) => p.usage !== "local"), ...stored.filter((p) => p.usage === "local")];
+  const isBit = (p: TypeMember): boolean => p.type === "BOOL" && p.dims === undefined;
+  const bits = ["EnableIn", "EnableOut", ...ordered.filter(isBit).map((p) => p.name.text)];
+  const words: number[] = [];
+  bits.forEach((b, i) => {
+    if (i % 32 === 0) words.push(0);
+    if (num(values, child(path, b))) words[words.length - 1]! |= 1 << i % 32;
+  });
+  const rest = ordered.filter((p) => !isBit(p)).flatMap((p) => {
+    const s = shapeOf(p);
+    return s ? [l5kOf(table, s, values, child(path, p.name.text))] : [];
+  });
+  return `[${[...words.map((w) => String(w | 0)), ...rest].join(",")}]`;
+}

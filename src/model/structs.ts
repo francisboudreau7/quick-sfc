@@ -19,14 +19,15 @@ export type TypeTable = ReadonlyMap<string, TypeDecl>;
 
 /**
  * An Add-On Instruction's public face as a structure type (Phase 6b): EnableIn, EnableOut, then
- * its parameters, in order; its local tags stay inside (as in Logix, they aren't members).
+ * its Input and Output parameters, in order. Its local tags stay inside, and an InOut parameter
+ * is a reference given at each call, not data of the instance (as in Logix).
  */
 export function aoiType(aoi: AoiDecl): TypeDecl {
   const sys = (name: string): TypeMember => ({ name: { text: name, span: aoi.name.span }, type: "BOOL", span: aoi.span });
   return {
     name: aoi.name,
     ...(aoi.description !== undefined ? { description: aoi.description } : {}),
-    members: [sys("EnableIn"), sys("EnableOut"), ...aoi.params.filter((p) => p.usage !== "local")],
+    members: [sys("EnableIn"), sys("EnableOut"), ...aoi.params.filter((p) => p.usage === "in" || p.usage === "out")],
     span: aoi.span,
     aoi,
   };

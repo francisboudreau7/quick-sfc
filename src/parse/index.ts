@@ -286,6 +286,11 @@ class Parser {
     }
     const shape: { type?: TagType; udt?: string; dims?: number } = {};
     i = skipWs(raw, this.typeSpec(n, raw, skipWs(raw, i + 1, end), end, shape), end);
+    if ((word === "in" || word === "out") && shape.type && (shape.dims !== undefined || !["BOOL", "SINT", "INT", "DINT", "LINT", "REAL"].includes(shape.type))) {
+      // Logix passes structures, STRINGs, TIMERs and arrays by reference only
+      this.diags.push(error("E409", span, `an \`${word}\` parameter is a BOOL, SINT, INT, DINT, LINT or REAL; a structure, a STRING, a TIMER or an array is an \`inout\` parameter`));
+      return;
+    }
     let value: number | string | undefined;
     if (raw[i] === "=") {
       i = skipWs(raw, i + 1, end);

@@ -63,7 +63,6 @@ import {
   type ViewOptions,
 } from "./state.js";
 import { currentZoom, installCanvasView, placed, scheduleOverview, setOverviewSvg } from "./canvas-view.js";
-import { simView } from "./simview.js";
 import { DEFAULT_PRINT, type PrintOptions } from "./print.js";
 import { buildPrintView, clearPrintView, installPrint, printCmd } from "./print-dialog.js";
 import { cycleIndex, matchLabel, searchDiagram, type DiagramMatch } from "./search.js";
@@ -72,7 +71,8 @@ import { looksLikeL5X } from "./tidy.js";
 import { EXAMPLES, findExample } from "./examples.js";
 import { createHelp } from "./help/view.js";
 import { Simulator } from "../src/sim/index.js";
-import { activeLines, clockText, routineLive, simDraw, traceLines } from "./sim.js";
+import { simDraw } from "./sim.js";
+import { currentSim, installSimPanel, renderSim, simClick, simRevision, startSim, stopSim } from "./sim-panel.js";
 import { shouldApplyText, Watcher } from "./watch.js";
 import { cell, el, toast, ui } from "./dom.js";
 import { canPickOpen, canPickSave, download, fsWindow, PICKER_TYPES, writeHandle, type FileHandle } from "./files.js";
@@ -685,6 +685,7 @@ function diagramOf(r: CompiledRoutine): Diagram | undefined {
 
 /** The diagram as the app draws it; `override` is a Help playground's own simulation. */
 function svgOf(d: Diagram, override?: SimDraw): string {
+  const sim = currentSim();
   const routine = sim && !override ? result?.routines.find((r) => r.name === d.name && r.graph === d.graph) : undefined;
   const live = override ?? (sim && routine ? simDraw(sim, routine) : undefined);
   return renderSvg(d.graph, d.layout, {
@@ -699,238 +700,22 @@ function svgOf(d: Diagram, override?: SimDraw): string {
 // Simulation (Phase 4e, docs/mockups/sim): the chart runs like the PLC, scan by scan
 // ---------------------------------------------------------------------------------------------
 
-let sim: Simulator | undefined;
-let simTimer: number | undefined;
-let simRev = 0;
-let showTrace = false;
-
-function startSim(): void {
-  if (sim) return;
-  if (!doc || !result || countProblems(diagnostics).errors > 0 || !result.routines.some((r) => r.graph || r.node.kind === "ladder")) {
-    toast(doc ? "Fix the errors in the Problems panel before simulating" : "Open a chart to simulate it", "error");
-    return;
-  }
-  sim = new Simulator(result);
-  sim.scanMs = Number(ui.simScan.value) || 100;
-  sim.scan();
-  editor.setReadOnly(true);
-  ui.simBar.hidden = false;
-  ui.simBtn.textContent = "■ Stop";
-  ui.simBtn.classList.add("on");
-  document.body.classList.add("sim-on");
-  showTrace = true;
-  renderSim();
-  // Simulate starts running right away (Pause / Step are in the bar)
-  playSim();
-}
-
-function stopSim(): void {
-  if (!sim) return;
-  pauseSim();
-  sim = undefined;
-  editor.setReadOnly(!!watching);
-  editor.setSimLines([], []);
-  editor.setSimView(null);
-  ui.simBar.hidden = true;
-  ui.simBtn.textContent = "▶ Simulate";
-  ui.simBtn.classList.remove("on");
-  document.body.classList.remove("sim-on");
-  showTrace = false;
-  drawn = undefined;
-  renderSimPanels();
-  renderDiagram(false);
-  renderTabs(result?.routines ?? [], activeIndex());
-}
-
-function playSim(): void {
-  if (!sim || simTimer !== undefined) return;
-  simTimer = window.setInterval(() => {
-    if (!sim) return;
-    for (let k = 0; k < (Number(ui.simSpeed.value) || 1); k++) sim.scan();
-    renderSim();
-  }, sim.scanMs);
-  ui.simPlay.textContent = "❚❚ Pause";
-  ui.simPlay.classList.add("on");
-}
-
-function pauseSim(): void {
-  if (simTimer !== undefined) window.clearInterval(simTimer);
-  simTimer = undefined;
-  ui.simPlay.textContent = "▶ Play";
-  ui.simPlay.classList.remove("on");
-}
-
-/** Redraws everything the simulation touches. */
-function renderSim(): void {
-  if (!sim || !result) return;
-  simRev++;
-  renderDiagram(false);
-  renderSimPanels();
-  const lines = activeLines(sim, result.routines);
-  editor.setSimLines(lines.steps, lines.actions);
-  editor.setSimView(simView(editor.lines(), result, sim, { power: view.rungPower }));
-  ui.simClock.textContent = clockText(sim.time, sim.scans);
-  for (const b of ui.routineTabs.querySelectorAll<HTMLElement>('[role="tab"]')) {
-    const r = result.routines[Number(b.dataset["index"])];
-    b.classList.toggle("sim-live", !!r && routineLive(sim, r.name));
-  }
-}
-
-/**
- * Input switches in the live tags: one handler on the list, on mouse-down. While playing, the
- * list is rebuilt every scan; a click (down and up on the same button) could then be lost.
- */
-function liveSwitch(e: MouseEvent | KeyboardEvent): void {
-  const b = (e.target as Element | null)?.closest?.<HTMLElement>(".live-sw[data-tag]");
-  if (!b || !sim) return;
-  e.preventDefault();
-  const name = b.dataset["tag"]!;
-  if (e.shiftKey) sim.pulse(name);
-  else sim.toggle(name);
-  renderSim();
-  // keep the keyboard focus on the same switch after the list is rebuilt
-  ui.liveTags.querySelector<HTMLElement>(`.live-sw[data-tag="${CSS.escape(name)}"]`)?.focus();
-}
-ui.liveTags.addEventListener("pointerdown", (e) => {
-  if (e.button === 0) liveSwitch(e);
+installSimPanel({
+  editor,
+  chart: () => (doc ? { result, errors: countProblems(diagnostics).errors } : undefined),
+  readOnlyAfter: () => !!watching,
+  rungPower: () => view.rungPower,
+  drawnGraph: () => drawn?.diagram.graph,
+  redraw: () => renderDiagram(false),
+  forgetDrawing: () => {
+    drawn = undefined;
+  },
+  afterStop: () => {
+    renderDiagram(false);
+    renderTabs(result?.routines ?? [], activeIndex());
+  },
+  renderTags: () => renderTags(),
 });
-ui.liveTags.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" || e.key === " ") liveSwitch(e);
-});
-
-/** Live tags (in place of the tag table) and the trace (in place of the problems). */
-function renderSimPanels(): void {
-  ui.liveTags.hidden = !sim;
-  ui.traceBtn.hidden = !sim;
-  ui.traceBtn.setAttribute("aria-pressed", String(showTrace));
-  ui.traceList.hidden = !sim || !showTrace;
-  ui.problemList.hidden = !!sim && showTrace;
-  el("tags-title").firstChild!.textContent = sim ? "Live tags " : "Tags ";
-  if (!sim) {
-    ui.liveTags.replaceChildren();
-    ui.traceList.replaceChildren();
-    renderTags();
-    return;
-  }
-  ui.tagTable.hidden = true;
-  ui.tagsEmpty.hidden = true;
-  const s = sim;
-  const tags = s.tagList();
-  const rows: HTMLElement[] = [];
-  const head = (title: string, note: string): void => {
-    const h = cell("div", "", "live-h");
-    h.append(cell("span", title), cell("span", note, "live-note"));
-    rows.push(h);
-  };
-  const ins = tags.filter((t) => t.input);
-  const outs = tags.filter((t) => !t.input);
-  if (ins.length) head("Inputs", "click to change");
-  for (const t of ins) {
-    const row = cell("div", "", "live-row");
-    if (t.type === "BOOL") {
-      const b = cell("button", t.value ? "1" : "0", `live-sw${t.value ? " on" : ""}`) as HTMLButtonElement;
-      b.type = "button";
-      b.title = `${t.name} = ${t.value ? 1 : 0}: click to toggle, Shift+click for one scan`;
-      b.dataset["tag"] = t.name;
-      row.append(b);
-    } else {
-      const inp = document.createElement("input");
-      inp.type = "number";
-      inp.className = "live-num";
-      inp.value = String(t.value);
-      inp.setAttribute("aria-label", t.name);
-      inp.addEventListener("change", () => {
-        s.setTag(t.name, Number(inp.value) || 0);
-        renderSim();
-      });
-      row.append(inp);
-    }
-    row.append(cell("span", t.name, "live-name"), cell("span", t.description ?? "", "live-note"));
-    rows.push(row);
-  }
-  if (outs.length) head("Outputs", "");
-  for (const t of outs) {
-    const row = cell("div", "", "live-row");
-    if (t.type === "BOOL") row.append(cell("span", "", `live-lamp${t.value ? " on" : ""}`));
-    else row.append(cell("span", typeof t.value === "number" ? String(Math.round(t.value * 100) / 100) : String(t.value), "live-val"));
-    row.append(cell("span", t.name, "live-name"), cell("span", t.description ?? "", "live-note"));
-    rows.push(row);
-  }
-  const steps = s.stepList();
-  if (steps.length) head("Steps", "");
-  const multi = new Set(steps.map((x) => x.routine)).size > 1;
-  for (const st of steps) {
-    const row = cell("div", "", `live-row${st.active ? " live-active" : ""}`);
-    const time = st.active ? `${(st.t / 1000).toFixed(1)} s${st.presetMs ? ` of ${st.presetMs / 1000} s` : ""}` : st.count ? `ran ${st.count}×` : "";
-    row.append(cell("span", "", `live-lamp${st.active ? " on" : ""}`), cell("span", multi ? `${st.routine} · ${st.name}` : st.name, "live-name"), cell("span", time, "live-note"));
-    rows.push(row);
-  }
-  ui.liveTags.replaceChildren(...rows);
-  ui.tagCount.textContent = String(tags.length);
-  if (showTrace) {
-    ui.traceList.replaceChildren(...traceLines(s.trace).map((l) => cell("li", l.text, `trace-${l.kind}`)));
-  }
-}
-
-ui.simPlay.addEventListener("click", () => (simTimer === undefined ? playSim() : pauseSim()));
-el("sim-step").addEventListener("click", () => {
-  if (!sim) return;
-  pauseSim();
-  sim.scan();
-  renderSim();
-});
-el("sim-reset").addEventListener("click", () => {
-  if (!sim) return;
-  pauseSim();
-  sim.reset();
-  sim.scan();
-  renderSim();
-});
-el("sim-stop").addEventListener("click", () => stopSim());
-ui.simScan.addEventListener("change", () => {
-  if (!sim) return;
-  sim.scanMs = Number(ui.simScan.value) || 100;
-  if (simTimer !== undefined) {
-    pauseSim();
-    playSim();
-  }
-});
-ui.simSpeed.addEventListener("change", () => {
-  if (simTimer !== undefined) {
-    pauseSim();
-    playSim();
-  }
-});
-ui.traceBtn.addEventListener("click", () => {
-  showTrace = !showTrace;
-  renderSimPanels();
-});
-
-/** A click on the diagram while simulating: an input toggles, a transition fires. True when handled. */
-function simClick(target: EventTarget | null, shift: boolean): boolean {
-  if (!sim || !result) return false;
-  const t = target as Element | null;
-  const input = t?.closest?.("[data-input]")?.getAttribute("data-input");
-  if (input) {
-    if (shift) sim.pulse(input);
-    else sim.toggle(input);
-    renderSim();
-    return true;
-  }
-  const g = t?.closest?.(".qsfc-transition");
-  const id = g?.getAttribute("data-id");
-  const routine = drawn ? result.routines.find((r) => r.graph === drawn!.diagram.graph) : undefined;
-  if (id && routine) {
-    const why = sim.fire(routine.name, id);
-    if (why) toast(`This transition can't fire now: ${why}`, "error");
-    else {
-      sim.scan();
-      renderSim();
-    }
-    return true;
-  }
-  return false;
-}
 
 // ---------------------------------------------------------------------------------------------
 // Rendering
@@ -971,7 +756,7 @@ function renderHeader(): void {
 }
 
 function viewKey(): string {
-  return `${view.numbers}|${view.showActions}|${sim ? simRev : ""}`;
+  return `${view.numbers}|${view.showActions}|${currentSim() ? simRevision() : ""}`;
 }
 
 /** Index of the routine the cursor is in (-1: none). */
@@ -1256,7 +1041,7 @@ function drawLadder(r: CompiledRoutine, pos: number, fit: boolean): void {
 function ladderSvgOf(r: CompiledRoutine): string | undefined {
   if (r.node.kind !== "ladder") return undefined;
   const rungs = r.node.rungs;
-  const s = sim;
+  const s = currentSim();
   return ladderRoutineSvg(rungs, r.lines.to, {
     look: "textbook",
     name: r.name,
@@ -2122,7 +1907,7 @@ function runCommand(item: HTMLElement): void {
       help.open("cheatsheet");
       break;
     case "simulate":
-      if (sim) stopSim();
+      if (currentSim()) stopSim();
       else startSim();
       break;
     case "help-learning":
@@ -2145,7 +1930,7 @@ function runCommand(item: HTMLElement): void {
       break;
     case "rung-power":
       setView({ rungPower: !view.rungPower });
-      if (sim) renderSim();
+      if (currentSim()) renderSim();
       break;
     case "overview":
       setView({ overview: !view.overview });
@@ -2278,7 +2063,7 @@ window.addEventListener(
     if (e.key === "F5" && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && !help.isOpen) {
       e.preventDefault();
       e.stopPropagation();
-      if (sim) stopSim();
+      if (currentSim()) stopSim();
       else startSim();
       return;
     }

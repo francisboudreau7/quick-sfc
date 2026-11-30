@@ -217,3 +217,33 @@ test("print: the dialog asks which parts; the print layout holds the diagram, th
   await expect(page.locator("#print-view svg")).toHaveCount(0);
   await expect(page.locator("html")).not.toHaveClass(/qsfc-printing/);
 });
+
+test("simulation bar: pause, step, reset, the trace, a live switch, a transition fired by a click", async ({ page }) => {
+  await newChart(page, SFC);
+  await page.locator("#sim-btn").click();
+  const clock = page.locator("#sim-clock");
+  await page.locator("#sim-play").click(); // pause
+  await expect(page.locator("#sim-play")).toContainText("Play");
+  const before = await clock.innerText();
+  await page.locator("#sim-step").click();
+  await expect(clock).not.toHaveText(before);
+  // a live switch in the Tags pane turns the input on: the first transition can fire
+  await page.locator('#live-tags .live-sw[data-tag="start_btn"]').dispatchEvent("pointerdown", { button: 0 });
+  await expect(page.locator('#live-tags .live-sw[data-tag="start_btn"]')).toHaveClass(/on/);
+  await page.locator("#sim-step").click();
+  const active = page.locator("#stage svg .qsfc-step.qsfc-sim-active");
+  await expect(active).toContainText("fill");
+  // the trace replaces the problems while simulating
+  await expect(page.locator("#trace-list")).toBeVisible();
+  await page.locator("#trace-btn").click();
+  await expect(page.locator("#trace-list")).toBeHidden();
+  // fire `fill.done` by a click on its transition
+  await page.locator("#stage svg .qsfc-transition", { hasText: "fill.done" }).click();
+  await expect(active).toContainText("drain");
+  // reset: back to the initial step
+  await page.locator("#sim-reset").click();
+  await expect(active).toContainText("idle");
+  await page.locator("#sim-stop").click();
+  await expect(page.locator("#sim-bar")).toBeHidden();
+  await expect(page.locator("#tag-table")).toBeVisible();
+});

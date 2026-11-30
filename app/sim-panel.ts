@@ -1,0 +1,280 @@
+/**
+ * Simulation in the window (Phase 4e, docs/mockups/sim): the chart runs like the PLC, scan by
+ * scan. The bar (play, step, reset, speed, scan time), the live tags and the trace, and clicks on
+ * the diagram (an input toggles, a transition fires). The pure part is app/sim.ts.
+ */
+import type { CompileResult } from "../src/compile.js";
+import type { Graph } from "../src/model/graph.js";
+import { Simulator } from "../src/sim/index.js";
+import { cell, el, toast, ui } from "./dom.js";
+import type { Editor } from "./editor.js";
+import { activeLines, clockText, routineLive, traceLines } from "./sim.js";
+import { simView } from "./simview.js";
+
+/** What the simulation needs from the window. */
+export interface SimHost {
+  editor: Editor;
+  /** The chart open now: compiled (undefined while it has none) and its error count; undefined when no chart is open. */
+  chart(): { result: CompileResult | undefined; errors: number } | undefined;
+  /** The editor stays read-only after the simulation (a watched file). */
+  readOnlyAfter(): boolean;
+  /** View → Rung power lines. */
+  rungPower(): boolean;
+  /** The SFC diagram in the pane now (its graph), for firing a transition. */
+  drawnGraph(): Graph | undefined;
+  /** Redraws the diagram (it shows the simulation's state). */
+  redraw(): void;
+  /** The simulation stopped: the diagram is drawn again from scratch, before the panels. */
+  forgetDrawing(): void;
+  /** After the panels: the diagram and the routine tabs as without a simulation. */
+  afterStop(): void;
+  /** The tag table (shown again when the simulation stops). */
+  renderTags(): void;
+}
+
+let host: SimHost;
+let sim: Simulator | undefined;
+let simTimer: number | undefined;
+let simRev = 0;
+let showTrace = false;
+
+/** The running simulation, if any. */
+export const currentSim = (): Simulator | undefined => sim;
+/** Changes with every redraw of the simulation (part of the diagram's cache key). */
+export const simRevision = (): number => simRev;
+
+export function startSim(): void {
+  if (sim) return;
+  const chart = host.chart();
+  const result = chart?.result;
+  if (!chart || !result || chart.errors > 0 || !result.routines.some((r) => r.graph || r.node.kind === "ladder")) {
+    toast(chart ? "Fix the errors in the Problems panel before simulating" : "Open a chart to simulate it", "error");
+    return;
+  }
+  sim = new Simulator(result);
+  sim.scanMs = Number(ui.simScan.value) || 100;
+  sim.scan();
+  host.editor.setReadOnly(true);
+  ui.simBar.hidden = false;
+  ui.simBtn.textContent = "■ Stop";
+  ui.simBtn.classList.add("on");
+  document.body.classList.add("sim-on");
+  showTrace = true;
+  renderSim();
+  // Simulate starts running right away (Pause / Step are in the bar)
+  playSim();
+}
+
+export function stopSim(): void {
+  if (!sim) return;
+  pauseSim();
+  sim = undefined;
+  host.editor.setReadOnly(host.readOnlyAfter());
+  host.editor.setSimLines([], []);
+  host.editor.setSimView(null);
+  ui.simBar.hidden = true;
+  ui.simBtn.textContent = "▶ Simulate";
+  ui.simBtn.classList.remove("on");
+  document.body.classList.remove("sim-on");
+  showTrace = false;
+  host.forgetDrawing();
+  renderSimPanels();
+  host.afterStop();
+}
+
+function playSim(): void {
+  if (!sim || simTimer !== undefined) return;
+  simTimer = window.setInterval(() => {
+    if (!sim) return;
+    for (let k = 0; k < (Number(ui.simSpeed.value) || 1); k++) sim.scan();
+    renderSim();
+  }, sim.scanMs);
+  ui.simPlay.textContent = "❚❚ Pause";
+  ui.simPlay.classList.add("on");
+}
+
+function pauseSim(): void {
+  if (simTimer !== undefined) window.clearInterval(simTimer);
+  simTimer = undefined;
+  ui.simPlay.textContent = "▶ Play";
+  ui.simPlay.classList.remove("on");
+}
+
+/** Redraws everything the simulation touches. */
+export function renderSim(): void {
+  const result = host.chart()?.result;
+  if (!sim || !result) return;
+  simRev++;
+  host.redraw();
+  renderSimPanels();
+  const lines = activeLines(sim, result.routines);
+  host.editor.setSimLines(lines.steps, lines.actions);
+  host.editor.setSimView(simView(host.editor.lines(), result, sim, { power: host.rungPower() }));
+  ui.simClock.textContent = clockText(sim.time, sim.scans);
+  for (const b of ui.routineTabs.querySelectorAll<HTMLElement>('[role="tab"]')) {
+    const r = result.routines[Number(b.dataset["index"])];
+    b.classList.toggle("sim-live", !!r && routineLive(sim, r.name));
+  }
+}
+
+/**
+ * Input switches in the live tags: one handler on the list, on mouse-down. While playing, the
+ * list is rebuilt every scan; a click (down and up on the same button) could then be lost.
+ */
+function liveSwitch(e: MouseEvent | KeyboardEvent): void {
+  const b = (e.target as Element | null)?.closest?.<HTMLElement>(".live-sw[data-tag]");
+  if (!b || !sim) return;
+  e.preventDefault();
+  const name = b.dataset["tag"]!;
+  if (e.shiftKey) sim.pulse(name);
+  else sim.toggle(name);
+  renderSim();
+  // keep the keyboard focus on the same switch after the list is rebuilt
+  ui.liveTags.querySelector<HTMLElement>(`.live-sw[data-tag="${CSS.escape(name)}"]`)?.focus();
+}
+
+/** Live tags (in place of the tag table) and the trace (in place of the problems). */
+export function renderSimPanels(): void {
+  ui.liveTags.hidden = !sim;
+  ui.traceBtn.hidden = !sim;
+  ui.traceBtn.setAttribute("aria-pressed", String(showTrace));
+  ui.traceList.hidden = !sim || !showTrace;
+  ui.problemList.hidden = !!sim && showTrace;
+  el("tags-title").firstChild!.textContent = sim ? "Live tags " : "Tags ";
+  if (!sim) {
+    ui.liveTags.replaceChildren();
+    ui.traceList.replaceChildren();
+    host.renderTags();
+    return;
+  }
+  ui.tagTable.hidden = true;
+  ui.tagsEmpty.hidden = true;
+  const s = sim;
+  const tags = s.tagList();
+  const rows: HTMLElement[] = [];
+  const head = (title: string, note: string): void => {
+    const h = cell("div", "", "live-h");
+    h.append(cell("span", title), cell("span", note, "live-note"));
+    rows.push(h);
+  };
+  const ins = tags.filter((t) => t.input);
+  const outs = tags.filter((t) => !t.input);
+  if (ins.length) head("Inputs", "click to change");
+  for (const t of ins) {
+    const row = cell("div", "", "live-row");
+    if (t.type === "BOOL") {
+      const b = cell("button", t.value ? "1" : "0", `live-sw${t.value ? " on" : ""}`) as HTMLButtonElement;
+      b.type = "button";
+      b.title = `${t.name} = ${t.value ? 1 : 0}: click to toggle, Shift+click for one scan`;
+      b.dataset["tag"] = t.name;
+      row.append(b);
+    } else {
+      const inp = document.createElement("input");
+      inp.type = "number";
+      inp.className = "live-num";
+      inp.value = String(t.value);
+      inp.setAttribute("aria-label", t.name);
+      inp.addEventListener("change", () => {
+        s.setTag(t.name, Number(inp.value) || 0);
+        renderSim();
+      });
+      row.append(inp);
+    }
+    row.append(cell("span", t.name, "live-name"), cell("span", t.description ?? "", "live-note"));
+    rows.push(row);
+  }
+  if (outs.length) head("Outputs", "");
+  for (const t of outs) {
+    const row = cell("div", "", "live-row");
+    if (t.type === "BOOL") row.append(cell("span", "", `live-lamp${t.value ? " on" : ""}`));
+    else row.append(cell("span", typeof t.value === "number" ? String(Math.round(t.value * 100) / 100) : String(t.value), "live-val"));
+    row.append(cell("span", t.name, "live-name"), cell("span", t.description ?? "", "live-note"));
+    rows.push(row);
+  }
+  const steps = s.stepList();
+  if (steps.length) head("Steps", "");
+  const multi = new Set(steps.map((x) => x.routine)).size > 1;
+  for (const st of steps) {
+    const row = cell("div", "", `live-row${st.active ? " live-active" : ""}`);
+    const time = st.active ? `${(st.t / 1000).toFixed(1)} s${st.presetMs ? ` of ${st.presetMs / 1000} s` : ""}` : st.count ? `ran ${st.count}×` : "";
+    row.append(cell("span", "", `live-lamp${st.active ? " on" : ""}`), cell("span", multi ? `${st.routine} · ${st.name}` : st.name, "live-name"), cell("span", time, "live-note"));
+    rows.push(row);
+  }
+  ui.liveTags.replaceChildren(...rows);
+  ui.tagCount.textContent = String(tags.length);
+  if (showTrace) {
+    ui.traceList.replaceChildren(...traceLines(s.trace).map((l) => cell("li", l.text, `trace-${l.kind}`)));
+  }
+}
+
+/** A click on the diagram while simulating: an input toggles, a transition fires. True when handled. */
+export function simClick(target: EventTarget | null, shift: boolean): boolean {
+  const result = host.chart()?.result;
+  if (!sim || !result) return false;
+  const t = target as Element | null;
+  const input = t?.closest?.("[data-input]")?.getAttribute("data-input");
+  if (input) {
+    if (shift) sim.pulse(input);
+    else sim.toggle(input);
+    renderSim();
+    return true;
+  }
+  const g = t?.closest?.(".qsfc-transition");
+  const id = g?.getAttribute("data-id");
+  const graph = host.drawnGraph();
+  const routine = graph ? result.routines.find((r) => r.graph === graph) : undefined;
+  if (id && routine) {
+    const why = sim.fire(routine.name, id);
+    if (why) toast(`This transition can't fire now: ${why}`, "error");
+    else {
+      sim.scan();
+      renderSim();
+    }
+    return true;
+  }
+  return false;
+}
+
+/** The bar's and the live tags' handlers (once, at startup). */
+export function installSimPanel(h: SimHost): void {
+  host = h;
+  ui.liveTags.addEventListener("pointerdown", (e) => {
+    if (e.button === 0) liveSwitch(e);
+  });
+  ui.liveTags.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") liveSwitch(e);
+  });
+  ui.simPlay.addEventListener("click", () => (simTimer === undefined ? playSim() : pauseSim()));
+  el("sim-step").addEventListener("click", () => {
+    if (!sim) return;
+    pauseSim();
+    sim.scan();
+    renderSim();
+  });
+  el("sim-reset").addEventListener("click", () => {
+    if (!sim) return;
+    pauseSim();
+    sim.reset();
+    sim.scan();
+    renderSim();
+  });
+  el("sim-stop").addEventListener("click", () => stopSim());
+  ui.simScan.addEventListener("change", () => {
+    if (!sim) return;
+    sim.scanMs = Number(ui.simScan.value) || 100;
+    if (simTimer !== undefined) {
+      pauseSim();
+      playSim();
+    }
+  });
+  ui.simSpeed.addEventListener("change", () => {
+    if (simTimer !== undefined) {
+      pauseSim();
+      playSim();
+    }
+  });
+  ui.traceBtn.addEventListener("click", () => {
+    showTrace = !showTrace;
+    renderSimPanels();
+  });
+}

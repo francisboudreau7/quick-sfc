@@ -35,6 +35,7 @@ import {
   indentAfter,
   indentStructure,
   ioStateAfter,
+  ladderTokens,
   lineKind,
   ROLE_STYLE,
   structureMark,
@@ -42,6 +43,7 @@ import {
   tokenizeLine,
   tokenRole,
   type BlockStack,
+  type LadderToken,
   type Token,
 } from "./highlight.js";
 import { spanToRange } from "./nav.js";
@@ -58,11 +60,16 @@ interface LineState {
   /** Open io / controller / select / parallel blocks at the start of the current line, and after it. */
   blocksHere: BlockStack;
   blocksNext: BlockStack;
+  /** The current line / the next line is in a `ladder` routine: rungs get their own roles. */
+  ladderHere: boolean;
+  ladderNext: boolean;
+  /** The current line's ladder pieces, when it is a rung line. */
+  ltoks: LadderToken[] | undefined;
 }
 
 const qsfcLanguage = StreamLanguage.define<LineState>({
   name: "qsfc",
-  startState: () => ({ line: undefined, toks: [], ioHere: false, ioNext: false, blocksHere: [], blocksNext: [] }),
+  startState: () => ({ line: undefined, toks: [], ioHere: false, ioNext: false, blocksHere: [], blocksNext: [], ladderHere: false, ladderNext: false, ltoks: undefined }),
   copyState: (s) => ({ ...s }),
   token(stream: StringStream, state: LineState): string | null {
     if (stream.sol()) {
@@ -70,12 +77,30 @@ const qsfcLanguage = StreamLanguage.define<LineState>({
       state.ioNext = ioStateAfter(stream.string, state.ioHere);
       state.blocksHere = state.blocksNext;
       state.blocksNext = blocksAfter(stream.string, state.blocksHere);
+      const h = headerOf(stream.string);
+      state.ladderHere = state.ladderNext && !h;
+      if (h) state.ladderNext = h.keyword === "ladder";
     }
     if (stream.sol() || state.line !== stream.string) {
       state.line = stream.string;
       state.toks = tokenizeLine(stream.string, { inIo: state.ioHere });
+      // a rung line (not a `tag` line or a header): colored as in docs/mockups/ladder-colors (A)
+      state.ltoks = state.ladderHere && !/^\s*tag/i.test(stream.string) ? ladderTokens(stream.string) : undefined;
     }
     const pos = stream.pos;
+    if (state.ltoks) {
+      const lt = state.ltoks.find((x) => x.to > pos);
+      if (!lt) {
+        stream.skipToEnd();
+        return null;
+      }
+      if (lt.from > pos) {
+        stream.pos = lt.from;
+        return null;
+      }
+      stream.pos = lt.to;
+      return ROLE_STYLE[lt.role];
+    }
     const tok = state.toks.find((x) => x.to > pos);
     if (!tok) {
       stream.skipToEnd();

@@ -733,3 +733,185 @@ export function structureMark(line: string): "S" | "S0" | "T" | "|" | "=" | "" {
   if (kind === "bar" || kind === "end") return "|";
   return "";
 }
+
+// ---- ladder rungs (docs/mockups/ladder-colors, variant A: by role, as the SFC) -----------------
+
+/** A piece of a ladder line and its role. */
+export interface LadderToken {
+  from: number;
+  to: number;
+  role: Role;
+}
+
+/**
+ * A line of a ladder routine, colored by role as the SFC is: `rung` as a step keyword, the bars as
+ * branches, contacts as conditions (trans), NOT / AND / OR / rising as logic, comparisons and
+ * numbers as values, coils as outputs (action), boxes: instruction as a function, the timer or
+ * counter (or the `:=` target, or the called routine) as a target, durations as time; `"…"` and
+ * `//` as comments. Studio text (`XIC(a)OTE(b);`): instruction names as functions.
+ */
+export function ladderTokens(line: string): LadderToken[] {
+  const out: LadderToken[] = [];
+  const push = (from: number, to: number, role: Role) => {
+    if (to > from) out.push({ from, to, role });
+  };
+  const word = /[A-Za-z_][\w]*(?:\.[\w]+|\[[^\]]*\]|:[\w]+)*/y;
+  const num = /-?\d+(?:\.\d+)?(?:ms|s|m|h)?/y;
+  let i = 0;
+  const box = (from: number, to: number): void => {
+    // [ … ]: name, then arguments; or [x := expr]; or [call r]
+    push(from, from + 1, "op");
+    let j = from + 1;
+    const inner = line.slice(j, to);
+    const asg = /^(\s*)([A-Za-z_][\w.[\]]*)(\s*:=)/.exec(inner);
+    const call = /^(\s*)(call)(\s+)([A-Za-z_]\w*)/i.exec(inner);
+    if (asg) {
+      push(j + asg[1]!.length, j + asg[1]!.length + asg[2]!.length, "target");
+      push(j + asg[0].length - 2, j + asg[0].length, "action");
+      expr(j + asg[0].length, to);
+    } else if (call) {
+      push(j + call[1]!.length, j + call[1]!.length + call[2]!.length, "func");
+      const r = j + call[1]!.length + call[2]!.length + call[3]!.length;
+      push(r, r + call[4]!.length, "target");
+    } else {
+      const n = /^(\s*)([A-Za-z_]\w*)/.exec(inner);
+      if (n) {
+        push(j + n[1]!.length, j + n[0].length, "func");
+        j += n[0].length;
+        let first = true;
+        while (j < to) {
+          if (/\s|,/.test(line[j]!)) {
+            j++;
+            continue;
+          }
+          num.lastIndex = j;
+          const m = num.exec(line);
+          if (m && m.index === j) {
+            push(j, j + m[0].length, /[a-z]$/i.test(m[0]) ? "time" : "value");
+            j += m[0].length;
+            first = false;
+            continue;
+          }
+          word.lastIndex = j;
+          const w = word.exec(line);
+          if (w && w.index === j) {
+            push(j, j + w[0].length, first ? "target" : "ident");
+            j += w[0].length;
+            first = false;
+            continue;
+          }
+          j++;
+        }
+      }
+    }
+    push(to, to + 1, "op");
+  };
+  const expr = (from: number, to: number): void => {
+    let j = from;
+    while (j < to) {
+      num.lastIndex = j;
+      const m = num.exec(line);
+      if (m && m.index === j && !/\w/.test(line[j - 1] ?? "")) {
+        push(j, j + m[0].length, "value");
+        j += m[0].length;
+        continue;
+      }
+      word.lastIndex = j;
+      const w = word.exec(line);
+      if (w && w.index === j) {
+        push(j, j + w[0].length, LOGIC_WORDS.test(w[0]) ? "logic" : "ident");
+        j += w[0].length;
+        continue;
+      }
+      if (/[-+*/<>=]/.test(line[j]!)) push(j, j + 1, "op");
+      j++;
+    }
+  };
+  while (i < line.length) {
+    const ch = line[i]!;
+    if (ch === " " || ch === "\t") {
+      i++;
+      continue;
+    }
+    if (ch === "/" && line[i + 1] === "/") {
+      push(i, line.length, "comment");
+      break;
+    }
+    if (ch === '"') {
+      const e = line.indexOf('"', i + 1);
+      const to = e < 0 ? line.length : e + 1;
+      push(i, to, "comment");
+      i = to;
+      continue;
+    }
+    if (ch === "|") {
+      push(i, i + 1, "branch");
+      i++;
+      continue;
+    }
+    if (ch === "[") {
+      let d = 0;
+      let e = i;
+      for (; e < line.length; e++) {
+        if (line[e] === "[") d++;
+        else if (line[e] === "]" && --d === 0) break;
+      }
+      if (e >= line.length) {
+        push(i, line.length, "op");
+        break;
+      }
+      box(i, e);
+      i = e + 1;
+      continue;
+    }
+    if (ch === "(") {
+      // a coil: ( x ), (L x), (set x)…; else a group of conditions
+      const e = line.indexOf(")", i);
+      // `XIC(a)`: the parentheses of Studio text, not a coil
+      const coil = e > 0 && !/\w/.test(line[i - 1] ?? "") ? /^\(\s*(?:(L|U|set|reset)\s+)?([A-Za-z_][\w.[\]:]*)\s*\)$/i.exec(line.slice(i, e + 1)) : null;
+      if (coil && !LOGIC_WORDS.test(coil[2]!)) {
+        push(i, e + 1, "action");
+        i = e + 1;
+        continue;
+      }
+      push(i, i + 1, "op");
+      i++;
+      continue;
+    }
+    if (ch === ")" || ch === ";" || ch === ",") {
+      push(i, i + 1, "op");
+      i++;
+      continue;
+    }
+    if (/[<>=]/.test(ch)) {
+      const op = /^(>=|<=|<>|[<>=])/.exec(line.slice(i))![0];
+      push(i, i + op.length, "op");
+      i += op.length;
+      continue;
+    }
+    num.lastIndex = i;
+    const m = num.exec(line);
+    if (m && m.index === i) {
+      push(i, i + m[0].length, "value");
+      i += m[0].length;
+      continue;
+    }
+    word.lastIndex = i;
+    const w = word.exec(line);
+    if (w && w.index === i) {
+      const t = w[0];
+      const role: Role = /^rung$/i.test(t)
+        ? "stepkw"
+        : /^(rising)$/i.test(t) || LOGIC_WORDS.test(t)
+          ? "logic"
+          : line[i + t.length] === "("
+            ? "func" // Studio text: XIC(a)
+            : "trans";
+      push(i, i + t.length, role);
+      i += t.length;
+      continue;
+    }
+    i++;
+  }
+  return out;
+}

@@ -608,18 +608,77 @@ function lessThan(a: number[], b: number[]): boolean {
   return false;
 }
 
+/** Room between a wire and its label. */
+const LABEL_DX = 5;
+
+/** A gap's horizontal segment of a jump wire, given a lane. */
+interface Horiz extends HLine {
+  gap: number;
+}
+
+/** Jump wires drawn and hidden in this pass, and the labels of the hidden ones. */
+interface CrossRefs {
+  jumps: Jump[];
+  xrefs: Jump[];
+  labelOf: (s: GStep) => string;
+  /** At the source of a hidden wire: its target. */
+  xrefLabel: Map<string, Fitted>;
+  /** At the target of a hidden wire: "from T…". */
+  fromLabel: Map<GraphId, { fitted: Fitted; full: string }>;
+  /** Targets entered by a hidden wire only: their dashed stub is centred on the step. */
+  centred: Set<GraphId>;
+}
+
+/** Graph links drawn as straight lines, and the jogs of the layout. */
+interface GridLinks {
+  vlinks: Array<{ id: string; from: GridEnd; to: GridEnd }>;
+  jogs: Layout["wires"];
+}
+
+interface Columns {
+  colX: number[];
+  laneX: Map<string, number>;
+}
+
+interface Rows {
+  rowY: number[];
+  gapTop: number[];
+  totalBottom: number;
+  exitH: Map<string, Horiz>;
+  entryH: Map<string, Horiz>;
+  laneY: (gap: number, lane: number) => number;
+  /** Where the arrow of a hidden wire ends, below the top of its gap. */
+  xrefTip: (gap: number) => number;
+}
+
+/** One drawing pass: cross-references, geometry, then each kind of element, then the crossings. */
 function drawPass(env: Env, xref: Set<string>): Pass {
-  const { graph, layout, look, M, numbers, stepById, transById, branchById, stepPlans, transPlans, routes } = env;
-  const options = { sim: env.sim };
+  const refs = crossRefs(env, xref);
+  const links = gridLinks(env);
+  const cols = placeColumns(env, refs, links);
+  const rows = placeRows(env, refs, links, cols);
+  const c = new Canvas(env.M);
+  c.extend(0, 0, 0, rows.totalBottom);
+  const lines = [...drawLinks(env, links, cols, rows, c), ...drawJumps(env, refs, cols, rows, c), ...drawCrossRefs(env, refs, cols, rows, c)];
+  c.out.push(`<g class="qsfc-wires">${lines.join("")}</g>`);
+  c.out.push(`<g class="qsfc-branches">${drawBars(env, cols, rows, c).join("")}</g>`);
+  c.out.push(`<g class="qsfc-transitions">${drawTransitions(env, cols, rows, c).join("")}</g>`);
+  c.out.push(`<g class="qsfc-steps">${drawSteps(env, cols, rows, c).join("")}</g>`);
+  if (refs.fromLabel.size > 0) c.out.push(`<g class="qsfc-xref-marks">${drawIncoming(env, refs, cols, rows, c).join("")}</g>`);
+  const { bad, total } = c.crossings();
+  return { svg: c.frame(env), bad, total };
+}
+
+// ---- stage 1: which jump wires are drawn, and the labels of the hidden ones -----------------
+
+function crossRefs(env: Env, xref: Set<string>): CrossRefs {
+  const { numbers, stepById, transById, routes } = env;
   const jumps = routes.jumps.filter((j) => !xref.has(j.id));
   const xrefs = routes.jumps.filter((j) => xref.has(j.id));
-  const labelDx = 5;
-
-  // ---- cross-reference labels: target at the source, "from T…" at the target ----
+  // cross-reference labels: target at the source, "from T…" at the target
   const labelOf = (s: GStep): string => (numbers ? String(s.index + 1) : s.name);
   const xrefLabel = new Map<string, Fitted>();
   const fromTrans = new Map<GraphId, GTransition[]>();
-  /** Targets entered by a hidden wire only: their dashed stub is centred on the step. */
   const centred = new Set<GraphId>();
   for (const j of xrefs) {
     xrefLabel.set(j.id, fitChars(labelOf(stepById.get(j.target)!), 16));
@@ -635,8 +694,11 @@ function drawPass(env: Env, xref: Set<string>): Pass {
     const full = ts.length === 1 ? `${ts[0]!.name} ${ts[0]!.condition}` : ts.map((x) => x.name).join(", ");
     fromLabel.set(t, { fitted: fitChars(full, 28), full: `from ${full}` });
   }
+  return { jumps, xrefs, labelOf, xrefLabel, fromLabel, centred };
+}
 
-  // ---- graph links drawn as straight lines ----
+function gridLinks(env: Env): GridLinks {
+  const { layout, routes } = env;
   const resolve = (id: GraphId): GridEnd => {
     const node = layout.nodes.get(id);
     if (node) return { row: node.row, col: node.col, kind: node.kind };
@@ -646,12 +708,18 @@ function drawPass(env: Env, xref: Set<string>): Pass {
     if (!leg) throw new Error(`SVG: no place for ${id}`);
     return { row: layout.bars.get(leg.branch)!.row, col: leg.col, kind: "bar", bar: leg.branch };
   };
-  const vlinks = routes.links.map((l) => ({ id: l.id, from: resolve(l.from), to: resolve(l.to) }));
-  const jogs = layout.wires.filter((w) => w.kind === "jog");
+  return {
+    vlinks: routes.links.map((l) => ({ id: l.id, from: resolve(l.from), to: resolve(l.to) })),
+    jogs: layout.wires.filter((w) => w.kind === "jog"),
+  };
+}
 
-  // ---- cells: content extent left / right of each column line, per row ----
-  const ncols = layout.columns.length;
-  const rows = layout.rows;
+// ---- stage 2: column x, with the lanes of the jump wires ------------------------------------
+
+/** Cells: the content's extent left and right of each column line, per row (`cellAt(row, col)`). */
+function cellExtents(env: Env, refs: CrossRefs, links: GridLinks): (r: number, c: number) => [number, number] | undefined {
+  const { layout, M, stepPlans, transPlans, routes } = env;
+  const { xrefs, xrefLabel, fromLabel } = refs;
   const isElem = (c: number): boolean => layout.columns[c]?.kind === "element";
   const cells = new Map<string, [number, number]>();
   const mark = (r: number, c: number, left: number, right: number): void => {
@@ -674,24 +742,32 @@ function drawPass(env: Env, xref: Set<string>): Pass {
       mark(b.row, c, c === b.col ? Math.max(M.barOverhang, single) : 0, c === b.colEnd ? Math.max(M.barOverhang, single) : 0);
     }
   }
-  for (const v of vlinks) {
+  for (const v of links.vlinks) {
     for (let r = v.from.row + 1; r < v.to.row; r++) mark(r, v.from.col, 0, 0);
     if (v.from.col !== v.to.col) for (let r = v.from.row + 1; r < v.to.row; r++) mark(r, v.to.col, 0, 0);
   }
-  for (const w of jogs) {
+  for (const w of links.jogs) {
     const [p0, p1, p2, p3] = w.points as [GridPoint, GridPoint, GridPoint, GridPoint];
     for (let r = p0.row + 1; r < p1.row; r++) mark(r, p0.col, 0, 0);
     for (let c = Math.min(p1.col, p2.col); c <= Math.max(p1.col, p2.col); c++) mark(p1.row, c, 0, 0);
     for (let r = p2.row + 1; r < p3.row; r++) mark(r, p2.col, 0, 0);
   }
   for (const j of xrefs) {
-    mark(j.srcRow, j.srcCol, 0, labelDx + sansWidth(xrefLabel.get(j.id)!.text, M.labelSize) + 4);
+    mark(j.srcRow, j.srcCol, 0, LABEL_DX + sansWidth(xrefLabel.get(j.id)!.text, M.labelSize) + 4);
   }
   for (const [t, label] of fromLabel) {
     const nd = layout.nodes.get(t)!;
-    mark(nd.row, nd.col, 0, labelDx + sansWidth(label.fitted.text, M.labelSize) + 4);
+    mark(nd.row, nd.col, 0, LABEL_DX + sansWidth(label.fitted.text, M.labelSize) + 4);
   }
-  const cellAt = (r: number, c: number): [number, number] | undefined => cells.get(`${r},${c}`);
+  return (r, c) => cells.get(`${r},${c}`);
+}
+
+function placeColumns(env: Env, refs: CrossRefs, links: GridLinks): Columns {
+  const { layout, M } = env;
+  const { jumps } = refs;
+  const ncols = layout.columns.length;
+  const rows = layout.rows;
+  const cellAt = cellExtents(env, refs, links);
   const rowsOf = (j: Jump): number[] => {
     const [g0, g1] = gapSpan(j);
     const out: number[] = [];
@@ -699,7 +775,7 @@ function drawPass(env: Env, xref: Set<string>): Pass {
     return out;
   };
 
-  // ---- left lanes: distance from their anchor column line, shortest loops innermost ----
+  // left lanes: distance from their anchor column line, shortest loops innermost
   const bySpan = (a: Jump, b: Jump): number =>
     gapSpan(a)[1] - gapSpan(a)[0] - (gapSpan(b)[1] - gapSpan(b)[0]) || a.order - b.order;
   const leftD = new Map<string, number>();
@@ -727,7 +803,7 @@ function drawPass(env: Env, xref: Set<string>): Pass {
     }
   }
 
-  // ---- column x, with the lanes ----
+  // column x, with the lanes
   const colX = new Array<number>(ncols).fill(0);
   const laneX = new Map<string, number>();
   let leftLimit = 0;
@@ -790,11 +866,17 @@ function drawPass(env: Env, xref: Set<string>): Pass {
     for (const l of lanes) right = Math.max(right, l.x);
     leftLimit = right + M.groupGap;
   });
+  return { colX, laneX };
+}
 
-  // ---- horizontals of the jump wires in the gaps -> lanes ----
-  interface Horiz extends HLine {
-    gap: number;
-  }
+// ---- stage 3: row y, with the gaps that hold the jump wires' horizontals -------------------
+
+function placeRows(env: Env, refs: CrossRefs, links: GridLinks, cols: Columns): Rows {
+  const { layout, M, stepPlans, transPlans, branchById, routes } = env;
+  const { jumps, xrefs, fromLabel } = refs;
+  const { colX, laneX } = cols;
+  const rows = layout.rows;
+  // horizontals of the jump wires in the gaps -> lanes
   const exitH = new Map<string, Horiz>();
   const entryH = new Map<string, Horiz>();
   for (const j of jumps) {
@@ -846,7 +928,7 @@ function drawPass(env: Env, xref: Set<string>): Pass {
   for (const j of xrefs) xrefInGap[j.exitGap] = true;
   for (const t of fromLabel.keys()) labelInGap[layout.nodes.get(t)!.row] = true;
 
-  // ---- row y ----
+  // row heights
   const above = new Array<number>(rows).fill(4);
   const below = new Array<number>(rows).fill(4);
   const filled = new Array<boolean>(rows).fill(false);
@@ -866,7 +948,7 @@ function drawPass(env: Env, xref: Set<string>): Pass {
   }
   // A jog's horizontal gets some room above it, so its drop does not read as the
   // continuation of a line ending just above it in the same column.
-  for (const w of jogs) need(w.points[1]!.row, 12, 1);
+  for (const w of links.jogs) need(w.points[1]!.row, 12, 1);
   // Rows with nothing drawn (an automatic convergence bar only) take no room.
   for (let r = 0; r < rows; r++) {
     if (filled[r]) continue;
@@ -898,68 +980,119 @@ function drawPass(env: Env, xref: Set<string>): Pass {
   }
   gapTop.push(cursor);
   cursor += gapH[rows]!;
-  const totalBottom = cursor;
   const laneY = (gap: number, lane: number): number => Math.round(gapTop[gap]! + M.lanePad + lane * M.laneSp);
+  return { rowY, gapTop, totalBottom: cursor, exitH, entryH, laneY, xrefTip };
+}
 
-  // ---- endpoints ----
-  const barHalf = (barId: GraphId | undefined): number =>
-    barId !== undefined && branchById.get(barId)?.type === "simultaneous" && !routes.hiddenBars.has(barId) ? M.barDouble : 0;
-  const topOf = (e: GridEnd): number => {
-    const y = rowY[e.row]!;
-    if (e.kind === "step") return y - M.stepH / 2;
-    if (e.kind === "bar") return y - barHalf(e.bar);
-    return y;
-  };
-  const bottomOf = (e: GridEnd): number => {
-    const y = rowY[e.row]!;
-    if (e.kind === "step") return y + M.stepH / 2;
-    if (e.kind === "bar") return y + barHalf(e.bar);
-    return y;
-  };
+// ---- drawing ---------------------------------------------------------------------------------
 
-  // ---- drawing, collecting the geometry for the crossing check ----
-  const out: string[] = [];
-  let minX = Infinity;
-  let minY = Infinity;
-  let maxX = -Infinity;
-  let maxY = -Infinity;
-  const extend = (x0: number, y0: number, x1: number, y1: number): void => {
-    minX = Math.min(minX, x0, x1);
-    maxX = Math.max(maxX, x0, x1);
-    minY = Math.min(minY, y0, y1);
-    maxY = Math.max(maxY, y0, y1);
+/** What a pass draws, its bounds, and the geometry its crossing check needs. */
+class Canvas {
+  readonly out: string[] = [];
+  /** Lines and bars (owner: their id), for the crossing check. */
+  readonly segs: Seg[] = [];
+  /** Boxes and texts (owner: their element), for the crossing check. */
+  readonly boxes: Box[] = [];
+  /** Each drawn jump wire's segments. */
+  readonly jumpSegs = new Map<string, Seg[]>();
+  private minX = Infinity;
+  private minY = Infinity;
+  private maxX = -Infinity;
+  private maxY = -Infinity;
+
+  constructor(private readonly M: Metrics) {}
+
+  readonly extend = (x0: number, y0: number, x1: number, y1: number): void => {
+    this.minX = Math.min(this.minX, x0, x1);
+    this.maxX = Math.max(this.maxX, x0, x1);
+    this.minY = Math.min(this.minY, y0, y1);
+    this.maxY = Math.max(this.maxY, y0, y1);
   };
-  extend(0, 0, 0, totalBottom);
-  const segs: Seg[] = [];
-  const boxes: Box[] = [];
-  const jumpSegs = new Map<string, Seg[]>();
-  const addPolyline = (pts: Array<[number, number]>, owner: string, into: Seg[] = segs): void => {
+  addPolyline(pts: Array<[number, number]>, owner: string, into: Seg[] = this.segs): void {
     for (let k = 0; k + 1 < pts.length; k++) {
       into.push({ x0: pts[k]![0], y0: pts[k]![1], x1: pts[k + 1]![0], y1: pts[k + 1]![1], owner });
     }
-  };
-  const addText = (x: number, y: number, w: number, size: number, anchor: "start" | "middle" | "end", owner: string): void => {
+  }
+  addText(x: number, y: number, w: number, size: number, anchor: "start" | "middle" | "end", owner: string): void {
     const x0 = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
-    boxes.push({ x0, y0: y - size * 0.75, x1: x0 + w, y1: y + size * 0.22, owner });
-  };
-  const pathD = (pts: Array<[number, number]>): string =>
-    pts.map((p, k) => (k === 0 ? `M${n(p[0])} ${n(p[1])}` : p[0] === pts[k - 1]![0] ? `V${n(p[1])}` : p[1] === pts[k - 1]![1] ? `H${n(p[0])}` : `L${n(p[0])} ${n(p[1])}`)).join("");
-  const arrowD = (tip: [number, number], dx: number, dy: number): string => {
-    // (dx, dy): unit direction of travel at the tip.
-    const bx = tip[0] - dx * M.arrowL;
-    const by = tip[1] - dy * M.arrowL;
-    const px = -dy * M.arrowW;
-    const py = dx * M.arrowW;
+    this.boxes.push({ x0, y0: y - size * 0.75, x1: x0 + w, y1: y + size * 0.22, owner });
+  }
+  pathD(pts: Array<[number, number]>): string {
+    return pts.map((p, k) => (k === 0 ? `M${n(p[0])} ${n(p[1])}` : p[0] === pts[k - 1]![0] ? `V${n(p[1])}` : p[1] === pts[k - 1]![1] ? `H${n(p[0])}` : `L${n(p[0])} ${n(p[1])}`)).join("");
+  }
+  /** An arrowhead at `tip`; (dx, dy): unit direction of travel at the tip. */
+  arrowD(tip: [number, number], dx: number, dy: number): string {
+    const bx = tip[0] - dx * this.M.arrowL;
+    const by = tip[1] - dy * this.M.arrowL;
+    const px = -dy * this.M.arrowW;
+    const py = dx * this.M.arrowW;
     return `M${n(tip[0])} ${n(tip[1])}L${n(bx + px)} ${n(by + py)}L${n(bx - px)} ${n(by - py)}Z`;
-  };
+  }
 
-  // Lines first (under the boxes and bars).
+  /** Crossings of the jump wires with lines, boxes and each other. */
+  crossings(): { bad: Map<string, number>; total: number } {
+    const bad = new Map<string, number>();
+    let total = 0;
+    const hit = (a: string, b?: string): void => {
+      total++;
+      bad.set(a, (bad.get(a) ?? 0) + 1);
+      if (b !== undefined) bad.set(b, (bad.get(b) ?? 0) + 1);
+    };
+    const ids = [...this.jumpSegs.keys()];
+    ids.forEach((id, i) => {
+      const mine = this.jumpSegs.get(id)!;
+      for (const s of mine) {
+        for (const o of this.segs) if (o.owner !== id && segmentsCross(s, o)) hit(id);
+        for (const b of this.boxes) if (segmentHitsBox(s, b)) hit(id);
+      }
+      for (const other of ids.slice(i + 1)) {
+        const theirs = this.jumpSegs.get(other)!;
+        if (mine.some((s) => theirs.some((o) => segmentsCross(s, o)))) hit(id, other);
+      }
+    });
+    return { bad, total };
+  }
+
+  /** The whole drawing in its frame. */
+  frame(env: Env): string {
+    const { M, look, numbers } = env;
+    const vx = Math.floor(this.minX - M.margin);
+    const vy = Math.floor(this.minY - M.margin);
+    const vw = Math.ceil(this.maxX + M.margin) - vx;
+    const vh = Math.ceil(this.maxY + M.margin) - vy;
+    const cls = `qsfc qsfc-look-${look}${numbers ? " qsfc-numbers" : ""}`;
+    return (
+      `<svg xmlns="http://www.w3.org/2000/svg" class="${cls}" viewBox="${vx} ${vy} ${vw} ${vh}" width="${vw}" height="${vh}" role="img">\n` +
+      `<style>${css(look)}</style>\n` +
+      `<rect class="qsfc-bg" x="${vx}" y="${vy}" width="${vw}" height="${vh}"/>\n` +
+      `${this.out.join("\n")}\n</svg>\n`
+    );
+  }
+}
+
+/** Top and bottom of a link's end (a step box, a transition, a bar). */
+function endY(env: Env, rows: Rows, e: GridEnd, side: "top" | "bottom"): number {
+  const { M, branchById, routes } = env;
+  const y = rows.rowY[e.row]!;
+  const sign = side === "top" ? -1 : 1;
+  if (e.kind === "step") return y + (sign * M.stepH) / 2;
+  if (e.kind === "bar") {
+    const half = e.bar !== undefined && branchById.get(e.bar)?.type === "simultaneous" && !routes.hiddenBars.has(e.bar) ? M.barDouble : 0;
+    return y + sign * half;
+  }
+  return y;
+}
+
+/** Lines first (under the boxes and bars): the graph's links and the layout's jogs. */
+function drawLinks(env: Env, links: GridLinks, cols: Columns, rows: Rows, c: Canvas): string[] {
+  const { colX } = cols;
+  const { rowY } = rows;
   const lines: string[] = [];
-  for (const v of vlinks) {
+  for (const v of links.vlinks) {
     const x0 = colX[v.from.col]!;
     const x1 = colX[v.to.col]!;
-    const y0 = bottomOf(v.from);
-    const y1 = topOf(v.to);
+    const y0 = endY(env, rows, v.from, "bottom");
+    const y1 = endY(env, rows, v.to, "top");
     const pts: Array<[number, number]> =
       x0 === x1
         ? [
@@ -972,25 +1105,33 @@ function drawPass(env: Env, xref: Set<string>): Pass {
             [x1, Math.round((y0 + y1) / 2)],
             [x1, y1],
           ];
-    extend(x0, y0, x1, y1);
-    addPolyline(pts, v.id);
-    lines.push(`<path class="qsfc-wire qsfc-link" data-id="${escapeXml(v.id)}" d="${pathD(pts)}"/>`);
+    c.extend(x0, y0, x1, y1);
+    c.addPolyline(pts, v.id);
+    lines.push(`<path class="qsfc-wire qsfc-link" data-id="${escapeXml(v.id)}" d="${c.pathD(pts)}"/>`);
   }
-  for (const w of jogs) {
+  for (const w of links.jogs) {
     const [p0, p1, p2, p3] = w.points as [GridPoint, GridPoint, GridPoint, GridPoint];
     const pts: Array<[number, number]> = [
       [colX[p0.col]!, rowY[p0.row]!],
       [colX[p1.col]!, rowY[p1.row]!],
       [colX[p2.col]!, rowY[p2.row]!],
-      [colX[p3.col]!, topOf({ row: p3.row, col: p3.col, kind: layout.nodes.get(w.to)?.kind ?? "step" })],
+      [colX[p3.col]!, endY(env, rows, { row: p3.row, col: p3.col, kind: env.layout.nodes.get(w.to)?.kind ?? "step" }, "top")],
     ];
-    for (const p of pts) extend(p[0], p[1], p[0], p[1]);
+    for (const p of pts) c.extend(p[0], p[1], p[0], p[1]);
     const id = `${w.from}-${w.to}`;
-    addPolyline(pts, id);
-    lines.push(`<g class="qsfc-wire qsfc-jog" data-id="${escapeXml(id)}"><path class="qsfc-wire-line" d="${pathD(pts)}"/></g>`);
+    c.addPolyline(pts, id);
+    lines.push(`<g class="qsfc-wire qsfc-jog" data-id="${escapeXml(id)}"><path class="qsfc-wire-line" d="${c.pathD(pts)}"/></g>`);
   }
+  return lines;
+}
 
-  // Jump wires: down from the transition, along the lane, into the target.
+/** Jump wires: down from the transition, along the lane, into the target. */
+function drawJumps(env: Env, refs: CrossRefs, cols: Columns, rows: Rows, c: Canvas): string[] {
+  const { M, stepById } = env;
+  const { jumps } = refs;
+  const { colX, laneX } = cols;
+  const { rowY, exitH, entryH, laneY } = rows;
+  const lines: string[] = [];
   const entryY = new Map<string, number>();
   for (const j of jumps) entryY.set(j.id, laneY(j.entryGap, entryH.get(j.id)!.lane));
   const stubOwner = new Map<GraphId, Jump>();
@@ -1023,44 +1164,55 @@ function drawPass(env: Env, xref: Set<string>): Pass {
     const dx = (tip[0] - prev[0]) / len;
     const dy = (tip[1] - prev[1]) / len;
     const line = [...clean.slice(0, -1), [tip[0] - dx * (M.arrowL - 1), tip[1] - dy * (M.arrowL - 1)] as [number, number]];
-    for (const p of clean) extend(p[0], p[1], p[0], p[1]);
+    for (const p of clean) c.extend(p[0], p[1], p[0], p[1]);
     const own: Seg[] = [];
-    addPolyline(line, j.id, own);
-    jumpSegs.set(j.id, own);
+    c.addPolyline(line, j.id, own);
+    c.jumpSegs.set(j.id, own);
     const kind = j.top ? "jump" : "jump-join";
     const title = `<title>${escapeXml(`jump to ${target.name}`)}</title>`;
     lines.push(
-      `<g class="qsfc-wire qsfc-${kind}" data-id="${escapeXml(j.id)}">${title}<path class="qsfc-wire-line" d="${pathD(line)}"/>` +
-        `<path class="qsfc-arrow" d="${arrowD(tip, dx, dy)}"/></g>`,
+      `<g class="qsfc-wire qsfc-${kind}" data-id="${escapeXml(j.id)}">${title}<path class="qsfc-wire-line" d="${c.pathD(line)}"/>` +
+        `<path class="qsfc-arrow" d="${c.arrowD(tip, dx, dy)}"/></g>`,
     );
   }
+  return lines;
+}
 
-  // Cross-references: a short arrow under the transition, labelled with the target.
-  for (const j of xrefs) {
+/** Cross-references: a short arrow under the transition, labelled with the target. */
+function drawCrossRefs(env: Env, refs: CrossRefs, cols: Columns, rows: Rows, c: Canvas): string[] {
+  const { M, stepById } = env;
+  const { colX } = cols;
+  const { rowY, gapTop, xrefTip } = rows;
+  const lines: string[] = [];
+  for (const j of refs.xrefs) {
     const sx = colX[j.srcCol]!;
     const sy = rowY[j.srcRow]!;
     const tipY = gapTop[j.exitGap]! + xrefTip(j.exitGap);
-    const label = xrefLabel.get(j.id)!;
+    const label = refs.xrefLabel.get(j.id)!;
     const target = stepById.get(j.target)!;
     const line: Array<[number, number]> = [
       [sx, sy],
       [sx, tipY - M.arrowL + 1],
     ];
-    addPolyline(line, j.id);
-    const lx = sx + labelDx;
+    c.addPolyline(line, j.id);
+    const lx = sx + LABEL_DX;
     const ly = tipY - 1;
     const lw = sansWidth(label.text, M.labelSize);
-    addText(lx, ly, lw, M.labelSize, "start", j.id);
-    extend(sx - M.arrowW, sy, lx + lw, tipY);
+    c.addText(lx, ly, lw, M.labelSize, "start", j.id);
+    c.extend(sx - M.arrowW, sy, lx + lw, tipY);
     lines.push(
       `<g class="qsfc-wire qsfc-xref" data-id="${escapeXml(j.id)}"><title>${escapeXml(`jump to ${target.name} (hidden wire)`)}</title>` +
-        `<path class="qsfc-wire-line" d="${pathD(line)}"/><path class="qsfc-arrow" d="${arrowD([sx, tipY], 0, 1)}"/>` +
-        `${textEl("qsfc-jump-label", lx, ly, label, labelOf(target))}</g>`,
+        `<path class="qsfc-wire-line" d="${c.pathD(line)}"/><path class="qsfc-arrow" d="${c.arrowD([sx, tipY], 0, 1)}"/>` +
+        `${textEl("qsfc-jump-label", lx, ly, label, refs.labelOf(target))}</g>`,
     );
   }
-  out.push(`<g class="qsfc-wires">${lines.join("")}</g>`);
+  return lines;
+}
 
-  // Bars (automatic convergences are not drawn: their jumps join the line above the step).
+/** Bars (automatic convergences are not drawn: their jumps join the line above the step). */
+function drawBars(env: Env, cols: Columns, rows: Rows, c: Canvas): string[] {
+  const { graph, layout, M, routes } = env;
+  const { colX } = cols;
   const barRange = (b: { id: GraphId; col: number; colEnd: number }): [number, number] => {
     const x0 = colX[b.col]! - M.barOverhang;
     const x1 = colX[b.colEnd]! + M.barOverhang;
@@ -1072,32 +1224,35 @@ function drawPass(env: Env, xref: Set<string>): Pass {
   for (const g of graph.branches) {
     const b = layout.bars.get(g.id);
     if (!b || routes.hiddenBars.has(g.id)) continue;
-    const y = rowY[b.row]!;
+    const y = rows.rowY[b.row]!;
     const [xa, xb] = barRange(b);
     const type = g.type === "simultaneous" ? "simultaneous" : "selection";
     const cls = `qsfc-branch qsfc-${type} qsfc-${g.flow}`;
     let d: string;
     if (type === "simultaneous") {
       d = `M${n(xa)} ${n(y - M.barDouble)}H${n(xb)}M${n(xa)} ${n(y + M.barDouble)}H${n(xb)}`;
-      segs.push({ x0: xa, y0: y - M.barDouble, x1: xb, y1: y - M.barDouble, owner: g.id });
-      segs.push({ x0: xa, y0: y + M.barDouble, x1: xb, y1: y + M.barDouble, owner: g.id });
+      c.segs.push({ x0: xa, y0: y - M.barDouble, x1: xb, y1: y - M.barDouble, owner: g.id });
+      c.segs.push({ x0: xa, y0: y + M.barDouble, x1: xb, y1: y + M.barDouble, owner: g.id });
     } else {
       d = `M${n(xa)} ${n(y)}H${n(xb)}`;
-      segs.push({ x0: xa, y0: y, x1: xb, y1: y, owner: g.id });
+      c.segs.push({ x0: xa, y0: y, x1: xb, y1: y, owner: g.id });
     }
-    extend(xa, y - M.barDouble, xb, y + M.barDouble);
+    c.extend(xa, y - M.barDouble, xb, y + M.barDouble);
     bars.push(`<g class="${cls}" data-id="${escapeXml(g.id)}"><path class="qsfc-bar" d="${d}"/></g>`);
   }
-  out.push(`<g class="qsfc-branches">${bars.join("")}</g>`);
+  return bars;
+}
 
-  // Transitions.
+/** Transitions: the bar, the name (a box in the studio look), the condition (live while simulating). */
+function drawTransitions(env: Env, cols: Columns, rows: Rows, c: Canvas): string[] {
+  const { graph, layout, look, M, transPlans, sim } = env;
   const trans: string[] = [];
   for (const t of graph.transitions) {
     const p = layout.nodes.get(t.id);
     if (!p) continue;
     const plan = transPlans.get(t.id)!;
-    const x = colX[p.col]!;
-    const y = rowY[p.row]!;
+    const x = cols.colX[p.col]!;
+    const y = rows.rowY[p.row]!;
     const half = M.transBarW / 2;
     const parts: string[] = [];
     const tip = t.auto ? t.condition : `${t.name}: ${t.condition}`;
@@ -1105,47 +1260,50 @@ function drawPass(env: Env, xref: Set<string>): Pass {
     parts.push(
       `<rect class="qsfc-trans-bar" x="${n(x - half)}" y="${n(y - M.transBarH / 2)}" width="${n(M.transBarW)}" height="${n(M.transBarH)}"/>`,
     );
-    boxes.push({ x0: x - half, y0: y - M.transBarH / 2, x1: x + half, y1: y + M.transBarH / 2, owner: t.id });
+    c.boxes.push({ x0: x - half, y0: y - M.transBarH / 2, x1: x + half, y1: y + M.transBarH / 2, owner: t.id });
     if (plan.name && look === "studio") {
       const bx1 = x - half - 10;
       const bx0 = bx1 - plan.nameW;
       parts.push(`<path class="qsfc-tname-link" d="M${n(bx1)} ${n(y)}H${n(x - half)}"/>`);
       parts.push(`<rect class="qsfc-tname-box" x="${n(bx0)}" y="${n(y - 8.5)}" width="${n(plan.nameW)}" height="17" rx="2"/>`);
       parts.push(textEl("qsfc-tname", (bx0 + bx1) / 2, y + 3.6, plan.name, t.name, "middle"));
-      segs.push({ x0: bx1, y0: y, x1: x - half, y1: y, owner: t.id });
-      boxes.push({ x0: bx0, y0: y - 8.5, x1: bx1, y1: y + 8.5, owner: t.id });
-      extend(bx0, y - 8.5, bx1, y + 8.5);
+      c.segs.push({ x0: bx1, y0: y, x1: x - half, y1: y, owner: t.id });
+      c.boxes.push({ x0: bx0, y0: y - 8.5, x1: bx1, y1: y + 8.5, owner: t.id });
+      c.extend(bx0, y - 8.5, bx1, y + 8.5);
     } else if (plan.name) {
       const tx = x - half - 8;
       parts.push(textEl("qsfc-tname", tx, y + 3.8, plan.name, `(${t.name})`, "end"));
-      addText(tx, y + 3.8, plan.nameW, M.labelSize, "end", t.id);
-      extend(tx - plan.nameW, y - 8, tx, y + 8);
+      c.addText(tx, y + 3.8, plan.nameW, M.labelSize, "end", t.id);
+      c.extend(tx - plan.nameW, y - 8, tx, y + 8);
     }
     const cx = x + half + M.transTextGap;
-    const simT = options.sim?.transitions.get(t.id);
+    const simT = sim?.transitions.get(t.id);
     if (simT && !plan.cond.truncated) {
-      const c = simCondition(cx, y + 3.8, t.condition, simT);
-      parts.push(c.svg);
-      addText(cx, y + 3.8, c.width, M.codeSize, "start", t.id);
-      extend(x - half, y - M.transHalfH, cx + c.width, y + M.transHalfH + (simT.parts.some((p) => p.label) ? 12 : 0));
+      const cond = simCondition(cx, y + 3.8, t.condition, simT);
+      parts.push(cond.svg);
+      c.addText(cx, y + 3.8, cond.width, M.codeSize, "start", t.id);
+      c.extend(x - half, y - M.transHalfH, cx + cond.width, y + M.transHalfH + (simT.parts.some((q) => q.label) ? 12 : 0));
     } else {
       parts.push(textEl("qsfc-code qsfc-cond", cx, y + 3.8, plan.cond, t.condition));
-      addText(cx, y + 3.8, monoWidth(plan.cond.text, M.codeSize), M.codeSize, "start", t.id);
-      extend(x - half, y - M.transHalfH, cx + monoWidth(plan.cond.text, M.codeSize), y + M.transHalfH);
+      c.addText(cx, y + 3.8, monoWidth(plan.cond.text, M.codeSize), M.codeSize, "start", t.id);
+      c.extend(x - half, y - M.transHalfH, cx + monoWidth(plan.cond.text, M.codeSize), y + M.transHalfH);
     }
     const simCls = simT ? ` qsfc-sim-${simT.state}${simT.state === "idle" ? "" : " qsfc-sim-fire"}` : "";
     trans.push(`<g class="qsfc-transition${t.auto ? " qsfc-auto" : ""}${simCls}" data-id="${escapeXml(t.id)}">${parts.join("")}</g>`);
   }
-  out.push(`<g class="qsfc-transitions">${trans.join("")}</g>`);
+  return trans;
+}
 
-  // Steps (with their actions).
+/** Steps: the box, the name (and caption), a side name, the action box, the live badge. */
+function drawSteps(env: Env, cols: Columns, rows: Rows, c: Canvas): string[] {
+  const { graph, layout, look, M, numbers, stepPlans, sim } = env;
   const steps: string[] = [];
   for (const s of graph.steps) {
     const p = layout.nodes.get(s.id);
     if (!p) continue;
     const plan = stepPlans.get(s.id)!;
-    const x = colX[p.col]!;
-    const y = rowY[p.row]!;
+    const x = cols.colX[p.col]!;
+    const y = rows.rowY[p.row]!;
     const x0 = x - plan.w / 2;
     const y0 = y - plan.h / 2;
     const parts: string[] = [];
@@ -1155,7 +1313,7 @@ function drawPass(env: Env, xref: Set<string>): Pass {
     if (s.initial) tipParts.push("initial step");
     parts.push(`<title>${escapeXml(`${tipParts.join(" — ")} (${operand("Step", s.operand)})`)}</title>`);
     parts.push(`<rect class="qsfc-step-box" x="${n(x0)}" y="${n(y0)}" width="${n(plan.w)}" height="${n(plan.h)}"/>`);
-    boxes.push({ x0, y0, x1: x0 + plan.w, y1: y0 + plan.h, owner: s.id });
+    c.boxes.push({ x0, y0, x1: x0 + plan.w, y1: y0 + plan.h, owner: s.id });
     if (s.initial) {
       const k = M.initialInset;
       parts.push(
@@ -1176,23 +1334,23 @@ function drawPass(env: Env, xref: Set<string>): Pass {
       const sx = x0 - 6;
       const sy = s.presetMs > 0 ? y - 1 : y + 3.8;
       parts.push(textEl("qsfc-side-name", sx, sy, plan.side, s.name, "end"));
-      addText(sx, sy, sansWidth(plan.side.text, M.labelSize), M.labelSize, "end", s.id);
+      c.addText(sx, sy, sansWidth(plan.side.text, M.labelSize), M.labelSize, "end", s.id);
       if (s.presetMs > 0) {
         const cap = formatDuration(s.presetMs);
         parts.push(textEl("qsfc-caption", sx, y + 11, { text: cap, truncated: false }, "", "end"));
-        addText(sx, y + 11, sansWidth(cap, M.captionSize), M.captionSize, "end", s.id);
+        c.addText(sx, y + 11, sansWidth(cap, M.captionSize), M.captionSize, "end", s.id);
       }
     }
-    extend(x - plan.ext.left, y0, x + plan.w / 2, y0 + plan.h);
+    c.extend(x - plan.ext.left, y0, x + plan.w / 2, y0 + plan.h);
     if (plan.action) {
-      parts.push(drawAction(plan, x, y0, look, M, extend));
+      parts.push(drawAction(plan, x, y0, look, M, c.extend));
       const ax = x + plan.w / 2 + M.actionGap;
       const linkY = look === "studio" ? y0 + Math.min(plan.h / 2, M.actionHeader / 2 + 0.5) : y0 + plan.h / 2;
-      segs.push({ x0: x + plan.w / 2, y0: linkY, x1: ax, y1: linkY, owner: s.id });
-      boxes.push({ x0: ax, y0, x1: ax + plan.action.w, y1: y0 + plan.action.h, owner: s.id });
+      c.segs.push({ x0: x + plan.w / 2, y0: linkY, x1: ax, y1: linkY, owner: s.id });
+      c.boxes.push({ x0: ax, y0, x1: ax + plan.action.w, y1: y0 + plan.action.h, owner: s.id });
     }
-    const live = options.sim?.active.has(s.id);
-    const badge = live ? options.sim?.badges?.get(s.id) : undefined;
+    const live = sim?.active.has(s.id);
+    const badge = live ? sim?.badges?.get(s.id) : undefined;
     if (badge) {
       const bw = sansWidth(badge, 10) + 10;
       const bx = x + plan.w / 2 - bw + 4;
@@ -1201,68 +1359,37 @@ function drawPass(env: Env, xref: Set<string>): Pass {
     }
     steps.push(`<g class="qsfc-step${s.initial ? " qsfc-initial" : ""}${live ? " qsfc-sim-active" : ""}" data-id="${escapeXml(s.id)}">${parts.join("")}</g>`);
   }
-  out.push(`<g class="qsfc-steps">${steps.join("")}</g>`);
+  return steps;
+}
 
-  // Incoming ends of the hidden wires: a dashed arrow into the top of the target, labelled
-  // with the source transition (mockup docs/mockups/xref, option C).
-  if (fromLabel.size > 0) {
-    const marks: string[] = [];
-    for (const [t, label] of fromLabel) {
-      const nd = layout.nodes.get(t)!;
-      const top = rowY[nd.row]! - M.stepH / 2;
-      const ax = colX[nd.col]! + (centred.has(t) ? 0 : 12);
-      const ay = top - M.labelSize - 8;
-      const line: Array<[number, number]> = [
-        [ax, ay],
-        [ax, top - M.arrowL + 1],
-      ];
-      const lx = ax + labelDx;
-      const ly = ay + M.labelSize - 1;
-      const lw = sansWidth(label.fitted.text, M.labelSize);
-      marks.push(
-        `<g class="qsfc-xref-in"><title>${escapeXml(`${label.full} (hidden wire)`)}</title>` +
-          `<path class="qsfc-wire-line" d="${pathD(line)}"/><path class="qsfc-arrow" d="${arrowD([ax, top], 0, 1)}"/>` +
-          `${textEl("qsfc-xref-from", lx, ly, label.fitted, label.full)}</g>`,
-      );
-      addText(lx, ly, lw, M.labelSize, "start", `from-${t}`);
-      extend(ax - M.arrowW, ay, lx + lw, top);
-    }
-    out.push(`<g class="qsfc-xref-marks">${marks.join("")}</g>`);
+/**
+ * Incoming ends of the hidden wires: a dashed arrow into the top of the target, labelled with
+ * the source transition (mockup docs/mockups/xref, option C).
+ */
+function drawIncoming(env: Env, refs: CrossRefs, cols: Columns, rows: Rows, c: Canvas): string[] {
+  const { layout, M } = env;
+  const marks: string[] = [];
+  for (const [t, label] of refs.fromLabel) {
+    const nd = layout.nodes.get(t)!;
+    const top = rows.rowY[nd.row]! - M.stepH / 2;
+    const ax = cols.colX[nd.col]! + (refs.centred.has(t) ? 0 : 12);
+    const ay = top - M.labelSize - 8;
+    const line: Array<[number, number]> = [
+      [ax, ay],
+      [ax, top - M.arrowL + 1],
+    ];
+    const lx = ax + LABEL_DX;
+    const ly = ay + M.labelSize - 1;
+    const lw = sansWidth(label.fitted.text, M.labelSize);
+    marks.push(
+      `<g class="qsfc-xref-in"><title>${escapeXml(`${label.full} (hidden wire)`)}</title>` +
+        `<path class="qsfc-wire-line" d="${c.pathD(line)}"/><path class="qsfc-arrow" d="${c.arrowD([ax, top], 0, 1)}"/>` +
+        `${textEl("qsfc-xref-from", lx, ly, label.fitted, label.full)}</g>`,
+    );
+    c.addText(lx, ly, lw, M.labelSize, "start", `from-${t}`);
+    c.extend(ax - M.arrowW, ay, lx + lw, top);
   }
-
-  // ---- crossings of the jump wires ----
-  const bad = new Map<string, number>();
-  let total = 0;
-  const hit = (a: string, b?: string): void => {
-    total++;
-    bad.set(a, (bad.get(a) ?? 0) + 1);
-    if (b !== undefined) bad.set(b, (bad.get(b) ?? 0) + 1);
-  };
-  const ids = [...jumpSegs.keys()];
-  ids.forEach((id, i) => {
-    const mine = jumpSegs.get(id)!;
-    for (const s of mine) {
-      for (const o of segs) if (o.owner !== id && segmentsCross(s, o)) hit(id);
-      for (const b of boxes) if (segmentHitsBox(s, b)) hit(id);
-    }
-    for (const other of ids.slice(i + 1)) {
-      const theirs = jumpSegs.get(other)!;
-      if (mine.some((s) => theirs.some((o) => segmentsCross(s, o)))) hit(id, other);
-    }
-  });
-
-  // ---- frame ----
-  const vx = Math.floor(minX - M.margin);
-  const vy = Math.floor(minY - M.margin);
-  const vw = Math.ceil(maxX + M.margin) - vx;
-  const vh = Math.ceil(maxY + M.margin) - vy;
-  const cls = `qsfc qsfc-look-${look}${numbers ? " qsfc-numbers" : ""}`;
-  const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" class="${cls}" viewBox="${vx} ${vy} ${vw} ${vh}" width="${vw}" height="${vh}" role="img">\n` +
-    `<style>${css(look)}</style>\n` +
-    `<rect class="qsfc-bg" x="${vx}" y="${vy}" width="${vw}" height="${vh}"/>\n` +
-    `${out.join("\n")}\n</svg>\n`;
-  return { svg, bad, total };
+  return marks;
 }
 
 

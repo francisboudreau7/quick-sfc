@@ -595,19 +595,30 @@ The editor shows values in the code and rung power lines (beta, built 2026-11-30
 - Checks: SVG snapshots of a simulated state (test/render); the random rungs of test/app/rung-gen.ts drawn at random inputs: every green wire connects back to the left rail through green wires, and no green wire follows a ✕.
 - Order: 5f-a → 5f-b → 5f-c; each one shippable.
 
-### Phase 6: Fuller ST and more data types (planned, not started)
-**6a · ST in the simulation.** Today only assignments, IF and calls run; other statements are skipped with a note (SPEC §9.3), so an ST routine that uses them is only partly simulated.
+### Phase 6: Data types, Add-On Instructions, fuller ST (planned, not started)
+Order decided 2026-11-30, from what keeps real Studio programs from importing: the 14 programs of LogixLibraries (PLAN, References) import today with 2 to 617 errors each, all from types qSFC can't declare. Finish line for 6a–6b: they import with 0 errors and export back unchanged. Before 6a: the pending Studio checks (tp16, tp12 re-import), so new export work starts from a verified base.
+
+**6a · Data types.** Today: BOOL, DINT, REAL, TIMER, COUNTER (and the SFC types). Everything else depends on this (AOI instances, MESSAGE, arrays in ladder).
+- INT, SINT, LINT, UINT…: declared, exported (L5K and decorated data), imported, simulated with their range (wrap or overflow note).
+- STRING (Logix STRING: LEN, DATA), TIME literals as DINT ms where Studio has no TIME type.
+- Arrays (`tag levels : REAL[10]`, `levels[i]`, rung operands `Out[idx]` already parse, E403 today) and user-defined types (structures) with members; the import keeps them (and the `<DataTypes>` of the export's context), the export writes the `<DataTypes>` they need.
+- Types qSFC only carries (MESSAGE, CONTROL, module types…): kept by name, exported as declared, members readable, not simulated (a note).
+- Each type goes through parse, tag analysis, export, import, simulation, Help.
+
+**6b · Using Add-On Instructions.** Real projects are full of them (vendor drivers, PlantPAx, in-house libraries). Today an AOI call passes through as text, its instance tag has no type, the simulation skips it.
+- Instances: `tag pump1 : Dvc_Motor` with the AOI's type, read from the export's `<AddOnInstructionDefinitions>` (kept in the file, as a `uses` of the definitions); parameters readable and writable (`pump1.Sts_Running`, `pump1.Cmd_Start := 1;`).
+- Calls round-trip: ST `Dvc_Motor(pump1, …);`, ladder `[Dvc_Motor pump1 …]` (argument count checked against the definition).
+- Simulation: an AOI whose logic is ST (most library AOIs) runs it on its instance (inputs in, outputs out, EnableIn); ladder AOI logic through the ladder simulator; others skipped with a note.
+- Writing AOIs in qSFC (`aoi name`: parameters, local tags, logic) comes later (PLAN, Later), once using them is solid.
+
+**6c · ST in the simulation.** Today only assignments, IF and calls run; other statements are skipped with a note (SPEC §9.3), so an ST routine that uses them is only partly simulated.
 - Statements: CASE, FOR, WHILE, REPEAT, EXIT, RETURN.
 - Functions, as Logix ST has them: ABS, MIN, MAX, LIMIT, SEL, SQRT, LN, LOG, EXP, SIN / COS / TAN (and the A… forms), TRUNC, conversions; MOD and `**` already work.
 - Logix ST instructions used most: TONR / TOFR / RTOR, CTUD, OSRI / OSFI (Studio's ST forms of the ladder boxes).
 - Divide by zero and DINT overflow: a note in the trace (Logix raises a minor fault) instead of a silent 0.
 - Checks: the same ST still exports unchanged; the logic checks (W700–W704) keep treating function calls as undecidable.
 
-**6b · Data types.** Today: BOOL, DINT, REAL, TIMER, COUNTER (and the SFC types).
-- INT, SINT, LINT, UINT…: declared, exported (L5K and decorated data), imported, simulated with their range (wrap or overflow note).
-- STRING (Logix STRING: LEN, DATA), TIME literals as DINT ms where Studio has no TIME type.
-- Arrays (`tag levels : REAL[10]`, `levels[i]`) and user-defined types (structures) with members; import keeps them, export writes the `<DataTypes>` they need.
-- Order: 6a first (it needs no new types), then 6b; each type goes through parse, tag analysis, export, import, simulation, Help.
+**Not planned:** FBD routines (a graphical language with its own editor and layout; rare in Logix machine code): they stay on the `uses` line; reading them in (view only) could come much later.
 
 ### Phase 7: PLCopen XML (planned, not started)
 Export (and later import) the program as **PLCopen TC6 XML**, the open format of Beremiz, OpenPLC, CODESYS and TwinCAT, so qSFC charts can go to other platforms than Studio. Fits File → Export ▸ (and Import ▸).
@@ -630,7 +641,7 @@ What other projects offer us, by phase. Read for ideas and checks; no code copie
 - **Not useful:** studio5000-mcp-server as a tool (reads exports only, no SFC, Studio not driven); vendor-to-vendor ST conversion (out of scope).
 
 ### Later (not planned in detail)
-Several actions per step with all IEC qualifiers (Q10: P0, P1, SL, SD, DS) · GRAFCET-only features (§3.4) · editing the diagram graphically · forcing outputs and trends in the simulation · transition priorities · **code actions** on a step (light bulb or right-click): *Add a timeout* (wraps what follows in a `select` with an `after 30s -> fault` leg), *Run in parallel with…* (wraps the selected steps in `parallel … | … end`), *Add a counter loop* — decided 2026-11-29 instead of an Insert menu: the Insert menu is gone, patterns live in autocomplete (SFC and ladder ones), the Examples menu has ten programs covering the language.
+Writing Add-On Instructions in qSFC (`aoi name`: parameters, local tags, ST or ladder logic; after 6b) · several actions per step with all IEC qualifiers (Q10: P0, P1, SL, SD, DS; their L5X words are known) · GRAFCET-only features (§3.4) · editing the diagram graphically · forcing outputs and trends in the simulation · transition priorities · **code actions** on a step (light bulb or right-click): *Add a timeout* (wraps what follows in a `select` with an `after 30s -> fault` leg), *Run in parallel with…* (wraps the selected steps in `parallel … | … end`), *Add a counter loop* — decided 2026-11-29 instead of an Insert menu: the Insert menu is gone, patterns live in autocomplete (SFC and ladder ones), the Examples menu has ten programs covering the language.
 
 ---
 

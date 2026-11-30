@@ -235,7 +235,9 @@ class Playground {
         continue;
       }
       el.classList.toggle("on", t.value === true);
-      el.querySelector(".v")!.textContent = v;
+      el.querySelector(".live-lamp")?.classList.toggle("on", t.value === true);
+      const val = el.querySelector(".v");
+      if (val) val.textContent = v;
     }
   }
 
@@ -275,9 +277,11 @@ class Playground {
     }
     if (outs.length) parts.push(h("span", "help-pg-sim-label", "Outputs:"));
     for (const t of outs) {
-      const o = h("span", `help-pg-out${t.type === "BOOL" ? " bool" : ""}`);
+      // a BOOL output is a lamp, as on an output card; numbers, timers and counters show their value
+      const o = h("span", "help-pg-out");
       o.title = t.type === "TIMER" || t.type === "COUNTER" ? `${t.name}: its ACC` : t.name;
-      o.append(document.createTextNode(`${t.name} `), h("span", "v"));
+      if (t.type === "BOOL") o.append(h("span", "live-lamp"), document.createTextNode(t.name));
+      else o.append(document.createTextNode(t.name), h("span", "v help-pg-val"));
       map.set(t.name, o);
       parts.push(o);
     }

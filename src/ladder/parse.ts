@@ -34,8 +34,52 @@ export interface RawLine {
 
 const COMPARE: Record<string, CompareOp> = { ">=": "GEQ", ">": "GRT", "<=": "LEQ", "<": "LES", "=": "EQU", "<>": "NEQ" };
 const NEGATE: Record<CompareOp, CompareOp> = { GEQ: "LES", LES: "GEQ", GRT: "LEQ", LEQ: "GRT", EQU: "NEQ", NEQ: "EQU" };
-const COIL_RE = /^\s*(?:(L|U|set|reset)\s+)?([A-Za-z_]\w*(?:\.\w+|\[\d+\])*)\s*$/i;
-const WORD_RE = /^[A-Za-z_]\w*(?:\.\w+|\[\d+\])*/;
+const COIL_HEAD = /^\s*(?:(L|U|set|reset)\s+)?/i;
+
+/**
+ * End of a tag operand starting at `c` (before `to`), or -1 when there is none: a name, then
+ * any number of `.member` / `.5` (a bit), `.[expr]` (an indirect bit), `[expr]` (a subscript,
+ * written right after the name: `Arr[i + 1]`, `Grid[1,2]`), `:segment` (an I/O address:
+ * `Local:1:I.Data.0`). Studio's operand forms, as in its rung text.
+ */
+export function operandEnd(s: string, c: number, to = s.length): number {
+  const m = /^[A-Za-z_]\w*/.exec(s.slice(c, to));
+  if (!m) return -1;
+  let i = c + m[0].length;
+  const word = (ch: string | undefined): boolean => ch !== undefined && /\w/.test(ch);
+  const closing = (j: number): number => {
+    let d = 0;
+    for (let x = j; x < to; x++) {
+      if (s[x] === "[") d++;
+      else if (s[x] === "]" && --d === 0) return x + 1;
+    }
+    return -1;
+  };
+  for (;;) {
+    if ((s[i] === "." || s[i] === ":") && i + 1 < to && word(s[i + 1])) {
+      i++;
+      while (i < to && word(s[i])) i++;
+    } else if (s[i] === "." && s[i + 1] === "[") {
+      const e = closing(i + 1);
+      if (e < 0) break;
+      i = e;
+    } else if (s[i] === "[" && i < to) {
+      const e = closing(i);
+      if (e < 0) break;
+      i = e;
+    } else break;
+  }
+  return i;
+}
+
+/** `( x )`, `(L x)`, `(set x)`…: the coil's kind word and tag, or undefined when it isn't one. */
+function coilParts(inner: string): { word?: string; name: string } | undefined {
+  const h = COIL_HEAD.exec(inner)!;
+  const rest = inner.slice(h[0].length).trimEnd();
+  const end = operandEnd(rest, 0);
+  if (end <= 0 || end !== rest.length) return undefined;
+  return h[1] ? { word: h[1], name: rest } : { name: rest };
+}
 
 /** A `//` line's text: after `//` and one space, trailing spaces removed. */
 const COMMENT_LINE = /^\s*\/\/ ?(.*)$/;
@@ -373,12 +417,12 @@ class SegmentParser {
       }
       this.pos = e + 1;
       if (ch === "[") return { t: "box", from: c + 1, to: e, c };
-      const m = COIL_RE.exec(s.slice(c + 1, e));
-      if (m && !/^(AND|OR|NOT|rising)$/i.test(m[2]!)) {
-        const w = (m[1] ?? "").toLowerCase();
+      const m = coilParts(s.slice(c + 1, e));
+      if (m && !/^(AND|OR|NOT|rising)$/i.test(m.name)) {
+        const w = (m.word ?? "").toLowerCase();
         const q = w === "l" || w === "set" ? "L" : w === "u" || w === "reset" ? "U" : "E";
-        const nameCol = s.indexOf(m[2]!, c + 1 + (m[1] ? s.slice(c + 1).indexOf(m[1]) + m[1].length : 0));
-        return { t: "coil", q, name: m[2]!, nameCol, c, end: e + 1 };
+        const nameCol = s.indexOf(m.name, c + 1 + (m.word ? s.slice(c + 1).indexOf(m.word) + m.word.length : 0));
+        return { t: "coil", q, name: m.name, nameCol, c, end: e + 1 };
       }
       return { t: "group", from: c + 1, to: e, c };
     }
@@ -397,12 +441,13 @@ class SegmentParser {
       this.pos += num[0].length;
       return { t: "num", v: num[0], c };
     }
-    const w = WORD_RE.exec(s.slice(c, this.to));
-    if (w) {
-      this.pos += w[0].length;
-      const u = w[0].toUpperCase();
+    const end = operandEnd(s, c, this.to);
+    if (end > c) {
+      const v = s.slice(c, end);
+      this.pos = end;
+      const u = v.toUpperCase();
       if (u === "AND" || u === "OR" || u === "NOT" || u === "RISING") return { t: "kw", v: u, c };
-      return { t: "word", v: w[0], c };
+      return { t: "word", v, c };
     }
     this.rp.api.err("E810", this.rp.api.span(this.r, c, c + 1), `unexpected \`${ch}\` in a rung`);
     this.pos++;
@@ -626,7 +671,9 @@ class SegmentParser {
       this.rp.api.err("E808", span, "empty box: write an instruction, e.g. `[TON t1 2s]`");
       return undefined;
     }
-    const asg = /^([A-Za-z_]\w*(?:\.\w+|\[\d+\])*)\s*:=\s*(.*)$/.exec(text);
+    const tEnd = operandEnd(text, 0);
+    const rhs = tEnd > 0 ? /^\s*:=\s*(.*)$/.exec(text.slice(tEnd)) : null;
+    const asg = rhs ? [text, text.slice(0, tEnd), rhs[1]!] : null;
     if (asg) {
       const target = src(0, asg[1]!.length);
       const eStart = text.indexOf(asg[2]!, asg[1]!.length);
@@ -645,7 +692,13 @@ class SegmentParser {
       return undefined;
     }
     const name = w[0].toUpperCase();
-    const args = splitArgs(text, w[0].length).map(([a, b]) => src(a, b));
+    let spans = splitArgs(text, w[0].length);
+    // an expression as the last argument may hold spaces: `[CMP ATN(t) > 1.0]`, `[CPT x a + b]`
+    const lastExpr = EXPR_LAST[name];
+    if (lastExpr !== undefined && spans.length > lastExpr) {
+      spans = [...spans.slice(0, lastExpr - 1), [spans[lastExpr - 1]![0], spans[spans.length - 1]![1]]];
+    }
+    const args = spans.map(([a, b]) => src(a, b));
     const box: LBox = { k: "box", name, args, span };
     const arity = ARITY[name];
     if (arity && (args.length < arity[0] || args.length > arity[1])) {
@@ -669,13 +722,31 @@ class SegmentParser {
   }
 }
 
+/** Instructions whose last argument (at this position) is an expression that may hold spaces. */
+const EXPR_LAST: Readonly<Record<string, number>> = { CMP: 1, CPT: 2 };
+
+/** A value a move can take: a number, or a tag operand (`Arr[i + 1]`, `Local:1:I.Data.0`). */
+function isOperand(e: string): boolean {
+  return /^-?\d+(?:\.\d+)?$/.test(e) || (operandEnd(e, 0) > 0 && operandEnd(e, 0) === e.length);
+}
+
 /** `MOV` for a plain value, `ADD` / `SUB` / `MUL` / `DIV` for `a op b`, else `CPT`. */
 export function assignInstruction(expr: string): string {
   const e = expr.trim();
-  const operand = String.raw`(?:-?\d+(?:\.\d+)?|[A-Za-z_]\w*(?:\.\w+|\[\d+\])*)`;
-  if (new RegExp(`^${operand}$`).test(e)) return "MOV";
-  const m = new RegExp(`^${operand}\\s*([-+*/])\\s*${operand}$`).exec(e);
-  if (m) return { "+": "ADD", "-": "SUB", "*": "MUL", "/": "DIV" }[m[1]!]!;
+  if (isOperand(e)) return "MOV";
+  // one operator outside brackets and parentheses, between two operands
+  let d = 0;
+  const ops: number[] = [];
+  for (let i = 0; i < e.length; i++) {
+    const ch = e[i]!;
+    if (ch === "(" || ch === "[") d++;
+    else if (ch === ")" || ch === "]") d--;
+    else if (d === 0 && "+-*/".includes(ch) && e.slice(0, i).trim() !== "") ops.push(i);
+  }
+  if (ops.length === 1) {
+    const i = ops[0]!;
+    if (isOperand(e.slice(0, i).trim()) && isOperand(e.slice(i + 1).trim())) return { "+": "ADD", "-": "SUB", "*": "MUL", "/": "DIV" }[e[i]!]!;
+  }
   return "CPT";
 }
 
@@ -686,8 +757,8 @@ function splitArgs(text: string, start: number): Array<[number, number]> {
   const comma = (() => {
     let d = 0;
     for (const ch of rest) {
-      if (ch === "(") d++;
-      else if (ch === ")") d--;
+      if (ch === "(" || ch === "[") d++;
+      else if (ch === ")" || ch === "]") d--;
       else if (ch === "," && d === 0) return true;
     }
     return false;
@@ -702,8 +773,8 @@ function splitArgs(text: string, start: number): Array<[number, number]> {
   };
   for (let i = start; i < text.length; i++) {
     const ch = text[i]!;
-    if (ch === "(") d++;
-    else if (ch === ")") d--;
+    if (ch === "(" || ch === "[") d++;
+    else if (ch === ")" || ch === "]") d--;
     else if (d === 0 && (comma ? ch === "," : ch === " ")) {
       push(i);
       a = i + 1;

@@ -645,6 +645,22 @@ export function analyzeTags(input: Chart | ProgramNode): TagAnalysis {
         this.args();
         return { cls: "call", tags: [], real: false };
       }
+      // `Local:1:I.Data.0` written in the code: an I/O address, not tags `Local` and `I` (SPEC §7.6)
+      if (this.isP(this.peek(), ":") && this.peek()!.col === idTok.end) {
+        let last: Tok = idTok;
+        for (;;) {
+          const t = this.peek();
+          if (!t || t.col !== last.end || !(t.k === "id" || t.k === "kw" || t.k === "num" || this.isP(t, ":") || this.isP(t, ".") || this.isP(t, "[") || this.isP(t, "]"))) break;
+          last = t;
+          this.pos++;
+        }
+        const span = { line: idTok.line, col: idTok.col, endLine: last.line, endCol: last.end };
+        const text = this.sliceText(idTok, last);
+        diags.push(
+          error("E413", span, `\`${text}\` is an I/O address: give it a name in an \`io\` block and use the name`, `io\n  my_input  ${text}\nend`),
+        );
+        return E_UNK();
+      }
       type Post = { kind: "member" | "bit"; tok: Tok } | { kind: "index"; open: Tok; close?: Tok };
       const post: Post[] = [];
       for (;;) {
@@ -941,7 +957,14 @@ export function analyzeTags(input: Chart | ProgramNode): TagAnalysis {
       const ai0 = depth0(ts, isAssign);
       if (!isCond && seg.kind === "stmt") {
         // CASE label (`1, 2:` or `3..5:`): skipped
-        const ci = depth0(ts, (t) => t.k === "p" && t.t === ":");
+        // (not the colons of an I/O address: `Local:2:O.Data.3`, glued to what is around them)
+        const ci = depth0(ts, (t) => {
+          if (t.k !== "p" || t.t !== ":") return false;
+          const i = ts.indexOf(t);
+          const a = ts[i - 1];
+          const b = ts[i + 1];
+          return !(a && b && a.end === t.col && b.col === t.end);
+        });
         if (ci >= 0 && (ai0 < 0 || ci < ai0)) ts = ts.slice(ci + 1);
       }
       if (!ts.length) continue;

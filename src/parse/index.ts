@@ -90,7 +90,8 @@ export function readSugar(line: SourceText): Sugar | undefined {
   if (m[3]) sugar.comment = m[3].trimEnd();
   return sugar;
 }
-const TRANSITION_NAME_RE = /^\s*([A-Za-z_]\w*)\s*:(?!=)/;
+/** `-- go: cond` names the transition; `-- Local:1:I.Data.0` / `-- Rack1:I.Data.0` is an I/O address (E413), not a name. */
+const TRANSITION_NAME_RE = /^\s*([A-Za-z_]\w*)\s*:(?!=)(?!(?:\d+:)?[IOC][.[])/;
 export { IO_ADDRESS_RE } from "../model/ast.js";
 /** `after <duration>` in a condition (SPEC §4.4): `after` not after a dot or a name character. */
 const AFTER_RE = /(?<![\w.])after[ \t]+(\d\w*)/gi;

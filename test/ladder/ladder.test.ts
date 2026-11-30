@@ -172,3 +172,16 @@ describe("ladder: rung comments", () => {
     expect(comments(r.source)).toEqual(comments(src));
   });
 });
+
+describe("I/O addresses written in the code (SPEC §7.6)", () => {
+  it("give E413 (name them in an io block) in a rung, an action and a transition", () => {
+    expect(codes(lad("rung XIC(Local:1:I.Data.0)OTE(b);"))).toEqual(["2:E413"]);
+    expect(codes(lad("rung Local:1:I.Data.0  ( b )"))).toEqual(["2:E413"]);
+    expect(codes("init a\n  Local:2:O.Data.3 [:=] 1;\n-- go -> a\n")).toEqual(["2:E413"]);
+    expect(codes("init a\n-- Local:1:I.Data.0 -> a\n")).toEqual(["2:E413"]);
+    expect(codes("init a\n-- Rack1:I.Data.0 -> a\n")).toEqual(["2:E413"]);
+  });
+  it("named transitions still work", () => {
+    expect(codes("init a\n-- go: start_btn -> a\n")).toEqual([]);
+  });
+});

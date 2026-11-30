@@ -177,3 +177,32 @@ describe("bar shapes found by the random test", () => {
     expect(rungInBars(['rung (a OR b) AND NOT c  ( q )  "Say \\"hi\\""'])).toEqual(['rung | a |  NOT c  ( q )  "Say \\"hi\\""', "     | b |"]);
   });
 });
+
+describe("Studio operand forms in the bar syntax (checklist from radevgit/plc)", () => {
+  const rungs = [
+    "XIC(Data[0])OTE(Out[idx]);",
+    "XIC(Local:1:I.Data.0)OTE(Local:2:O.Data.3);",
+    "XIC(Tag.[Other.Member])OTE(b);",
+    "CMP(ATN(Tag) > 1.0)OTE(b);",
+    "CPT(x,((1.0 - y) * z) + w)OTE(b);",
+    "XIC(a)[XIC(Arr[i+1]),XIO(c)]OTE(d);",
+    "MOV(Arr[2],Arr[idx])OTE(b);",
+    "GRT(Arr[i],5)OTE(b);",
+    "XIC(Grid[i, j + 1])ADD(Arr[i],1,Arr[i + 1]);",
+  ];
+  for (const text of rungs) {
+    it(`${text} → bars → the same Studio text`, () => {
+      const bars = rungInBars([`rung ${text}`]);
+      expect(bars).toBeDefined();
+      expect(parse(bars!).errors).toEqual([]);
+      expect(`${studio(bars!)};`).toBe(text.replace(/\s/g, ""));
+    });
+  }
+
+  it("a subscript with a tag is part of the operand, never a second contact", () => {
+    expect(studio(["rung go  ( Out[idx] )"])).toBe("XIC(go)OTE(Out[idx])");
+    expect(studio(["rung Arr[i + 1]  NOT c  ( d )"])).toBe("XIC(Arr[i+1])XIO(c)OTE(d)");
+    expect(studio(["rung [Arr[idx] := Arr[2]]"])).toBe("MOV(Arr[2],Arr[idx])");
+    expect(studio(["rung [x := Arr[i] + 1]"])).toBe("ADD(Arr[i],1,x)");
+  });
+});

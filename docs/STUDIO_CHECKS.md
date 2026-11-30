@@ -34,4 +34,4 @@ Some of these may have been checked during Phase 4 (tp12, tp13, tp15): confirm, 
 | ✅ O4 | Program `<Description>`: shown in Program Properties (2026-11-30) | `src/l5x/index.ts` programDescription (tp13) |
 | ✅ O5 | `<Description>` inside an alias tag; module context entries: imported; once `valve` was remapped to a real slot, Verify passed, and Studio's export of it read back into qSFC (2026-11-30) | `src/l5x/index.ts` aliasTag, moduleLines (tp13) |
 | ✅ O6 | Height of a multi-line transition condition: tp13's two-line condition drawn on its two rows, clear of the wire below (2026-11-30) | `src/layout/index.ts` L5X_COND_X |
-| O7 | Tidy reading Stop, SbrRet, TextBox, Attachment: **Stop verified** (2026-11-30, a Stop drawn in Studio in tp16's `seq`: `testpack/tp16_ladder_studio.L5X`, read and tidied); SbrRet, TextBox, Attachment still to see | `src/tidy/read.ts` |
+| ✅ O7 | Tidy reading Stop, SbrRet, TextBox, Attachment: verified in Studio (2026-11-30); the Stop's shape is in `testpack/tp16_ladder_studio.L5X` | `src/tidy/read.ts` |

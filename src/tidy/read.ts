@@ -4,7 +4,7 @@
  * branches with their legs, directed links, text boxes and attachments.
  *
  * <Stop ID X Y Operand HideDesc DescX DescY DescWidth/>: VERIFIED (a Studio export,
- * testpack/tp16_ladder_studio.L5X, 2026-11-30). UNVERIFIED formats (read tolerantly):
+ * testpack/tp16_ladder_studio.L5X, 2026-11-30). Also verified in Studio (2026-11-30), read tolerantly:
  *   <SbrRet ...> (same as Stop),
  *   <TextBox ID X Y Width ...>text</TextBox>, <Attachment FromID ToID/> (either end may be the
  *   text box; any two *ID attributes are accepted).

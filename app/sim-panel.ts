@@ -150,6 +150,9 @@ export function renderSimPanels(): void {
   ui.tagTable.hidden = true;
   ui.tagsEmpty.hidden = true;
   const s = sim;
+  // While a value is being typed in the list, it isn't rebuilt (it is, every scan, while
+  // playing): a new field would lose what is typed and its change. It catches up on leaving it.
+  const typing = document.activeElement instanceof HTMLInputElement && ui.liveTags.contains(document.activeElement);
   const tags = s.tagList();
   const rows: HTMLElement[] = [];
   const head = (title: string, note: string): void => {
@@ -170,12 +173,15 @@ export function renderSimPanels(): void {
       row.append(b);
     } else {
       const inp = document.createElement("input");
-      inp.type = "number";
-      inp.className = "live-num";
+      // a STRING input takes text (Phase 6a-2), a number input a number
+      const text = t.type === "STRING";
+      inp.type = text ? "text" : "number";
+      inp.className = text ? "live-num live-text" : "live-num";
+      if (text) inp.maxLength = 82;
       inp.value = String(t.value);
       inp.setAttribute("aria-label", t.name);
       inp.addEventListener("change", () => {
-        s.setTag(t.name, Number(inp.value) || 0);
+        s.setTag(t.name, text ? inp.value : Number(inp.value) || 0);
         renderSim();
       });
       row.append(inp);
@@ -200,7 +206,7 @@ export function renderSimPanels(): void {
     row.append(cell("span", "", `live-lamp${st.active ? " on" : ""}`), cell("span", multi ? `${st.routine} · ${st.name}` : st.name, "live-name"), cell("span", time, "live-note"));
     rows.push(row);
   }
-  ui.liveTags.replaceChildren(...rows);
+  if (!typing) ui.liveTags.replaceChildren(...rows);
   ui.tagCount.textContent = String(tags.length);
   if (showTrace) {
     ui.traceList.replaceChildren(...traceLines(s.trace).map((l) => cell("li", l.text, `trace-${l.kind}`)));

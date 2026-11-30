@@ -109,6 +109,7 @@ export const TAG_TYPES: ReadonlyArray<{ name: string; detail: string }> = [
   { name: "DINT", detail: "32-bit integer" },
   { name: "LINT", detail: "64-bit integer" },
   { name: "REAL", detail: "floating point" },
+  { name: "STRING", detail: "text, 82 characters (.LEN)" },
   { name: "TIMER", detail: "timer (.DN, .ACC, .PRE)" },
   { name: "COUNTER", detail: "counter (.DN, .ACC, .PRE)" },
 ];

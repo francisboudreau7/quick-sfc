@@ -47,6 +47,8 @@ export function decideTypes(ctx: TagContext, sortedRecs: readonly Rec[]): Map<st
       const conflicts = (e: Ev): boolean => {
         if (T === "TIMER" || T === "SFC_STEP" || T === "SFC_ACTION") return true;
         if (T === "BOOL") return e.type !== "BOOL";
+        if (T === "STRING") return e.type !== "STRING";
+        if (e.type === "STRING") return true;
         if (isInteger(T)) return (e.type === "BOOL" && !e.weak) || e.type === "REAL";
         return e.type === "BOOL" && !e.weak;
       };
@@ -65,14 +67,16 @@ export function decideTypes(ctx: TagContext, sortedRecs: readonly Rec[]): Map<st
       const strong = evs.filter((e) => !e.weak);
       const e1 = strong[0];
       if (e1) {
+        // three kinds: BOOL, a number (DINT / REAL), a STRING
+        const kind = (e: Ev): string => (e.type === "BOOL" || e.type === "STRING" ? e.type : "NUM");
         const isB = (e: Ev): boolean => e.type === "BOOL";
-        const e2 = strong.find((e) => isB(e) !== isB(e1));
-        const numeric = strong.filter((e) => !isB(e));
+        const e2 = strong.find((e) => kind(e) !== kind(e1));
+        const numeric = strong.filter((e) => kind(e) === "NUM");
         const numT: TagType = numeric.some((e) => e.type === "REAL") ? "REAL" : "DINT";
-        T = isB(e1) ? "BOOL" : numT;
+        T = kind(e1) === "NUM" ? numT : (e1.type as TagType);
         if (e2) {
           const num = isB(e1) ? e2 : e1;
-          const sug = numeric.some((e) => e.type === "REAL") ? "REAL" : num.type;
+          const sug = kind(e1) === "STRING" || kind(e2) === "STRING" ? (isB(e1) || isB(e2) ? "STRING" : numT) : numeric.some((e) => e.type === "REAL") ? "REAL" : num.type;
           const msg =
             e1.tag.toLowerCase() === e2.tag.toLowerCase()
               ? `\`${e1.tag}\` is used as ${e1.type} (line ${e1.span.line}) and as ${e2.type} (line ${e2.span.line}): add \`tag ${e1.tag} : ${sug}\``

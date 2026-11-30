@@ -6,10 +6,10 @@
 import type { TagType } from "./ast.js";
 
 /** Every type a `tag` line can name. */
-export const TAG_TYPES: readonly TagType[] = ["BOOL", "SINT", "INT", "DINT", "LINT", "REAL", "TIMER", "COUNTER", "SFC_STEP", "SFC_ACTION"];
+export const TAG_TYPES: readonly TagType[] = ["BOOL", "SINT", "INT", "DINT", "LINT", "REAL", "STRING", "TIMER", "COUNTER", "SFC_STEP", "SFC_ACTION"];
 
 /** The types a user writes (SFC_STEP and SFC_ACTION are for other routines' elements). */
-export const USER_TYPES = "BOOL, SINT, INT, DINT, LINT, REAL, TIMER, COUNTER";
+export const USER_TYPES = "BOOL, SINT, INT, DINT, LINT, REAL, STRING, TIMER, COUNTER";
 
 export type IntegerType = "SINT" | "INT" | "DINT" | "LINT";
 
@@ -49,4 +49,60 @@ export function wrapInteger(type: IntegerType, n: number): { value: number; over
   const b = BigInt(whole);
   if (b >= r.min && b <= r.max) return { value: whole, overflow: false };
   return { value: Number(BigInt.asIntN(r.bits, b)), overflow: true };
+}
+
+// ---- STRING (Phase 6a-2): Logix's STRING, 82 characters (LEN, DATA) -----------------------------
+
+/** Characters a Logix STRING holds. */
+export const STRING_MAX = 82;
+
+const ESCAPES: Readonly<Record<string, string>> = { "'": "'", $: "$", L: "\n", N: "\r\n", P: "\f", R: "\r", T: "\t" };
+
+/**
+ * Reads a string literal `'…'` starting at `text[i]` (a quote), with Logix's `$` escapes: `$'`,
+ * `$$`, `$L` line feed, `$N` new line, `$P` form feed, `$R` return, `$T` tab, `$hh` a character
+ * by its hex code. `closed` is false when it runs to the end without its closing quote.
+ */
+export function readStringLiteral(text: string, i: number): { value: string; end: number; closed: boolean } {
+  let value = "";
+  let j = i + 1;
+  while (j < text.length) {
+    const c = text[j]!;
+    if (c === "'") return { value, end: j + 1, closed: true };
+    if (c === "$" && j + 1 < text.length) {
+      const hex = /^[0-9A-Fa-f]{2}$/.exec(text.slice(j + 1, j + 3));
+      if (hex) {
+        value += String.fromCharCode(parseInt(hex[0], 16));
+        j += 3;
+        continue;
+      }
+      const d = text[j + 1]!;
+      value += ESCAPES[d.toUpperCase()] ?? ESCAPES[d] ?? d;
+      j += 2;
+      continue;
+    }
+    value += c;
+    j++;
+  }
+  return { value, end: j, closed: false };
+}
+
+/** A character of a STRING as Logix writes it in a literal: printable ASCII as is, `'` and `$` escaped, others `$hh`. */
+function escapeChar(c: string): string {
+  if (c === "'") return "$'";
+  if (c === "$") return "$$";
+  const code = c.charCodeAt(0);
+  return code >= 0x20 && code < 0x7f ? c : `$${code.toString(16).toUpperCase().padStart(2, "0")}`;
+}
+
+/** The value as a qSFC / Logix literal: `'Batch A'`. */
+export const stringLiteral = (v: string): string => `'${[...v].map(escapeChar).join("")}'`;
+
+/**
+ * The L5K data of a STRING tag: `[LEN,'DATA']`, DATA padded with `$00` to 82 characters, as
+ * Studio writes it (testpack/tp19_udt_machine.L5X: `[20,'Vitesse du Convoyeur$00…']`).
+ */
+export function stringL5K(v: string): string {
+  const chars = [...v].slice(0, STRING_MAX);
+  return `[${chars.length},'${chars.map(escapeChar).join("")}${"$00".repeat(STRING_MAX - chars.length)}']`;
 }

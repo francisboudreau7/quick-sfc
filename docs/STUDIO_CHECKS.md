@@ -31,6 +31,9 @@ Test pack: **testpack/tp18_integers** (`.qsfc`, `.L5X`, `.diagram.txt`) covers T
 | T1 | SINT, INT, LINT tags with a value: `DataType="INT"`, L5K and Decorated as DINT's | `src/l5x/index.ts` intTag | Import; the tags show their type and value |
 | T2 | They work in ST and ladder (`medium := medium + 1;`, `[MOV ratio medium]`, `medium > 30000`) | (Studio itself) | Verify: 0 errors; optionally run: `medium` reaches 32767 then wraps, MOV of 2.5 gives 2 |
 | T3 | Studio's export of them reads back as `tag x : INT = …` | `src/import/index.ts` | Export the program from Studio, open it in QuickSFC: same tag lines |
+| T4 | STRING tags (testpack/tp20_strings): the tag line (no Radix), L5K `[LEN,'DATA']` and Decorated LEN / DATA as the STRING members Studio writes (tp19) | `src/l5x/index.ts` stringTag | Import; `recipe` shows Batch A, `note` Operator's note, `message` empty |
+| T5 | `recipe.LEN`, string assignment and comparison in ST and conditions | (Studio itself) | Verify: 0 errors |
+| T6 | Studio's export of STRING tags reads back as `tag x : STRING = '…'` | `src/import/index.ts` | Export the program, open it in QuickSFC: same tag lines |
 
 ## Older lines still marked UNVERIFIED in the code
 

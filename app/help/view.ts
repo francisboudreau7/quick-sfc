@@ -37,7 +37,7 @@ export interface LadderLive {
   isInput: (tag: string) => boolean;
   /** Phase 5f: the routine ran in the last scan (wires lit), tag values for the boxes. */
   ran?: boolean;
-  value?: (path: string) => number | boolean | undefined;
+  value?: (path: string) => number | boolean | string | undefined;
 }
 
 export interface Help {
@@ -234,7 +234,7 @@ class Playground {
     for (const t of tags) {
       const el = this.live.tags.get(t.name);
       if (!el) continue;
-      const v = typeof t.value === "boolean" ? (t.value ? "1" : "0") : fmtValue(t.value);
+      const v = typeof t.value === "boolean" ? (t.value ? "1" : "0") : typeof t.value === "string" ? `'${t.value}'` : fmtValue(t.value);
       if (el instanceof HTMLInputElement) {
         if (document.activeElement !== el) el.value = v; // a number being typed keeps its text
         continue;

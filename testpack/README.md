@@ -311,3 +311,16 @@ Check after the import (and **Verify**, expect 0 errors):
 - **T3:** export the program from Studio and open it in QuickSFC (File → Import): the same four `tag` lines come back.
 
 QuickSFC's simulation does the same: the wrap (with a note in the trace) and the rounding.
+
+## tp19_udt_machine: user-defined types with real values (Phase 6a input, added 2026-11-30)
+
+A Studio export (v32.01) kept as it was: the program **Machine** with eight user-defined types (`ST_Composants`, `ST_Configuration`, `ST_Descripteur_C / _R / _Z`, `ST_Inst_Machine`, `ST_Produit`, `ST_VariablesProcessus`), arrays of structures, STRING members holding text (`'Vitesse du Convoyeur'`, `'Hz'`, `'FMS-200'`), and the GEMMA Add-On Instruction. It showed how Studio writes a STRING (L5K `[20,'Vitesse du Convoyeur$00…']`, Decorated `<![CDATA['Hz']]>`), and is the reference for 6a-3 (arrays) and 6a-4 (structures): their finish line is this file imported with 0 errors and exported back with the same data.
+
+## tp20_strings: STRING (Phase 6a-2, added 2026-11-30)
+
+Covers T4–T6 of `docs/STUDIO_CHECKS.md`. Three STRING tags: `recipe = 'Batch A'`, `note = 'Operator$'s note'` (a quote inside), `message` (empty), and a DINT `length`. With `go` on, step `label` writes `message := 'Filling'` and `length := recipe.LEN`; the transition after it is `recipe = 'Batch A' AND length = 7`.
+
+Check after the import (and **Verify**, expect 0 errors):
+- **T4:** the program tags show `recipe` = Batch A, `note` = Operator's note, `message` empty, each with its description.
+- **T5:** Verify passes. Optionally run it: with `go` on, the chart goes to `done` and `message` reads Done.
+- **T6:** export the program from Studio and open it in QuickSFC (File → Import): the same three `tag` lines come back.

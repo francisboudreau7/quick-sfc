@@ -6,11 +6,14 @@
  */
 import { READABLE_MEMBERS } from "../model/ast.js";
 import { scan, type Tok } from "../tags/lexer.js";
+import { readStringLiteral } from "../model/types.js";
 
 export type Expr =
   /** `int`: written without a decimal point or exponent (`7`, not `7.0`). */
   | { k: "num"; v: number; int?: boolean }
   | { k: "bool"; v: boolean }
+  /** A STRING literal (Phase 6a-2), `'Batch A'`, its value with the `$` escapes read. */
+  | { k: "str"; v: string }
   /** A tag, or a member path (`fill.DN`, lower case, readable members written as Studio's). */
   | { k: "var"; path: string; text: string; from: number; to: number }
   | { k: "after"; ms: number; text: string; from: number; to: number }
@@ -139,6 +142,10 @@ export function parseExpr(text: string): Expr {
       i++;
       return { k: "bool", v: t.u === "TRUE" };
     }
+    if (t.k === "str" && t.t.startsWith("'")) {
+      i++;
+      return { k: "str", v: readStringLiteral(t.t, 0).value };
+    }
     if (isOp(t, "(")) {
       i++;
       const e = or();
@@ -206,7 +213,8 @@ export function hasUnknown(e: Expr): boolean {
   }
 }
 
-export type Value = number | boolean;
+/** A tag's value: BOOL, a number, or a STRING (Phase 6a-2). */
+export type Value = number | boolean | string;
 export interface Env {
   /** A tag or member path (lower case). Unknown paths are 0 / FALSE. */
   get(path: string): Value;
@@ -237,14 +245,15 @@ export function isIntExpr(e: Expr, env: Env): boolean {
   }
 }
 
-const num = (v: Value): number => (typeof v === "boolean" ? (v ? 1 : 0) : v);
-const bool = (v: Value): boolean => (typeof v === "boolean" ? v : v !== 0);
+const num = (v: Value): number => (typeof v === "boolean" ? (v ? 1 : 0) : typeof v === "string" ? 0 : v);
+const bool = (v: Value): boolean => (typeof v === "boolean" ? v : typeof v === "string" ? v !== "" : v !== 0);
 
 export function evaluate(e: Expr, env: Env): Value {
   switch (e.k) {
     case "num":
       return e.v;
     case "bool":
+    case "str":
       return e.v;
     case "var":
       return env.get(e.path);
@@ -255,8 +264,16 @@ export function evaluate(e: Expr, env: Env): Value {
     case "neg":
       return -num(evaluate(e.a, env));
     case "cmp": {
-      const a = num(evaluate(e.a, env));
-      const b = num(evaluate(e.b, env));
+      const x = evaluate(e.a, env);
+      const y = evaluate(e.b, env);
+      if (typeof x === "string" || typeof y === "string") {
+        // STRINGs compare character by character (Logix: by their codes)
+        const a = String(x);
+        const b = String(y);
+        return e.op === "=" ? a === b : e.op === "<>" ? a !== b : e.op === "<" ? a < b : e.op === ">" ? a > b : e.op === "<=" ? a <= b : a >= b;
+      }
+      const a = num(x);
+      const b = num(y);
       return e.op === "=" ? a === b : e.op === "<>" ? a !== b : e.op === "<" ? a < b : e.op === ">" ? a > b : e.op === "<=" ? a <= b : a >= b;
     }
     case "bin": {

@@ -1,0 +1,18 @@
+program tp20_strings "Phase 6a-2: STRING (docs/STUDIO_CHECKS.md T4-T6)"
+
+// T4: STRING tags with a value (spaces, a quote written $'), and an empty one
+tag recipe  : STRING = 'Batch A'          "T4: a value with a space"
+tag note    : STRING = 'Operator$'s note' "T4: a quote inside, written $'"
+tag message : STRING                      "T4: empty"
+tag length  : DINT                        "T5: recipe.LEN"
+
+sfc tp20_strings
+init idle
+-- go
+step label
+  N: message := 'Filling';
+  N: length := recipe.LEN;
+-- recipe = 'Batch A' AND length = 7
+step done
+  N: message := 'Done';
+-- NOT go -> idle

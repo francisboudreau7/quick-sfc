@@ -7,7 +7,7 @@
  */
 import type { CompileResult } from "../compile.js";
 import type { TagType } from "../model/ast.js";
-import { INTEGER, isInteger, wrapInteger } from "../model/types.js";
+import { INTEGER, isInteger, STRING_MAX, wrapInteger } from "../model/types.js";
 import type { GAction, Graph, GraphId, GTransition } from "../model/graph.js";
 import { evaluate, parseExpr, truthy, type Env, type Expr, type Value } from "../st/expr.js";
 import { parseStatements, targets, type Stmt } from "../st/exec.js";
@@ -158,7 +158,7 @@ export class Simulator {
     for (const t of this.result.tags) {
       if (t.type === "SFC_STEP" || t.type === "SFC_ACTION") continue;
       if (t.type === "TIMER" || t.type === "COUNTER") this.structs.set(t.name.toLowerCase(), newStruct(t.type, t.initial ?? 0));
-      const v: Value = t.type === "BOOL" ? !!(t.initial ?? 0) : (t.initial ?? 0);
+      const v: Value = t.type === "BOOL" ? !!(t.initial ?? 0) : t.type === "STRING" ? (t.initialText ?? "") : (t.initial ?? 0);
       const timerLike = t.type === "TIMER" || t.type === "COUNTER";
       const tag: SimTag = { name: t.name, type: t.type, input: !timerLike && !written.has(t.name.toLowerCase()), value: v };
       if (t.description) tag.description = t.description;
@@ -552,6 +552,13 @@ export class Simulator {
         const dot = path.indexOf(".");
         const s = dot > 0 ? this.structs.get(path.slice(0, dot)) : undefined;
         if (s) return structMember(s, path.slice(dot + 1)) ?? 0;
+        // a STRING's members (Phase 6a-2): LEN, its length; DATA, its text
+        const text = dot > 0 ? this.tags.get(path.slice(0, dot)) : undefined;
+        if (text && typeof text.value === "string") {
+          const m = path.slice(dot + 1);
+          if (m === "len") return [...text.value].length;
+          if (m === "data") return text.value;
+        }
         if (dot > 0) {
           const step = this.stepByName.get(path.slice(0, dot));
           if (step) {
@@ -612,12 +619,15 @@ export class Simulator {
 /** A value stored in a tag of `type`; an integer that doesn't fit wraps (`overflow`), as in the controller. */
 function coerce(type: TagType, v: Value): { value: Value; overflow: boolean } {
   if (type === "BOOL") return { value: truthy(v), overflow: false };
-  const n = typeof v === "boolean" ? (v ? 1 : 0) : v;
+  // a STRING holds 82 characters (the tag analysis keeps numbers out of it)
+  if (type === "STRING") return { value: typeof v === "string" ? [...v].slice(0, STRING_MAX).join("") : "", overflow: false };
+  const n = typeof v === "boolean" ? (v ? 1 : 0) : typeof v === "string" ? 0 : v;
   return isInteger(type) ? wrapInteger(type, n) : { value: n, overflow: false };
 }
 
 function fmt(v: Value): string {
   if (typeof v === "boolean") return v ? "1" : "0";
+  if (typeof v === "string") return `'${v}'`;
   return Number.isInteger(v) ? String(v) : v.toFixed(2);
 }
 

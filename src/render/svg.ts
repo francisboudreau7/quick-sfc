@@ -73,7 +73,7 @@ export interface SimDraw {
   badges?: ReadonlyMap<GraphId, string>;
   transitions: ReadonlyMap<GraphId, SimTransition>;
   /** Phase 5f-c: a tag or member's value (`valve`, `fill.T`), for the action boxes; undefined for other names. */
-  values?: (path: string) => { value: number | boolean; bool: boolean } | undefined;
+  values?: (path: string) => { value: number | boolean | string; bool: boolean } | undefined;
 }
 
 /** The values for the action boxes while drawing (set by renderSvg from options.sim). */
@@ -545,7 +545,8 @@ function actionLineEl(x: number, y: number, fitted: Fitted, full: string): strin
   const title = fitted.truncated ? `<title>${escapeXml(full)}</title>` : "";
   return `<text class="qsfc-code" x="${n(x)}" y="${n(y)}">${title}${out}${escapeXml(text.slice(at))}</text>`;
 }
-const fmtNum = (v: number | boolean): string => (typeof v === "boolean" ? (v ? "1" : "0") : Number.isInteger(v) ? String(v) : v.toFixed(2));
+const fmtNum = (v: number | boolean | string): string =>
+  typeof v === "boolean" ? (v ? "1" : "0") : typeof v === "string" ? `'${v}'` : Number.isInteger(v) ? String(v) : v.toFixed(2);
 
 /**
  * Jump wires drawn as cross-references (hidden wires) with these options, as graph link ids

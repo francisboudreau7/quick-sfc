@@ -160,7 +160,7 @@ export type Sequence = Element[];
  * `SFC_STEP` / `SFC_ACTION` only declare the tag of an element of another routine
  * (`tag Step_016 : SFC_STEP`, SPEC §7.3): an operand name, never a tag of the code.
  */
-export type TagType = "BOOL" | "SINT" | "INT" | "DINT" | "LINT" | "REAL" | "TIMER" | "COUNTER" | "SFC_STEP" | "SFC_ACTION";
+export type TagType = "BOOL" | "SINT" | "INT" | "DINT" | "LINT" | "REAL" | "STRING" | "TIMER" | "COUNTER" | "SFC_STEP" | "SFC_ACTION";
 
 export interface TagDecl {
   name: Name;
@@ -169,6 +169,8 @@ export interface TagDecl {
   description?: string;
   /** Initial value (SPEC §7.4): BOOL 0/1, DINT, REAL, TIMER preset in ms. Set only when valid. */
   initial?: number;
+  /** A STRING's initial value (Phase 6a-2), `tag name : STRING = 'Batch A'`. */
+  initialText?: string;
   /** Where the value is written (`= 5`, `3s`), for messages. */
   valueSpan?: Span;
   /** Written in the `controller` block (SPEC §7.7): a controller-scope tag. */

@@ -3,7 +3,7 @@
  * Never throws: always returns a best-effort Chart plus diagnostics (E1xx and the
  * line-level E2xx codes: E204 E205 E206 E209 E210 E219).
  */
-import { INTEGER, integerValue, TAG_TYPES, USER_TYPES } from "../model/types.js";
+import { INTEGER, integerValue, readStringLiteral, STRING_MAX, TAG_TYPES, USER_TYPES } from "../model/types.js";
 import type {
   ActionLine,
   ActionNode,
@@ -787,7 +787,9 @@ class Parser {
       const eq = i;
       if (raw[i] === "=") i = skipWs(raw, i + 1, end);
       const vs = i;
-      while (i < end && !isWs(raw[i]) && raw[i] !== '"') i++;
+      // a STRING's value is a quoted literal, spaces and all (Phase 6a-2)
+      if (raw[i] === "'") i = Math.min(end, readStringLiteral(raw, i).end);
+      else while (i < end && !isWs(raw[i]) && raw[i] !== '"') i++;
       this.tagValue(decl, raw.slice(vs, i), lineSpan(n, vs, Math.max(i, vs + 1)), lineSpan(n, eq, Math.max(i, eq + 1)));
       i = skipWs(raw, i, end);
     }
@@ -842,6 +844,14 @@ class Parser {
         const r = INTEGER[decl.type];
         if (v === undefined) bad(`\`${text}\` is not a ${decl.type} value: a whole number from ${r.min} to ${r.max}`);
         else decl.initial = v;
+        return;
+      }
+      case "STRING": {
+        const lit = text.startsWith("'") ? readStringLiteral(text, 0) : undefined;
+        if (!lit) bad(`\`${text}\` is not a STRING value: write it in single quotes, e.g. 'Batch A'`);
+        else if (!lit.closed || lit.end !== text.length) bad("the STRING value is not closed: add `'` (write `$'` for a quote inside)");
+        else if ([...lit.value].length > STRING_MAX) bad(`a STRING holds at most ${STRING_MAX} characters; this one has ${[...lit.value].length}`);
+        else decl.initialText = lit.value;
         return;
       }
       case "REAL": {

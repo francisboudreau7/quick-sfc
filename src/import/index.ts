@@ -16,6 +16,7 @@
  *
  * Pure, no I/O, never throws.
  */
+import { readStringLiteral, stringLiteral } from "../model/types.js";
 import { compile, exportedTexts } from "../compile.js";
 import { key } from "../model/ast.js";
 import { hasErrors } from "../model/diagnostics.js";
@@ -123,7 +124,8 @@ function readTags(scope: ScanElement | undefined): L5XTag[] {
     if (top?.name === "DataValue") tag.value = attr(top, "Value");
     else if (top?.name === "Structure") {
       for (const m of top.children) {
-        if (m.name === "DataValueMember") tag.members.set((attr(m, "Name") ?? "").toLowerCase(), attr(m, "Value") ?? "");
+        // a STRING's DATA holds its text in the element ('Batch A'), not in a Value attribute
+        if (m.name === "DataValueMember") tag.members.set((attr(m, "Name") ?? "").toLowerCase(), attr(m, "Value") ?? m.text.trim());
         else tag.complex = true;
       }
     } else if (top) tag.complex = true;
@@ -527,6 +529,13 @@ function importProgram(
     const type = t.dataType.toUpperCase();
     if ((type === "TIMER" || type === "COUNTER") && boxed.has(key(t.name)) && !t.complex) {
       if (t.description || t.controller) tagLines.push(`tag ${t.name} : ${type}${t.description ? ` ${quote(t.description)}` : ""}`);
+      continue;
+    }
+    if (type === "STRING" && !t.complex) {
+      // Phase 6a-2: the value is DATA's literal ('Batch A'); an empty one isn't written
+      const lit = readStringLiteral(t.members.get("data") ?? "", 0);
+      const text = (t.members.get("data") ?? "").startsWith("'") ? lit.value : "";
+      tagLines.push(`tag ${t.name} : STRING${text ? ` = ${stringLiteral(text)}` : ""}${t.description ? ` ${quote(t.description)}` : ""}`);
       continue;
     }
     if (!["BOOL", "SINT", "INT", "DINT", "LINT", "REAL", "TIMER", "COUNTER"].includes(type) || t.complex) {

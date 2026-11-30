@@ -2,7 +2,7 @@
  * L5X writer (Studio 5000, Program-level export) and self-check.
  * Serialization follows l5xgen.py / L5X_GUIDE.md, verified by real imports.
  */
-import type { IntegerType } from "../model/types.js";
+import { STRING_MAX, stringL5K, stringLiteral, type IntegerType } from "../model/types.js";
 import { escapeXml } from "../escape.js";
 import type { Qualifier } from "../model/ast.js";
 import type { Graph, GStep, TagInfo } from "../model/graph.js";
@@ -199,6 +199,30 @@ const realTag = (name: string, desc?: string, v = 0) =>
   );
 
 /** L5K `[control, PRE, ACC]` (verified in MainProgram.L5X: `[1803674,3000,0]`). */
+/**
+ * A STRING tag (Phase 6a-2): L5K `[LEN,'DATA']` (DATA padded to 82 characters) and Decorated LEN +
+ * DATA, as the STRING members of Studio's own export (testpack/tp19_udt_machine.L5X). The tag line
+ * itself (no Radix, as a TIMER's) is UNVERIFIED (test pack tp20). `]]>` can't sit in a CDATA: its `>`
+ * is written `$3E`.
+ */
+function stringTag(name: string, desc: string | undefined, v = ""): TagLines {
+  const safe = (t: string): string => t.replace(/]]>/g, "]]$3E");
+  return baseTag(
+    name,
+    "STRING",
+    data(safe(stringL5K(v)), [
+      '<Structure DataType="STRING">',
+      `<DataValueMember Name="LEN" DataType="DINT" Radix="Decimal" Value="${Math.min([...v].length, STRING_MAX)}"/>`,
+      '<DataValueMember Name="DATA" DataType="STRING" Radix="ASCII">',
+      cdata(safe(stringLiteral([...v].slice(0, STRING_MAX).join("")))),
+      "</DataValueMember>",
+      "</Structure>",
+    ]),
+    desc,
+    null,
+  );
+}
+
 const timerTag = (name: string, desc?: string, pre = 0) =>
   baseTag(
     name,
@@ -319,6 +343,8 @@ function userTag(t: TagInfo): TagLines {
       return intTag(t.type, t.name, t.description, t.initial);
     case "REAL":
       return realTag(t.name, t.description, t.initial);
+    case "STRING":
+      return stringTag(t.name, t.description, t.initialText);
     case "SFC_STEP":
       return sfcStepTag(t.name, t.initial ?? 0, t.description);
     case "SFC_ACTION":

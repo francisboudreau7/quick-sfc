@@ -55,6 +55,7 @@ export interface SimView {
 
 const fmt = (v: Value, timer = false): string => {
   if (typeof v === "boolean") return v ? "1" : "0";
+  if (typeof v === "string") return `'${v}'`;
   const n = Number.isInteger(v) ? String(v) : v.toFixed(2);
   return timer ? `${n} ms` : n;
 };

@@ -26,7 +26,7 @@ export interface LadderSvgOptions {
     /** View → Rung power lines: the wires lit where power flows, ✕ where it stops. */
     power?: boolean;
     /** A tag or member's value (`settle.ACC`, `level`), for the boxes and comparisons. */
-    value?: (path: string) => number | boolean | undefined;
+    value?: (path: string) => number | boolean | string | undefined;
   };
 }
 
@@ -36,7 +36,7 @@ let live: Map<LNode, PartLive> | undefined;
 let liveInput: ((tag: string) => boolean) | undefined;
 /** Wires lit while drawing this rung (simulating, the routine ran, power lines on). */
 let liveWires = false;
-let liveValue: ((path: string) => number | boolean | undefined) | undefined;
+let liveValue: ((path: string) => number | boolean | string | undefined) | undefined;
 
 /** Power arriving at a part (its left), and leaving it (its right). */
 const pinOf = (x: LNode): boolean => liveWires && !!live?.get(x)?.pin;
@@ -52,7 +52,8 @@ function stopMark(x: LNode, cx: number, y: number): string {
   const s = live?.get(x);
   return liveWires && s?.pin && s.closed === false ? `<text class="ld-x" x="${n(cx)}" y="${n(y + 4)}" text-anchor="middle">✕</text>` : "";
 }
-const fmtV = (v: number | boolean | undefined): string => (v === undefined ? "—" : typeof v === "boolean" ? (v ? "1" : "0") : Number.isInteger(v) ? String(v) : v.toFixed(2));
+const fmtV = (v: number | boolean | string | undefined): string =>
+  v === undefined ? "—" : typeof v === "boolean" ? (v ? "1" : "0") : typeof v === "string" ? `'${v}'` : Number.isInteger(v) ? String(v) : v.toFixed(2);
 
 /** " ld-on" / " ld-off" while simulating: a contact by its condition, an output by its power. */
 function onCls(x: LNode, contact: boolean): string {

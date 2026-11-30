@@ -52,7 +52,7 @@ export interface OutsideRef {
   span: Span;
 }
 
-export type EvType = "BOOL" | "DINT" | "REAL";
+export type EvType = "BOOL" | "DINT" | "REAL" | "STRING";
 
 export interface Use {
   name: string;

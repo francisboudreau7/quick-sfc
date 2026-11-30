@@ -276,3 +276,14 @@ test("menus by keyboard: arrows open and move, a submenu opens to the right, Esc
   await page.locator("#status").click();
   await expect(page.locator("#help-menu")).toBeHidden();
 });
+
+test("STRING in the simulation: a text field for a STRING input, the chart compares it", async ({ page }) => {
+  await newChart(page, ["tag recipe : STRING = 'A'", "sfc main", "init idle", "-- recipe = 'B'", "step run", "-- FALSE -> idle"]);
+  await page.locator("#sim-btn").click();
+  const field = page.getByRole("textbox", { name: "recipe" });
+  await expect(field).toHaveValue("A");
+  await field.fill("B");
+  await field.press("Enter");
+  await expect(page.locator("#stage svg .qsfc-step.qsfc-sim-active")).toContainText("run");
+  await page.locator("#sim-stop").click();
+});

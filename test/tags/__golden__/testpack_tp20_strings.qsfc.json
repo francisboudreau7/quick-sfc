@@ -1,0 +1,95 @@
+{
+ "tags": [
+  {
+   "name": "go",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 11,
+     "col": 4,
+     "endLine": 11,
+     "endCol": 6
+    },
+    {
+     "line": 18,
+     "col": 8,
+     "endLine": 18,
+     "endCol": 10
+    }
+   ]
+  },
+  {
+   "name": "length",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 14,
+     "col": 6,
+     "endLine": 14,
+     "endCol": 12
+    },
+    {
+     "line": 15,
+     "col": 27,
+     "endLine": 15,
+     "endCol": 33
+    }
+   ],
+   "description": "T5: recipe.LEN"
+  },
+  {
+   "name": "message",
+   "type": "STRING",
+   "declared": true,
+   "uses": [
+    {
+     "line": 13,
+     "col": 6,
+     "endLine": 13,
+     "endCol": 13
+    },
+    {
+     "line": 17,
+     "col": 6,
+     "endLine": 17,
+     "endCol": 13
+    }
+   ],
+   "description": "T4: empty"
+  },
+  {
+   "name": "note",
+   "type": "STRING",
+   "declared": true,
+   "uses": [],
+   "description": "T4: a quote inside, written $'",
+   "initialText": "Operator's note"
+  },
+  {
+   "name": "recipe",
+   "type": "STRING",
+   "declared": true,
+   "uses": [
+    {
+     "line": 14,
+     "col": 16,
+     "endLine": 14,
+     "endCol": 22
+    },
+    {
+     "line": 15,
+     "col": 4,
+     "endLine": 15,
+     "endCol": 10
+    }
+   ],
+   "description": "T4: a value with a space",
+   "initialText": "Batch A"
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

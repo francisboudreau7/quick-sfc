@@ -114,7 +114,8 @@ const assignEvidence = (ctx: TagContext, lhs: E, rhs: E): void => {
   switch (rhs.cls) {
     case "lit":
       if (!a) return;
-      if (rhs.lit === "real") ctx.evid(a, "REAL");
+      if (rhs.lit === "str") ctx.evid(a, "STRING");
+      else if (rhs.lit === "real") ctx.evid(a, "REAL");
       else if (rhs.lit === "int") ctx.evid(a, "DINT");
       else if (rhs.lit === "int01") ctx.evid(a, "BOOL", true);
       else if (rhs.lit === "bool") ctx.evid(a, "BOOL");

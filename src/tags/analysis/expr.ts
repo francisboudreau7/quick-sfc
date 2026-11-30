@@ -20,7 +20,7 @@ export interface E {
   tags: Ref[];
   /** contains a decimal literal */
   real: boolean;
-  lit?: "int01" | "int" | "real" | "bool" | "other";
+  lit?: "int01" | "int" | "real" | "bool" | "str" | "other";
 }
 
 export const E_UNK = (): E => ({ cls: "unk", tags: [], real: false });
@@ -117,7 +117,8 @@ export class ExprParser {
       const side = (s: E, o: E): void => {
         if (s.cls === "tag" && s.tag) {
           let t: EvType | undefined;
-          if (real) t = "REAL";
+          if (o.lit === "str") t = "STRING";
+          else if (real) t = "REAL";
           else if (o.lit === "int") t = "DINT";
           else if (o.lit === "bool" || o.cls === "bool") t = "BOOL";
           else if (o.cls === "arith") t = "DINT";
@@ -138,9 +139,14 @@ export class ExprParser {
       if (!(this.isOp(t, "<") || this.isOp(t, ">") || this.isOp(t, "<=") || this.isOp(t, ">="))) break;
       this.pos++;
       const r = this.add();
-      const real = l.real || r.real;
-      emitNumeric(this.ctx, l, real);
-      emitNumeric(this.ctx, r, real);
+      if (l.lit === "str" || r.lit === "str") {
+        // strings compare too (`name < 'M'`): the tag beside a string literal is a STRING
+        for (const s of [l, r]) if (s.cls === "tag" && s.tag) this.ctx.evid(s.tag, "STRING");
+      } else {
+        const real = l.real || r.real;
+        emitNumeric(this.ctx, l, real);
+        emitNumeric(this.ctx, r, real);
+      }
       l = { cls: "bool", tags: [], real: false };
     }
     return l;
@@ -199,7 +205,8 @@ export class ExprParser {
     }
     if (t.k === "str") {
       this.pos++;
-      return { cls: "lit", lit: "other", tags: [], real: false };
+      // a 'single-quoted' literal is a STRING (Phase 6a-2); a "double-quoted" one isn't Logix ST
+      return { cls: "lit", lit: t.t.startsWith("'") ? "str" : "other", tags: [], real: false };
     }
     if (t.k === "kw" && (t.u === "TRUE" || t.u === "FALSE")) {
       this.pos++;
@@ -446,9 +453,12 @@ export class ExprParser {
         const timer = ["EN", "TT"].includes(m);
         const counter = ["CU", "CD", "OV", "UN"].includes(m);
         const both = ["DN", "PRE", "ACC"].includes(m);
+        const text = ["LEN", "DATA"].includes(m);
         const head = `type of \`${idTok.t}\` unknown (it has member \`.${member.tok.t}\`)`;
         diags.push(
-          timer || counter || both
+          text
+            ? error("E402", spanOf(idTok), `${head}: add \`tag ${idTok.t} : STRING\``, "declare the type with a `tag` line")
+            : timer || counter || both
             ? error("E402", spanOf(idTok), `${head}: add \`tag ${idTok.t} : ${counter ? "COUNTER" : "TIMER"}\`${both ? ` (or \`COUNTER\`)` : ""}`, "declare the type with a `tag` line")
             : error("E402", spanOf(idTok), `${head}: not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet`,
                 "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged"),

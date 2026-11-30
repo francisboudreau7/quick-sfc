@@ -4,7 +4,10 @@ import { childElements, descendants, parseXml, type XmlElement } from "../../src
 import { renderStudioSketch } from "../../src/render/sketch.js";
 import { tidyL5X } from "../../src/tidy/index.js";
 
-const files = ["legacy/tests/MainProgram.L5X", ...readdirSync("testpack").filter((f) => f.endsWith(".L5X")).map((f) => `testpack/${f}`)];
+// the exports with SFC routines (tp17_aoi is ladder only: an Add-On Instruction and a program using it)
+const files = ["legacy/tests/MainProgram.L5X", ...readdirSync("testpack").filter((f) => f.endsWith(".L5X")).map((f) => `testpack/${f}`)].filter((f) =>
+  readFileSync(f, "utf8").includes('Type="SFC"'),
+);
 
 const count = (svg: string, re: RegExp): number => svg.match(re)?.length ?? 0;
 const sfcOf = (text: string, name: string): XmlElement => {

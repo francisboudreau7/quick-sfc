@@ -39,6 +39,8 @@ export interface LadderHost {
   write(path: string, value: Value): void;
   struct(name: string): Struct | undefined;
   call(routine: string): void;
+  /** A box that is an Add-On Instruction (Phase 6b): runs it, gives its EnableOut; else undefined. */
+  invoke?(name: string, args: string[], pin: boolean): boolean | undefined;
   note(key: string, text: string): void;
   scanMs: number;
 }
@@ -202,9 +204,12 @@ export function runRung(tree: LNode, host: LadderHost, states: Map<LNode, PartSt
         return pin && bool(`${a[0]} ${COMPARE_SYMBOL[b.name]} ${a[1]}`);
       case "NOP":
         return pin;
-      default:
+      default: {
+        const out = host.invoke?.(b.name, a, pin);
+        if (out !== undefined) return out;
         host.note(`box ${b.name}`, `\`${b.name}\` is not simulated yet (it passes the power on)`);
         return pin;
+      }
     }
   };
 

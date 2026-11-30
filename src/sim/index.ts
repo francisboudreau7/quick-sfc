@@ -6,9 +6,9 @@
  * others when called. Minimal ST (src/st/exec.ts). Pure: no DOM, no timers (the app calls scan()).
  */
 import type { CompileResult } from "../compile.js";
-import type { TagType } from "../model/ast.js";
+import type { AoiDecl, TagType } from "../model/ast.js";
 import { INTEGER, isInteger, STRING_MAX, wrapInteger } from "../model/types.js";
-import { leaves, programTypes, typeTable, type Shape } from "../model/structs.js";
+import { leaves, programTypes, shapeOf, typeTable, type Shape, type TypeTable } from "../model/structs.js";
 import type { GAction, Graph, GraphId, GTransition } from "../model/graph.js";
 import { evaluate, parseExpr, truthy, type Env, type Expr, type Value } from "../st/expr.js";
 import { parseStatements, targets, type Stmt } from "../st/exec.js";
@@ -24,6 +24,8 @@ export interface SimTag {
   input: boolean;
   value: Value;
   description?: string;
+  /** An Add-On Instruction instance's local tag (Phase 6b): held, not listed. */
+  hidden?: boolean;
 }
 
 export interface SimStep {
@@ -110,6 +112,13 @@ export class Simulator {
   private outsideMain = false;
   /** Routines run in the last scan (lower case): the editor's rung rail. */
   private ran = new Set<string>();
+  /** Add-On Instructions (Phase 6b), by name (lower case): their declaration and routines. */
+  private aois = new Map<string, { decl: AoiDecl; routines: Map<string, Routine> }>();
+  /**
+   * While an Add-On Instruction runs: its names (lower case) → the paths they stand for
+   * (`busy` → `k1.busy`, an InOut parameter → the call's argument), and its routines.
+   */
+  private scope: { names: Map<string, string>; routines: Map<string, Routine> } | undefined;
 
   constructor(private readonly result: CompileResult) {
     this.reset();
@@ -126,8 +135,23 @@ export class Simulator {
     this.byName.clear();
     this.stepByName.clear();
     const written = new Set<string>();
+    this.scope = undefined;
+    this.aois.clear();
+    for (const decl of this.result.program.aois ?? []) {
+      const routines = new Map<string, Routine>();
+      for (const node of decl.routines) {
+        const r = newRoutine(node.name.text, node.kind);
+        if (node.kind === "st") r.st = parseStatements(node.body.map((l) => l.text), node.body[0]?.span.line ?? 1);
+        else {
+          r.rungs = node.rungs.map(rungTree);
+          r.states = r.rungs.map(() => new Map());
+        }
+        routines.set(node.name.text.toLowerCase(), r);
+      }
+      this.aois.set(decl.name.text.toLowerCase(), { decl, routines });
+    }
     for (const cr of this.result.routines) {
-      const r: Routine = { name: cr.name, kind: cr.kind, started: false, steps: new Map(), actions: new Map(), conds: new Map(), preds: new Map(), succs: new Map(), stored: new Map(), running: new Set() };
+      const r = newRoutine(cr.name, cr.kind);
       if (cr.kind === "st" && cr.node.kind === "st") {
         r.st = parseStatements(cr.node.body.map((l) => l.text), cr.node.body[0]?.span.line ?? 1);
         targets(r.st, written);
@@ -174,6 +198,16 @@ export class Simulator {
           ...(t.values ?? []).map((v): [string, number | string] => [v.path.toLowerCase(), v.value]),
         ]);
         const base = t.name.toLowerCase();
+        const aoi = t.udt !== undefined ? this.aois.get(t.udt.toLowerCase()) : undefined;
+        if (aoi) {
+          // an Add-On Instruction's instance, or an array of them (Phase 6b)
+          const prefixes = t.dims !== undefined ? [...Array(t.dims).keys()].map((i) => `[${i}]`) : [""];
+          for (const rel of prefixes) {
+            const mine = new Map([...given].filter(([k]) => rel === "" || k.startsWith(`${rel}.`)).map(([k, v]) => [k.slice(rel.length).replace(/^\./, ""), v]));
+            this.addInstance(`${t.name}${rel}`, aoi.decl, mine, false, types, t.description, written);
+          }
+          continue;
+        }
         for (const leaf of leaves(types, shape)) {
           const name = leaf.path.startsWith("[") ? `${t.name}${leaf.path}` : `${t.name}.${leaf.path}`;
           const e = given.get(leaf.path.toLowerCase());
@@ -205,7 +239,7 @@ export class Simulator {
       const t = this.tags.get(k);
       if (t) t.value = s.acc;
     }
-    return [...this.tags.values()];
+    return [...this.tags.values()].filter((t) => !t.hidden);
   }
 
   /**
@@ -389,7 +423,7 @@ export class Simulator {
 
   private run(r: Routine): void {
     if (this.callDepth > 8) return;
-    this.ran.add(r.name.toLowerCase());
+    if (!this.scope) this.ran.add(r.name.toLowerCase());
     this.callDepth++;
     try {
       if (r.kind === "st") this.exec(r.st ?? [], r, undefined);
@@ -522,10 +556,14 @@ export class Simulator {
           this.exec(b ? b.body : s.otherwise, r, stepId);
           break;
         }
-        case "call": {
-          const target = this.byName.get(s.routine.toLowerCase());
-          if (target) this.run(target);
-          else this.note(`call ${s.routine}`, `${s.routine} is not in this file: the call is skipped`);
+        case "call":
+          this.callRoutine(s.routine);
+          break;
+        case "invoke": {
+          // `GEMMA(Gma);` in ST: EnableIn is true
+          if (this.invoke(s.name, s.args, true, this.env(r, undefined)) === undefined && s.text.trim()) {
+            this.note(s.text, `line ${s.line}: \`${s.text.trim()}\` is not simulated yet (skipped)`);
+          }
           break;
         }
         case "skip":
@@ -542,7 +580,7 @@ export class Simulator {
     // the element at their values now; outside an array the controller faults
     const at = (path: string): string | undefined => {
       if (!/\[\s*[^\]\d\s]/.test(path)) return path.toLowerCase();
-      const p = path.replace(/\[([^\]]+)\]/g, (_, x: string) => `[${Math.trunc(Number(evaluate(parseExpr(x), env)))}]`).toLowerCase();
+      const p = indexed(path, env);
       if (!this.writable(p)) {
         this.note(`index:${p.replace(/\[.*$/, "")}`, `${p} is outside its array: the controller would stop with a major fault; the write is skipped`);
         return undefined;
@@ -557,13 +595,10 @@ export class Simulator {
       },
       struct: (name) => {
         const p = at(name.toLowerCase());
-        return p === undefined ? undefined : this.structs.get(p);
+        return p === undefined ? undefined : this.structs.get(this.resolve(p));
       },
-      call: (name) => {
-        const target = this.byName.get(name.toLowerCase());
-        if (target) this.run(target);
-        else this.note(`call ${name}`, `${name} is not in this file: the call is skipped`);
-      },
+      call: (name) => this.callRoutine(name),
+      invoke: (name, args, pin) => this.invoke(name, args, pin, env),
       note: (key, text) => this.note(key, text),
       scanMs: this.scanMs,
     };
@@ -574,14 +609,117 @@ export class Simulator {
     });
   }
 
+  /** A routine called by `call`, JSR or a JSR box: inside an Add-On Instruction, one of its own. */
+  private callRoutine(name: string): void {
+    const target = this.scope ? this.scope.routines.get(name.toLowerCase()) : this.byName.get(name.toLowerCase());
+    if (target) this.run(target);
+    else this.note(`call ${name}`, `${name} is not in this file: the call is skipped`);
+  }
+
+  /**
+   * An instance (Phase 6b): EnableIn, EnableOut and the Input / Output parameters are tags the
+   * user sees (`Gma.Cde_Start`); the local tags are held hidden (`Gma.Gemma_FS`). EnableIn starts
+   * at 1, the others at their defaults unless the tag's value lines give them.
+   */
+  private addInstance(
+    prefix: string,
+    aoi: AoiDecl,
+    given: ReadonlyMap<string, number | string>,
+    hidden: boolean,
+    types: TypeTable,
+    description: string | undefined,
+    written: ReadonlySet<string>,
+  ): void {
+    const put = (name: string, type: TagType, v: number | string | undefined, input: boolean, hide: boolean): void => {
+      if (type === "TIMER" || type === "COUNTER") {
+        this.structs.set(name.toLowerCase(), newStruct(type, typeof v === "number" ? v : 0));
+        input = false;
+      }
+      const value: Value = type === "BOOL" ? !!v : type === "STRING" ? (typeof v === "string" ? v : "") : typeof v === "number" ? v : 0;
+      const tag: SimTag = { name, type, input, value };
+      if (description && !hide) tag.description = description;
+      if (hide) tag.hidden = true;
+      this.tags.set(name.toLowerCase(), tag);
+    };
+    const value = (k: string, d: number | string | undefined): number | string | undefined => given.get(k.toLowerCase()) ?? d;
+    put(`${prefix}.EnableIn`, "BOOL", value("enablein", 1), false, hidden);
+    put(`${prefix}.EnableOut`, "BOOL", value("enableout", 0), false, hidden);
+    for (const p of aoi.params) {
+      if (p.usage === "inout") continue;
+      const local = p.usage === "local";
+      const sub = p.type === "STRUCT" && p.udt !== undefined ? this.aois.get(p.udt.toLowerCase()) : undefined;
+      if (sub) {
+        this.addInstance(`${prefix}.${p.name.text}`, sub.decl, new Map(), true, types, undefined, written);
+        continue;
+      }
+      const shape = shapeOf(p);
+      if (!shape) continue;
+      for (const leaf of leaves(types, shape)) {
+        const name = `${prefix}.${p.name.text}${leaf.path === "" || leaf.path.startsWith("[") ? leaf.path : `.${leaf.path}`}`;
+        const d = leaf.path === "" ? (p.initialText ?? p.initial) : undefined;
+        const input = p.usage === "in" && !hidden && !written.has(name.toLowerCase());
+        put(name, leaf.type, local ? d : value(name.slice(prefix.length + 1), d), input, hidden || local);
+      }
+    }
+  }
+
+  /**
+   * An Add-On Instruction's call (Phase 6b), `[GEMMA Gma]` or `GEMMA(Gma);`: EnableIn takes the
+   * power (true in ST); when it is true, EnableOut is set and the Logic routine runs on the
+   * instance; when false, EnableOut is cleared and the logic doesn't run (as Logix, without an
+   * EnableInFalse routine). Gives EnableOut, or undefined when `name` isn't an instruction.
+   */
+  private invoke(name: string, args: readonly string[], pin: boolean, env: Env): boolean | undefined {
+    const a = this.aois.get(name.toLowerCase());
+    if (!a) return undefined;
+    const path = (text: string): string => this.resolve(indexed(text, env));
+    const inst = args[0] !== undefined ? path(args[0]) : "";
+    if (!this.tags.has(`${inst}.enablein`)) {
+      this.note(`aoi ${name}:${inst}`, `\`${name}\`: \`${args[0] ?? ""}\` isn't an instance of it; the call is skipped`);
+      return false;
+    }
+    const names = new Map<string, string>([["enablein", `${inst}.enablein`], ["enableout", `${inst}.enableout`]]);
+    let k = 1;
+    for (const p of a.decl.params) {
+      const n = p.name.text.toLowerCase();
+      names.set(n, p.usage === "inout" ? (args[k] !== undefined ? path(args[k++]!) : `${inst}.${n}`) : `${inst}.${n}`);
+    }
+    this.writeAt(`${inst}.enablein`, pin);
+    this.writeAt(`${inst}.enableout`, pin);
+    if (!pin) return false;
+    const logic = a.routines.get("logic");
+    const outer = this.scope;
+    this.scope = { names, routines: a.routines };
+    try {
+      if (logic) this.run(logic);
+    } finally {
+      this.scope = outer;
+    }
+    return truthy(this.tags.get(`${inst}.enableout`)?.value ?? false);
+  }
+
+  /** Inside an Add-On Instruction: a name of the instruction as the path it stands for. */
+  private resolve(path: string): string {
+    if (!this.scope) return path;
+    const m = /^[a-z_]\w*/.exec(path);
+    const to = m ? this.scope.names.get(m[0]) : undefined;
+    return to !== undefined ? to + path.slice(m![0].length) : path;
+  }
+
   /** A path the simulation holds: a tag, an element, a structure's leaf, or a timer's / counter's member. */
   private writable(path: string): boolean {
+    path = this.resolve(path);
     if (this.tags.has(path) || this.structs.has(path)) return true;
     const dot = path.lastIndexOf(".");
     return dot > 0 && this.structs.has(path.slice(0, dot));
   }
 
   private write(target: string, value: Value): void {
+    this.writeAt(this.resolve(target), value);
+  }
+
+  /** A write to a path as the simulation holds it (no instruction's names). */
+  private writeAt(target: string, value: Value): void {
     const tag = this.tags.get(target);
     if (tag) {
       const c = coerce(tag.type, value);
@@ -612,6 +750,7 @@ export class Simulator {
     const afterStep = transitionId ? r.graph?.transitions.find((t) => t.id === transitionId)?.afterStep : undefined;
     return {
       get: (path) => {
+        path = this.resolve(path);
         const tag = this.tags.get(path);
         if (tag) return tag.value;
         const dot = path.lastIndexOf(".");
@@ -649,6 +788,7 @@ export class Simulator {
         return false;
       },
       isInt: (path) => {
+        path = this.resolve(path);
         const tag = this.tags.get(path);
         if (tag) return tag.type !== "REAL";
         // members of timers, counters and steps: ACC, PRE, T, count… and bits
@@ -682,6 +822,16 @@ export class Simulator {
 }
 
 /** A value stored in a tag of `type`; an integer that doesn't fit wraps (`overflow`), as in the controller. */
+function newRoutine(name: string, kind: Routine["kind"]): Routine {
+  return { name, kind, started: false, steps: new Map(), actions: new Map(), conds: new Map(), preds: new Map(), succs: new Map(), stored: new Map(), running: new Set() };
+}
+
+/** A path with its variable indexes at their values now (`levels[i]` → `levels[2]`), lower case. */
+function indexed(path: string, env: Env): string {
+  if (!/\[\s*[^\]\d\s]/.test(path)) return path.toLowerCase();
+  return path.replace(/\[([^\]]+)\]/g, (_, x: string) => `[${Math.trunc(Number(evaluate(parseExpr(x), env)))}]`).toLowerCase();
+}
+
 function coerce(type: TagType, v: Value): { value: Value; overflow: boolean } {
   if (type === "BOOL") return { value: truthy(v), overflow: false };
   // a STRING holds 82 characters (the tag analysis keeps numbers out of it)

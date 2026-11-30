@@ -14,6 +14,8 @@ export type Stmt =
   | { k: "assign"; target: string; text: string; retentive: boolean; value: Expr; line: number; chain?: Array<string | Expr> }
   | { k: "if"; branches: Array<{ cond: Expr; body: Stmt[] }>; otherwise: Stmt[]; line: number }
   | { k: "call"; routine: string; line: number }
+  /** `Name(arg, …);`: an instruction's call (an Add-On Instruction's is simulated, Phase 6b). */
+  | { k: "invoke"; name: string; args: string[]; text: string; line: number }
   | { k: "skip"; text: string; line: number };
 
 /** `lines[i]` is source line `firstLine + i`. */
@@ -105,6 +107,27 @@ export function parseStatements(lines: readonly string[], firstLine = 1): Stmt[]
       }
       if (isP(peek(), ";")) i++;
       return { k: "call", routine: name, line: t.line };
+    }
+    // `Name(arg, …);` (Phase 6b): an instruction's call, an Add-On Instruction's for one
+    if (t.k === "id" && isP(toks[i + 1], "(")) {
+      const start = i;
+      i += 2;
+      const args: string[] = [];
+      let from = i;
+      let depth = 1;
+      for (; i < toks.length; i++) {
+        const x = toks[i]!;
+        if (isP(x, "(") || isP(x, "[")) depth++;
+        else if (depth === 1 && (isP(x, ",") || isP(x, ")"))) {
+          if (i > from) args.push(src(toks[from]!, toks[i - 1]!));
+          from = i + 1;
+          if (isP(x, ")")) break;
+        } else if (isP(x, ")") || isP(x, "]")) depth--;
+      }
+      let last = toks[Math.min(i, toks.length - 1)]!;
+      if (i < toks.length) i++;
+      if (isP(peek(), ";")) last = toks[i++]!;
+      return { k: "invoke", name: t.t, args, text: src(toks[start]!, last), line: t.line };
     }
     // assignment: a tag or a member path, then := or [:=]
     if (t.k === "id") {

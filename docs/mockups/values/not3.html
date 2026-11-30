@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOT contacts, N3 + power flow</title>
+<style>
+  :root {
+    --bg: #111418; --surface: #1c1f24; --border: #2f343c; --text: #e3e7eb; --muted: #8b949e; --code: #c9d1d9; --dim: #4a5058;
+    --on: #3fb950; --on-soft: rgba(63,185,80,.18); --off: #f85149; --off-soft: rgba(248,81,73,.16); --val: #56d4dd; --val-soft: rgba(86,212,221,.13);
+    --mono: "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+  }
+  body.cvd { --on: #58a6ff; --on-soft: rgba(88,166,255,.2); --off: #f0883e; --off-soft: rgba(240,136,62,.18); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { max-width: 1400px; margin: 0 auto; padding: 20px 24px 6px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  header p { color: var(--muted); margin: 4px 0; max-width: 980px; }
+  .toggle { display: inline-flex; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; margin-top: 8px; }
+  .toggle button { font: 13px system-ui; background: var(--surface); color: var(--muted); border: 0; padding: 5px 12px; cursor: pointer; }
+  .toggle button.on { background: #2d333b; color: var(--text); font-weight: 600; }
+  .state { font: 12px var(--mono); color: var(--muted); margin-top: 8px; }
+  .state b { color: var(--text); }
+  main { display: grid; grid-template-columns: repeat(auto-fill, minmax(600px, 1fr)); gap: 18px; padding: 12px 24px 40px; max-width: 1400px; margin: 0 auto; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  section h2 { font-size: 15px; margin: 0; padding: 12px 14px 2px; }
+  section h2 span { color: var(--muted); font-weight: 500; }
+  .rec { color: var(--on); font-size: 12px; font-weight: 600; margin-left: 6px; }
+  .desc { margin: 2px 14px 10px; color: var(--muted); font-size: 13px; }
+  /* taller lines: room for the power line, 6 px under the text */
+  .editor { background: #15181c; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 8px 0; font: 13px/30px var(--mono); color: var(--code); overflow-x: auto; }
+  .ln { display: flex; white-space: pre; }
+  .ln .n { width: 34px; text-align: right; padding-right: 12px; color: #5b636d; flex: none; }
+  .why { color: #6e7681; font-style: italic; margin-left: 16px; font-family: system-ui; font-size: 12px; }
+  .b1 { color: var(--on); font-weight: 700; } .b0 { color: var(--off); }
+  .chip { display: inline-block; font: 600 10.5px/14px var(--mono); padding: 0 4px; margin-left: 2px; border-radius: 4px; vertical-align: 1px; }
+  .c1 { background: var(--on-soft); color: var(--on); } .c0 { background: var(--off-soft); color: var(--off); } .cn { background: var(--val-soft); color: var(--val); }
+  /* the power line: drawn 6 px under the baseline, away from the text */
+  .pw { padding-bottom: 6px; background-repeat: no-repeat; background-position: 0 100%; background-size: 100% 2px; }
+  .pw.on { background-image: linear-gradient(var(--on), var(--on)); }
+  .pw.dead { background-image: linear-gradient(var(--dim), var(--dim)); background-size: 100% 1px; }
+  .stop { display: inline-block; width: 10px; text-align: center; color: var(--off); font-weight: 700; }
+  .stop.x::before { content: "✕"; font-size: 11px; }
+  .stop.bar::before { content: ""; display: inline-block; width: 3px; height: 14px; background: var(--off); border-radius: 2px; vertical-align: -2px; }
+  .outoff { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--off) 55%, transparent); border-radius: 4px; }
+  .pc { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; margin: 10px 14px 14px; font-size: 12.5px; }
+  .pc .pro::before { content: "+ "; color: var(--on); font-weight: 700; } .pc .con::before { content: "− "; color: var(--off); font-weight: 700; }
+  footer { max-width: 1400px; margin: 0 auto; padding: 0 24px 40px; color: var(--muted); font-size: 13px; }
+  footer li { margin: 3px 0; }
+  @media (max-width: 680px) { main { grid-template-columns: 1fr; padding: 12px 16px 32px; } header, footer { padding-left: 16px; padding-right: 16px; } .pc { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>NOT contacts: N3 + power flow</h1>
+  <p>N3 for each contact (a plain contact's color is its tag's value; a NOT contact is colored by what it does, with a chip for its tag's value) and N2d's power flow along the rung, drawn 6 px under the text so it doesn't crowd it. Three ways to draw the flow, from the most to the least ink.</p>
+  <div class="toggle" role="group" aria-label="Palette"><button type="button" class="on" data-p="std">Standard (green / red)</button><button type="button" data-p="cvd">Color-blind safe (blue / orange)</button></div>
+  <p class="state">State: <b>start_btn</b>=0 <b>stop_btn</b>=0 <b>run</b>=1 <b>fault</b>=0 <b>jam</b>=1 <b>blink.DN</b>=0 · <b>batches</b>=2</p>
+</header>
+<main id="variants"></main>
+<footer>
+  <ul>
+    <li><b>What the line means:</b> power reaches this part of the rung. A NOT contact's color (N3) says it is closed; the line says power gets to it. Rung 4: <code>NOT blink.DN</code> is closed (green) but the line stopped at <code>fault</code>.</li>
+    <li><b>Branches:</b> the line follows each row that carries power (rung 0: under <code>run</code> on the second line, not under <code>start_btn</code>).</li>
+    <li>Transitions get no line (no outputs); their parts keep the N3 colors. Ladder rungs only.</li>
+  </ul>
+</footer>
+<script>
+const V = { start_btn: 0, stop_btn: 0, run: 1, fault: 0, jam: 1, "blink.DN": 0, motor: 0, alarm_lamp: 0, idle_lamp: 0 };
+const name = (k) => { const d = k.indexOf("."); return d > 0 ? `${k.slice(0, d)}<span style="color:#e3b341">${k.slice(d)}</span>` : k; };
+const tag = (k) => `<span class="${V[k] ? "b1" : "b0"}">${name(k)}</span>`;
+const not = (k) => `<span class="${V[k] ? "b0" : "b1"}">NOT ${name(k)}</span><span class="chip ${V[k] ? "c1" : "c0"}">${V[k]}</span>`;
+const coil = (k, powered) => `( <span class="${V[k] || powered ? "b1" : "b0"}">${k}</span> )`;
+// rung parts: [html, power reaches it?] and "STOP" where the flow ends
+const RUNGS = [
+  { why: "passes: NOT stop_btn is closed (stop_btn = 0)", parts: [["rung ", null], ["| ", 1], [tag("start_btn"), 0], [" |  ", 1], [not("stop_btn"), 1], ["  ", 1], [coil("run", 1), 1]] },
+  { parts: [["     | ", 1], [tag("run"), 1], ["       |", 1]] },
+  { why: "blocks at NOT jam (jam = 1)", parts: [["rung ", null], [tag("run"), 1], ["  ", 1], [not("jam"), 1], "STOP", ["  ", 0], [coil("motor", 0), 0]] },
+  { why: "stops at fault; NOT blink.DN is closed but unpowered", parts: [["rung ", null], [tag("fault"), 1], "STOP", ["  ", 0], [not("blink.DN"), 0], ["  ", 0], [coil("alarm_lamp", 0), 0]] },
+  { why: "blocks at NOT run (run = 1)", parts: [["rung ", null], [not("run"), 1], "STOP", ["  ", 0], [coil("idle_lamp", 0), 0]] },
+  { parts: [] },
+  { why: "a transition: N3 colors, no line", trans: true, parts: [["-- ", null], [tag("run"), null], [" AND ", null], [not("fault"), null]] },
+];
+const MODES = {
+  // F1: powered parts get the line, unpowered parts a faint line; a bar marks the stop
+  F1: (p) => p === "STOP" ? `<span class="stop bar" title="power stops here"></span>` : p[1] === null ? p[0] : `<span class="pw ${p[1] ? "on" : "dead"}">${p[0]}</span>`,
+  // F2: only the powered part gets a line; the stop is a small ✕; nothing after it
+  F2: (p) => p === "STOP" ? `<span class="stop x" title="power stops here"></span>` : p[1] === 1 ? `<span class="pw on">${p[0]}</span>` : p[0],
+  // F3: no line: only the stop mark, and the unpowered output framed
+  F3: (p) => p === "STOP" ? `<span class="stop x" title="power stops here"></span>` : p[0],
+};
+function rung(mode, r) {
+  if (mode === "F3") return r.parts.map((p) => (p !== "STOP" && /\( /.test(p[0]) && p[1] === 0 ? `<span class="outoff">${p[0]}</span>` : MODES.F3(p))).join("");
+  return r.parts.map(MODES[mode]).join("");
+}
+const VARIANTS = [
+  { id: "F1", title: "Full flow", sub: "line under all of the rung",
+    desc: "A line under every part of the rung: solid where power reaches, faint where it doesn't, a bar where it stops. As Studio's online ladder, in text.",
+    pros: ["Whole rung state at a glance, both before and after the stop", "Stop point exact"], cons: ["Every rung gets a line: most ink", "Faint lines add texture even on idle rungs"] },
+  { id: "F2", title: "Flow up to the stop", sub: "line only where power goes", rec: true,
+    desc: "The line runs only under the powered part and ends at a small ✕ where power stops. A rung that is fully powered is underlined to its output; an idle rung has no line at all.",
+    pros: ["Less ink: the line itself means \"power\"", "Off outputs are plain: what stopped them is marked"], cons: ["An unpowered rung's start has no line: read the ✕", "The ✕ is small (but red / orange and a shape)"] },
+  { id: "F3", title: "Stop marks only", sub: "no line",
+    desc: "No line: a ✕ where power stops, and the output left without power framed. The calmest; the contacts' N3 colors carry the rest.",
+    pros: ["Almost no extra ink", "Still answers \"what blocks this output?\""], cons: ["Doesn't show the path through branches", "Powered rungs look the same as before"] },
+];
+function draw() {
+  document.getElementById("variants").innerHTML = VARIANTS.map((v) => `
+    <section><h2>${v.id} · ${v.title} <span>— ${v.sub}</span>${v.rec ? '<span class="rec">my pick</span>' : ""}</h2>
+    <p class="desc">${v.desc}</p>
+    <div class="editor">${RUNGS.map((r, i) => `<div class="ln"><span class="n">${i + 1}</span><span>${rung(v.id, r)}</span>${r.why ? `<span class="why">${r.why}</span>` : ""}</div>`).join("")}</div>
+    <div class="pc">${v.pros.map((p) => `<div class="pro">${p}</div>`).join("")}${v.cons.map((c) => `<div class="con">${c}</div>`).join("")}</div></section>`).join("");
+}
+draw();
+for (const b of document.querySelectorAll(".toggle button")) b.addEventListener("click", () => {
+  document.body.classList.toggle("cvd", b.dataset.p === "cvd");
+  for (const x of document.querySelectorAll(".toggle button")) x.classList.toggle("on", x === b);
+});
+</script>
+</body>
+</html>

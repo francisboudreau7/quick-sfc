@@ -527,6 +527,7 @@ body.resizing-y, body.resizing-y * { cursor: row-resize !important; user-select:
 .dropdown [aria-disabled="true"] { color: var(--muted); cursor: not-allowed; }
 .dropdown kbd { font-family: inherit; font-size: 12px; color: var(--muted); }
 .menu-sep { border-top: 1px solid var(--border); margin: 4px 2px; }
+.beta { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--warn); border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; margin-left: 6px; vertical-align: 1px; }
 /* submenus (File → Import ▸ / Export ▸): a list beside the item */
 .menu-sub { position: relative; }
 .dropdown.sub { top: -6px; left: calc(100% + 4px); min-width: 230px; }
@@ -1119,12 +1120,24 @@ th[aria-sort] .sort { color: var(--text); }
 .sv-c0 { background: color-mix(in srgb, var(--sim-off) 15%, transparent); color: var(--sim-off); }
 .sv-cn { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
 .sv-stop { color: var(--sim-off); font-weight: 700; padding: 0 2px; margin-left: 1px; }
-/* the power line: at the bottom of the line box, a few px under the text */
-.sv-pw { display: inline-block; vertical-align: top; background: linear-gradient(var(--sim-on), var(--sim-on)) no-repeat left bottom / 100% var(--sv-wire); }
-/* branch bars power reaches: the same line, vertical; on the branch's first row only from the wire down */
-.sv-bar, .sv-bar-first { display: inline-block; vertical-align: top; color: var(--sim-on) !important; font-weight: 700;
-  background: linear-gradient(var(--sim-on), var(--sim-on)) no-repeat center bottom / var(--sv-wire) 100%; }
-.sv-bar-first { background-size: var(--sv-wire) var(--sv-wire); }
+/* the power line (the wire): every piece is a block as tall as the line, the wire --sv-y above
+   its bottom, so wires, bars and the rail meet exactly */
+.qsfc-simvals { --sv-h: 2.05em; --sv-y: 4px; --sv-c: var(--sim-on); }
+.sv-pw, .sv-pw-r, .sv-pw-l, .sv-bar, .sv-bar-first, .sv-bar-last, .sv-bar-cross {
+  display: inline-block; vertical-align: top; height: var(--sv-h); background-repeat: no-repeat; }
+.sv-pw { background-image: linear-gradient(var(--sv-c), var(--sv-c)); background-position: left calc(100% - var(--sv-y)); background-size: 100% var(--sv-wire); }
+/* a wire from the middle of a rail or bar to the right (-r), or ending in its middle (-l) */
+.sv-pw-r, .sv-pw-l { background-image: linear-gradient(var(--sv-c), var(--sv-c)); background-size: calc(50% + 1px) var(--sv-wire); }
+.sv-pw-r { background-position: right calc(100% - var(--sv-y)); }
+.sv-pw-l { background-position: left calc(100% - var(--sv-y)); }
+/* a branch bar the power goes through: the bar character becomes the vertical wire */
+.sv-bar, .sv-bar-first, .sv-bar-last, .sv-bar-cross { color: transparent !important; }
+.sv-bar, .sv-bar-first, .sv-bar-last { background-image: linear-gradient(var(--sv-c), var(--sv-c)); }
+.sv-bar { background-position: center 0; background-size: var(--sv-wire) 100%; }
+.sv-bar-first { background-position: center bottom; background-size: var(--sv-wire) calc(var(--sv-y) + var(--sv-wire)); }
+.sv-bar-last { background-position: center top; background-size: var(--sv-wire) calc(100% - var(--sv-y)); }
+/* nested marks keep their own background: the inner span shows the bar over the wire */
+.sv-pw .sv-bar, .sv-pw .sv-bar-first, .sv-pw .sv-bar-last { background-color: transparent; }
 /* the rail right of `rung` while the ladder routine runs (the rung's left power rail) */
 .sv-rail { background-image: linear-gradient(var(--sim-on), var(--sim-on)); background-repeat: no-repeat;
   background-size: var(--sv-wire) 100%; background-position: calc(6px + var(--rail) * 1ch + 0.5ch - 1px) 0; }

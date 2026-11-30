@@ -38,7 +38,9 @@ function check(rungLines: string[], inputs: Record<string, boolean>, n: number):
     if (m.from < 0 || m.to > len || m.from >= m.to) return `mark out of its line: ${JSON.stringify(m)}`;
   }
   for (const c of v.chips) if (c.at < 0 || c.at > (lines[c.line - 1]?.length ?? -1)) return `chip out of its line: ${JSON.stringify(c)}`;
-  for (const m of v.marks) if ((m.cls === "sv-bar" || m.cls === "sv-bar-first") && lines[m.line - 1]![m.from] !== "|") return `bar mark not on a bar: ${JSON.stringify(m)}`;
+  // vertical wires lie on a bar, or on the space between two rows of a branch
+  for (const m of v.marks) if (m.cls.startsWith("sv-bar") && !"| ".includes(lines[m.line - 1]![m.from]!)) return `bar mark not on a bar: ${JSON.stringify(m)}`;
+  for (const m of v.marks) if ((m.cls === "sv-bar-first" || m.cls === "sv-bar-cross") && lines[m.line - 1]![m.from] !== "|") return `a vertical wire starts off a bar: ${JSON.stringify(m)}`;
   // 2-4. against the simulator's own state of each part
   const routine = r.routines[0]!;
   if (routine.node.kind !== "ladder") return "not ladder";
@@ -145,8 +147,14 @@ describe("power line: only along the wire", () => {
     s.scan();
     const lines = src.split("\n");
     const v = simView(lines, r, s, { power: true });
-    const line3 = v.marks.filter((m) => m.line === 3 && m.cls === "sv-pw").map((m) => lines[2]!.slice(m.from, m.to));
-    expect(line3).toEqual(["e", "x"]); // two pieces, not one line from e to x
+    const line3 = v.marks.filter((m) => m.line === 3 && m.cls === "sv-pw");
+    const e = lines[2]!.indexOf("e");
+    const x = lines[2]!.indexOf("x");
+    expect(line3.some((m) => m.from <= e && m.to > e)).toBe(true);
+    expect(line3.some((m) => m.from <= x && m.to > x)).toBe(true);
+    expect(line3.some((m) => m.from <= e && m.to > x)).toBe(false); // not one line from e to x
+    // nor anything between e's branch and x's (columns 12 to 22 are no wire)
+    expect(line3.some((m) => m.from < 22 && m.to > 12)).toBe(false);
     // and the opening bars of both rows of the inner branch are drawn as power
     expect(v.marks.filter((m) => m.cls.startsWith("sv-bar") && m.line === 3).length).toBeGreaterThanOrEqual(2);
   });

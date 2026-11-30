@@ -29,8 +29,13 @@ export interface SimMark {
   line: number;
   from: number;
   to: number;
-  /** sv-bar: a branch bar power reaches, drawn as the power line (vertical); sv-bar-first: on the branch's first row. */
-  cls: "sv-on" | "sv-off" | "sv-pw" | "sv-bar" | "sv-bar-first";
+  /**
+   * sv-pw: the power line under the text (the wire); sv-pw-r / sv-pw-l: only its right / left half
+   * of the character (a wire starting or ending at a rail or a bar). sv-bar*: a branch bar power
+   * goes through, drawn as a vertical wire: -first from the wire down, -last from the top to the
+   * wire, sv-bar through the whole line, -cross a bar the wire only crosses.
+   */
+  cls: "sv-on" | "sv-off" | "sv-pw" | "sv-pw-r" | "sv-pw-l" | "sv-bar" | "sv-bar-first" | "sv-bar-last" | "sv-bar-cross";
 }
 export interface SimChip {
   line: number;
@@ -130,7 +135,16 @@ function ladder(lines: readonly string[], rungs: readonly Rung[], states: Array<
     const col = head.search(/rung\b/i) + 4;
     if (at && col >= 4) for (let k = at.from; k <= at.to; k++) out.rails.push({ line: k + 1, col });
     const st = states[i];
-    if (!power || !rung.body || !st) return;
+    if (!power || !st) return;
+    // the wire from the rail to the first thing on the rung
+    if (at && col >= 4) {
+      const first = head.slice(col).search(/\S/);
+      if (first > 0) {
+        out.marks.push({ line: rung.span.line, from: col, to: col + 1, cls: "sv-pw-r" });
+        if (first > 1) out.marks.push({ line: rung.span.line, from: col + 1, to: col + first, cls: "sv-pw" });
+      }
+    }
+    if (!rung.body) return;
     const nodes = [...parts(rung.body)];
     const state = new Map(nodes.map((nd, k) => [nd, st[k]] as const));
     bars(lines, nodes, state, out);
@@ -229,23 +243,56 @@ function bars(lines: readonly string[], nodes: readonly LNode[], state: Map<LNod
     while (c < t.length && t[c] === " ") c++;
     return t[c] === "|" ? { line: e.line, col: c } : undefined;
   };
-  const mark = (line: number, col: number, first: boolean): void => {
-    if (text(line)[col] === "|") out.marks.push({ line, from: col, to: col + 1, cls: first ? "sv-bar-first" : "sv-bar" });
+  const after = (line: number, c: number): number => {
+    const t = text(line);
+    let x = c;
+    while (x < t.length && t[x] === " ") x++;
+    return x;
+  };
+  const wire = (line: number, from: number, to: number): void => {
+    if (to > from) out.marks.push({ line, from, to, cls: "sv-pw" });
+  };
+  /** A vertical wire on column `col` from line a to line b (over the bars and the spaces between rows). */
+  const vertical = (col: number, a: number, b: number): void => {
+    for (let l = a; l <= b; l++) {
+      const ch = text(l)[col];
+      if (ch !== "|" && ch !== " ") continue;
+      const cls = a === b ? "sv-bar-cross" : l === a ? "sv-bar-first" : l === b ? "sv-bar-last" : "sv-bar";
+      out.marks.push({ line: l, from: col, to: col + 1, cls });
+    }
   };
   for (const n of nodes) {
     if (n.k !== "par" || n.form !== "bars" || !state.get(n)?.pin) continue;
+    const bs = n.rows.map(rowBar);
+    const b0 = bs[0];
+    if (!b0) continue;
+    const lastLine = Math.max(...bs.map((b) => b?.line ?? b0.line));
+    // the opening bar: power reaches every row
+    vertical(b0.col, b0.line, lastLine);
+    for (const b of bs) {
+      if (!b) continue;
+      out.marks.push({ line: b.line, from: b.col, to: b.col + 1, cls: "sv-pw-r" });
+      wire(b.line, b.col + 1, after(b.line, b.col + 1));
+    }
+    // the closing bar joins the rows that pass back to the first row: down to the last one
     const c = close(n);
-    // the closing bar joins the rows that pass back to the first row: drawn down to the last one
     let lastPassing = -1;
     n.rows.forEach((row, k) => {
       if (state.get(row)?.power) lastPassing = k;
     });
+    if (!c || lastPassing < 0) continue;
+    vertical(c.col, b0.line, bs[lastPassing]?.line ?? b0.line);
     n.rows.forEach((row, k) => {
-      const b = rowBar(row);
-      if (!b) return;
-      mark(b.line, b.col, k === 0);
-      if (c && k <= lastPassing) mark(b.line, c.col, k === 0);
+      const b = bs[k];
+      const e = end(row);
+      if (!b || !e || e.line !== b.line || !state.get(row)?.power) return;
+      wire(b.line, e.col, c.col);
+      out.marks.push({ line: b.line, from: c.col, to: c.col + 1, cls: "sv-pw-l" });
     });
+    if (state.get(n)?.power) {
+      out.marks.push({ line: c.line, from: c.col, to: c.col + 1, cls: "sv-pw-r" });
+      wire(c.line, c.col + 1, after(c.line, c.col + 1));
+    }
   }
 }
 

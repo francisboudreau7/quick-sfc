@@ -489,7 +489,7 @@ export const L5X_ACTION_EXTRA = 50;
  * Condition text in Studio (STATION2 import, 2026-11-27): each ST line is drawn on one row,
  * starting about 12 units right of the transition, about 7 units per character. A column is
  * widened to hold its longest condition line, and each line after the first makes the row under
- * the transition taller. UNVERIFIED: the line height.
+ * the transition taller. The line height (20) VERIFIED by a Studio import of tp13 (2026-11-30).
  */
 export const L5X_COND_X = 12;
 export const L5X_COND_CHAR = 7;

@@ -6,7 +6,8 @@
  */
 import type { SourceText } from "../model/ast.js";
 import { parseNeutral } from "../ladder/format.js";
-import { endsWithOutput, isOutput, parts as partsOf, rungTop, type LNode, type RungNode } from "../ladder/model.js";
+import { escapeXml } from "../escape.js";
+import { COMPARE_SYMBOL, endsWithOutput, isOutput, parts as partsOf, rungTop, type LNode, type RungNode } from "../ladder/model.js";
 import { monoWidth, SVG_MONO, SVG_SANS, themeRules, type SvgLook } from "./svg.js";
 
 export interface LadderSvgOptions {
@@ -69,9 +70,9 @@ function inputAttr(tag: SourceText): string {
 const TOP = 30;
 const ROW = 58;
 const GAP = 12;
-const OPS: Record<string, string> = { GEQ: ">=", GRT: ">", LEQ: "<=", LES: "<", EQU: "=", NEQ: "<>" };
+const OPS: Record<string, string> = COMPARE_SYMBOL;
+const esc = escapeXml;
 
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const n = (v: number) => String(Math.round(v * 10) / 10);
 const at = (t: SourceText | undefined) => (t && t.span.line ? ` data-line="${t.span.line}" data-col="${t.span.col}"` : "");
 

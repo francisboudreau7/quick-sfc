@@ -34,6 +34,7 @@
  * dark variant (prefers-color-scheme, or `.qsfc-dark` on an ancestor; `.qsfc-light`
  * on an ancestor forces the light colors).
  */
+import { escapeXml } from "../escape.js";
 import type { GBranch, Graph, GraphId, GStep, GTransition } from "../model/graph.js";
 import { READABLE_MEMBERS } from "../model/ast.js";
 import type { GridPoint, Layout } from "../layout/index.js";
@@ -301,14 +302,7 @@ export function monoWidth(text: string, size: number): number {
   return [...text].length * size * 0.61;
 }
 
-export function escapeXml(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
-}
+export { escapeXml } from "../escape.js";
 
 interface Fitted {
   text: string;

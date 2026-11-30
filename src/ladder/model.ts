@@ -22,6 +22,10 @@ export interface LCompare {
 }
 
 export type CompareOp = "GEQ" | "GRT" | "LEQ" | "LES" | "EQU" | "NEQ";
+/** The operator written in qSFC (and in ST) for each comparison instruction. */
+export const COMPARE_SYMBOL: Record<CompareOp, string> = { GEQ: ">=", GRT: ">", LEQ: "<=", LES: "<", EQU: "=", NEQ: "<>" };
+/** The comparison instruction for each operator (the inverse of COMPARE_SYMBOL). */
+export const COMPARE_OP: Record<string, CompareOp> = Object.fromEntries(Object.entries(COMPARE_SYMBOL).map(([op, sym]) => [sym, op as CompareOp]));
 
 /** `rising x`: XIC(x) ONS(x_ons), the storage bit created. */
 export interface LRising {

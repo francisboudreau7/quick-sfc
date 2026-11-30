@@ -3,6 +3,7 @@
  * and the printable pages of Learning qSFC and the Reference ("Print / open as a page").
  * Unit-tested in test/app/help.test.ts.
  */
+import { escapeXml } from "../../src/escape.js";
 import { compile, type CompileResult } from "../../src/compile.js";
 import { renderSvg } from "../../src/render/svg.js";
 import { ladderRoutineSvg } from "../../src/render/ladder.js";
@@ -10,7 +11,7 @@ import { previewHtml } from "../importl5x.js";
 import { LESSONS, REFERENCE, REFERENCE_GROUPS, type Lesson, type RefEntry } from "./content.js";
 import { findProblem, PROBLEM_GROUPS } from "./problems.js";
 
-export const escapeHtml = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+export const escapeHtml = escapeXml;
 
 /** Short help text as HTML: `code` between backticks; everything else escaped. */
 export function inline(text: string): string {

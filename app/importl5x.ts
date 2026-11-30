@@ -3,6 +3,7 @@
  * each routine, the notes as list items and the highlighted preview of the .qsfc text.
  * Unit-tested in test/app.
  */
+import { escapeXml } from "../src/escape.js";
 import type { ImportedRoutine, ImportNote, ImportResult } from "../src/import/index.js";
 import { blocksAfter, ioStateAfter, TIME_MEMBERS, tokenizeLine, tokenRole, type BlockStack } from "./highlight.js";
 
@@ -36,7 +37,7 @@ export function notesTitle(notes: readonly ImportNote[]): string {
   return w ? `Not kept or changed (${w}), also written at the top of the file` : "Nothing lost: everything in the program has a qSFC form";
 }
 
-const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const esc = escapeXml;
 
 /**
  * The .qsfc text as HTML, highlighted like the editor: each token gets the class of its role

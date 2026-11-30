@@ -5,7 +5,7 @@
  * defaults, one scan = scanMs). Pure: the Simulator (src/sim/index.ts) gives the tag access.
  */
 import { parseNeutral } from "../ladder/format.js";
-import { parts, type LNode, type RungNode } from "../ladder/model.js";
+import { COMPARE_SYMBOL, parts, type LNode, type RungNode } from "../ladder/model.js";
 import { evaluate, parseExpr, truthy, type Env, type Expr, type Value } from "../st/expr.js";
 
 /** A timer's or counter's members (lower case): pre, acc, en, tt, dn, cu, cd, ov, un. */
@@ -100,7 +100,7 @@ export function runRung(tree: LNode, host: LadderHost, states: Map<LNode, PartSt
         return pin && c;
       }
       case "cmp": {
-        const c = bool(`${n.a.text} ${{ GEQ: ">=", GRT: ">", LEQ: "<=", LES: "<", EQU: "=", NEQ: "<>" }[n.op]} ${n.b.text}`);
+        const c = bool(`${n.a.text} ${COMPARE_SYMBOL[n.op]} ${n.b.text}`);
         states.set(n, { closed: c, power: pin && c, pin });
         return pin && c;
       }
@@ -158,7 +158,9 @@ export function runRung(tree: LNode, host: LadderHost, states: Map<LNode, PartSt
       }
       case "RES": {
         const s = host.struct(a[0] ?? "");
-        if (s && pin) Object.assign(s, { acc: 0, dn: false, tt: false, en: false, ov: false, un: false });
+        // Logix RES clears ACC and the status bits, the counters' edge bits too (.CU / .CD): a counter
+        // reset while its rung is still true counts again on the next scan
+        if (s && pin) Object.assign(s, { acc: 0, dn: false, tt: false, en: false, ov: false, un: false, cu: false, cd: false });
         return pin;
       }
       case "ONS": {
@@ -197,7 +199,7 @@ export function runRung(tree: LNode, host: LadderHost, states: Map<LNode, PartSt
       case "LES":
       case "EQU":
       case "NEQ":
-        return pin && bool(`${a[0]} ${{ GEQ: ">=", GRT: ">", LEQ: "<=", LES: "<", EQU: "=", NEQ: "<>" }[b.name]} ${a[1]}`);
+        return pin && bool(`${a[0]} ${COMPARE_SYMBOL[b.name]} ${a[1]}`);
       case "NOP":
         return pin;
       default:

@@ -10,6 +10,7 @@
   },
   "scripts": {
     "test": "vitest run",
+    "coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit",
     "qsfc": "tsx src/cli/main.ts",
     "build:app": "tsx scripts/build-app.ts",
@@ -20,6 +21,7 @@
   },
   "devDependencies": {
     "@types/node": "^24.19.4",
+    "@vitest/coverage-v8": "4.1.12",
     "esbuild": "^0.28.2",
     "tsx": "^4.19.2",
     "typescript": "^5.6.3",

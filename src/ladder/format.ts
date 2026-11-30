@@ -3,12 +3,12 @@
  * paste from Studio). `XIC(a)[XIO(b),XIC(c)]OTE(d);` → `rung a  | NOT b |  ( d )` / `     | c     |`.
  */
 import type { SourceText } from "../model/ast.js";
-import { COUNTER_BOXES, TIMER_BOXES, isOutput, parts, type CompareOp, type LNode, type LSeries } from "./model.js";
+import { COMPARE_SYMBOL, COUNTER_BOXES, TIMER_BOXES, isOutput, parts, type CompareOp, type LNode, type LSeries } from "./model.js";
 
 const NO_SPAN = { line: 0, col: 0 };
 const st = (text: string): SourceText => ({ text, span: NO_SPAN });
 const COMPARES = new Set(["GEQ", "GRT", "LEQ", "LES", "EQU", "NEQ"]);
-const OPS: Record<CompareOp, string> = { GEQ: ">=", GRT: ">", LEQ: "<=", LES: "<", EQU: "=", NEQ: "<>" };
+const OPS = COMPARE_SYMBOL;
 
 interface Instr {
   name: string;

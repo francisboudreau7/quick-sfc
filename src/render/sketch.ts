@@ -9,6 +9,7 @@
  * in a <style> inside the SVG, so the same string works in the app (light and dark) and in a
  * standalone page.
  */
+import { escapeXml } from "../escape.js";
 import { childElements, descendants, parseXml, textOf, type XmlElement } from "../l5x/xml.js";
 
 const SCALE = 0.5;
@@ -25,7 +26,7 @@ const STYLE =
   ".sk-msg{fill:var(--muted,#59626e);font-size:12px}" +
   "</style>";
 
-const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const esc = escapeXml;
 
 function message(text: string): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" class="studio-sketch" viewBox="0 0 320 40" width="320" height="40" font-family="system-ui,sans-serif" role="img" aria-label="${esc(text)}">${STYLE}<text class="sk-msg" x="8" y="24">${esc(text)}</text></svg>`;

@@ -19,6 +19,7 @@ import {
   endsWithOutput,
   isOutput,
   parts,
+  COMPARE_OP,
   type CompareOp,
   type LBox,
   type LNode,
@@ -32,7 +33,7 @@ export interface RawLine {
   raw: string;
 }
 
-const COMPARE: Record<string, CompareOp> = { ">=": "GEQ", ">": "GRT", "<=": "LEQ", "<": "LES", "=": "EQU", "<>": "NEQ" };
+const COMPARE = COMPARE_OP;
 const NEGATE: Record<CompareOp, CompareOp> = { GEQ: "LES", LES: "GEQ", GRT: "LEQ", LEQ: "GRT", EQU: "NEQ", NEQ: "EQU" };
 const COIL_HEAD = /^\s*(?:(L|U|set|reset)\s+)?/i;
 

@@ -2,6 +2,7 @@
  * L5X writer (Studio 5000, Program-level export) and self-check.
  * Serialization follows l5xgen.py / L5X_GUIDE.md, verified by real imports.
  */
+import { escapeXml } from "../escape.js";
 import type { Qualifier } from "../model/ast.js";
 import type { Graph, GStep, TagInfo } from "../model/graph.js";
 import type { L5XPositions } from "../model/positions.js";
@@ -125,9 +126,7 @@ function cdata(text: string): string {
   return `<![CDATA[${text}]]>`;
 }
 
-function esc(text: string): string {
-  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
+const esc = escapeXml;
 
 /** Description lines. Line breaks inside the text use CRLF, like the rest of the file. */
 function description(text: string | undefined): string[] {

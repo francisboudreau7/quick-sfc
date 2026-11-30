@@ -1,0 +1,461 @@
+/**
+ * Reading an ST expression for the tag analysis: what each operand is (a tag, a literal, an
+ * arithmetic or Boolean result, a call) and the type evidence it gives its tags; steps, members,
+ * other routines' elements and calls are checked on the way (E400–E403, E405, E413, W302).
+ */
+import { type OperandKind, key, operandName } from "../../model/ast.js";
+import { type Span, error, warning } from "../../model/diagnostics.js";
+import type { Scan, Tok } from "../lexer.js";
+import type { TagContext } from "./context.js";
+import { ACTION_MEMBERS, type CallRef, type EvType, MEMBER_BY_KEY, READABLE, type Ref, STEP_MEMBERS, closest, spanOf } from "./shared.js";
+
+type Cls = "tag" | "arith" | "bool" | "lit" | "call" | "unk";
+/** What follows a name. */
+type Post = { kind: "member" | "bit"; tok: Tok } | { kind: "index"; open: Tok; close?: Tok };
+/** What an expression is, for the evidence it gives. */
+export interface E {
+  cls: Cls;
+  tag?: Ref;
+  /** arith: tags directly under the arithmetic expression */
+  tags: Ref[];
+  /** contains a decimal literal */
+  real: boolean;
+  lit?: "int01" | "int" | "real" | "bool" | "other";
+}
+
+export const E_UNK = (): E => ({ cls: "unk", tags: [], real: false });
+const numericTags = (e: E): Ref[] => (e.cls === "tag" && e.tag ? [e.tag] : e.cls === "arith" ? e.tags : []);
+
+export function emitNumeric(ctx: TagContext, e: E, real: boolean): void {
+  for (const r of numericTags(e)) ctx.evid(r, real ? "REAL" : "DINT");
+}
+/** The expression is used as a Boolean. */
+export function consumeBool(ctx: TagContext, e: E): void {
+  if (e.cls === "tag" && e.tag) ctx.evid(e.tag, "BOOL");
+  else if (e.cls === "arith") emitNumeric(ctx, e, e.real);
+}
+/** The expression is used as an integer (an index, a CASE selector, a FOR bound). */
+export function consumeInt(ctx: TagContext, e: E): void {
+  if (e.cls === "tag" && e.tag) ctx.evid(e.tag, "DINT");
+  else if (e.cls === "arith") emitNumeric(ctx, e, e.real);
+}
+/** The expression is an argument (its type isn't known). */
+export function consumeArg(ctx: TagContext, e: E): void {
+  if (e.cls === "arith") emitNumeric(ctx, e, e.real);
+}
+
+export class ExprParser {
+  pos = 0;
+  constructor(
+    private readonly ctx: TagContext,
+    readonly toks: Tok[],
+    readonly sc: Scan,
+  ) {}
+
+  peek(): Tok | undefined {
+    return this.toks[this.pos];
+  }
+  isP(t: Tok | undefined, s: string): boolean {
+    return t !== undefined && t.k === "p" && t.t === s;
+  }
+  isOp(t: Tok | undefined, s: string): boolean {
+    return t !== undefined && t.k === "op" && t.t === s;
+  }
+  isKw(t: Tok | undefined, s: string): boolean {
+    return t !== undefined && t.k === "kw" && t.u === s;
+  }
+
+  top(): E[] {
+    const out: E[] = [];
+    while (this.pos < this.toks.length) {
+      const before = this.pos;
+      out.push(this.or());
+      if (this.pos === before) this.pos++;
+    }
+    return out;
+  }
+
+  or(): E {
+    let l = this.xor();
+    while (this.isKw(this.peek(), "OR")) {
+      this.pos++;
+      const r = this.xor();
+      consumeBool(this.ctx, l);
+      consumeBool(this.ctx, r);
+      l = { cls: "bool", tags: [], real: false };
+    }
+    return l;
+  }
+  xor(): E {
+    let l = this.and();
+    while (this.isKw(this.peek(), "XOR")) {
+      this.pos++;
+      const r = this.and();
+      consumeBool(this.ctx, l);
+      consumeBool(this.ctx, r);
+      l = { cls: "bool", tags: [], real: false };
+    }
+    return l;
+  }
+  and(): E {
+    let l = this.eq();
+    while (this.isKw(this.peek(), "AND") || this.isOp(this.peek(), "&")) {
+      this.pos++;
+      const r = this.eq();
+      consumeBool(this.ctx, l);
+      consumeBool(this.ctx, r);
+      l = { cls: "bool", tags: [], real: false };
+    }
+    return l;
+  }
+  eq(): E {
+    let l = this.rel();
+    while (this.isOp(this.peek(), "=") || this.isOp(this.peek(), "<>")) {
+      this.pos++;
+      const r = this.rel();
+      const real = l.real || r.real;
+      const side = (s: E, o: E): void => {
+        if (s.cls === "tag" && s.tag) {
+          let t: EvType | undefined;
+          if (real) t = "REAL";
+          else if (o.lit === "int") t = "DINT";
+          else if (o.lit === "bool" || o.cls === "bool") t = "BOOL";
+          else if (o.cls === "arith") t = "DINT";
+          if (t) this.ctx.evid(s.tag, t);
+          else if (o.cls === "tag" && o.tag) this.ctx.union(s.tag.key, o.tag.key);
+        } else if (s.cls === "arith") emitNumeric(this.ctx, s, real);
+      };
+      side(l, r);
+      side(r, l);
+      l = { cls: "bool", tags: [], real: false };
+    }
+    return l;
+  }
+  rel(): E {
+    let l = this.add();
+    for (;;) {
+      const t = this.peek();
+      if (!(this.isOp(t, "<") || this.isOp(t, ">") || this.isOp(t, "<=") || this.isOp(t, ">="))) break;
+      this.pos++;
+      const r = this.add();
+      const real = l.real || r.real;
+      emitNumeric(this.ctx, l, real);
+      emitNumeric(this.ctx, r, real);
+      l = { cls: "bool", tags: [], real: false };
+    }
+    return l;
+  }
+  arith(l: E, r: E): E {
+    return { cls: "arith", tags: [...numericTags(l), ...numericTags(r)], real: l.real || r.real };
+  }
+  add(): E {
+    let l = this.mul();
+    while (this.isOp(this.peek(), "+") || this.isOp(this.peek(), "-")) {
+      this.pos++;
+      l = this.arith(l, this.mul());
+    }
+    return l;
+  }
+  mul(): E {
+    let l = this.pow();
+    while (this.isOp(this.peek(), "*") || this.isOp(this.peek(), "/") || this.isKw(this.peek(), "MOD")) {
+      this.pos++;
+      l = this.arith(l, this.pow());
+    }
+    return l;
+  }
+  pow(): E {
+    let l = this.unary();
+    while (this.isOp(this.peek(), "**")) {
+      this.pos++;
+      l = this.arith(l, this.unary());
+    }
+    return l;
+  }
+  unary(): E {
+    const t = this.peek();
+    if (this.isKw(t, "NOT")) {
+      this.pos++;
+      consumeBool(this.ctx, this.unary());
+      return { cls: "bool", tags: [], real: false };
+    }
+    if (this.isOp(t, "-") || this.isOp(t, "+")) {
+      this.pos++;
+      const e = this.unary();
+      if (e.cls === "lit") return { ...e, lit: e.lit === "int01" ? "int" : e.lit };
+      return { cls: "arith", tags: numericTags(e), real: e.real };
+    }
+    return this.primary();
+  }
+
+  primary(): E {
+    const t = this.peek();
+    if (!t) return E_UNK();
+    if (t.k === "num") {
+      this.pos++;
+      if (t.real) return { cls: "lit", lit: "real", tags: [], real: true };
+      if (t.val === null || t.val === undefined) return { cls: "lit", lit: "other", tags: [], real: false };
+      return { cls: "lit", lit: t.val === 0 || t.val === 1 ? "int01" : "int", tags: [], real: false };
+    }
+    if (t.k === "str") {
+      this.pos++;
+      return { cls: "lit", lit: "other", tags: [], real: false };
+    }
+    if (t.k === "kw" && (t.u === "TRUE" || t.u === "FALSE")) {
+      this.pos++;
+      return { cls: "lit", lit: "bool", tags: [], real: false };
+    }
+    if (this.isP(t, "(")) {
+      this.pos++;
+      const e = this.or();
+      if (this.isP(this.peek(), ")")) this.pos++;
+      return e;
+    }
+    if (t.k === "id") return this.ident();
+    this.pos++;
+    return E_UNK();
+  }
+
+  args(): void {
+    while (this.pos < this.toks.length) {
+      const t = this.peek();
+      if (this.isP(t, ")")) {
+        this.pos++;
+        return;
+      }
+      const nx = this.toks[this.pos + 1];
+      if (t && t.k === "id" && (this.isOp(nx, ":=") || this.isOp(nx, "=>"))) this.pos += 2;
+      const before = this.pos;
+      consumeArg(this.ctx, this.or());
+      if (this.pos === before) this.pos++;
+      if (this.isP(this.peek(), ",")) this.pos++;
+    }
+  }
+
+  sliceText(a: Tok, b: Tok): string {
+    if (a.line === b.line) {
+      const li = this.sc.lines.get(a.line);
+      if (li) return li.text.slice(a.col - li.col, b.end - li.col);
+    }
+    return a.t;
+  }
+
+  /**
+   * `Step_017.DN`, `Tran_005`, `Action_002.Q`: an element of a routine that isn't in the file
+   * (SPEC §7.3). Not a tag; members are checked; the number is reserved (`outside`).
+   */
+  outsideRef(
+    idTok: Tok,
+    op: { kind: OperandKind; number: number },
+    first: { kind: "member" | "bit"; tok: Tok } | { kind: "index"; open: Tok } | undefined,
+    sp: Span,
+  ): E {
+    const { diags } = this.ctx;
+    if (op.kind !== "action") {
+      const mine = this.ctx.pinnedBy[op.kind].get(op.number);
+      if (mine !== undefined) {
+        diags.push(
+          error("E405", spanOf(idTok), `\`${idTok.t}\` is the ${op.kind} \`${mine}\` of this file: write \`${mine}\``,
+            "operand names are for steps and transitions of other routines"),
+        );
+        return E_UNK();
+      }
+    }
+    this.ctx.outside.push({ kind: op.kind, number: op.number, name: idTok.t, span: spanOf(idTok) });
+    if (op.kind === "transition") {
+      if (first) {
+        diags.push(error("E401", sp, `\`${idTok.t}\` is a transition (a BOOL): it has no members`));
+        return E_UNK();
+      }
+      return { cls: "bool", tags: [], real: false };
+    }
+    const members = op.kind === "step" ? STEP_MEMBERS : ACTION_MEMBERS;
+    if (!first || first.kind === "index") {
+      diags.push(
+        error("E400", sp, `\`${idTok.t}\` is ${op.kind === "step" ? "a step" : "an action"}; use \`${idTok.t}.${members === STEP_MEMBERS ? "X" : "A"}\` (active) or another member`),
+      );
+      return E_UNK();
+    }
+    if (first.kind === "bit" || !members.some((m) => m.toLowerCase() === first.tok.t.toLowerCase())) {
+      const sug = first.kind === "member" ? closest(first.tok.t, members, 2) : undefined;
+      diags.push(
+        error("E401", sp, `\`${idTok.t}.${first.tok.t}\`: ${op.kind === "step" ? "steps" : "actions"} have no member \`${first.tok.t}\`${sug ? ` (did you mean \`${sug}\`?)` : ""}`,
+          sug ? undefined : `valid members: ${members.join(", ")}`),
+      );
+    }
+    return E_UNK();
+  }
+
+  /** A name: a call, an I/O address written in the code, another routine's element, a step, or a tag. */
+  ident(): E {
+    const idTok = this.toks[this.pos++] as Tok;
+    if (this.isP(this.peek(), "(")) return this.call(idTok);
+    // `Local:1:I.Data.0` written in the code: an I/O address, not tags `Local` and `I` (SPEC §7.6)
+    if (this.isP(this.peek(), ":") && this.peek()!.col === idTok.end) return this.ioAddress(idTok);
+    const post = this.postfix();
+    const lastTok = (): Tok => {
+      const p = post[post.length - 1];
+      if (!p) return idTok;
+      return p.kind === "index" ? (p.close ?? p.open) : p.tok;
+    };
+    const whole = (): Span => ({ line: idTok.line, col: idTok.col, endLine: lastTok().line, endCol: lastTok().end });
+    const op = operandName(idTok.t);
+    if (op) return this.outsideRef(idTok, op, post[0], whole());
+    const step = this.ctx.stepsByKey.get(key(idTok.t));
+    if (step) return this.stepRef(idTok, step, post[0], whole());
+    return this.tagRef(idTok, post, whole);
+  }
+
+  /** `name(…)`: a function or instruction call; JSR / SFR / SFP name a routine (SPEC §4.5). */
+  private call(idTok: Tok): E {
+    const { calls, outside } = this.ctx;
+    this.pos++;
+    // JSR(routine, ...): the first argument is a routine, not a tag (SPEC §4.5)
+    const target = this.peek();
+    // SFR(routine, step) / SFP(routine, Execute|Pause): a routine and a step (or a state), not tags
+    const fn = key(idTok.t);
+    if ((fn === "sfr" || fn === "sfp") && target && target.k === "id" && this.isP(this.toks[this.pos + 1], ",")) {
+      const ref: CallRef = { name: target.t, span: spanOf(target), via: fn, from: this.ctx.currentRoutine };
+      this.pos += 2;
+      const arg = this.peek();
+      const nx = this.toks[this.pos + 1];
+      if (arg && (arg.k === "id" || arg.k === "kw") && (nx === undefined || this.isP(nx, ")") || this.isP(nx, ","))) {
+        ref.arg = { text: arg.t, span: spanOf(arg) };
+        const op = fn === "sfr" ? operandName(arg.t) : undefined;
+        if (op?.kind === "step") outside.push({ kind: "step", number: op.number, name: arg.t, span: spanOf(arg) });
+        this.pos++;
+        if (this.isP(this.peek(), ",")) this.pos++;
+      }
+      calls.push(ref);
+      this.args();
+      return { cls: "call", tags: [], real: false };
+    }
+    if (key(idTok.t) === "jsr" && target && target.k === "id" && !this.isP(this.toks[this.pos + 1], ".")) {
+      calls.push({ name: target.t, span: spanOf(target), via: "jsr", from: this.ctx.currentRoutine });
+      this.pos++;
+      if (this.isP(this.peek(), ",")) this.pos++;
+    }
+    this.args();
+    return { cls: "call", tags: [], real: false };
+  }
+
+  /** E413: an I/O address in the code; it is read to its end and gives no tag. */
+  private ioAddress(idTok: Tok): E {
+    let last: Tok = idTok;
+    for (;;) {
+      const t = this.peek();
+      if (!t || t.col !== last.end || !(t.k === "id" || t.k === "kw" || t.k === "num" || this.isP(t, ":") || this.isP(t, ".") || this.isP(t, "[") || this.isP(t, "]"))) break;
+      last = t;
+      this.pos++;
+    }
+    const span = { line: idTok.line, col: idTok.col, endLine: last.line, endCol: last.end };
+    const text = this.sliceText(idTok, last);
+    this.ctx.diags.push(
+      error("E413", span, `\`${text}\` is an I/O address: give it a name in an \`io\` block and use the name`, `io\n  my_input  ${text}\nend`),
+    );
+    return E_UNK();
+  }
+
+  /** What follows a name: `.member`, `.0` (a bit), `[index]` (its index is read as an integer). */
+  private postfix(): Post[] {
+    const post: Post[] = [];
+    for (;;) {
+      const t = this.peek();
+      if (this.isP(t, ".")) {
+        const nx = this.toks[this.pos + 1];
+        if (nx && (nx.k === "id" || nx.k === "kw")) {
+          post.push({ kind: "member", tok: nx });
+          this.pos += 2;
+          continue;
+        }
+        if (nx && nx.k === "num") {
+          post.push({ kind: "bit", tok: nx });
+          this.pos += 2;
+          continue;
+        }
+        break;
+      }
+      if (this.isP(t, "[") && t) {
+        this.pos++;
+        for (;;) {
+          const before = this.pos;
+          consumeInt(this.ctx, this.or());
+          if (this.pos === before) break;
+          if (this.isP(this.peek(), ",")) this.pos++;
+          else break;
+        }
+        let close: Tok | undefined;
+        if (this.isP(this.peek(), "]")) close = this.toks[this.pos++];
+        post.push({ kind: "index", open: t, close });
+        continue;
+      }
+      break;
+    }
+    return post;
+  }
+
+  /** A step of the file: only its members (E400, E401), `.DN` without a preset (W302). */
+  private stepRef(idTok: Tok, step: { presetMs?: number }, first: Post | undefined, sp: Span): E {
+    const { diags } = this.ctx;
+    if (!first || first.kind === "index") {
+      diags.push(
+        error("E400", sp, `\`${idTok.t}\` is a step; use \`${idTok.t}.X\` (active) or another member`, `use \`${idTok.t}.X\` for "the step is active"`),
+      );
+    } else {
+      const canon = MEMBER_BY_KEY.get(first.tok.t.toLowerCase());
+      if (first.kind === "bit" || !canon) {
+        const sug = first.kind === "member" ? closest(first.tok.t, [...STEP_MEMBERS, ...READABLE], 2) : undefined;
+        diags.push(
+          error(
+            "E401",
+            sp,
+            `\`${idTok.t}.${first.tok.t}\`: steps have no member \`${first.tok.t}\`${sug ? ` (did you mean \`${sug}\`?)` : ""}`,
+            sug ? undefined : `valid members: ${STEP_MEMBERS.join(", ")}, and ${READABLE.join(", ")}`,
+          ),
+        );
+      } else if (canon === "DN" && !(step.presetMs !== undefined)) {
+        diags.push(
+          warning("W302", sp, `\`${idTok.t}.${first.tok.t}\` is used but \`${idTok.t}\` has no preset, so it is TRUE immediately`, "add a duration to the step, e.g. `step name 5s`"),
+        );
+      }
+    }
+    return E_UNK();
+  }
+
+  /** A tag: a use, and what its index, bit or member says (E402, E403). */
+  private tagRef(idTok: Tok, post: Post[], whole: () => Span): E {
+    const { diags } = this.ctx;
+    const k = key(idTok.t);
+    const ref = this.ctx.use(idTok);
+    const index = post.find((p) => p.kind === "index");
+    const member = post.find((p) => p.kind === "member");
+    if (index && index.kind === "index") {
+      const text = index.close ? this.sliceText(idTok, index.close) : `${idTok.t}[`;
+      diags.push(error("E403", whole(), `\`${text}\` needs a declared array tag (not supported yet)`));
+      return E_UNK();
+    }
+    const first = post[0];
+    if (first && first.kind === "bit") {
+      this.ctx.evid(ref, "DINT");
+      return E_UNK();
+    }
+    if (member && member.kind === "member") {
+      if (!this.ctx.declType.has(k) && !this.ctx.structured.has(k)) {
+        // the type to suggest comes from the member: a TIMER's, a COUNTER's, or neither
+        const m = member.tok.t.toUpperCase();
+        const timer = ["EN", "TT"].includes(m);
+        const counter = ["CU", "CD", "OV", "UN"].includes(m);
+        const both = ["DN", "PRE", "ACC"].includes(m);
+        const head = `type of \`${idTok.t}\` unknown (it has member \`.${member.tok.t}\`)`;
+        diags.push(
+          timer || counter || both
+            ? error("E402", spanOf(idTok), `${head}: add \`tag ${idTok.t} : ${counter ? "COUNTER" : "TIMER"}\`${both ? ` (or \`COUNTER\`)` : ""}`, "declare the type with a `tag` line")
+            : error("E402", spanOf(idTok), `${head}: not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet`,
+                "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged"),
+        );
+      }
+      return E_UNK();
+    }
+    return { cls: "tag", tag: ref, tags: [], real: false };
+  }
+}

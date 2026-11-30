@@ -112,6 +112,19 @@ describe("ladder: the bar syntax (SPEC §4.6)", () => {
     expect(codes(lad("rung a AND (b OR c)  ( out )"))).toEqual([]);
     expect(codes(lad("rung a  ( m )", "rung b  ( m )"))).toEqual(["3:W800"]);
   });
+
+  it("W801: a condition branch with an empty row is a short; numbered from 0, as in Studio", () => {
+    const d = compile(lad("rung go  ( q )", "rung | a  b |  ( m )", "     |      |"), { fileName: "t.qsfc" }).diagnostics;
+    expect(d.map((x) => `${x.span.line}:${x.code}`)).toEqual(["3:W801"]);
+    expect(d[0]!.message).toBe("rung 1: a branch has an empty row, a short: power always goes through it, so `a`, `b` have no effect");
+    // nested inside a row (as the import writes it), with a comparison: only the inner branch is shorted
+    const nested = compile(lad("rung | a  | n > 5 | |  ( m )", "          |       |", "     | d            |"), { fileName: "t.qsfc" }).diagnostics;
+    expect(nested.map((x) => `${x.span.line}:${x.code}`)).toEqual(["2:W801"]);
+    expect(nested[0]!.message).toContain("so `n > 5` has no effect");
+    // not a short: every row has a condition; an empty row in a branch of outputs
+    expect(codes(lad("rung | a |  ( m )", "     | b |"))).toEqual([]);
+    expect(codes(lad("rung go  | ( m )", "         | [RES c1]"))).not.toContain("2:W801");
+  });
 });
 
 describe("ladder: Studio rungs back to bars (import, SPEC §8.7)", () => {

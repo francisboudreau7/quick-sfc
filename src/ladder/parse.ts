@@ -129,7 +129,27 @@ export function parseLadder(lines: readonly RawLine[], diags: Diagnostic[]): Run
     return rung;
   });
   doubleCoils(rungs, diags);
+  shortedBranches(rungs, diags);
   return rungs;
+}
+
+/** W801: a condition branch with an empty row is a short: it always passes the power. */
+function shortedBranches(rungs: RungNode[], diags: Diagnostic[]): void {
+  const isEmpty = (row: LNode): boolean => row.k === "ser" && row.items.length === 0;
+  const label = (n: LNode): string[] =>
+    n.k === "no" ? [n.tag.text] : n.k === "nc" ? [`NOT ${n.tag.text}`] : n.k === "cmp" ? [n.text.text] : n.k === "rising" ? [`rising ${n.tag.text}`] : n.k === "box" ? [n.name] : [];
+  rungs.forEach((r, i) => {
+    if (!r.body) return;
+    for (const p of parts(r.body)) {
+      if (p.k !== "par" || !p.rows.some(isEmpty) || [...parts(p)].some(isOutput)) continue;
+      const bypassed = p.rows.filter((row) => !isEmpty(row)).flatMap((row) => [...parts(row)].flatMap(label));
+      const what = bypassed.length ? `${bypassed.map((b) => `\`${b}\``).join(", ")} ${bypassed.length === 1 ? "has" : "have"} no effect` : "the branch does nothing";
+      diags.push(
+        warning("W801", r.span, `rung ${i}: a branch has an empty row, a short: power always goes through it, so ${what}`,
+          "remove the empty row, or put a condition on it"),
+      );
+    }
+  });
 }
 
 /** W800: a coil written in two rungs: the last rung wins each scan. */

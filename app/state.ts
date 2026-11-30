@@ -32,7 +32,7 @@ export const DEFAULT_VIEW: Readonly<ViewOptions> = {
   overview: true,
   syntax: "vivid",
   structureColumn: true,
-  rungPower: true,
+  rungPower: false,
 };
 
 export const STORAGE_KEY = "qsfc.view.v1";

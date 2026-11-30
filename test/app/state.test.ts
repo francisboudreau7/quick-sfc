@@ -30,7 +30,7 @@ function memoryStore(): KeyValueStore & { data: Map<string, string> } {
 
 describe("view options", () => {
   it("defaults: names, actions shown, system theme, problems open", () => {
-    expect(parseViewOptions(null)).toEqual({ numbers: false, showActions: true, theme: "system", problemsOpen: true, overview: true, syntax: "vivid", structureColumn: true, rungPower: true });
+    expect(parseViewOptions(null)).toEqual({ numbers: false, showActions: true, theme: "system", problemsOpen: true, overview: true, syntax: "vivid", structureColumn: true, rungPower: false });
     expect(DEFAULT_VIEW.theme).toBe("system");
   });
 

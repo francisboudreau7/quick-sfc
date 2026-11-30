@@ -159,6 +159,7 @@ export const PROBLEM_GROUPS: readonly ProblemGroup[] = [
       { code: "E811", what: "`RES` on a tag that is no timer or counter.", fix: "Use it in a `[TON …]` box, or declare it.", example: L("ladder main", "rung a  [RES t9]") },
       { code: "E812", what: "An output right after `AND`: `(b)` with one tag is a coil.", fix: "Drop the parentheses: `a AND b`.", example: L("ladder main", "rung a AND (b)  ( out )") },
       { code: "W800", what: "The same coil in two rungs.", fix: "Drive it from one rung, or latch it.", example: L("ladder main", "rung a  ( m )", "rung b  ( m )") },
+      { code: "W801", what: "A condition branch with an empty row: a short, so the power always goes through.", fix: "Remove the empty row, or put a condition on it.", example: L("ladder main", "rung | a |  ( m )", "     |   |") },
     ],
   },
   {

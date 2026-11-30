@@ -11,7 +11,10 @@ import { ACTION_MEMBERS, type CallRef, type EvType, MEMBER_BY_KEY, READABLE, typ
 
 type Cls = "tag" | "arith" | "bool" | "lit" | "call" | "unk";
 /** What follows a name. */
-type Post = { kind: "member" | "bit"; tok: Tok } | { kind: "index"; open: Tok; close?: Tok };
+type Post =
+  | { kind: "member" | "bit"; tok: Tok }
+  /** `[i]`: how many indexes, and the index when it is one written number. */
+  | { kind: "index"; open: Tok; close?: Tok; count?: number; constant?: number | undefined };
 /** What an expression is, for the evidence it gives. */
 export interface E {
   cls: Cls;
@@ -384,16 +387,22 @@ export class ExprParser {
       }
       if (this.isP(t, "[") && t) {
         this.pos++;
+        let count = 0;
+        let constant: number | undefined;
         for (;;) {
           const before = this.pos;
+          const lone = this.toks[this.pos];
           consumeInt(this.ctx, this.or());
           if (this.pos === before) break;
+          count++;
+          // a constant index (`levels[3]`): checked against the array's size
+          constant = count === 1 && this.pos === before + 1 && lone?.k === "num" && typeof lone.val === "number" ? lone.val : undefined;
           if (this.isP(this.peek(), ",")) this.pos++;
           else break;
         }
         let close: Tok | undefined;
         if (this.isP(this.peek(), "]")) close = this.toks[this.pos++];
-        post.push({ kind: "index", open: t, close });
+        post.push({ kind: "index", open: t, close, count, constant: count === 1 ? constant : undefined });
         continue;
       }
       break;
@@ -436,9 +445,37 @@ export class ExprParser {
     const ref = this.ctx.use(idTok);
     const index = post.find((p) => p.kind === "index");
     const member = post.find((p) => p.kind === "member");
+    const dims = this.ctx.declDims.get(k);
     if (index && index.kind === "index") {
       const text = index.close ? this.sliceText(idTok, index.close) : `${idTok.t}[`;
-      diags.push(error("E403", whole(), `\`${text}\` needs a declared array tag (not supported yet)`));
+      if (dims === undefined) {
+        diags.push(error("E403", whole(), `\`${text}\` needs an array tag: declare it, e.g. \`tag ${idTok.t} : ARRAY[0..9] OF DINT\``));
+        return E_UNK();
+      }
+      // an element of a declared array (Phase 6a-3): a use of the array, with the element's type
+      if (index !== post[0]) {
+        diags.push(error("E403", whole(), `\`${text}\`: the index goes right after the array's name, \`${idTok.t}[i]\``));
+        return E_UNK();
+      }
+      if ((index.count ?? 1) > 1) {
+        diags.push(error("E403", whole(), `\`${text}\`: \`${idTok.t}\` has one dimension, so one index: \`${idTok.t}[i]\``));
+        return E_UNK();
+      }
+      if (index.constant !== undefined && (index.constant < 0 || index.constant >= dims)) {
+        diags.push(error("E403", whole(), `\`${text}\` is outside \`${idTok.t}\`: its indexes go from 0 to ${dims - 1}`));
+        return E_UNK();
+      }
+      const rest = post.slice(1);
+      if (rest.length) {
+        // `bits[0].3`, `timers[1].DN`: a member or a bit of the element
+        if (rest[0]!.kind === "bit") this.ctx.evid(ref, "DINT");
+        return E_UNK();
+      }
+      return { cls: "tag", tag: ref, tags: [], real: false };
+    }
+    if (dims !== undefined) {
+      // the whole array as a value: Logix copies arrays with COP, not with `:=`
+      diags.push(error("E403", whole(), `\`${idTok.t}\` is an array: use one of its elements, \`${idTok.t}[0]\``));
       return E_UNK();
     }
     const first = post[0];

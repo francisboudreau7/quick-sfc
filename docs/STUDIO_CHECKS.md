@@ -24,7 +24,7 @@ Test pack: **testpack/tp16_ladder** (`.qsfc`, `.L5X`, `.diagram.txt`) covers L1�
 
 ## Phase 6a · data types
 
-Test pack: **testpack/tp18_integers** (`.qsfc`, `.L5X`, `.diagram.txt`) covers T1–T3; its README section says what to look at.
+Test packs: **testpack/tp18_integers** covers T1–T3, **tp20_strings** T4–T6, **tp21_arrays** T7–T9; their README sections say what to look at.
 
 | # | What | Where in the code | How to check |
 |---|---|---|---|
@@ -34,6 +34,9 @@ Test pack: **testpack/tp18_integers** (`.qsfc`, `.L5X`, `.diagram.txt`) covers T
 | T4 | STRING tags (testpack/tp20_strings): the tag line (no Radix), L5K `[LEN,'DATA']` and Decorated LEN / DATA as the STRING members Studio writes (tp19) | `src/l5x/index.ts` stringTag | Import; `recipe` shows Batch A, `note` Operator's note, `message` empty |
 | T5 | `recipe.LEN`, string assignment and comparison in ST and conditions | (Studio itself) | Verify: 0 errors |
 | T6 | Studio's export of STRING tags reads back as `tag x : STRING = '…'` | `src/import/index.ts` | Export the program, open it in QuickSFC: same tag lines |
+| T7 | Array tags (testpack/tp21_arrays): `Dimensions="N"`; DINT as Studio's own (LogixLibraries); REAL, BOOL (32 bits per DINT in L5K), STRING, TIMER (a preset per element) in the same shape | `src/l5x/index.ts` arrayTag | Import; each array shows its size and the values written |
+| T8 | Elements in ladder: `MOV(7,counts[i])` (a variable index), `TON(timers[1],?,?)` with its preset in the tag, `XIC(flags[3])`, `timers[1].DN`, `ADD(levels[1],1.0,levels[2])` | (Studio itself) | Verify: 0 errors; optionally run: `done` after 3 s with `flags[3]` on |
+| T9 | Studio's export of arrays reads back as `tag x : ARRAY[0..N] OF T` and `[i] = v` lines | `src/import/index.ts` | Export the program, open it in QuickSFC: same lines |
 
 ## Older lines still marked UNVERIFIED in the code
 

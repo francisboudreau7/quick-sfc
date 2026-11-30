@@ -324,3 +324,12 @@ Check after the import (and **Verify**, expect 0 errors):
 - **T4:** the program tags show `recipe` = Batch A, `note` = Operator's note, `message` empty, each with its description.
 - **T5:** Verify passes. Optionally run it: with `go` on, the chart goes to `done` and `message` reads Done.
 - **T6:** export the program from Studio and open it in QuickSFC (File → Import): the same three `tag` lines come back.
+
+## tp21_arrays: arrays (Phase 6a-3, added 2026-11-30)
+
+Covers T7–T9 of `docs/STUDIO_CHECKS.md`. Five arrays, each with values on the lines under its `tag` line: `counts : ARRAY[0..4] OF DINT` (`[0] = 31`, `[4] = -2`), `levels : ARRAY[0..2] OF REAL` (`[1] = 2.5`), `flags : ARRAY[0..31] OF BOOL` (`[0]`, `[3]` on), `names : ARRAY[0..1] OF STRING` (`[1] = 'Batch B'`), `timers : ARRAY[0..1] OF TIMER` (`[1] = 3s`, its preset). The SFC main routine calls the ladder routine `arrays` while `go` is on; it uses elements: `MOV(7,counts[i])`, `XIC(flags[3])TON(timers[1],?,?)`, `XIC(timers[1].DN)`, `GRT(counts[0],30)ADD(levels[1],1.0,levels[2])`, `MOV(names[1],names[0])`.
+
+Check after the import (and **Verify**, expect 0 errors):
+- **T7:** each array shows its size (5, 3, 32, 2, 2) and the values above; `timers[1]` has PRE 3000. The DINT array has the exact shape of a Studio export; the others are new shapes: report any import message verbatim.
+- **T8:** Verify passes. Optionally run it: with `go` on and `i` = 2, `counts[2]` becomes 7; with `flags[3]` on, `done` turns on after 3 s.
+- **T9:** export the program from Studio and open it in QuickSFC (File → Import): the same `tag` and `[i] = v` lines come back.

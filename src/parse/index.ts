@@ -179,6 +179,8 @@ class Parser {
   /** What came last, for the E209 message. */
   private after = "it comes before the first step";
   private orphanReported = false;
+  /** The array whose `[i] = v` value lines may follow (Phase 6a-3). */
+  private valuesFor: TagDecl | undefined;
 
   private readonly unnamed: TransitionNode[] = [];
   private readonly used = new Set<string>();
@@ -259,6 +261,14 @@ class Parser {
   private line(n: number, raw: string): void {
     const indent = /^[ \t]*/.exec(raw)![0].length;
     const t = raw.slice(indent);
+    // `  [3] = 2.5` lines under an array's `tag` line (Phase 6a-3); anything else ends them
+    if (this.valuesFor) {
+      if (indent > 0 && t.startsWith("[")) {
+        this.elementLine(n, raw, indent, this.valuesFor);
+        return;
+      }
+      if (t.trim() !== "" && !t.startsWith("//")) this.valuesFor = undefined;
+    }
     const word = /^[A-Za-z_]\w*/.exec(t)?.[0].toLowerCase();
     const rest = t.slice(word?.length ?? 0);
     // `st := 1;` is ST, `st main` is a header
@@ -769,7 +779,9 @@ class Parser {
       const ts = i;
       while (i < end && /\w/.test(raw[i]!)) i++;
       const typeText = raw.slice(ts, i);
-      if (typeText === "") {
+      if (typeText.toUpperCase() === "ARRAY") {
+        i = this.arrayType(n, raw, ts, i, end, decl);
+      } else if (typeText === "") {
         this.diags.push(error("E409", lineSpan(n, ts, ts + 1), `missing type after \`:\` (types: ${USER_TYPES})`));
       } else {
         const upper = typeText.toUpperCase() as TagType;
@@ -800,6 +812,8 @@ class Parser {
     }
     this.extraText(n, raw, i, end, `the declaration of tag \`${name.text}\``);
     this.program.tagDecls.push(decl);
+    // an array's element values follow on indented `[i] = v` lines
+    if (decl.dims !== undefined) this.valuesFor = decl;
   }
 
   /** Checks an initial value against the declared type (E417); sets decl.initial when valid. */
@@ -810,57 +824,127 @@ class Parser {
       bad(`a value needs the tag's type first: \`tag ${decl.name.text} : DINT = ${text || "5"}\``);
       return;
     }
+    if (decl.dims !== undefined) {
+      bad(`an array's values go on the lines below its \`tag\` line, one per element: \`  [0] = ${text || "5"}\``);
+      return;
+    }
     if (text === "") {
       bad("the value is missing after `=`");
       return;
     }
-    switch (decl.type) {
+    const v = this.typedValue(decl.type, text, span);
+    if (typeof v === "string") decl.initialText = v;
+    else if (v !== undefined) decl.initial = v;
+  }
+
+  /** A value of `type` (E417 when it isn't one): a number (BOOL 0/1, a TIMER's preset in ms), or a STRING's text. */
+  private typedValue(type: TagType, text: string, span: Span): number | string | undefined {
+    const bad = (msg: string): undefined => {
+      this.diags.push(error("E417", span, msg));
+      return undefined;
+    };
+    switch (type) {
       case "SFC_ACTION":
-        bad("an SFC_ACTION tag takes no value");
-        return;
+        return bad("an SFC_ACTION tag takes no value");
       case "COUNTER": {
         const v = /^\d+$/.test(text) ? Number(text) : NaN;
-        if (!Number.isInteger(v) || v > 2147483647) bad(`\`${text}\` is not a COUNTER preset: a whole number`);
-        else decl.initial = v;
-        return;
+        return !Number.isInteger(v) || v > 2147483647 ? bad(`\`${text}\` is not a COUNTER preset: a whole number`) : v;
       }
       case "SFC_STEP":
-      case "TIMER": {
-        const ms = parseDuration(text, span, this.diags);
-        if (ms !== undefined) decl.initial = ms;
-        return;
-      }
+      case "TIMER":
+        return parseDuration(text, span, this.diags);
       case "BOOL": {
         const v = ({ "0": 0, "1": 1, false: 0, true: 1 } as Record<string, number>)[text.toLowerCase()];
-        if (v === undefined) bad(`\`${text}\` is not a BOOL value: write 0, 1, TRUE or FALSE`);
-        else decl.initial = v;
-        return;
+        return v === undefined ? bad(`\`${text}\` is not a BOOL value: write 0, 1, TRUE or FALSE`) : v;
       }
       case "SINT":
       case "INT":
       case "DINT":
       case "LINT": {
-        const v = integerValue(decl.type, text);
-        const r = INTEGER[decl.type];
-        if (v === undefined) bad(`\`${text}\` is not a ${decl.type} value: a whole number from ${r.min} to ${r.max}`);
-        else decl.initial = v;
-        return;
+        const v = integerValue(type, text);
+        const r = INTEGER[type];
+        return v === undefined ? bad(`\`${text}\` is not a ${type} value: a whole number from ${r.min} to ${r.max}`) : v;
       }
       case "STRING": {
         const lit = text.startsWith("'") ? readStringLiteral(text, 0) : undefined;
-        if (!lit) bad(`\`${text}\` is not a STRING value: write it in single quotes, e.g. 'Batch A'`);
-        else if (!lit.closed || lit.end !== text.length) bad("the STRING value is not closed: add `'` (write `$'` for a quote inside)");
-        else if ([...lit.value].length > STRING_MAX) bad(`a STRING holds at most ${STRING_MAX} characters; this one has ${[...lit.value].length}`);
-        else decl.initialText = lit.value;
-        return;
+        if (!lit) return bad(`\`${text}\` is not a STRING value: write it in single quotes, e.g. 'Batch A'`);
+        if (!lit.closed || lit.end !== text.length) return bad("the STRING value is not closed: add `'` (write `$'` for a quote inside)");
+        if ([...lit.value].length > STRING_MAX) return bad(`a STRING holds at most ${STRING_MAX} characters; this one has ${[...lit.value].length}`);
+        return lit.value;
       }
       case "REAL": {
         const v = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(text) ? Number(text) : NaN;
-        if (!Number.isFinite(v)) bad(`\`${text}\` is not a REAL value, e.g. 1.5 or -2.0e3`);
-        else decl.initial = v;
-        return;
+        return !Number.isFinite(v) ? bad(`\`${text}\` is not a REAL value, e.g. 1.5 or -2.0e3`) : v;
       }
     }
+  }
+
+  /**
+   * `ARRAY[0..9] OF REAL` (Phase 6a-3, IEC form, decided 2026-11-30), from `ARRAY` at `ts`. Logix
+   * arrays start at 0; one dimension for now. Sets decl.type (the element's) and decl.dims.
+   * Returns where the type ends.
+   */
+  private arrayType(n: number, raw: string, ts: number, i: number, end: number, decl: TagDecl): number {
+    const m = /^\s*\[\s*(-?\d+)\s*\.\.\s*(-?\d+)\s*((?:,\s*-?\d+\s*\.\.\s*-?\d+\s*)*)\]\s*OF\s+(\w*)/i.exec(raw.slice(i, end));
+    const bad = (to: number, msg: string): number => {
+      this.diags.push(error("E409", lineSpan(n, ts, to), msg));
+      return to;
+    };
+    if (!m) {
+      let j = i;
+      while (j < end && !isWs(raw[j]) && raw[j] !== '"') j++;
+      return bad(j, "write an array as `ARRAY[0..9] OF REAL`: the first and last index, then the element type");
+    }
+    const stop = i + m[0].length;
+    const lo = Number(m[1]);
+    const hi = Number(m[2]);
+    const elem = m[4]!.toUpperCase() as TagType;
+    if (m[3]) return bad(stop, "one dimension for now: `ARRAY[0..9] OF REAL` (arrays of two and three dimensions come later)");
+    if (lo !== 0) return bad(stop, `Logix arrays start at 0: write \`ARRAY[0..${hi - lo}] OF ${m[4] || "REAL"}\``);
+    if (hi < 0) return bad(stop, "the last index can't be below the first: `ARRAY[0..9] OF REAL`");
+    if (!m[4]) return bad(stop, `missing element type after \`OF\` (types: ${USER_TYPES})`);
+    if (!TAG_TYPES.includes(elem) || elem === "SFC_STEP" || elem === "SFC_ACTION") {
+      return bad(stop, `unknown element type \`${m[4]}\` (types: ${USER_TYPES})`);
+    }
+    if (elem === "BOOL" && (hi + 1) % 32 !== 0) {
+      return bad(stop, `a BOOL array holds a multiple of 32 elements in Logix: \`ARRAY[0..${Math.ceil((hi + 1) / 32) * 32 - 1}] OF BOOL\``);
+    }
+    decl.type = elem;
+    decl.dims = hi + 1;
+    return stop;
+  }
+
+  /** `  [3] = 2.5` under an array's `tag` line (Phase 6a-3): one element's value. */
+  private elementLine(n: number, raw: string, indent: number, decl: TagDecl): void {
+    const end = contentEnd(raw);
+    const m = /^\[\s*(\d+)\s*\]\s*=\s*/.exec(raw.slice(indent, end));
+    if (!m) {
+      this.diags.push(error("E417", lineSpan(n, indent, end), `an element's value: \`[3] = 5\` under the array's \`tag\` line`));
+      return;
+    }
+    const index = Number(m[1]);
+    const vs = indent + m[0].length;
+    let i = vs;
+    if (raw[i] === "'") i = Math.min(end, readStringLiteral(raw, i).end);
+    else while (i < end && !isWs(raw[i])) i++;
+    const span = lineSpan(n, vs, Math.max(i, vs + 1));
+    this.extraText(n, raw, skipWs(raw, i, end), end, `the value of \`${decl.name.text}[${index}]\``);
+    if (index >= decl.dims!) {
+      this.diags.push(error("E417", lineSpan(n, indent, indent + m[0].indexOf("]") + 1), `\`[${index}]\` is outside \`${decl.name.text}\`: its indexes go from 0 to ${decl.dims! - 1}`));
+      return;
+    }
+    if (i === vs) {
+      this.diags.push(error("E417", span, "the value is missing after `=`"));
+      return;
+    }
+    const v = this.typedValue(decl.type!, raw.slice(vs, i), span);
+    if (v === undefined) return;
+    const list = (decl.elements ??= []);
+    if (list.some((e) => e.index === index)) {
+      this.diags.push(error("E417", span, `\`${decl.name.text}[${index}]\` has a value already`));
+      return;
+    }
+    list.push({ index, value: v });
   }
 
   private description(n: number, raw: string, i: number, end: number): { value: string; next: number } {

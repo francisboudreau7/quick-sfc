@@ -363,6 +363,12 @@ function processAction(ctx: TagContext, step: StepNode, a: ActionNode): void {
 /** A ladder rung's tags: contacts and coils are BOOL, boxes as ST (SPEC §4.6). */
 function ladderUnits(ctx: TagContext, body: LNode): void {
   const direct = (t: SourceText): void => {
+    // an element of a declared array (`[TON t[1] 2s]`, Phase 6a-3) is a use of the array
+    const base = /^(\w+)\s*\[/.exec(t.text)?.[1];
+    if (base && ctx.declDims.has(key(base))) {
+      ctx.getRec(key(base)).uses.push({ name: base, span: { ...t.span, endCol: t.span.col + base.length } });
+      return;
+    }
     ctx.getRec(key(t.text)).uses.push({ name: t.text, span: t.span });
   };
   for (const p of parts(body)) {

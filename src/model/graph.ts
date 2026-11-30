@@ -116,6 +116,10 @@ export interface TagInfo {
   initial?: number;
   /** A STRING's initial value (Phase 6a-2). */
   initialText?: string;
+  /** An array (Phase 6a-3): its number of elements; `type` is the element's. */
+  dims?: number;
+  /** An array's element values that aren't 0. */
+  elements?: Array<{ index: number; value: number | string }>;
   /** Declared in the `controller` block (SPEC §7.7): exported as a controller tag. */
   scope?: "controller";
   /** Every place the tag is used in ST (not the declaration). */

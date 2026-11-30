@@ -68,7 +68,7 @@ export function reportTags(ctx: TagContext, sortedRecs: readonly Rec[], typeOf: 
     // a declared tag is exported even when unused here if routines outside the file (`uses`) may
     // use it, or if it is a controller tag (SPEC §7.7)
     const kept = r.decls.length > 0 && (!!program.uses?.length || r.decls.some((d) => d.scope === "controller") || ctx.operandDecls.has(r.key));
-    if (!r.uses.length && !r.io && !r.decls.some((d) => d.initial !== undefined || d.initialText !== undefined) && !kept) {
+    if (!r.uses.length && !r.io && !r.decls.some((d) => d.initial !== undefined || d.initialText !== undefined || d.elements !== undefined) && !kept) {
       if (r.decls.length && !flagged.has(r.key)) {
         diags.push(warning("W404", (firstDecl as TagDecl).name.span, `tag \`${canonical}\` is declared but never used`));
       }
@@ -101,6 +101,17 @@ export function reportTags(ctx: TagContext, sortedRecs: readonly Rec[], typeOf: 
       diags.push(error("E417", valued.valueSpan!, `\`${canonical}\` is an I/O point: its value comes from the module, it can't have one of its own`));
     } else if (valued?.initial !== undefined) info.initial = valued.initial;
     else if (valued?.initialText !== undefined) info.initialText = valued.initialText;
+    const array = r.decls.find((d) => d.dims !== undefined);
+    if (array) {
+      info.dims = array.dims!;
+      const elements = [...(array.elements ?? [])];
+      // a TIMER / COUNTER array's presets from its boxes (`[TON t[1] 2s]`), unless a value line gives one
+      for (const [k, p] of ctx.presets) {
+        const m = /^(.+)\[(\d+)\]$/.exec(k);
+        if (m && m[1] === r.key && !elements.some((e) => e.index === Number(m[2]))) elements.push({ index: Number(m[2]), value: p.value });
+      }
+      if (elements.length) info.elements = elements.sort((a, b) => a.index - b.index);
+    }
     const pre = ctx.presets.get(r.key);
     if (pre && info.initial === undefined) info.initial = pre.value;
     else if (pre && info.initial !== pre.value) {

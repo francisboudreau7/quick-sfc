@@ -17,6 +17,8 @@ export type Expr =
   /** A tag, or a member path (`fill.DN`, lower case, readable members written as Studio's). */
   | { k: "var"; path: string; text: string; from: number; to: number }
   | { k: "after"; ms: number; text: string; from: number; to: number }
+  /** An array's element (Phase 6a-3): `path[index]` then `rest` (a member path, `.dn`), lower case. */
+  | { k: "elem"; path: string; index: Expr; rest: string; text: string; from: number; to: number }
   | { k: "not"; a: Expr }
   | { k: "neg"; a: Expr }
   | { k: "bin"; op: "AND" | "OR" | "XOR" | "+" | "-" | "*" | "/" | "MOD" | "**"; a: Expr; b: Expr }
@@ -179,6 +181,24 @@ export function parseExpr(text: string): Expr {
       }
       let path = t.t.toLowerCase();
       let end = t.end;
+      if (isOp(peek(), "[")) {
+        // an array's element (Phase 6a-3): `levels[i]`, then maybe a member (`timers[1].DN`)
+        i++;
+        const index = or();
+        if (!isOp(peek(), "]")) {
+          bad = true;
+          return { k: "unknown", text };
+        }
+        end = peek()!.end;
+        i++;
+        let rest = "";
+        while (isOp(peek(), ".") && toks[i + 1] && (toks[i + 1]!.k === "id" || toks[i + 1]!.k === "kw" || toks[i + 1]!.k === "num")) {
+          rest += `.${toks[i + 1]!.t.toLowerCase()}`;
+          end = toks[i + 1]!.end;
+          i += 2;
+        }
+        return { k: "elem", path, index, rest, text: text.slice(t.col - 1, end - 1), from: t.col - 1, to: end - 1 };
+      }
       while (isOp(peek(), ".") && toks[i + 1] && (toks[i + 1]!.k === "id" || toks[i + 1]!.k === "kw" || toks[i + 1]!.k === "num")) {
         const m = toks[i + 1]!;
         const member = READABLE_MEMBERS[m.t.toLowerCase()] ?? m.t;
@@ -235,6 +255,8 @@ export function isIntExpr(e: Expr, env: Env): boolean {
       return true;
     case "var":
       return env.isInt?.(e.path) ?? false;
+    case "elem":
+      return env.isInt?.(`${e.path}[0]${e.rest}`) ?? false;
     case "neg":
       return isIntExpr(e.a, env);
     case "bin":
@@ -257,6 +279,8 @@ export function evaluate(e: Expr, env: Env): Value {
       return e.v;
     case "var":
       return env.get(e.path);
+    case "elem":
+      return env.get(elementPath(e, env));
     case "after":
       return env.after ? env.after(e.ms) : false;
     case "not":
@@ -304,6 +328,11 @@ export function evaluate(e: Expr, env: Env): Value {
 }
 
 export const truthy = bool;
+
+/** The path of an array element at the index's value now: `levels[3]`, `timers[1].dn`. */
+export function elementPath(e: Extract<Expr, { k: "elem" }>, env: Env): string {
+  return `${e.path}[${Math.trunc(num(evaluate(e.index, env)))}]${e.rest}`;
+}
 
 // ---- satisfiability (logic checks, SPEC §9 W700-W704) ------------------------------------------
 

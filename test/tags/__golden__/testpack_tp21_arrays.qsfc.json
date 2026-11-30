@@ -1,0 +1,214 @@
+{
+ "tags": [
+  {
+   "name": "counts",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 26,
+     "col": 17,
+     "endLine": 26,
+     "endCol": 23
+    },
+    {
+     "line": 29,
+     "col": 6,
+     "endLine": 29,
+     "endCol": 12
+    }
+   ],
+   "description": "T7: DINT (Studio's own shape)",
+   "dims": 5,
+   "elements": [
+    {
+     "index": 0,
+     "value": 31
+    },
+    {
+     "index": 4,
+     "value": -2
+    }
+   ]
+  },
+  {
+   "name": "done",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 28,
+     "col": 22,
+     "endLine": 28,
+     "endCol": 26
+    }
+   ]
+  },
+  {
+   "name": "flags",
+   "type": "BOOL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 27,
+     "col": 6,
+     "endLine": 27,
+     "endCol": 11
+    }
+   ],
+   "description": "T7: BOOL, 32 bits in one DINT",
+   "dims": 32,
+   "elements": [
+    {
+     "index": 0,
+     "value": 1
+    },
+    {
+     "index": 3,
+     "value": 1
+    }
+   ]
+  },
+  {
+   "name": "go",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 20,
+     "col": 4,
+     "endLine": 20,
+     "endCol": 6
+    },
+    {
+     "line": 23,
+     "col": 8,
+     "endLine": 23,
+     "endCol": 10
+    },
+    {
+     "line": 26,
+     "col": 6,
+     "endLine": 26,
+     "endCol": 8
+    },
+    {
+     "line": 30,
+     "col": 6,
+     "endLine": 30,
+     "endCol": 8
+    }
+   ]
+  },
+  {
+   "name": "i",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 26,
+     "col": 24,
+     "endLine": 26,
+     "endCol": 25
+    }
+   ],
+   "description": "T8: a variable index"
+  },
+  {
+   "name": "levels",
+   "type": "REAL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 29,
+     "col": 27,
+     "endLine": 29,
+     "endCol": 33
+    },
+    {
+     "line": 29,
+     "col": 41,
+     "endLine": 29,
+     "endCol": 47
+    }
+   ],
+   "description": "T7: REAL",
+   "dims": 3,
+   "elements": [
+    {
+     "index": 1,
+     "value": 2.5
+    }
+   ]
+  },
+  {
+   "name": "names",
+   "type": "STRING",
+   "declared": true,
+   "uses": [
+    {
+     "line": 30,
+     "col": 15,
+     "endLine": 30,
+     "endCol": 20
+    },
+    {
+     "line": 30,
+     "col": 24,
+     "endLine": 30,
+     "endCol": 29
+    }
+   ],
+   "description": "T7: STRING",
+   "dims": 2,
+   "elements": [
+    {
+     "index": 1,
+     "value": "Batch B"
+    }
+   ]
+  },
+  {
+   "name": "timers",
+   "type": "TIMER",
+   "declared": true,
+   "uses": [
+    {
+     "line": 27,
+     "col": 21,
+     "endLine": 27,
+     "endCol": 27
+    },
+    {
+     "line": 28,
+     "col": 6,
+     "endLine": 28,
+     "endCol": 12
+    }
+   ],
+   "description": "T7: TIMER, a preset per element",
+   "dims": 2,
+   "elements": [
+    {
+     "index": 1,
+     "value": 3000
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [
+  {
+   "name": "arrays",
+   "span": {
+    "line": 22,
+    "col": 11,
+    "endLine": 22,
+    "endCol": 17
+   },
+   "via": "call",
+   "from": "tp21_arrays"
+  }
+ ],
+ "outside": []
+}

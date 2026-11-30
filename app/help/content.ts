@@ -451,7 +451,7 @@ export const REFERENCE: readonly RefEntry[] = [
     title: "tag lines and values",
     syntax: L('tag name [: TYPE [value]] ["description"]'),
     example: L('tag target : DINT = 10 "Parts per batch"', "tag t_cool : TIMER 3s", "tag ready : BOOL = 1", "", "init idle", "-- ready AND parts >= target", "step cool", "  TON(t_cool, 1, 0);", "-- t_cool.DN -> idle"),
-    rules: ["Types: BOOL, SINT (8 bits), INT (16), DINT (32), LINT (64), REAL, STRING (82 characters), TIMER, COUNTER.", "A STRING's value is in single quotes: `tag recipe : STRING = 'Batch A'`; `$'` is a quote inside, `$$` a dollar. A tag assigned a `'string'` is a STRING; `recipe.LEN` is its length.", "An integer that overflows in the simulation wraps, as in the controller (INT 32767 + 1 = -32768), with a note in the trace.", "Value after the type: `= 1`, `= 2.5`; a TIMER's preset as a duration.", "A tag line may appear anywhere."],
+    rules: ["Types: BOOL, SINT (8 bits), INT (16), DINT (32), LINT (64), REAL, STRING (82 characters), TIMER, COUNTER.", "An array: `tag levels : ARRAY[0..9] OF REAL` (indexes from 0), then values below it, one per line: `  [3] = 2.5`. `levels[i]` is one element.", "A STRING's value is in single quotes: `tag recipe : STRING = 'Batch A'`; `$'` is a quote inside, `$$` a dollar. A tag assigned a `'string'` is a STRING; `recipe.LEN` is its length.", "Value after the type: `= 1`, `= 2.5`; a TIMER's preset as a duration. A tag line may appear anywhere.", "An integer that overflows in the simulation wraps, as in the controller (INT 32767 + 1 = -32768), with a note in the trace."],
     problems: ["E408", "E409", "E417", "W404"],
     see: ["tags-auto", "io"],
   },

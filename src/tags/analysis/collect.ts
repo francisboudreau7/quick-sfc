@@ -22,6 +22,7 @@ function tagLines(ctx: TagContext): void {
     const k = key(d.name.text);
     const r = ctx.getRec(k);
     r.decls.push(d);
+    if (d.dims !== undefined) ctx.declDims.set(k, d.dims);
     if (d.type) {
       const prev = declType.get(k);
       if (!prev) declType.set(k, d.type);

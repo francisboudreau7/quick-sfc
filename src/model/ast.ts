@@ -171,6 +171,10 @@ export interface TagDecl {
   initial?: number;
   /** A STRING's initial value (Phase 6a-2), `tag name : STRING = 'Batch A'`. */
   initialText?: string;
+  /** An array (Phase 6a-3): its number of elements; `type` is the element's. `ARRAY[0..9] OF REAL` is 10. */
+  dims?: number;
+  /** An array's element values written below its `tag` line (`  [3] = 2.5`), those that aren't 0. */
+  elements?: Array<{ index: number; value: number | string }>;
   /** Where the value is written (`= 5`, `3s`), for messages. */
   valueSpan?: Span;
   /** Written in the `controller` block (SPEC §7.7): a controller-scope tag. */

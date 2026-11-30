@@ -95,7 +95,7 @@ export const PROBLEM_GROUPS: readonly ProblemGroup[] = [
       { code: "E400", what: "A step name used alone.", fix: "Use a member: `fill.X` (active).", example: L("init idle", "-- go", "step fill", "-- fill -> idle") },
       { code: "E401", what: "A step member that doesn't exist.", fix: "X FS DN T Count… or active, done, time, first.", example: L("init idle", "-- go", "step fill 5s", "-- fill.Done2 -> idle") },
       { code: "E402", what: "A member of a tag whose type is unknown.", fix: "Declare it: `tag t1 : TIMER`.", example: L("init idle", "-- t1.DN -> idle") },
-      { code: "E403", what: "An array index.", fix: "Arrays are not supported yet.", example: L("init idle", "-- a[1] -> idle") },
+      { code: "E403", what: "An array index on a tag that isn't an array, outside the array, or an array used whole.", fix: "Declare it: `tag a : ARRAY[0..9] OF DINT`; an index from 0 to the last; `a[i]`, not `a`.", example: L("init idle", "-- a[1] -> idle") },
       { code: "E404", what: "A tag used as two types.", fix: "Declare its type with a `tag` line.", example: L("init idle", "  n := 5;", "-- n -> idle") },
       { code: "E405", what: "A reserved name (`Step_003`, a keyword).", fix: "Rename it; write the step's own name.", example: L("init s3", "-- Step_003.X -> s3") },
       { code: "E406", what: "`:=` in a condition.", fix: "Compare with `=`.", example: L("init idle", "-- x := 1 -> idle") },

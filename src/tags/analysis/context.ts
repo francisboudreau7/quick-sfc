@@ -28,6 +28,8 @@ export class TagContext {
   // ---- filled by collect.ts
   /** Types from `tag` lines. */
   readonly declType = new Map<string, TagType>();
+  /** Declared arrays (Phase 6a-3): their number of elements. */
+  readonly declDims = new Map<string, number>();
   /** Tags of TON / CTU boxes (SPEC §4.6). */
   readonly structured = new Map<string, { type: "TIMER" | "COUNTER"; span: Span }>();
   /** Presets of timer and counter boxes. */

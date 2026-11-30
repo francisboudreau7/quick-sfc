@@ -244,7 +244,7 @@ describe("E402 / E403 member and array access", () => {
     const r = act(["a[idx] := 1;"]);
     const d = byCode(r, "E403");
     expect(d).toHaveLength(1);
-    expect(d[0]!.message).toBe("`a[idx]` needs a declared array tag (not supported yet)");
+    expect(d[0]!.message).toBe("`a[idx]` needs an array tag: declare it, e.g. `tag a : ARRAY[0..9] OF DINT`");
     expect(r.tags.map((t) => t.name)).toEqual(["a", "idx"]);
     expect(tagType(r, "idx")).toBe("DINT");
   });

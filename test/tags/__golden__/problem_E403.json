@@ -18,7 +18,7 @@
   {
    "code": "E403",
    "severity": "error",
-   "message": "`a[1]` needs a declared array tag (not supported yet)",
+   "message": "`a[1]` needs an array tag: declare it, e.g. `tag a : ARRAY[0..9] OF DINT`",
    "span": {
     "line": 2,
     "col": 4,

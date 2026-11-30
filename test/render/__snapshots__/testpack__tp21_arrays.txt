@@ -1,0 +1,9 @@
+╔═══════╗ ◄ from T2
+║ idle  ║
+╚═══╤═══╝
+    ┼ go
+┌───┴───┐
+│  run  │─[ N: call arrays; ]
+└───┬───┘
+    ┼ NOT go
+    → idle (T2)

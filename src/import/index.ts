@@ -92,6 +92,9 @@ interface L5XTag {
   members: Map<string, string>;
   /** Array or nested data that qSFC can't describe. */
   complex: boolean;
+  /** A one-dimension array (Phase 6a-3): its size, and its elements' values as written (index, value). */
+  dims?: number;
+  elements?: Array<[number, string]>;
   /** A controller tag (the `<Controller><Tags>` of the file, SPEC §7.7). */
   controller?: boolean;
 }
@@ -122,7 +125,22 @@ function readTags(scope: ScanElement | undefined): L5XTag[] {
     const data = t.children.find((c) => c.name === "Data" && attr(c, "Format") === "Decorated");
     const top = data?.children[0];
     if (top?.name === "DataValue") tag.value = attr(top, "Value");
-    else if (top?.name === "Structure") {
+    else if (top?.name === "Array" && /^\d+$/.test(attr(top, "Dimensions") ?? "")) {
+      // Phase 6a-3: a one-dimension array of a scalar, a STRING, a TIMER or a COUNTER
+      tag.dims = Number(attr(top, "Dimensions"));
+      tag.elements = [];
+      for (const e of top.children.filter((c) => c.name === "Element")) {
+        const index = Number(/\d+/.exec(attr(e, "Index") ?? "")?.[0] ?? -1);
+        const value = attr(e, "Value");
+        if (value !== undefined) tag.elements.push([index, value]);
+        else {
+          const data = e.children[0]?.children.find((m) => (attr(m, "Name") ?? "").toLowerCase() === "data");
+          const pre = e.children[0]?.children.find((m) => (attr(m, "Name") ?? "").toLowerCase() === "pre");
+          if (data) tag.elements.push([index, data.text.trim()]);
+          else if (pre) tag.elements.push([index, attr(pre, "Value") ?? "0"]); // a TIMER / COUNTER element's preset
+        }
+      }
+    } else if (top?.name === "Structure") {
       for (const m of top.children) {
         // a STRING's DATA holds its text in the element ('Batch A'), not in a Value attribute
         if (m.name === "DataValueMember") tag.members.set((attr(m, "Name") ?? "").toLowerCase(), attr(m, "Value") ?? m.text.trim());
@@ -529,6 +547,20 @@ function importProgram(
     const type = t.dataType.toUpperCase();
     if ((type === "TIMER" || type === "COUNTER") && boxed.has(key(t.name)) && !t.complex) {
       if (t.description || t.controller) tagLines.push(`tag ${t.name} : ${type}${t.description ? ` ${quote(t.description)}` : ""}`);
+      continue;
+    }
+    if (t.dims !== undefined && !t.complex && ["BOOL", "SINT", "INT", "DINT", "LINT", "REAL", "STRING", "TIMER", "COUNTER"].includes(type)) {
+      // Phase 6a-3: `tag x : ARRAY[0..n] OF T`, then `[i] = v` for the elements that aren't 0
+      tagLines.push(`tag ${t.name} : ARRAY[0..${t.dims - 1}] OF ${type}${t.description ? ` ${quote(t.description)}` : ""}`);
+      for (const [i, raw] of t.elements ?? []) {
+        if (type === "STRING") {
+          const v = raw.startsWith("'") ? readStringLiteral(raw, 0).value : "";
+          if (v) tagLines.push(`  [${i}] = ${stringLiteral(v)}`);
+        } else if (Number(raw) !== 0 && raw !== "") {
+          const v = type === "BOOL" ? (Number(raw) ? 1 : 0) : type === "TIMER" && Number.isInteger(Number(raw)) && Number(raw) > 0 ? formatDuration(Number(raw)) : raw;
+          tagLines.push(`  [${i}] = ${v}`);
+        }
+      }
       continue;
     }
     if (type === "STRING" && !t.complex) {

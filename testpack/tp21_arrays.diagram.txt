@@ -1,0 +1,21 @@
+== sfc tp21_arrays (main) ==
+calls: arrays
+
+╔═══════╗ ◄ from T2
+║ idle  ║
+╚═══╤═══╝
+    ┼ go
+┌───┴───┐
+│  run  │─[ N: call arrays; ]
+└───┬───┘
+    ┼ NOT go
+    → idle (T2)
+
+== ladder arrays ==
+called by: tp21_arrays
+
+  rung go  [MOV 7 counts[i]]               "T8: MOV into the element at i"
+  rung flags[3]  [TON timers[1] 3s]        "T8: a contact on a BOOL element, a TON on a TIMER element"
+  rung timers[1].DN  ( done )              "T8: a member of an element"
+  rung counts[0] > 30  [ADD levels[1] 1.0 levels[2]]  "T8: elements in a comparison and in ADD"
+  rung go  [MOV names[1] names[0]]         "T8: a STRING element copied"

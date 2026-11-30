@@ -160,12 +160,13 @@ interface TagLines {
 
 const atController = (t: TagLines, yes: boolean | undefined): TagLines => (yes ? { ...t, controller: true } : t);
 
-function baseTag(name: string, type: string, body: string[], desc: string | undefined, radix: string | null): TagLines {
+function baseTag(name: string, type: string, body: string[], desc: string | undefined, radix: string | null, dims?: number): TagLines {
   const radixAttr = radix ? ` Radix="${radix}"` : "";
+  const dimsAttr = dims !== undefined ? ` Dimensions="${dims}"` : "";
   return {
     name,
     lines: [
-      `<Tag Name="${name}" TagType="Base" DataType="${type}"${radixAttr} Constant="false" ExternalAccess="Read/Write">`,
+      `<Tag Name="${name}" TagType="Base" DataType="${type}"${dimsAttr}${radixAttr} Constant="false" ExternalAccess="Read/Write">`,
       ...description(desc),
       ...body,
       "</Tag>",
@@ -221,6 +222,58 @@ function stringTag(name: string, desc: string | undefined, v = ""): TagLines {
     desc,
     null,
   );
+}
+
+/**
+ * An array tag (Phase 6a-3), one dimension. The tag line, L5K and Decorated forms of a DINT array
+ * are Studio's own (LogixLibraries, Dev_MoxaEDS_Program.L5X: `Dimensions="2"`, `[31,0]`,
+ * `<Array DataType="DINT" Dimensions="2" Radix="Decimal"><Element Index="[0]" Value="31"/>`);
+ * elements that are structures (STRING, TIMER, COUNTER) are written as in Studio's arrays of
+ * structures (testpack/tp19: `<Element Index="[0]"><Structure …>`). UNVERIFIED for REAL, BOOL
+ * (L5K: 32 bits per DINT, as Logix stores them), STRING, TIMER, COUNTER (test pack tp21).
+ */
+function arrayTag(t: TagInfo): TagLines {
+  const n = t.dims!;
+  const type = t.type;
+  const at = new Map((t.elements ?? []).map((e) => [e.index, e.value]));
+  const num = (i: number): number => (typeof at.get(i) === "number" ? (at.get(i) as number) : 0);
+  const text = (i: number): string => (typeof at.get(i) === "string" ? (at.get(i) as string) : "");
+  const indexes = [...Array(n).keys()];
+  const radix = type === "REAL" ? "Float" : type === "STRING" || type === "TIMER" || type === "COUNTER" ? null : "Decimal";
+  let l5k: string;
+  let elements: string[];
+  if (type === "STRING") {
+    l5k = `[${indexes.map((i) => stringL5K(text(i))).join(",")}]`.replace(/]]>/g, "]]$3E");
+    elements = indexes.flatMap((i) => [
+      `<Element Index="[${i}]">`,
+      '<Structure DataType="STRING">',
+      `<DataValueMember Name="LEN" DataType="DINT" Radix="Decimal" Value="${Math.min([...text(i)].length, STRING_MAX)}"/>`,
+      '<DataValueMember Name="DATA" DataType="STRING" Radix="ASCII">',
+      cdata(stringLiteral([...text(i)].slice(0, STRING_MAX).join("")).replace(/]]>/g, "]]$3E")),
+      "</DataValueMember>",
+      "</Structure>",
+      "</Element>",
+    ]);
+  } else if (type === "TIMER" || type === "COUNTER") {
+    // each element's preset in its data, as a TIMER tag's (`TON(t[1],?,?)` reads it)
+    l5k = `[${indexes.map((i) => `[0,${num(i)},0]`).join(",")}]`;
+    const bits = type === "TIMER" ? ["EN", "TT", "DN"] : ["CU", "CD", "DN", "OV", "UN"];
+    elements = indexes.flatMap((i) => [
+      `<Element Index="[${i}]">`,
+      ...structure(type, [["PRE", "DINT", num(i), "Decimal"], ["ACC", "DINT", 0, "Decimal"], ...bits.map((b): Member => [b, "BOOL", 0, null])]),
+      "</Element>",
+    ]);
+  } else {
+    if (type === "BOOL") {
+      // 32 BOOLs per DINT word, bit 0 = element 0
+      const words = indexes.filter((i) => i % 32 === 0).map((w) => indexes.slice(w, w + 32).reduce((acc, i) => (num(i) ? acc | (1 << (i - w)) : acc), 0));
+      l5k = `[${words.join(",")}]`;
+    } else l5k = `[${indexes.map((i) => (type === "REAL" ? realL5K(num(i)) : String(num(i)))).join(",")}]`;
+    const shown = (i: number): string => (type === "REAL" ? (Number.isInteger(num(i)) ? num(i).toFixed(1) : String(num(i))) : String(num(i)));
+    elements = indexes.map((i) => `<Element Index="[${i}]" Value="${shown(i)}"/>`);
+  }
+  const head = `<Array DataType="${type}" Dimensions="${n}"${radix ? ` Radix="${radix}"` : ""}>`;
+  return baseTag(t.name, type, data(l5k, [head, ...elements, "</Array>"]), t.description, radix, n);
 }
 
 const timerTag = (name: string, desc?: string, pre = 0) =>
@@ -333,6 +386,7 @@ function moduleLines(tags: TagInfo[]): string[] {
 function userTag(t: TagInfo): TagLines {
   assertName(t.name, "tag");
   if (t.address !== undefined) return aliasTag(t.name, t.address, t.description, t.declared && t.type === "REAL");
+  if (t.dims !== undefined) return arrayTag(t);
   switch (t.type) {
     case "BOOL":
       return boolTag(t.name, t.description, t.initial ? 1 : 0);

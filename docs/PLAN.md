@@ -617,11 +617,30 @@ Order decided 2026-11-30, from what keeps real Studio programs from importing: t
 - Types qSFC only carries (MESSAGE, CONTROL, module types…): kept by name, exported as declared, members readable, not simulated (a note).
 - Each type goes through parse, tag analysis, export, import, simulation, Help.
 
-**6b · Using Add-On Instructions.** Real projects are full of them (vendor drivers, PlantPAx, in-house libraries). Today an AOI call passes through as text, its instance tag has no type, the simulation skips it.
-- Instances: `tag pump1 : Dvc_Motor` with the AOI's type, read from the export's `<AddOnInstructionDefinitions>` (kept in the file, as a `uses` of the definitions); parameters readable and writable (`pump1.Sts_Running`, `pump1.Cmd_Start := 1;`).
-- Calls round-trip: ST `Dvc_Motor(pump1, …);`, ladder `[Dvc_Motor pump1 …]` (argument count checked against the definition).
-- Simulation: an AOI whose logic is ST (most library AOIs) runs it on its instance (inputs in, outputs out, EnableIn); ladder AOI logic through the ladder simulator; others skipped with a note.
-- Writing AOIs in qSFC (`aoi name`: parameters, local tags, logic) comes later (PLAN, Later), once using them is solid.
+**6b · Add-On Instructions, written in qSFC** (decided 2026-11-30 from GEMMA.L5X and Machine.L5X: GEMMA's logic is 13 plain ladder rungs that qSFC already parses, draws, simulates and exports, so an AOI written in ladder or ST is a qSFC block, not only a carried definition). Real projects are full of AOIs (vendor drivers, PlantPAx, in-house blocks like GEMMA). Today an AOI call passes through as text, its instance tag has no type (E402), the simulation skips it.
+- The `aoi` block: name, revision, description; parameters `in` / `out` / `inout` (type, description, default value, Required / Visible kept from the import), `local` tags, then its logic as routines (`ladder Logic`, `st Logic`; the Prescan / Postscan / EnableInFalse routines when there are some), `end`.
+  ```
+  aoi GEMMA  rev 1.0  "Modes de marches et d'arrêts"
+    in    Cde_Start, Cde_Hold, Cde_Abort : BOOL  "« Commande d'état »"
+    out   A1_Idle : BOOL  "« Arrêt dans un état initial »"
+    local Gemma_FS : BOOL  "Premier balayage"
+    ladder Logic
+    rung XIC… (the rungs, as any ladder routine)
+  end
+  tag Gma : GEMMA  "Instance du bloc-fonction GEMMA"
+  ladder main
+  rung MODES  ( Gma.Cde_Mode )
+  rung [GEMMA Gma]
+  ```
+- Instances: `tag Gma : GEMMA`; `Gma.Cde_Start` checked against the parameters (did you mean…), outputs read-only from outside, local tags hidden (as Logix), EnableIn / EnableOut members.
+- Calls: ladder `[GEMMA Gma]`, ST `GEMMA(Gma);` (and inout arguments), argument count checked against the definition.
+- Inside the block: its parameters and local tags are its tags (no program tags), the same checks as a routine (W800, W801, E420…); EnableIn, EnableOut and the `S:FS`-like first scan are known names.
+- Simulation: a call runs the AOI's routine on its instance (inputs in, outputs out); EnableIn follows the rung; with ExecuteEnableInFalse false, a false rung only sets EnableOut false. The routine can be opened while simulating, showing that instance's values.
+- Drawing: the call as a box with its visible parameters and their values; the AOI's routines in the routine list under the block.
+- Export: `<AddOnInstructionDefinitions>` with parameters, local tags, descriptions, logic, revision, the routines' rung comments; a changed block bumps its minor revision (to check: Studio's choice on importing a same-revision AOI that differs). Import: the definitions of an export's context become `aoi` blocks.
+- Fallback, carried AOIs: FBD logic, source-protected AOIs, or logic qSFC can't write (unknown instructions in ST it can't read back) are kept as they were, read-only, exported unchanged; their instances still get the parameter checks, the simulation skips their calls with a note.
+- Studio checks: GEMMA alone (an AOI export), and Machine.L5X re-imported (instance data, the call, the definition in the context).
+- Finish line, with 6a (ST_Inst_Machine is a user-defined type): Machine.L5X imports with 0 errors, simulates (Gma's states follow the commands), and exports back unchanged.
 
 **6c · ST in the simulation.** Today only assignments, IF and calls run; other statements are skipped with a note (SPEC §9.3), so an ST routine that uses them is only partly simulated.
 - Statements: CASE, FOR, WHILE, REPEAT, EXIT, RETURN.
@@ -653,7 +672,7 @@ What other projects offer us, by phase. Read for ideas and checks; no code copie
 - **Not useful:** studio5000-mcp-server as a tool (reads exports only, no SFC, Studio not driven); vendor-to-vendor ST conversion (out of scope).
 
 ### Later (not planned in detail)
-Writing Add-On Instructions in qSFC (`aoi name`: parameters, local tags, ST or ladder logic; after 6b) · several actions per step with all IEC qualifiers (Q10: P0, P1, SL, SD, DS; their L5X words are known) · GRAFCET-only features (§3.4) · editing the diagram graphically · forcing outputs and trends in the simulation · transition priorities · **code actions** on a step (light bulb or right-click): *Add a timeout* (wraps what follows in a `select` with an `after 30s -> fault` leg), *Run in parallel with…* (wraps the selected steps in `parallel … | … end`), *Add a counter loop* — decided 2026-11-29 instead of an Insert menu: the Insert menu is gone, patterns live in autocomplete (SFC and ladder ones), the Examples menu has ten programs covering the language.
+Add-On Instructions in FBD (carried only in 6b) · several actions per step with all IEC qualifiers (Q10: P0, P1, SL, SD, DS; their L5X words are known) · GRAFCET-only features (§3.4) · editing the diagram graphically · forcing outputs and trends in the simulation · transition priorities · **code actions** on a step (light bulb or right-click): *Add a timeout* (wraps what follows in a `select` with an `after 30s -> fault` leg), *Run in parallel with…* (wraps the selected steps in `parallel … | … end`), *Add a counter loop* — decided 2026-11-29 instead of an Insert menu: the Insert menu is gone, patterns live in autocomplete (SFC and ladder ones), the Examples menu has ten programs covering the language.
 
 ---
 

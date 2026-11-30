@@ -749,8 +749,17 @@ export function analyzeTags(input: Chart | ProgramNode): TagAnalysis {
       }
       if (member && member.kind === "member") {
         if (!declType.has(k) && !structured.has(k)) {
+          // the type to suggest comes from the member: a TIMER's, a COUNTER's, or neither
+          const m = member.tok.t.toUpperCase();
+          const timer = ["EN", "TT"].includes(m);
+          const counter = ["CU", "CD", "OV", "UN"].includes(m);
+          const both = ["DN", "PRE", "ACC"].includes(m);
+          const head = `type of \`${idTok.t}\` unknown (it has member \`.${member.tok.t}\`)`;
           diags.push(
-            error("E402", spanOf(idTok), `type of \`${idTok.t}\` unknown (it has member \`.${member.tok.t}\`): add \`tag ${idTok.t} : TIMER\``, "declare the type with a `tag` line"),
+            timer || counter || both
+              ? error("E402", spanOf(idTok), `${head}: add \`tag ${idTok.t} : ${counter ? "COUNTER" : "TIMER"}\`${both ? ` (or \`COUNTER\`)` : ""}`, "declare the type with a `tag` line")
+              : error("E402", spanOf(idTok), `${head}: not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet`,
+                  "planned in Phase 6; until then the tag stays as written and the routine is exported unchanged"),
           );
         }
         return E_UNK();

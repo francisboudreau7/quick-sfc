@@ -216,9 +216,17 @@ describe("E402 / E403 member and array access", () => {
     const r = cond("tmr.DN");
     const d = byCode(r, "E402");
     expect(d).toHaveLength(1);
-    expect(d[0]!.message).toBe("type of `tmr` unknown (it has member `.DN`): add `tag tmr : TIMER`");
+    expect(d[0]!.message).toBe("type of `tmr` unknown (it has member `.DN`): add `tag tmr : TIMER` (or `COUNTER`)");
     expect(d[0]!.span.col).toBe(colOf(r.lines, 2, "tmr"));
     expect(r.tags.map((t) => t.name)).toEqual(["tmr"]);
+  });
+  it("E402 suggests the type its member belongs to, and no type for another member", () => {
+    const msg = (c: string) => byCode(cond(c), "E402")[0]!.message;
+    expect(msg("t.TT")).toBe("type of `t` unknown (it has member `.TT`): add `tag t : TIMER`");
+    expect(msg("c.CU")).toBe("type of `c` unknown (it has member `.CU`): add `tag c : COUNTER`");
+    expect(msg("Gma.Cde_Start")).toBe(
+      "type of `Gma` unknown (it has member `.Cde_Start`): not a TIMER or COUNTER member; structures (user-defined types, Add-On Instructions) can't be declared yet",
+    );
   });
   it("no E402 when a declaration gives the type", () => {
     const r = run({

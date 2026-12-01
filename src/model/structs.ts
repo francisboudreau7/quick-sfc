@@ -126,10 +126,14 @@ export function leaves(table: TypeTable, shape: Shape, prefix = "", seen: Readon
   });
 }
 
+/** A string type's length (`type STR_40 : STRING[40]`), else a STRING's 82. */
+export const stringLength = (table: TypeTable, udt: string | undefined): number =>
+  (udt !== undefined ? table.get(key(udt))?.stringLen : undefined) ?? 82;
+
 /** Types `udt` uses, directly or not (to find a type used inside itself, and the export's order). */
 export function usedTypes(table: TypeTable, udt: string, out = new Set<string>()): Set<string> {
   for (const m of table.get(key(udt))?.members ?? []) {
-    if (m.type === "STRUCT" && m.udt !== undefined && !out.has(key(m.udt))) {
+    if ((m.type === "STRUCT" || m.type === "STRING") && m.udt !== undefined && !out.has(key(m.udt))) {
       out.add(key(m.udt));
       usedTypes(table, m.udt, out);
     }

@@ -556,6 +556,22 @@ function importProgram(
       tagLines.push(...aoiValueLines(aoi, t.decorated));
       continue;
     }
+    const family = types.table.get(key(type));
+    if (family?.stringLen !== undefined) {
+      // a string type's tag (decided 2026-11-30): `tag label : STR_40 = 'Pump 1'`, or an array of them
+      const fam = family.name.text;
+      usedTypes.add(fam);
+      const text = (raw: string): string => (raw.startsWith("'") ? readStringLiteral(raw, 0).value : "");
+      const desc = t.description ? ` ${quote(t.description)}` : "";
+      if (t.dims !== undefined) {
+        tagLines.push(`tag ${t.name} : ARRAY[0..${t.dims - 1}] OF ${fam}${desc}`);
+        for (const [i, raw] of t.elements ?? []) if (text(raw)) tagLines.push(`  [${i}] = ${stringLiteral(text(raw))}`);
+      } else {
+        const v = text(t.members.get("data") ?? "");
+        tagLines.push(`tag ${t.name} : ${fam}${v ? ` = ${stringLiteral(v)}` : ""}${desc}`);
+      }
+      continue;
+    }
     if (types.table.has(key(type))) {
       // Phase 6a-4: a tag of a structure type (or an array of them), and its values below
       const udt = types.table.get(key(type))!.name.text;

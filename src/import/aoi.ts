@@ -107,7 +107,7 @@ function readAoi(
     const p: AoiParam = { name: { text: pname, span: at0 }, usage, span: at0 };
     if (SCALARS.has(dt.toUpperCase())) p.type = dt.toUpperCase() as TagType;
     else if (types.table.has(key(dt)) && !types.table.get(key(dt))!.aoi) {
-      p.type = "STRUCT";
+      p.type = types.table.get(key(dt))!.stringLen !== undefined ? "STRING" : "STRUCT";
       p.udt = types.table.get(key(dt))!.name.text;
     } else if (kept.has(key(dt))) {
       p.type = "STRUCT";
@@ -203,7 +203,7 @@ function valueText(p: AoiParam): string {
 export function aoiBlocks(aois: readonly ImportedAoi[]): string[] {
   return aois.flatMap(({ decl, routines }) => {
     const typeText = (p: AoiParam): string => {
-      const base = p.type === "STRUCT" ? p.udt! : p.type!;
+      const base = p.udt ?? p.type!;
       return p.dims !== undefined ? `ARRAY[0..${p.dims - 1}] OF ${base}` : base;
     };
     const lefts = decl.params.map((p) => `${p.usage} ${p.name.text}`);

@@ -178,6 +178,11 @@ export interface TypeMember {
 export interface TypeDecl {
   name: Name;
   description?: string;
+  /**
+   * A string type (decided 2026-11-30): `type STR_40 : STRING[40]`, a STRING holding this many
+   * characters (Logix's StringFamily types); it has no members of its own (LEN, DATA).
+   */
+  stringLen?: number;
   members: TypeMember[];
   span: Span;
   /** The Add-On Instruction this type is the public face of (Phase 6b): its instances' type. */

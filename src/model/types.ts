@@ -112,7 +112,7 @@ export const stringLiteral = (v: string): string => `'${[...v].map(escapeChar).j
  * The L5K data of a STRING tag: `[LEN,'DATA']`, DATA padded with `$00` to 82 characters, as
  * Studio writes it (testpack/tp19_udt_machine.L5X: `[20,'Vitesse du Convoyeur$00…']`).
  */
-export function stringL5K(v: string): string {
-  const chars = [...v].slice(0, STRING_MAX);
-  return `[${chars.length},'${chars.map(escapeChar).join("")}${"$00".repeat(STRING_MAX - chars.length)}']`;
+export function stringL5K(v: string, max = STRING_MAX): string {
+  const chars = [...v].slice(0, max);
+  return `[${chars.length},'${chars.map(escapeChar).join("")}${"$00".repeat(max - chars.length)}']`;
 }

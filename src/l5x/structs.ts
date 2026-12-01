@@ -14,7 +14,7 @@
  * UNVERIFIED as a whole by a Studio import of a qSFC export (test pack tp22).
  */
 import { type AoiDecl, key, type TagType, type TypeDecl, type TypeMember } from "../model/ast.js";
-import { shapeOf, usedTypes, type Shape, type TypeTable } from "../model/structs.js";
+import { shapeOf, stringLength, usedTypes, type Shape, type TypeTable } from "../model/structs.js";
 import { STRING_MAX, stringL5K, stringLiteral } from "../model/types.js";
 import { cdata, description, realL5K, realShown } from "./encode.js";
 
@@ -49,7 +49,7 @@ const radixOf = (s: Shape): string =>
   s.type === "REAL" ? "Float" : s.type === "STRING" || s.type === "TIMER" || s.type === "COUNTER" || s.type === "STRUCT" ? "NullType" : "Decimal";
 
 /** The type name Studio writes for a shape (`DINT`, `Pump`). */
-const typeName = (s: Shape): string => (s.type === "STRUCT" ? s.udt! : s.type);
+const typeName = (s: Shape): string => (s.type === "STRUCT" || (s.type === "STRING" && s.udt !== undefined) ? s.udt! : s.type);
 
 /** The `<DataType>` definitions of `names` and of every type they use, sorted by name (as Studio). */
 export function dataTypeLines(table: TypeTable, names: Iterable<string>): string[] {
@@ -63,6 +63,18 @@ export function dataTypeLines(table: TypeTable, names: Iterable<string>): string
   for (const k of [...all]) if (table.get(k)!.aoi) all.delete(k);
   const sorted = [...all].map((k) => table.get(k)!).sort((a, b) => (key(a.name.text) < key(b.name.text) ? -1 : 1));
   return sorted.flatMap((t) => {
+    if (t.stringLen !== undefined) {
+      // a string type, as Studio writes one (LogixLibraries' STR_40): LEN, then DATA of its length
+      return [
+        `<DataType Name="${t.name.text}" Family="StringFamily" Class="User">`,
+        ...description(t.description),
+        "<Members>",
+        '<Member Name="LEN" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write"/>',
+        `<Member Name="DATA" DataType="SINT" Dimension="${t.stringLen}" Radix="ASCII" Hidden="false" ExternalAccess="Read/Write"/>`,
+        "</Members>",
+        "</DataType>",
+      ];
+    }
     const members = physical(t).flatMap((p) => {
       if ("host" in p) {
         return [
@@ -73,7 +85,7 @@ export function dataTypeLines(table: TypeTable, names: Iterable<string>): string
       const s = p.shape;
       return memberLines(p.member, `DataType="${typeName(s)}" Dimension="${s.dims ?? 0}" Radix="${radixOf(s)}" Hidden="false"`);
     });
-    const deps = [...new Set(t.members.filter((m) => m.type === "STRUCT" && m.udt).map((m) => m.udt!))];
+    const deps = [...new Set(t.members.filter((m) => (m.type === "STRUCT" || m.type === "STRING") && m.udt).map((m) => m.udt!))];
     return [
       `<DataType Name="${t.name.text}" Family="NoFamily" Class="User">`,
       ...description(t.description),
@@ -130,7 +142,7 @@ export function l5kOf(table: TypeTable, s: Shape, values: Values, path: string):
       return `[${parts.join(",")}]`;
     }
     case "STRING":
-      return stringL5K(text(values, path));
+      return stringL5K(text(values, path), stringLength(table, s.udt));
     case "TIMER":
     case "COUNTER":
       return `[0,${num(values, path)},0]`;
@@ -143,12 +155,12 @@ export function l5kOf(table: TypeTable, s: Shape, values: Values, path: string):
   }
 }
 
-/** A STRING's members (LEN, DATA), as in Studio's structures. */
-function stringMembers(v: string): string[] {
-  const chars = [...v].slice(0, STRING_MAX);
+/** A STRING's members (LEN, DATA), as in Studio's structures; a string type's DATA carries its name. */
+function stringMembers(v: string, family = "STRING", max = STRING_MAX): string[] {
+  const chars = [...v].slice(0, max);
   return [
     `<DataValueMember Name="LEN" DataType="DINT" Radix="Decimal" Value="${chars.length}"/>`,
-    '<DataValueMember Name="DATA" DataType="STRING" Radix="ASCII">',
+    `<DataValueMember Name="DATA" DataType="${family}" Radix="ASCII">`,
     cdata(stringLiteral(chars.join("")).replace(/]]>/g, "]]$3E")),
     "</DataValueMember>",
   ];
@@ -190,7 +202,7 @@ function memberData(table: TypeTable, name: string, s: Shape, values: Values, pa
     case "STRUCT":
       return [`<StructureMember Name="${name}" DataType="${s.udt}">`, ...structureBody(table, s.udt!, values, path), "</StructureMember>"];
     case "STRING":
-      return [`<StructureMember Name="${name}" DataType="STRING">`, ...stringMembers(text(values, path)), "</StructureMember>"];
+      return [`<StructureMember Name="${name}" DataType="${typeName(s)}">`, ...stringMembers(text(values, path), typeName(s), stringLength(table, s.udt)), "</StructureMember>"];
     case "TIMER":
     case "COUNTER":
       return [`<StructureMember Name="${name}" DataType="${s.type}">`, ...timerMembers(s.type, num(values, path)), "</StructureMember>"];
@@ -207,7 +219,7 @@ function elementData(table: TypeTable, el: Shape, values: Values, path: string, 
     case "STRUCT":
       return [`<Element Index="[${i}]">`, `<Structure DataType="${el.udt}">`, ...structureBody(table, el.udt!, values, path), "</Structure>", "</Element>"];
     case "STRING":
-      return [`<Element Index="[${i}]">`, '<Structure DataType="STRING">', ...stringMembers(text(values, path)), "</Structure>", "</Element>"];
+      return [`<Element Index="[${i}]">`, `<Structure DataType="${typeName(el)}">`, ...stringMembers(text(values, path), typeName(el), stringLength(table, el.udt)), "</Structure>", "</Element>"];
     case "TIMER":
     case "COUNTER":
       return [`<Element Index="[${i}]">`, `<Structure DataType="${el.type}">`, ...timerMembers(el.type, num(values, path)), "</Structure>", "</Element>"];
@@ -231,13 +243,13 @@ export function decoratedOf(table: TypeTable, s: Shape, values: Values, path = "
     if (s.type === "STRUCT") return structTagDecorated(table, s, values);
     const el = element(s);
     const radix = radixOf(s) === "NullType" ? "" : ` Radix="${radixOf(s)}"`;
-    return [`<Array DataType="${s.type}" Dimensions="${s.dims}"${radix}>`, ...[...Array(s.dims).keys()].flatMap((i) => elementData(table, el, values, `${path}[${i}]`, i)), "</Array>"];
+    return [`<Array DataType="${typeName(s)}" Dimensions="${s.dims}"${radix}>`, ...[...Array(s.dims).keys()].flatMap((i) => elementData(table, el, values, `${path}[${i}]`, i)), "</Array>"];
   }
   switch (s.type) {
     case "STRUCT":
       return [`<Structure DataType="${s.udt}">`, ...structureBody(table, s.udt!, values, path), "</Structure>"];
     case "STRING":
-      return ['<Structure DataType="STRING">', ...stringMembers(text(values, path)), "</Structure>"];
+      return [`<Structure DataType="${typeName(s)}">`, ...stringMembers(text(values, path), typeName(s), stringLength(table, s.udt)), "</Structure>"];
     case "TIMER":
     case "COUNTER":
       return [`<Structure DataType="${s.type}">`, ...timerMembers(s.type, num(values, path)), "</Structure>"];

@@ -373,10 +373,29 @@ class Parser {
       this.diags.push(error("E101", span, 'a `type` line names the structure: `type Pump ["description"]`'));
       return;
     }
-    const name: Name = { text: raw.slice(s, i), span: lineSpan(n, s, i) };
+    let nameEnd = i;
+    // `type STR_40 : STRING[40]` (no space before the colon is fine too)
+    const colon = raw.slice(s, i).indexOf(":");
+    if (colon >= 0) {
+      nameEnd = s + colon;
+      i = nameEnd;
+    }
+    const name: Name = { text: raw.slice(s, nameEnd), span: lineSpan(n, s, nameEnd) };
     this.diags.push(...checkName(name.text, name.span));
     const decl: TypeDecl = { name, members: [], span };
     i = skipWs(raw, i, end);
+    let oneLine = false;
+    if (raw[i] === ":") {
+      const m = /^:\s*STRING\s*\[\s*(\d+)\s*\]/i.exec(raw.slice(i, end));
+      const len = m ? Number(m[1]) : NaN;
+      if (!m || len < 1 || len > 65535) {
+        this.diags.push(error("E409", span, "a string type holds 1 to 65535 characters: `type STR_40 : STRING[40]`"));
+        return;
+      }
+      decl.stringLen = len;
+      oneLine = true;
+      i = skipWs(raw, i + m[0].length, end);
+    }
     if (raw[i] === '"') {
       const d = this.description(n, raw, i, end);
       decl.description = d.value;
@@ -387,7 +406,7 @@ class Parser {
       this.diags.push(error("E408", name.span, `the type \`${name.text}\` is declared twice`));
     }
     this.program.types.push(decl);
-    this.typeBlock = decl;
+    if (!oneLine) this.typeBlock = decl;
   }
 
   /** A line inside a `type` block: `name : TYPE ["description"]`, or `end`. */
@@ -486,16 +505,35 @@ class Parser {
         this.diags.push(error("E409", ref.span, `unknown type \`${ref.name}\` (types: ${USER_TYPES}, or a \`type\` block of the file)`));
         delete ref.target.type;
         delete ref.target.udt;
-      } else ref.target.udt = t.name.text; // the type's own spelling
+      } else {
+        ref.target.udt = t.name.text; // the type's own spelling
+        if (t.stringLen !== undefined) ref.target.type = "STRING";
+      }
     }
     for (const t of this.program.types ?? []) {
       if (usedTypes(table, t.name.text).has(key(t.name.text))) {
         this.diags.push(error("E409", t.name.span, `\`${t.name.text}\` is used inside itself: a structure can't hold itself`));
       }
     }
+    const tooLong = (udt: string | undefined, text: string, span: Span): boolean => {
+      const len = udt !== undefined ? table.get(key(udt))?.stringLen : undefined;
+      if (len === undefined || [...text].length <= len) return false;
+      this.diags.push(error("E417", span, `a ${udt} holds at most ${len} characters; this one has ${[...text].length}`));
+      return true;
+    };
     for (const v of this.pendingValues) {
       const d = v.decl;
       if (!d.type) continue;
+      if (v.path === "") {
+        // `tag label : STR_40 = 'Pump 1'`: the type was known only now
+        if (d.type !== "STRING" || d.dims !== undefined) {
+          this.diags.push(error("E417", v.span, `a structure's values go on the lines below its \`tag\` line: \`  member = ${v.text || "5"}\``));
+          continue;
+        }
+        const value = this.typedValue("STRING", v.text, v.span);
+        if (typeof value === "string" && !tooLong(d.udt, value, v.span)) d.initialText = value;
+        continue;
+      }
       const root: Shape = { type: d.type };
       if (d.udt !== undefined) root.udt = d.udt;
       if (d.dims !== undefined) root.dims = d.dims;
@@ -514,6 +552,15 @@ class Parser {
       }
       const value = this.typedValue(r.shape.type, v.text, v.span);
       if (value === undefined) continue;
+      if (typeof value === "string" && tooLong(r.shape.udt, value, v.span)) continue;
+      const element = d.type === "STRING" ? /^\[(\d+)\]$/.exec(v.path) : null;
+      if (element) {
+        // an array of a string type: its elements, as any array's
+        const els = (d.elements ??= []);
+        if (els.some((e) => e.index === Number(element[1]))) this.diags.push(error("E417", v.pathSpan, `\`${d.name.text}\` has a value for \`${v.path}\` already`));
+        else els.push({ index: Number(element[1]), value });
+        continue;
+      }
       const list = (d.values ??= []);
       if (list.some((x) => key(x.path) === key(v.path))) {
         this.diags.push(error("E417", v.pathSpan, `\`${d.name.text}\` has a value for \`${v.path}\` already`));
@@ -1143,6 +1190,11 @@ class Parser {
     }
     if (decl.dims !== undefined) {
       bad(`an array's values go on the lines below its \`tag\` line, one per element: \`  [0] = ${text || "5"}\``);
+      return;
+    }
+    if (decl.type === "STRUCT") {
+      // a string type's value (`tag label : STR_40 = 'A'`), checked once the types are read
+      this.pendingValues.push({ decl, path: "", text, pathSpan: span, span });
       return;
     }
     if (text === "") {

@@ -100,3 +100,43 @@ describe("STRING: simulation", () => {
     expect(String(value(s, "name")).length).toBe(82);
   });
 });
+
+describe("string types (decided 2026-11-30: `type STR_8 : STRING[8]`)", () => {
+  const chart = src(
+    "type STR_8 : STRING[8] \"Short text\"",
+    "type Dev",
+    "  name : STR_8",
+    "end",
+    "tag label : STR_8 = 'Pump 1'",
+    "tag names : ARRAY[0..2] OF STR_8",
+    "  [1] = 'Feed'",
+    "tag d : Dev",
+    "  name = 'P-1'",
+    "init idle",
+    "  names[0] := label;",
+    "  n := label.LEN;",
+    "-- d.name = 'P-1' -> idle",
+  );
+  it("a STRING of its own length: too long is E417; its tags are STRINGs", () => {
+    expect(diags("type STR_8 : STRING[8]", "tag s : STR_8 = '123456789'", "init idle", "  s := 'a';", "-- go -> idle")[0]).toBe("E417 a STR_8 holds at most 8 characters; this one has 9");
+    expect(diags("type S : STRING[0]", "init idle", "-- go -> idle")[0]).toMatch(/^E409 a string type holds 1 to 65535 characters/);
+    expect(compile(chart, { fileName: "t.qsfc" }).diagnostics.filter((d) => d.severity === "error")).toEqual([]);
+    expect(compile(chart, { fileName: "t.qsfc" }).tags.find((t) => t.name === "label")).toMatchObject({ type: "STRING", udt: "STR_8", initialText: "Pump 1" });
+  });
+  it("exports as Studio writes a StringFamily type and its tags", () => {
+    const xml = exportL5X(chart, { fileName: "t.qsfc" }).text!;
+    expect(xml).toContain('<DataType Name="STR_8" Family="StringFamily" Class="User">');
+    expect(xml).toContain('<Member Name="DATA" DataType="SINT" Dimension="8" Radix="ASCII" Hidden="false" ExternalAccess="Read/Write"/>');
+    expect(xml).toContain("<![CDATA[[6,'Pump 1$00$00']]]>");
+    expect(xml).toContain('<DataValueMember Name="DATA" DataType="STR_8" Radix="ASCII">');
+    expect(xml).toContain('<Tag Name="names" TagType="Base" DataType="STR_8" Dimensions="3"');
+    expect(xml).toContain('<StructureMember Name="name" DataType="STR_8">');
+  });
+  it("imports back to the same lines", () => {
+    const back = importL5X(exportL5X(chart, { fileName: "t.qsfc" }).text!);
+    expect(back.errors).toBe(0);
+    expect(back.source).toContain('type STR_8 : STRING[8] "Short text"\n');
+    expect(back.source).toContain("tag label : STR_8 = 'Pump 1'\n");
+    expect(back.source).toContain("tag names : ARRAY[0..2] OF STR_8\n  [1] = 'Feed'\n");
+  });
+});

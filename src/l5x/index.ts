@@ -9,7 +9,7 @@ import type { Graph, GStep, TagInfo } from "../model/graph.js";
 import type { L5XPositions } from "../model/positions.js";
 import { cdata, description, realL5K } from "./encode.js";
 import { dataTypeLines, l5kOf, structTagDecorated } from "./structs.js";
-import { programTypes, typeTable, type Shape, type TypeTable } from "../model/structs.js";
+import { programTypes, stringLength, typeTable, type Shape, type TypeTable } from "../model/structs.js";
 import type { AoiDecl, TypeDecl } from "../model/ast.js";
 import { aoiDefinitionLines } from "./aoi.js";
 import { wrapCondition } from "./wrap.js";
@@ -198,16 +198,17 @@ const realTag = (name: string, desc?: string, v = 0) =>
  * itself (no Radix, as a TIMER's) is UNVERIFIED (test pack tp20). `]]>` can't sit in a CDATA: its `>`
  * is written `$3E`.
  */
-function stringTag(name: string, desc: string | undefined, v = ""): TagLines {
+/** A STRING tag, or a string type's (`STR_40`, decided 2026-11-30: its name, its length). */
+function stringTag(name: string, desc: string | undefined, v = "", family = "STRING", max = STRING_MAX): TagLines {
   const safe = (t: string): string => t.replace(/]]>/g, "]]$3E");
   return baseTag(
     name,
-    "STRING",
-    data(safe(stringL5K(v)), [
-      '<Structure DataType="STRING">',
-      `<DataValueMember Name="LEN" DataType="DINT" Radix="Decimal" Value="${Math.min([...v].length, STRING_MAX)}"/>`,
-      '<DataValueMember Name="DATA" DataType="STRING" Radix="ASCII">',
-      cdata(safe(stringLiteral([...v].slice(0, STRING_MAX).join("")))),
+    family,
+    data(safe(stringL5K(v, max)), [
+      `<Structure DataType="${family}">`,
+      `<DataValueMember Name="LEN" DataType="DINT" Radix="Decimal" Value="${Math.min([...v].length, max)}"/>`,
+      `<DataValueMember Name="DATA" DataType="${family}" Radix="ASCII">`,
+      cdata(safe(stringLiteral([...v].slice(0, max).join("")))),
       "</DataValueMember>",
       "</Structure>",
     ]),
@@ -224,9 +225,12 @@ function stringTag(name: string, desc: string | undefined, v = ""): TagLines {
  * structures (testpack/tp19: `<Element Index="[0]"><Structure …>`). UNVERIFIED for REAL, BOOL
  * (L5K: 32 bits per DINT, as Logix stores them), STRING, TIMER, COUNTER (test pack tp21).
  */
-function arrayTag(t: TagInfo): TagLines {
+function arrayTag(t: TagInfo, table: TypeTable): TagLines {
   const n = t.dims!;
   const type = t.type;
+  // an array of a string type (`ARRAY[0..3] OF STR_40`): its name and its length
+  const family = type === "STRING" && t.udt !== undefined ? t.udt : type;
+  const max = stringLength(table, type === "STRING" ? t.udt : undefined);
   const at = new Map((t.elements ?? []).map((e) => [e.index, e.value]));
   const num = (i: number): number => (typeof at.get(i) === "number" ? (at.get(i) as number) : 0);
   const text = (i: number): string => (typeof at.get(i) === "string" ? (at.get(i) as string) : "");
@@ -235,13 +239,13 @@ function arrayTag(t: TagInfo): TagLines {
   let l5k: string;
   let elements: string[];
   if (type === "STRING") {
-    l5k = `[${indexes.map((i) => stringL5K(text(i))).join(",")}]`.replace(/]]>/g, "]]$3E");
+    l5k = `[${indexes.map((i) => stringL5K(text(i), max)).join(",")}]`.replace(/]]>/g, "]]$3E");
     elements = indexes.flatMap((i) => [
       `<Element Index="[${i}]">`,
-      '<Structure DataType="STRING">',
-      `<DataValueMember Name="LEN" DataType="DINT" Radix="Decimal" Value="${Math.min([...text(i)].length, STRING_MAX)}"/>`,
-      '<DataValueMember Name="DATA" DataType="STRING" Radix="ASCII">',
-      cdata(stringLiteral([...text(i)].slice(0, STRING_MAX).join("")).replace(/]]>/g, "]]$3E")),
+      `<Structure DataType="${family}">`,
+      `<DataValueMember Name="LEN" DataType="DINT" Radix="Decimal" Value="${Math.min([...text(i)].length, max)}"/>`,
+      `<DataValueMember Name="DATA" DataType="${family}" Radix="ASCII">`,
+      cdata(stringLiteral([...text(i)].slice(0, max).join("")).replace(/]]>/g, "]]$3E")),
       "</DataValueMember>",
       "</Structure>",
       "</Element>",
@@ -264,8 +268,8 @@ function arrayTag(t: TagInfo): TagLines {
     const shown = (i: number): string => (type === "REAL" ? (Number.isInteger(num(i)) ? num(i).toFixed(1) : String(num(i))) : String(num(i)));
     elements = indexes.map((i) => `<Element Index="[${i}]" Value="${shown(i)}"/>`);
   }
-  const head = `<Array DataType="${type}" Dimensions="${n}"${radix ? ` Radix="${radix}"` : ""}>`;
-  return baseTag(t.name, type, data(l5k, [head, ...elements, "</Array>"]), t.description, radix, n);
+  const head = `<Array DataType="${family}" Dimensions="${n}"${radix ? ` Radix="${radix}"` : ""}>`;
+  return baseTag(t.name, family, data(l5k, [head, ...elements, "</Array>"]), t.description, radix, n);
 }
 
 const timerTag = (name: string, desc?: string, pre = 0) =>
@@ -386,7 +390,7 @@ function userTag(t: TagInfo, table: TypeTable): TagLines {
   assertName(t.name, "tag");
   if (t.address !== undefined) return aliasTag(t.name, t.address, t.description, t.declared && t.type === "REAL");
   if (t.type === "STRUCT" && t.udt !== undefined) return structTag(t, table);
-  if (t.dims !== undefined) return arrayTag(t);
+  if (t.dims !== undefined) return arrayTag(t, table);
   switch (t.type) {
     case "BOOL":
       return boolTag(t.name, t.description, t.initial ? 1 : 0);
@@ -402,7 +406,7 @@ function userTag(t: TagInfo, table: TypeTable): TagLines {
     case "REAL":
       return realTag(t.name, t.description, t.initial);
     case "STRING":
-      return stringTag(t.name, t.description, t.initialText);
+      return t.udt !== undefined ? stringTag(t.name, t.description, t.initialText, t.udt, stringLength(table, t.udt)) : stringTag(t.name, t.description, t.initialText);
     case "SFC_STEP":
       return sfcStepTag(t.name, t.initial ?? 0, t.description);
     case "SFC_ACTION":

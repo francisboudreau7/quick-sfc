@@ -20,7 +20,7 @@ const ATOMIC = new Set(ATOMIC_TYPES);
 const radixAttr = (s: Shape): string =>
   s.dims === undefined && !ATOMIC.has(s.type) ? "" : s.type === "REAL" ? ' Radix="Float"' : ATOMIC.has(s.type) ? ' Radix="Decimal"' : "";
 
-const typeAttrs = (s: Shape): string => `DataType="${s.type === "STRUCT" ? s.udt : s.type}"${s.dims !== undefined ? ` Dimensions="${s.dims}"` : ""}`;
+const typeAttrs = (s: Shape): string => `DataType="${s.udt ?? s.type}"${s.dims !== undefined ? ` Dimensions="${s.dims}"` : ""}`;
 
 /** `<DefaultData>` in both formats: what a new instance holds. */
 function defaultData(table: TypeTable, p: AoiParam, s: Shape): string[] {

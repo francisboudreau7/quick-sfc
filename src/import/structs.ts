@@ -32,18 +32,28 @@ const descriptionOf = (el: ScanElement): string | undefined => {
 export function readDataTypes(dataTypes: ScanElement | undefined): ImportedTypes {
   const els = dataTypes?.children.filter((c) => c.name === "DataType") ?? [];
   const names = new Map(els.map((e) => [key(attr(e, "Name") ?? ""), attr(e, "Name") ?? ""]));
+  const families = new Set(els.filter((e) => attr(e, "Family") === "StringFamily").map((e) => key(attr(e, "Name") ?? "")));
   const skipped = new Map<string, string>();
   const decls = new Map<string, TypeDecl>();
   for (const e of els) {
     const name = attr(e, "Name") ?? "";
-    if ((attr(e, "Family") ?? "NoFamily") !== "NoFamily") {
-      skipped.set(key(name), `${name} is a custom string type (${attr(e, "Family")}): not in qSFC yet`);
-      continue;
-    }
     const decl: TypeDecl = { name: { text: name, span: at0 }, members: [], span: at0 };
     const d = descriptionOf(e);
     if (d) decl.description = d;
     const members = e.children.find((c) => c.name === "Members")?.children.filter((c) => c.name === "Member") ?? [];
+    if (attr(e, "Family") === "StringFamily") {
+      // a string type (`type STR_40 : STRING[40]`): its length is DATA's
+      const len = Number(attr(members.find((m) => key(attr(m, "Name") ?? "") === "data") ?? e, "Dimension") ?? "0");
+      if (len > 0) {
+        decl.stringLen = len;
+        decls.set(key(name), decl);
+      } else skipped.set(key(name), `${name} is a string type without a DATA length`);
+      continue;
+    }
+    if ((attr(e, "Family") ?? "NoFamily") !== "NoFamily") {
+      skipped.set(key(name), `${name} is of the ${attr(e, "Family")} family, which qSFC doesn't have`);
+      continue;
+    }
     for (const m of members) {
       if (attr(m, "Hidden") === "true") continue; // the SINT holding BOOL members
       const mt = (attr(m, "DataType") ?? "").toUpperCase();
@@ -53,7 +63,7 @@ export function readDataTypes(dataTypes: ScanElement | undefined): ImportedTypes
       if (mt === "BIT") member.type = "BOOL";
       else if (SCALARS.has(mt)) member.type = mt as TagType;
       else if (names.has(key(mt))) {
-        member.type = "STRUCT";
+        member.type = families.has(key(mt)) ? "STRING" : "STRUCT";
         member.udt = names.get(key(mt))!;
       } else {
         skipped.set(key(name), `${name} has a member of type ${attr(m, "DataType")}, which qSFC doesn't have yet`);
@@ -95,9 +105,10 @@ export function typeBlocks(types: ImportedTypes, used: Iterable<string>): string
   return types.decls
     .filter((t) => wanted.has(key(t.name.text)))
     .flatMap((t) => {
+      if (t.stringLen !== undefined) return [`type ${t.name.text} : STRING[${t.stringLen}]${t.description ? ` ${quote(t.description)}` : ""}`, ""];
       const w = Math.max(...t.members.map((m) => m.name.text.length));
       const typeText = (m: TypeMember): string => {
-        const base = m.type === "STRUCT" ? m.udt! : m.type!;
+        const base = m.udt ?? m.type!;
         return m.dims !== undefined ? `ARRAY[0..${m.dims - 1}] OF ${base}` : base;
       };
       const tw = Math.max(...t.members.map((m) => typeText(m).length));
@@ -114,7 +125,9 @@ export function typeBlocks(types: ImportedTypes, used: Iterable<string>): string
 export function leavesOf(el: ScanElement, path: string, out: Array<[string, string]>): void {
   const child = (name: string): string => (path ? `${path}.${name}` : name);
   const type = (attr(el, "DataType") ?? "").toUpperCase();
-  if ((el.name === "Structure" || el.name === "StructureMember") && type === "STRING") {
+  // a STRING, or a string type's (its DATA is ASCII)
+  const isString = type === "STRING" || el.children.some((c) => (attr(c, "Name") ?? "").toLowerCase() === "data" && attr(c, "Radix") === "ASCII");
+  if ((el.name === "Structure" || el.name === "StructureMember") && isString) {
     const data = el.children.find((c) => (attr(c, "Name") ?? "").toLowerCase() === "data");
     out.push([path, data?.text.trim() ?? ""]);
     return;

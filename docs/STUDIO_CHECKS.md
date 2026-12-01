@@ -24,7 +24,7 @@ Test pack: **testpack/tp16_ladder** (`.qsfc`, `.L5X`, `.diagram.txt`) covers L1�
 
 ## Phase 6a · data types
 
-Test packs: **testpack/tp18_integers** covers T1–T3, **tp20_strings** T4–T6, **tp21_arrays** T7–T9, **tp22_structures** T10–T12, **tp23_aoi** A1–A4; their README sections say what to look at.
+Test packs: **testpack/tp18_integers** covers T1–T3, **tp20_strings** T4–T6, **tp21_arrays** T7–T9, **tp22_structures** T10–T12, **tp23_aoi** A1–A4; their README sections say what to look at. Phase 6 is checked in Studio in one session, once all of it is built (decided 2026-11-30): the packs pile up until then.
 
 | # | What | Where in the code | How to check |
 |---|---|---|---|

@@ -337,7 +337,7 @@ class Parser {
     }
     this.extraText(n, raw, i, end, `the ${word === "local" ? "local tag" : "parameter"} line`);
     for (const name of names) {
-      this.diags.push(...checkName(name.text, name.span));
+      this.diags.push(...checkName(name.text, name.span, { keywordName: true }));
       if (["enablein", "enableout"].includes(key(name.text))) {
         this.diags.push(error("E405", name.span, `\`${name.text}\` is written by Logix for every Add-On Instruction: it can't be declared`));
         continue;
@@ -442,7 +442,7 @@ class Parser {
       this.diags.push(error("E101", span, `a member of \`${block.name.text}\`: \`name : TYPE ["description"]\`, or \`end\``));
       return true;
     }
-    this.diags.push(...checkName(name.text, name.span));
+    this.diags.push(...checkName(name.text, name.span, { keywordName: true }));
     if (block.members.some((m) => key(m.name.text) === key(name.text))) {
       this.diags.push(error("E408", name.span, `\`${block.name.text}\` has a member \`${name.text}\` already`));
     }
@@ -755,7 +755,7 @@ class Parser {
       this.bar(n, raw, indent);
       return;
     }
-    switch (word) {
+    switch (headerShape ? word : undefined) {
       case "tag":
         this.structure("a `tag` line");
         this.tag(n, raw, indent);
@@ -768,7 +768,7 @@ class Parser {
       case "select":
       case "parallel":
         this.structure(`\`${word}\``);
-        this.branchStart(n, raw, indent, word);
+        this.branchStart(n, raw, indent, word as "select" | "parallel");
         return;
       case "end":
         this.structure("`end`");
@@ -1104,7 +1104,11 @@ class Parser {
       this.stBuffer.push({ line: n, raw, kind: "comment" });
       return;
     }
-    if (word === "tag") {
+    // a keyword starts a qSFC line only before a name or nothing (`init idle`); `Init := 0;`,
+    // `Tag.Value := 1;` are ST (decided 2026-11-30: keywords are allowed as tag names)
+    const rest = t.slice(word?.length ?? 0);
+    const head = rest.trim() === "" || /^\s+(?![:=])\S/.test(rest) || /^\s*\/\//.test(rest);
+    if (word === "tag" && head) {
       this.tag(n, raw, indent);
       return;
     }
@@ -1112,11 +1116,13 @@ class Parser {
       ? "transition"
       : t.startsWith("|")
         ? "`|`"
-        : word === "init" || word === "step"
-          ? "step"
-          : word === "select" || word === "parallel" || word === "end"
-            ? `\`${word}\``
-            : undefined;
+        : !head
+          ? undefined
+          : word === "init" || word === "step"
+            ? "step"
+            : word === "select" || word === "parallel" || word === "end"
+              ? `\`${word}\``
+              : undefined;
     if (structural) {
       const routine = this.st!;
       this.diags.push(
@@ -1132,7 +1138,7 @@ class Parser {
   // ---- ladder routine body (SPEC §4.6) -------------------------------------
 
   private ladderLine(n: number, raw: string, indent: number, t: string, word: string | undefined): void {
-    if (word === "tag") {
+    if (word === "tag" && /^\s+(?![:=])\S/.test(t.slice(3))) {
       this.tag(n, raw, indent);
       return;
     }
@@ -1191,7 +1197,7 @@ class Parser {
       return;
     }
     const name: Name = { text: raw.slice(start, i), span: lineSpan(n, start, i) };
-    this.diags.push(...checkName(name.text, name.span));
+    this.diags.push(...checkName(name.text, name.span, { keywordName: true }));
     const decl: TagDecl = { name, span };
     if (scope) decl.scope = scope;
     i = skipWs(raw, i, end);

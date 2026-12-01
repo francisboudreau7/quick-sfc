@@ -87,9 +87,9 @@ describe("tags: io block", () => {
     expect(d[0]!.message).toBe("`strat_btn` is used only once; did you mean `start_btn`?");
   });
 
-  it("tags named like the new keywords are reserved (course, author, io), `after` is not", () => {
-    expect(codes(src("init s", "  io := 1;", "-- TRUE -> s"))).toContain("E405");
-    expect(codes(src("init s", "  course := 1;", "-- TRUE -> s"))).toContain("E405");
+  it("tags named like keywords are fine (course, io: decided 2026-11-30), `after` too", () => {
+    expect(codes(src("init s", "  io := 1;", "-- TRUE -> s"))).toEqual([]);
+    expect(codes(src("init s", "  course := 1;", "-- TRUE -> s"))).toEqual([]);
     expect(codes(src("init s", "  after := 1;", "-- after -> s"))).toEqual([]);
   });
 });

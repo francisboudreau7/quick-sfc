@@ -22,7 +22,10 @@ export function isKeyword(name: string): boolean {
 export interface NameCheckOptions {
   /** Also reject generated operand names Step_nnn / Tran_nnn / Action_nnn (E405). */
   reserved?: boolean;
-  /** Routine and program names: a qSFC keyword is allowed (`sfc SFC`); ST keywords are not. */
+  /**
+   * A qSFC keyword is allowed (`sfc SFC`, `tag Init : BOOL`, decided 2026-11-30); ST keywords
+   * are not. Steps and transitions keep the keywords out.
+   */
   keywordName?: boolean;
 }
 

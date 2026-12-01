@@ -7,7 +7,7 @@ import type { TagDecl, TagType } from "../../model/ast.js";
 import { type Span, error, warning } from "../../model/diagnostics.js";
 import type { TagInfo } from "../../model/graph.js";
 import type { TagContext } from "./context.js";
-import { MAX_TAG_NAME, QSFC_KEYWORDS, RESERVED_RE, type Rec, type Use, cmpSpan, distance } from "./shared.js";
+import { MAX_TAG_NAME, RESERVED_RE, type Rec, type Use, cmpSpan, distance } from "./shared.js";
 import { typedDecl } from "./types.js";
 
 export function reportTags(ctx: TagContext, sortedRecs: readonly Rec[], typeOf: ReadonlyMap<string, TagType>): TagInfo[] {
@@ -28,7 +28,7 @@ export function reportTags(ctx: TagContext, sortedRecs: readonly Rec[], typeOf: 
     const canonical = firstDecl ? firstDecl.name.text : (r.io?.name.text ?? r.uses[0]?.name ?? r.key);
     const firstOcc = firstDecl ? { span: firstDecl.name.span } : r.io ? { span: r.io.name.span } : occ[0];
 
-    if (firstOcc && ((RESERVED_RE.test(canonical) && !ctx.operandDecls.has(r.key) && !r.decls.length) || QSFC_KEYWORDS.has(r.key))) {
+    if (firstOcc && RESERVED_RE.test(canonical) && !ctx.operandDecls.has(r.key) && !r.decls.length) {
       flagged.add(r.key);
       diags.push(error("E405", firstOcc.span, `\`${canonical}\` is a reserved name (${RESERVED_RE.test(canonical) ? "used for generated operands" : "qSFC keyword"})`));
     }

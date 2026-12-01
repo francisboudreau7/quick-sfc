@@ -316,11 +316,9 @@ describe("E405 / E410 reserved names and namespace", () => {
     expect(codes(r).filter((c) => c !== "E404")).toEqual(["E400", "E400", "E401"]);
     expect(r.outside.map((o) => `${o.kind}:${o.number}`)).toEqual(["step:3", "action:12", "step:17", "action:2", "transition:4", "step:16", "step:1"]);
   });
-  it("E405 for qSFC keywords used as identifiers; Step_x is fine", () => {
+  it("a qSFC keyword is a valid tag name (decided 2026-11-30); Step_x is fine", () => {
     const r = act(["select := 1;", "Step_x := 1;", "Stepper := 1;"]);
-    const d = byCode(r, "E405");
-    expect(d).toHaveLength(1);
-    expect(d[0]!.message).toContain("`select`");
+    expect(byCode(r, "E405")).toEqual([]);
   });
   it("E410 for a declared tag with a step's name", () => {
     const r = run({ tagDecls: [{ name: "pack", type: "BOOL" }], body: [{ step: "pack", init: true }] });

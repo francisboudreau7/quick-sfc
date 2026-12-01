@@ -59,10 +59,10 @@ describe("parse: program title and header lines", () => {
     expect(r.chart.body[0]!.kind === "step" && r.chart.body[0]!.action.map((l) => l.text)).toEqual(["course := 1;", "author[2] := 0;"]);
   });
 
-  it("course, author and io are keywords: not valid names", () => {
+  it("course, author and io are keywords: not step names; a tag may have one (decided 2026-11-30)", () => {
     expect(codes("init io\n-- go -> io")).toContain("E108");
     expect(codes("init course\n-- go -> course")).toContain("E108");
-    expect(codes('tag author "x"\n' + chart)).toContain("E108");
+    expect(codes('tag author "x"\n' + chart)).not.toContain("E108");
   });
 });
 

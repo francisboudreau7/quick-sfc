@@ -9,6 +9,32 @@ const errors = (...lines: string[]): string[] =>
   compile([...lines, ""].join("\n"), { fileName: "t.qsfc" }).diagnostics.filter((d) => d.severity === "error").map((d) => `${d.code} ${d.message}`);
 const tagNames = (...lines: string[]): string[] => compile([...lines, ""].join("\n"), { fileName: "t.qsfc" }).tags.map((t) => t.name).sort();
 
+describe("qSFC keywords as names (decided 2026-11-30)", () => {
+  it("a tag, a parameter or a member may be named Init, Tag, Step…; a keyword starts a line only before a name", () => {
+    expect(
+      errors(
+        "aoi Seq",
+        "  local Init : BOOL",
+        "  in Tag : DINT",
+        "  st Logic",
+        "    Init := Tag > 0;",
+        "end",
+        "tag s : Seq",
+        "tag Step : DINT",
+        "init idle",
+        "  N: Step := Step + 1;",
+        "-- s.Tag > 2",
+        "step run",
+        "-- go -> idle",
+        "st other",
+        "  Step := 0;",
+        "  end := 1;",
+      ),
+    ).toEqual([]);
+    expect(errors("init step", "-- go -> step")[0]).toMatch(/^E108/);
+  });
+});
+
 describe("Logix ST forms", () => {
   it("a /* */ comment, on one line or several, holds no tags", () => {
     expect(tagNames("tag n : DINT", "st main", "  /*", "  Generates precision pulses", "  */", "  n := 1; /* the count */")).toEqual(["n"]);

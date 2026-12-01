@@ -478,12 +478,31 @@ export function createHelp(root: HTMLElement, deps: HelpDeps): Help {
   function renderLesson(): void {
     const i = Math.max(0, LESSONS.findIndex((l) => l.id === place.learning));
     const l = LESSONS[i]!;
-    pageEl.append(
-      h("div", "help-crumb", `Lesson ${i + 1} of ${LESSONS.length}`),
-      h("h2", "", escapeHtml(l.title)),
-      h("p", "help-lead", inline(l.lead)),
-      setPlayground(l.example, l.title),
-    );
+    pageEl.append(h("div", "help-crumb", `Lesson ${i + 1} of ${LESSONS.length}`), h("h2", "", escapeHtml(l.title)), h("p", "help-lead", inline(l.lead)));
+    if (l.sections) {
+      // a walkthrough: the whole example in the editor, then its parts explained
+      const open = button("Open the whole example in the editor", "btn primary");
+      open.addEventListener("click", () => deps.openInEditor(l.example, l.title));
+      const bar = h("div", "help-walk-open");
+      bar.append(open, h("span", "", " then Simulate (F5) to run it while you read."));
+      pageEl.append(bar);
+      const toc = h("ol", "help-walk-toc");
+      l.sections.forEach((sec, k) => {
+        const b = button(sec.title, "help-link");
+        b.addEventListener("click", () => pageEl.querySelector(`#walk-${k}`)?.scrollIntoView({ behavior: "smooth" }));
+        const li = h("li");
+        li.append(b);
+        toc.append(li);
+      });
+      pageEl.append(toc);
+      l.sections.forEach((sec, k) => {
+        const title = h("h3", "help-walk-h", escapeHtml(sec.title));
+        title.id = `walk-${k}`;
+        pageEl.append(title);
+        for (const t of sec.text) pageEl.append(h("p", "", inline(t)));
+        if (sec.code) pageEl.append(h("div", "", codeHtml(sec.code)));
+      });
+    } else pageEl.append(setPlayground(l.example, l.title));
     const sum = h("div", "help-summary");
     for (const [c, t] of l.summary) sum.append(h("code", "", escapeHtml(c)), h("span", "", inline(t)));
     pageEl.append(sum);

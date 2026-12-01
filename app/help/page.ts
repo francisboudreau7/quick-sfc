@@ -49,11 +49,14 @@ function staticSvg(r: CompileResult, i: number): string {
 }
 
 function lessonBody(l: Lesson, n: number): string {
-  const r = compileExample(l.example);
+  // a walkthrough: its sections, each with its excerpt (the whole example is in the Examples menu)
+  const body = l.sections
+    ? l.sections.map((s) => [`<h3>${escapeHtml(s.title)}</h3>`, ...s.text.map((t) => `<p>${inline(t)}</p>`), s.code ? codeHtml(s.code) : ""].join("\n")).join("\n")
+    : `<div class="pair">${codeHtml(l.example)}<div class="dia">${diagramsHtml(compileExample(l.example))}</div></div>`;
   return [
     `<h2>${n}. ${escapeHtml(l.title)}</h2>`,
     `<p class="lead">${inline(l.lead)}</p>`,
-    `<div class="pair">${codeHtml(l.example)}<div class="dia">${diagramsHtml(r)}</div></div>`,
+    body,
     `<table class="summary">${l.summary.map(([c, t]) => `<tr><td><code>${escapeHtml(c)}</code></td><td>${inline(t)}</td></tr>`).join("")}</table>`,
     `<h3>Try this</h3><ol>${l.tries.map((t) => `<li>${inline(t.prompt)}${t.solution ? `<details><summary>A solution</summary>${codeHtml(t.solution)}</details>` : ""}</li>`).join("")}</ol>`,
   ].join("\n");

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { compile, exportL5X } from "../../src/compile.js";
 import { LESSONS, REFERENCE, REFERENCE_GROUPS, findEntry, searchReference } from "../../app/help/content.js";
 import { PROBLEM_GROUPS, findProblem } from "../../app/help/problems.js";
+import { findExample } from "../../app/examples.js";
 import { EXAMPLE_FILE, inline, learningPage, referencePage } from "../../app/help/page.js";
 
 const problems = (src: string) => compile(src, { fileName: EXAMPLE_FILE }).diagnostics.map((d) => `${d.span.line}:${d.code} ${d.message}`);
@@ -19,9 +20,15 @@ describe("Help → Learning qSFC", () => {
       expect(l.tries.length).toBeGreaterThan(0);
     });
   }
-  it("fourteen lessons (four of them ladder) with unique ids", () => {
-    expect(LESSONS).toHaveLength(14);
-    expect(new Set(LESSONS.map((l) => l.id)).size).toBe(14);
+  it("fifteen lessons (four of them ladder, the last a whole plant) with unique ids", () => {
+    expect(LESSONS).toHaveLength(15);
+    expect(new Set(LESSONS.map((l) => l.id)).size).toBe(15);
+  });
+  it("the whole plant: each excerpt is the example's own text, the example is the menu's", () => {
+    const l = LESSONS.find((x) => x.id === "whole-plant")!;
+    expect(l.sections!.length).toBeGreaterThan(8);
+    for (const s of l.sections!) if (s.code) expect(l.example, s.title).toContain(s.code);
+    expect(l.example).toBe(findExample(l.exampleId!)!.source);
   });
 });
 

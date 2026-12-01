@@ -1029,6 +1029,10 @@ th[aria-sort] .sort { color: var(--text); }
 .help-page h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin: 18px 0 6px; }
 .help-crumb, .help-muted { color: var(--muted); font-size: 12.5px; }
 .help-lead { font-size: 15px; margin: 0 0 10px; }
+.help-walk-open { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 6px 0 10px; color: var(--muted); font-size: 13px; }
+.help-walk-toc { margin: 4px 0 14px; padding-left: 22px; font-size: 13.5px; columns: 2; column-gap: 24px; }
+.help-walk-toc li { margin: 2px 0; break-inside: avoid; }
+.help-walk-h { margin-top: 22px; scroll-margin-top: 8px; }
 .help-page code { font-family: var(--mono); font-size: 12.5px; background: var(--surface-2); padding: 1px 4px; border-radius: 3px; }
 .help-code { margin: 4px 0; font: 12.5px/1.5 var(--mono); background: var(--surface-2); border: 1px solid var(--border); padding: 8px 10px; border-radius: 6px; white-space: pre; overflow-x: auto; }
 .help-pg { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin: 10px 0; background: var(--surface); }

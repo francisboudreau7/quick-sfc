@@ -15,6 +15,13 @@ export interface Lesson {
   tries: Array<{ prompt: string; solution?: string }>;
   /** The example has problems on purpose (lesson "Reading the problems"). */
   broken?: boolean;
+  /**
+   * A walkthrough (the whole plant): the page reads a long example part by part, each section
+   * with its text and an excerpt of the example, instead of a playground.
+   */
+  sections?: Array<{ title: string; text: string[]; code?: string }>;
+  /** The Examples menu entry the walkthrough explains (the button opens it in the editor). */
+  exampleId?: string;
 }
 
 export interface RefEntry {
@@ -31,6 +38,8 @@ export interface RefEntry {
   /** Other entries (ids). */
   see: string[];
 }
+
+import { PLANT_LESSON } from "./plant.js";
 
 const L = (...lines: string[]): string => `${lines.join("\n")}\n`;
 
@@ -245,6 +254,7 @@ export const LESSONS: readonly Lesson[] = [
     ],
     tries: [{ prompt: "Fix the three problems.", solution: L("init idle", "-- start_btn", "step fill 5s", "  valve [:=] 1;", "-- fill.done -> idle") }],
   },
+  PLANT_LESSON,
 ];
 
 // ---- Reference ---------------------------------------------------------------------------------

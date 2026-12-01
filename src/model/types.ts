@@ -1,17 +1,23 @@
 /**
  * The data types qSFC declares (SPEC §7.4), and what each integer type holds (Phase 6a-1:
- * SINT, INT, LINT besides DINT). One table for the parser, the tag analysis, the export, the
+ * SINT, INT, LINT besides DINT; the unsigned USINT, UINT, UDINT, ULINT of Logix v32). One table for the parser, the tag analysis, the export, the
  * import and the simulation.
  */
 import type { TagType } from "./ast.js";
 
 /** Every type a `tag` line can name. */
-export const TAG_TYPES: readonly TagType[] = ["BOOL", "SINT", "INT", "DINT", "LINT", "REAL", "STRING", "TIMER", "COUNTER", "SFC_STEP", "SFC_ACTION"];
+export const TAG_TYPES: readonly TagType[] = ["BOOL", "SINT", "INT", "DINT", "LINT", "USINT", "UINT", "UDINT", "ULINT", "REAL", "STRING", "TIMER", "COUNTER", "SFC_STEP", "SFC_ACTION"];
 
 /** The types a user writes (SFC_STEP and SFC_ACTION are for other routines' elements). */
-export const USER_TYPES = "BOOL, SINT, INT, DINT, LINT, REAL, STRING, TIMER, COUNTER";
+export const USER_TYPES = "BOOL, SINT, INT, DINT, LINT, USINT, UINT, UDINT, ULINT, REAL, STRING, TIMER, COUNTER";
 
-export type IntegerType = "SINT" | "INT" | "DINT" | "LINT";
+/** The types of a single number or bit: what an Add-On Instruction's `in` / `out` parameter may be. */
+export const ATOMIC_TYPES: readonly string[] = ["BOOL", "SINT", "INT", "DINT", "LINT", "USINT", "UINT", "UDINT", "ULINT", "REAL"];
+
+/** The types qSFC declares by name (not a structure). */
+export const SCALAR_TYPES: readonly string[] = [...ATOMIC_TYPES, "STRING", "TIMER", "COUNTER"];
+
+export type IntegerType = "SINT" | "INT" | "DINT" | "LINT" | "USINT" | "UINT" | "UDINT" | "ULINT";
 
 /** Bits and range of each integer type (Logix: two's complement). */
 export const INTEGER: Readonly<Record<IntegerType, { bits: number; min: bigint; max: bigint; what: string }>> = {
@@ -19,6 +25,10 @@ export const INTEGER: Readonly<Record<IntegerType, { bits: number; min: bigint; 
   INT: { bits: 16, min: -32768n, max: 32767n, what: "16-bit integer" },
   DINT: { bits: 32, min: -2147483648n, max: 2147483647n, what: "32-bit integer" },
   LINT: { bits: 64, min: -9223372036854775808n, max: 9223372036854775807n, what: "64-bit integer" },
+  USINT: { bits: 8, min: 0n, max: 255n, what: "8-bit unsigned integer" },
+  UINT: { bits: 16, min: 0n, max: 65535n, what: "16-bit unsigned integer" },
+  UDINT: { bits: 32, min: 0n, max: 4294967295n, what: "32-bit unsigned integer" },
+  ULINT: { bits: 64, min: 0n, max: 18446744073709551615n, what: "64-bit unsigned integer" },
 };
 
 export const isInteger = (t: TagType | undefined): t is IntegerType => t !== undefined && t in INTEGER;
@@ -48,7 +58,7 @@ export function wrapInteger(type: IntegerType, n: number): { value: number; over
   const r = INTEGER[type];
   const b = BigInt(whole);
   if (b >= r.min && b <= r.max) return { value: whole, overflow: false };
-  return { value: Number(BigInt.asIntN(r.bits, b)), overflow: true };
+  return { value: Number(r.min === 0n ? BigInt.asUintN(r.bits, b) : BigInt.asIntN(r.bits, b)), overflow: true };
 }
 
 // ---- STRING (Phase 6a-2): Logix's STRING, 82 characters (LEN, DATA) -----------------------------

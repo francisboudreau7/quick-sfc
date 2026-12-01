@@ -1,8 +1,8 @@
 /**
  * Minimal Structured Text scanner used by the tag analysis (SPEC §7.1, §9.2).
  * It only needs identifiers, numbers, operators and brackets with exact positions;
- * strings and comments are skipped. Block comments `(* *)` may span several lines of
- * the same unit.
+ * strings and comments are skipped. Block comments, `(* *)` and the C form (both Logix ST), may
+ * span several lines of the same unit.
  */
 
 export type TokKind = "id" | "kw" | "num" | "str" | "op" | "p";
@@ -51,7 +51,8 @@ export function scan(lines: LineIn[]): Scan {
   const toks: Tok[] = [];
   const unterminated: Tok[] = [];
   const lineMap = new Map<number, LineIn>();
-  let inBlock = false;
+  /** Inside a block comment: the text that ends it. */
+  let inBlock: string | false = false;
 
   for (const L of lines) {
     lineMap.set(L.line, L);
@@ -64,7 +65,7 @@ export function scan(lines: LineIn[]): Scan {
     let i = 0;
     while (i < n) {
       if (inBlock) {
-        const e = s.indexOf("*)", i);
+        const e = s.indexOf(inBlock, i);
         if (e < 0) {
           i = n;
           break;
@@ -80,8 +81,8 @@ export function scan(lines: LineIn[]): Scan {
         continue;
       }
       if (c === "/" && c2 === "/") break;
-      if (c === "(" && c2 === "*") {
-        inBlock = true;
+      if ((c === "(" || c === "/") && c2 === "*") {
+        inBlock = c === "(" ? "*)" : "*/";
         i += 2;
         continue;
       }

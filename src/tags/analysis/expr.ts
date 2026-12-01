@@ -238,10 +238,25 @@ export class ExprParser {
       const nx = this.toks[this.pos + 1];
       if (t && t.k === "id" && (this.isOp(nx, ":=") || this.isOp(nx, "=>"))) this.pos += 2;
       const before = this.pos;
-      consumeArg(this.ctx, this.or());
+      if (!this.wholeArg()) consumeArg(this.ctx, this.or());
       if (this.pos === before) this.pos++;
       if (this.isP(this.peek(), ",")) this.pos++;
     }
+  }
+
+  /**
+   * An argument that is a structure or an array used whole (`COP(src, dst, 1)`, an Add-On
+   * Instruction's InOut parameter, `SIZE(levels, 0, n)`): a use of it, no type evidence.
+   */
+  private wholeArg(): boolean {
+    const t = this.peek();
+    const nx = this.toks[this.pos + 1];
+    if (!t || t.k !== "id" || !(this.isP(nx, ",") || this.isP(nx, ")") || nx === undefined)) return false;
+    const k = key(t.t);
+    if (!this.ctx.structDecl.has(k) && !this.ctx.declDims.has(k)) return false;
+    this.ctx.use(t);
+    this.pos++;
+    return true;
   }
 
   sliceText(a: Tok, b: Tok): string {
@@ -344,6 +359,16 @@ export class ExprParser {
       this.args();
       return { cls: "call", tags: [], real: false };
     }
+    if (fn === "gsv" || fn === "ssv") {
+      // GSV(Class, Instance, Attribute, Tag): the class, the instance (a module, a task…) and the
+      // attribute are names of the controller's objects, not tags; only the last argument is a tag
+      for (let names = 0; names < 3 && this.pos < this.toks.length && !this.isP(this.peek(), ")"); ) {
+        if (this.isP(this.peek(), ",")) names++;
+        this.pos++;
+      }
+      this.args();
+      return { cls: "call", tags: [], real: false };
+    }
     if (key(idTok.t) === "jsr" && target && target.k === "id" && !this.isP(this.toks[this.pos + 1], ".")) {
       calls.push({ name: target.t, span: spanOf(target), via: "jsr", from: this.ctx.currentRoutine });
       this.pos++;
@@ -384,7 +409,7 @@ export class ExprParser {
     }
     while (this.pos < this.toks.length && !this.isP(this.peek(), ")")) {
       const before = this.pos;
-      consumeArg(this.ctx, this.or());
+      if (!this.wholeArg()) consumeArg(this.ctx, this.or());
       if (this.pos === before) this.pos++;
       count++;
       if (this.isP(this.peek(), ",")) this.pos++;

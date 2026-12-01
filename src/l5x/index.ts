@@ -394,6 +394,10 @@ function userTag(t: TagInfo, table: TypeTable): TagLines {
     case "INT":
     case "DINT":
     case "LINT":
+    case "USINT":
+    case "UINT":
+    case "UDINT":
+    case "ULINT":
       return intTag(t.type, t.name, t.description, t.initial);
     case "REAL":
       return realTag(t.name, t.description, t.initial);
@@ -693,7 +697,7 @@ export function checkL5X(xml: string): string[] {
 
   // every JSR in ST must name a routine of the file
   for (const st of descendants(root, "STContent")) {
-    const text = textOf(st).replace(/\(\*[\s\S]*?\*\)/g, " ").replace(/\/\/[^\n]*/g, " ");
+    const text = textOf(st).replace(/\(\*[\s\S]*?\*\)|\/\*[\s\S]*?\*\//g, " ").replace(/\/\/[^\n]*/g, " ");
     for (const m of text.matchAll(/\bJSR\s*\(\s*([A-Za-z_]\w*)/gi)) {
       if (!routineNames.has(m[1]!.toLowerCase())) problems.push(`JSR to ${m[1]} has no routine`);
     }

@@ -111,3 +111,18 @@ describe("integers in REAL math (Logix converts)", () => {
     expect(ok("tag n : DINT", "init idle", "  v := n;", "  v := 2.5;", "-- go -> idle")[0]).toMatch(/^E404 `v` is used as REAL/);
   });
 });
+
+
+describe("unsigned integers: USINT, UINT, UDINT, ULINT (Logix v32)", () => {
+  it("their range; exported with their DataType; wrap in the simulation", () => {
+    expect(diags("tag u : USINT = 300", "init idle", "  u := 1;", "-- go -> idle")[0]).toMatch(/^E417 `300` is not a USINT value: a whole number from 0 to 255/);
+    expect(diags("tag u : UINT = -1", "init idle", "  u := 1;", "-- go -> idle")[0]).toMatch(/^E417/);
+    const ok = src("tag u : USINT = 255", "tag w : UDINT = 4000000000", "init idle", "  u := u + 1;", "  w := w + 1;", "-- go -> idle");
+    expect(exportL5X(ok, { fileName: "t.qsfc" }).text).toContain('<DataValue DataType="UDINT" Radix="Decimal" Value="4000000000"/>');
+    const s = new Simulator(compile(ok, { fileName: "t.qsfc" }));
+    s.scan();
+    expect([s.valueOf("u")?.value, s.valueOf("w")?.value]).toEqual([0, 4000000001]);
+    s.scan();
+    expect(s.valueOf("u")?.value).toBe(1);
+  });
+});

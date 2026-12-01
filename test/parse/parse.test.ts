@@ -336,7 +336,7 @@ describe("parse: header and tags (SPEC §4.1, §7.4)", () => {
   it("E409: unknown or missing type leaves type absent", () => {
     const { chart, diagnostics } = parse(src("tag t : TMR", "tag u :", "tag v : WORD"));
     expect(codes(diagnostics)).toEqual(["E409", "E409", "E409"]);
-    expect(diagnostics[0]!.message).toBe("unknown type `TMR` (types: BOOL, SINT, INT, DINT, LINT, REAL, STRING, TIMER, COUNTER, or a `type` block of the file)");
+    expect(diagnostics[0]!.message).toBe("unknown type `TMR` (types: BOOL, SINT, INT, DINT, LINT, USINT, UINT, UDINT, ULINT, REAL, STRING, TIMER, COUNTER, or a `type` block of the file)");
     expect(chart.tagDecls.every((d) => d.type === undefined)).toBe(true);
   });
 

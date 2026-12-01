@@ -3,7 +3,7 @@
  * Never throws: always returns a best-effort Chart plus diagnostics (E1xx and the
  * line-level E2xx codes: E204 E205 E206 E209 E210 E219).
  */
-import { INTEGER, integerValue, readStringLiteral, STRING_MAX, TAG_TYPES, USER_TYPES } from "../model/types.js";
+import { ATOMIC_TYPES, INTEGER, integerValue, readStringLiteral, STRING_MAX, TAG_TYPES, USER_TYPES } from "../model/types.js";
 import { programTypes, resolvePath, typeTable, usedTypes, type Shape } from "../model/structs.js";
 import type {
   ActionLine,
@@ -286,7 +286,7 @@ class Parser {
     }
     const shape: { type?: TagType; udt?: string; dims?: number } = {};
     i = skipWs(raw, this.typeSpec(n, raw, skipWs(raw, i + 1, end), end, shape), end);
-    if ((word === "in" || word === "out") && shape.type && (shape.dims !== undefined || !["BOOL", "SINT", "INT", "DINT", "LINT", "REAL"].includes(shape.type))) {
+    if ((word === "in" || word === "out") && shape.type && (shape.dims !== undefined || !ATOMIC_TYPES.includes(shape.type))) {
       // Logix passes structures, STRINGs, TIMERs and arrays by reference only
       this.diags.push(error("E409", span, `an \`${word}\` parameter is a BOOL, SINT, INT, DINT, LINT or REAL; a structure, a STRING, a TIMER or an array is an \`inout\` parameter`));
       return;
@@ -1162,7 +1162,11 @@ class Parser {
       case "SINT":
       case "INT":
       case "DINT":
-      case "LINT": {
+      case "LINT":
+      case "USINT":
+      case "UINT":
+      case "UDINT":
+      case "ULINT": {
         const v = integerValue(type, text);
         const r = INTEGER[type];
         return v === undefined ? bad(`\`${text}\` is not a ${type} value: a whole number from ${r.min} to ${r.max}`) : v;

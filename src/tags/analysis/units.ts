@@ -407,6 +407,12 @@ function ladderUnits(ctx: TagContext, body: LNode): void {
           direct(a0);
           break;
         }
+        if (p.name === "GSV" || p.name === "SSV") {
+          // the class, the instance and the attribute are object names; the last argument is the tag
+          const last = p.args[3];
+          if (last && last.text !== "?") processUnit(ctx, [{ text: `F(${last.text});`, line: last.span.line, col: last.span.col - 2 }], false);
+          break;
+        }
         if (p.name === "JSR" || p.name === "SFR" || p.name === "SFP") {
           const text = `${p.name}(${a0.text}${p.name === "JSR" ? ",0" : a1 ? `, ${a1.text}` : ""});`;
           processUnit(ctx, [{ text, line: a0.span.line, col: a0.span.col - p.name.length - 1 }], false);

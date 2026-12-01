@@ -86,8 +86,8 @@ function mapIdentifiers(text: string, replace: Replace): string {
       i = j;
       continue;
     }
-    if (c === "(" && c2 === "*") {
-      const e = text.indexOf("*)", i + 2);
+    if ((c === "(" || c === "/") && c2 === "*") {
+      const e = text.indexOf(c === "(" ? "*)" : "*/", i + 2);
       const j = e < 0 ? n : e + 2;
       out += text.slice(i, j);
       i = j;

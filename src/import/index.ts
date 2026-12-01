@@ -20,7 +20,7 @@ import { readDataTypes, typeBlocks, valueLines, type ImportedTypes } from "./str
 import { quote, rllRungs, rungLines, stLines } from "./routines.js";
 import { programTypes, typeTable, type Shape } from "../model/structs.js";
 import { aoiBlocks, aoiValueLines, readAois, type ImportedAoi } from "./aoi.js";
-import { readStringLiteral, stringLiteral } from "../model/types.js";
+import { readStringLiteral, SCALAR_TYPES, stringLiteral } from "../model/types.js";
 import { compile, exportedTexts } from "../compile.js";
 import { key } from "../model/ast.js";
 import { hasErrors } from "../model/diagnostics.js";
@@ -569,7 +569,7 @@ function importProgram(
       warn(`tag ${t.name} : ${t.dataType} can't be declared in qSFC yet (${types.skipped.get(key(type))}): its type will be inferred from its use`);
       continue;
     }
-    if (t.dims !== undefined && !t.complex && ["BOOL", "SINT", "INT", "DINT", "LINT", "REAL", "STRING", "TIMER", "COUNTER"].includes(type)) {
+    if (t.dims !== undefined && !t.complex && SCALAR_TYPES.includes(type)) {
       // Phase 6a-3: `tag x : ARRAY[0..n] OF T`, then `[i] = v` for the elements that aren't 0
       tagLines.push(`tag ${t.name} : ARRAY[0..${t.dims - 1}] OF ${type}${t.description ? ` ${quote(t.description)}` : ""}`);
       for (const [i, raw] of t.elements ?? []) {
@@ -590,7 +590,7 @@ function importProgram(
       tagLines.push(`tag ${t.name} : STRING${text ? ` = ${stringLiteral(text)}` : ""}${t.description ? ` ${quote(t.description)}` : ""}`);
       continue;
     }
-    if (!["BOOL", "SINT", "INT", "DINT", "LINT", "REAL", "TIMER", "COUNTER"].includes(type) || t.complex) {
+    if (!(SCALAR_TYPES.includes(type) && type !== "STRING") || t.complex) {
       warn(`tag ${t.name} : ${t.dataType} can't be declared in qSFC yet: its type will be inferred from its use`);
       continue;
     }

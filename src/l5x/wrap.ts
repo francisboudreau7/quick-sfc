@@ -22,8 +22,8 @@ export function wrapCondition(text: string, max = CONDITION_WRAP): string[] {
   while (i < text.length) {
     const c = text[i]!;
     if (c === "/" && text[i + 1] === "/") break; // a comment runs to the end
-    if (c === "(" && text[i + 1] === "*") {
-      const e = text.indexOf("*)", i + 2);
+    if ((c === "(" || c === "/") && text[i + 1] === "*") {
+      const e = text.indexOf(c === "(" ? "*)" : "*/", i + 2);
       i = e < 0 ? text.length : e + 2;
       continue;
     }

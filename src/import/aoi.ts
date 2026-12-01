@@ -5,13 +5,13 @@
  * As Studio writes them: testpack/tp17_aoi_gemma.L5X, tp19_udt_machine.L5X.
  */
 import { type AoiDecl, type AoiParam, key, type TagType } from "../model/ast.js";
-import { readStringLiteral, stringLiteral } from "../model/types.js";
+import { readStringLiteral, SCALAR_TYPES, stringLiteral } from "../model/types.js";
 import { formatDuration } from "../render/ascii.js";
 import { attr, type ScanElement } from "../tidy/scan.js";
 import { quote, rllRungs, rungLines, stLines } from "./routines.js";
 import { leavesOf, type ImportedTypes } from "./structs.js";
 
-const SCALARS = new Set(["BOOL", "SINT", "INT", "DINT", "LINT", "REAL", "STRING", "TIMER", "COUNTER"]);
+const SCALARS = new Set(SCALAR_TYPES);
 const at0 = { line: 1, col: 1 };
 
 type AoiRoutine = { kind: "ladder"; name: string; rungs: Array<{ text: string; comment?: string }> } | { kind: "st"; name: string; lines: string[] };

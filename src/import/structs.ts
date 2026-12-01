@@ -7,11 +7,11 @@
  */
 import { key, type TagType, type TypeDecl, type TypeMember } from "../model/ast.js";
 import { resolvePath, typeTable, type Shape, type TypeTable } from "../model/structs.js";
-import { readStringLiteral, stringLiteral } from "../model/types.js";
+import { readStringLiteral, SCALAR_TYPES, stringLiteral } from "../model/types.js";
 import { formatDuration } from "../render/ascii.js";
 import { attr, type ScanElement } from "../tidy/scan.js";
 
-const SCALARS = new Set(["BOOL", "SINT", "INT", "DINT", "LINT", "REAL", "STRING", "TIMER", "COUNTER"]);
+const SCALARS = new Set(SCALAR_TYPES);
 const at0 = { line: 1, col: 1 };
 
 /** The types of the context that qSFC can write, and why the others can't be. */

@@ -7,7 +7,7 @@
  */
 import type { CompileResult } from "../compile.js";
 import type { AoiDecl, TagType } from "../model/ast.js";
-import { INTEGER, isInteger, STRING_MAX, wrapInteger } from "../model/types.js";
+import { INTEGER, isInteger, STRING_MAX, wrapInteger, type IntegerType } from "../model/types.js";
 import { leaves, programTypes, shapeOf, typeTable, type Shape, type TypeTable } from "../model/structs.js";
 import type { GAction, Graph, GraphId, GTransition } from "../model/graph.js";
 import { evaluate, parseExpr, truthy, type Env, type Expr, type Value } from "../st/expr.js";
@@ -119,6 +119,8 @@ export class Simulator {
    * (`busy` → `k1.busy`, an InOut parameter → the call's argument), and its routines.
    */
   private scope: { names: Map<string, string>; routines: Map<string, Routine> } | undefined;
+  /** An instance's alias parameters (lower case): `s1.inp_fault` → `s1.inputs.9`. */
+  private aliasPaths = new Map<string, string>();
 
   constructor(private readonly result: CompileResult) {
     this.reset();
@@ -137,6 +139,7 @@ export class Simulator {
     const written = new Set<string>();
     this.scope = undefined;
     this.aois.clear();
+    this.aliasPaths.clear();
     for (const decl of this.result.program.aois ?? []) {
       const routines = new Map<string, Routine>();
       for (const node of decl.routines) {
@@ -262,7 +265,10 @@ export class Simulator {
    * not), with whether it is a Boolean; undefined for a name that is no tag, member or step.
    */
   valueOf(path: string): { value: Value; bool: boolean; timer?: boolean } | undefined {
-    const p = path.toLowerCase();
+    // an instance's alias parameter shows its target (`k.Inp_Stop` → `k.inputs.2`)
+    const p = this.resolve(path.toLowerCase());
+    const bit = this.tags.has(p) ? undefined : this.bitOf(p);
+    if (bit) return { value: ((BigInt(Math.trunc(Number(bit.tag.value))) >> BigInt(bit.bit)) & 1n) === 1n, bool: true };
     const tag = this.tags.get(p);
     const s0 = this.structs.get(p);
     if (s0) return { value: s0.acc, bool: false, timer: s0.type === "TIMER" };
@@ -365,8 +371,16 @@ export class Simulator {
   // ---- acting -----------------------------------------------------------------------------
 
   setTag(name: string, value: Value): void {
-    const t = this.tags.get(name.toLowerCase());
-    if (!t) return;
+    const path = this.resolve(name.toLowerCase());
+    const t = this.tags.get(path);
+    if (!t) {
+      // an alias of a bit (`k.Inp_Stop`): sets the bit of its target
+      if (this.bitOf(path)) {
+        this.writeAt(path, value);
+        this.log("input", `you set ${name} = ${fmt(truthy(value))}`);
+      }
+      return;
+    }
     const c = coerce(t.type, value);
     t.value = c.value;
     this.log("input", `you set ${t.name} = ${fmt(t.value)}`);
@@ -645,6 +659,10 @@ export class Simulator {
     put(`${prefix}.EnableIn`, "BOOL", value("enablein", 1), false, hidden);
     put(`${prefix}.EnableOut`, "BOOL", value("enableout", 0), false, hidden);
     for (const p of aoi.params) {
+      if (p.alias !== undefined) {
+        this.aliasPaths.set(`${prefix}.${p.name.text}`.toLowerCase(), `${prefix}.${p.alias}`.toLowerCase());
+        continue;
+      }
       if (p.usage === "inout") continue;
       const local = p.usage === "local";
       const sub = p.type === "STRUCT" && p.udt !== undefined ? this.aois.get(p.udt.toLowerCase()) : undefined;
@@ -682,7 +700,14 @@ export class Simulator {
     let k = 1;
     for (const p of a.decl.params) {
       const n = p.name.text.toLowerCase();
-      names.set(n, p.usage === "inout" ? (args[k] !== undefined ? path(args[k++]!) : `${inst}.${n}`) : `${inst}.${n}`);
+      if (p.alias === undefined) names.set(n, p.usage === "inout" ? (args[k] !== undefined ? path(args[k++]!) : `${inst}.${n}`) : `${inst}.${n}`);
+    }
+    // an alias stands for its target, wherever that is (a local tag, an InOut argument)
+    for (const p of a.decl.params) {
+      if (p.alias === undefined) continue;
+      const alias = p.alias.toLowerCase();
+      const base = /^\w+/.exec(alias)![0];
+      names.set(p.name.text.toLowerCase(), (names.get(base) ?? `${inst}.${base}`) + alias.slice(base.length));
     }
     this.writeAt(`${inst}.enablein`, pin);
     this.writeAt(`${inst}.enableout`, pin);
@@ -700,16 +725,32 @@ export class Simulator {
 
   /** Inside an Add-On Instruction: a name of the instruction as the path it stands for. */
   private resolve(path: string): string {
-    if (!this.scope) return path;
-    const m = /^[a-z_]\w*/.exec(path);
-    const to = m ? this.scope.names.get(m[0]) : undefined;
-    return to !== undefined ? to + path.slice(m![0].length) : path;
+    if (this.scope) {
+      const m = /^[a-z_]\w*/.exec(path);
+      const to = m ? this.scope.names.get(m[0]) : undefined;
+      if (to !== undefined) path = to + path.slice(m![0].length);
+    }
+    // an instance's alias parameter, read or written from outside (`s1.Inp_Fault`)
+    if (this.aliasPaths.size && !this.tags.has(path)) {
+      for (const [from, to] of this.aliasPaths) {
+        if (path === from || path.startsWith(`${from}.`) || path.startsWith(`${from}[`)) return to + path.slice(from.length);
+      }
+    }
+    return path;
+  }
+
+  /** `w.3`: bit 3 of an integer tag (Logix bit access), as its tag and its bit number. */
+  private bitOf(path: string): { tag: SimTag; bit: number } | undefined {
+    const m = /^(.*)\.(\d+)$/.exec(path);
+    const tag = m ? this.tags.get(m[1]!) : undefined;
+    if (!tag || !isInteger(tag.type) || Number(m![2]) >= INTEGER[tag.type].bits) return undefined;
+    return { tag, bit: Number(m![2]) };
   }
 
   /** A path the simulation holds: a tag, an element, a structure's leaf, or a timer's / counter's member. */
   private writable(path: string): boolean {
     path = this.resolve(path);
-    if (this.tags.has(path) || this.structs.has(path)) return true;
+    if (this.tags.has(path) || this.structs.has(path) || this.bitOf(path)) return true;
     const dot = path.lastIndexOf(".");
     return dot > 0 && this.structs.has(path.slice(0, dot));
   }
@@ -720,6 +761,15 @@ export class Simulator {
 
   /** A write to a path as the simulation holds it (no instruction's names). */
   private writeAt(target: string, value: Value): void {
+    const b = this.tags.has(target) ? undefined : this.bitOf(target);
+    if (b) {
+      const v = BigInt(Math.trunc(Number(b.tag.value)));
+      const mask = 1n << BigInt(b.bit);
+      const n = truthy(value) ? v | mask : v & ~mask;
+      const r = INTEGER[b.tag.type as IntegerType];
+      b.tag.value = Number(r.min < 0n ? BigInt.asIntN(r.bits, n) : BigInt.asUintN(r.bits, n));
+      return;
+    }
     const tag = this.tags.get(target);
     if (tag) {
       const c = coerce(tag.type, value);
@@ -753,6 +803,8 @@ export class Simulator {
         path = this.resolve(path);
         const tag = this.tags.get(path);
         if (tag) return tag.value;
+        const b = this.bitOf(path);
+        if (b) return ((BigInt(Math.trunc(Number(b.tag.value))) >> BigInt(b.bit)) & 1n) === 1n;
         const dot = path.lastIndexOf(".");
         const s = dot > 0 ? this.structs.get(path.slice(0, dot)) : undefined;
         if (s) return structMember(s, path.slice(dot + 1)) ?? 0;

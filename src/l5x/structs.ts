@@ -254,7 +254,15 @@ function withDefaults(aoi: AoiDecl, values: Values, path: string): Values {
     if (v !== undefined && !out.has(k)) out.set(k, v);
   };
   put("EnableIn", 1);
-  for (const p of aoi.params) put(p.name.text, p.initialText ?? p.initial);
+  for (const p of aoi.params) if (p.alias === undefined) put(p.name.text, p.initialText ?? p.initial);
+  // an alias shows what it stands for (a bit of an integer, an element, a member)
+  for (const p of aoi.params) {
+    if (p.alias === undefined) continue;
+    const bit = /^(.*)\.(\d+)$/.exec(p.alias);
+    const target = out.get(child(path, bit ? bit[1]! : p.alias).toLowerCase());
+    if (typeof target === "number") put(p.name.text, bit ? Number((BigInt(Math.trunc(target)) >> BigInt(bit[2]!)) & 1n) : target);
+    else if (typeof target === "string" && !bit) put(p.name.text, target);
+  }
   return out;
 }
 
@@ -266,7 +274,8 @@ function withDefaults(aoi: AoiDecl, values: Values, path: string): Values {
  * BOOLs (a second DINT): UNVERIFIED.
  */
 function aoiL5K(table: TypeTable, aoi: AoiDecl, values: Values, path: string): string {
-  const stored = aoi.params.filter((p) => p.usage !== "inout");
+  // an InOut parameter is a reference and an alias stands for another member: neither is stored
+  const stored = aoi.params.filter((p) => p.usage !== "inout" && p.alias === undefined);
   const ordered = [...stored.filter((p) => p.usage !== "local"), ...stored.filter((p) => p.usage === "local")];
   const isBit = (p: TypeMember): boolean => p.type === "BOOL" && p.dims === undefined;
   const bits = ["EnableIn", "EnableOut", ...ordered.filter(isBit).map((p) => p.name.text)];

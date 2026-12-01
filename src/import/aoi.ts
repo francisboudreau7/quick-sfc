@@ -93,10 +93,17 @@ function readAoi(
   for (const [el, isLocal] of [...params.map((p) => [p, false] as const), ...locals.map((p) => [p, true] as const)]) {
     const pname = attr(el, "Name") ?? "";
     if (["enablein", "enableout"].includes(key(pname))) continue;
-    if (attr(el, "TagType") === "Alias") return `${name} has an alias parameter (${pname}), which qSFC doesn't have`;
     const dt = attr(el, "DataType") ?? "";
     const usage = isLocal ? "local" : ({ Input: "in", Output: "out", InOut: "inout" } as const)[attr(el, "Usage") ?? ""];
     if (!usage) return `${name}: the parameter ${pname} has no usage qSFC knows`;
+    if (attr(el, "TagType") === "Alias") {
+      // its type is its target's, found once every parameter and local tag is read
+      const p: AoiParam = { name: { text: pname, span: at0 }, usage, span: at0, alias: (attr(el, "AliasFor") ?? "").replace(/\s+/g, "") };
+      const pd = descriptionOf(el);
+      if (pd) p.description = pd;
+      decl.params.push(p);
+      continue;
+    }
     const p: AoiParam = { name: { text: pname, span: at0 }, usage, span: at0 };
     if (SCALARS.has(dt.toUpperCase())) p.type = dt.toUpperCase() as TagType;
     else if (types.table.has(key(dt)) && !types.table.get(key(dt))!.aoi) {
@@ -121,6 +128,12 @@ function readAoi(
     }
     decl.params.push(p);
   }
+  for (const p of decl.params) {
+    if (p.alias === undefined) continue;
+    const t = aliasType(p.alias, decl.params, types);
+    if (!t) return `${name}: the alias parameter ${p.name.text} stands for ${p.alias}, which qSFC can't follow`;
+    p.type = t;
+  }
   const routines: AoiRoutine[] = [];
   for (const r of e.children.find((c) => c.name === "Routines")?.children.filter((c) => c.name === "Routine") ?? []) {
     const rname = attr(r, "Name") ?? "";
@@ -131,6 +144,41 @@ function readAoi(
   }
   if (!routines.some((r) => key(r.name) === "logic")) return `${name} has no Logic routine`;
   return { decl, routines, defaults };
+}
+
+/**
+ * The type an alias parameter takes from what it stands for: `Inputs.9` a bit (BOOL),
+ * `Values[2]` an element, `Name.LEN` a string's length (DINT), `Cfg.Speed` a member.
+ */
+function aliasType(path: string, params: readonly AoiParam[], types: ImportedTypes): TagType | undefined {
+  const parts = path.match(/\[\d+\]|\.?\w+/g) ?? [];
+  const base = params.find((p) => p.alias === undefined && key(p.name.text) === key(parts[0] ?? ""));
+  if (!base?.type) return undefined;
+  let cur: { type: TagType; udt?: string; dims?: number } = { type: base.type, ...(base.udt !== undefined ? { udt: base.udt } : {}), ...(base.dims !== undefined ? { dims: base.dims } : {}) };
+  for (const part of parts.slice(1)) {
+    if (part.startsWith("[")) {
+      if (cur.dims === undefined) return undefined;
+      cur = { type: cur.type, ...(cur.udt !== undefined ? { udt: cur.udt } : {}) };
+      continue;
+    }
+    const m = part.slice(1);
+    if (cur.dims !== undefined) return undefined;
+    if (/^\d+$/.test(m)) {
+      if (!["SINT", "INT", "DINT", "LINT", "USINT", "UINT", "UDINT", "ULINT"].includes(cur.type)) return undefined;
+      cur = { type: "BOOL" };
+    } else if (cur.type === "STRING") {
+      if (key(m) === "len") cur = { type: "DINT" };
+      else if (key(m) === "data") cur = { type: "SINT", dims: 82 };
+      else return undefined;
+    } else if (cur.type === "TIMER" || cur.type === "COUNTER") {
+      cur = { type: ["pre", "acc"].includes(key(m)) ? "DINT" : "BOOL" };
+    } else if (cur.type === "STRUCT" && cur.udt !== undefined) {
+      const mem = types.table.get(key(cur.udt))?.members.find((x) => key(x.name.text) === key(m));
+      if (!mem?.type) return undefined;
+      cur = { type: mem.type, ...(mem.udt !== undefined ? { udt: mem.udt } : {}), ...(mem.dims !== undefined ? { dims: mem.dims } : {}) };
+    } else return undefined;
+  }
+  return cur.dims === undefined && cur.type !== "STRUCT" ? cur.type : undefined;
 }
 
 function setInitial(p: AoiParam, raw: string): void {
@@ -160,7 +208,7 @@ export function aoiBlocks(aois: readonly ImportedAoi[]): string[] {
     };
     const lefts = decl.params.map((p) => `${p.usage} ${p.name.text}`);
     const w = Math.max(0, ...lefts.map((l) => l.length));
-    const rights = decl.params.map((p) => `${typeText(p)}${valueText(p)}`);
+    const rights = decl.params.map((p) => `${typeText(p)}${p.alias !== undefined ? ` alias ${p.alias}` : valueText(p)}`);
     const tw = Math.max(0, ...rights.map((r) => r.length));
     const isRoutine = (n: string): boolean => routines.some((r) => key(r.name) === key(n));
     const preset = (tag: string): number => decl.params.find((p) => key(p.name.text) === key(tag))?.initial ?? 0;
@@ -192,7 +240,7 @@ export function aoiValueLines(aoi: ImportedAoi, decorated: ScanElement | undefin
     const member = /(\w+)$/.exec(path)?.[1] ?? "";
     if (key(member) === "enableout") continue;
     const p = aoi.decl.params.find((x) => key(x.name.text) === key(member));
-    if (key(member) !== "enablein" && !p) continue;
+    if (key(member) !== "enablein" && (!p || p.alias !== undefined)) continue;
     const def = key(member) === "enablein" ? "1" : (aoi.defaults.get(key(member)) ?? "0");
     if (p?.type === "STRING") {
       const v = raw.startsWith("'") ? readStringLiteral(raw, 0).value : "";

@@ -187,6 +187,11 @@ export interface TypeDecl {
 /** A parameter or local tag of an Add-On Instruction (Phase 6b): `in speed : REAL = 5 "rpm"`. */
 export interface AoiParam extends TypeMember {
   usage: "in" | "out" | "inout" | "local";
+  /**
+   * An alias parameter (`in Inp_Fault : BOOL alias Inp.9`, decided 2026-11-30): it stands for a
+   * bit, an element or a member of another parameter or local tag, and holds no data of its own.
+   */
+  alias?: string;
   /** A default value (a BOOL / number, a TIMER's preset in ms), or a STRING's. */
   initial?: number;
   initialText?: string;

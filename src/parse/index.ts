@@ -291,7 +291,21 @@ class Parser {
       this.diags.push(error("E409", span, `an \`${word}\` parameter is a BOOL, SINT, INT, DINT, LINT or REAL; a structure, a STRING, a TIMER or an array is an \`inout\` parameter`));
       return;
     }
+    // `alias Inp.9`: a bit, an element or a member of another parameter or local tag
+    let alias: string | undefined;
+    const am = /^alias\b\s*([A-Za-z_]\w*(?:\s*\.\s*\w+|\s*\[\s*\d+\s*\])*)?/i.exec(raw.slice(i, end));
+    if (am) {
+      const aspan = lineSpan(n, i, i + am[0].length);
+      if (!am[1]) this.diags.push(error("E101", aspan, "`alias` names what the parameter stands for: `alias Inp.9`, `alias Values[2]`, `alias Name.LEN`"));
+      else if (word !== "in" && word !== "out") this.diags.push(error("E409", aspan, `an alias is an \`in\` or \`out\` parameter, not \`${word}\``));
+      else alias = am[1].replace(/\s+/g, "");
+      i = skipWs(raw, i + am[0].length, end);
+    }
     let value: number | string | undefined;
+    if (raw[i] === "=" && alias !== undefined) {
+      this.diags.push(error("E417", lineSpan(n, i, i + 1), "an alias holds no value of its own: its value is what it stands for"));
+      while (i < end && raw[i] !== '"') i++;
+    }
     if (raw[i] === "=") {
       i = skipWs(raw, i + 1, end);
       const vs = i;
@@ -320,6 +334,7 @@ class Parser {
         continue;
       }
       const p: AoiParam = { name, usage: word as AoiParam["usage"], span, ...shape };
+      if (alias !== undefined) p.alias = alias;
       if (shape.type === "STRUCT") this.structureRefs.push({ name: shape.udt!, span: name.span, target: p });
       if (description !== undefined) p.description = description;
       if (typeof value === "string") p.initialText = value;

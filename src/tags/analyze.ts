@@ -75,6 +75,12 @@ function aoiDiagnostics(program: ProgramNode, aoi: AoiDecl): Diagnostic[] {
   const inner: ProgramNode = { routines: aoi.routines, tagDecls, types: program.types ?? [], aois: (program.aois ?? []).filter((a) => a !== aoi) };
   const r = analyzeTags(inner, true);
   const known = new Set(tagDecls.map((d) => key(d.name.text)));
+  for (const p of aoi.params) {
+    const base = p.alias !== undefined ? /^\w+/.exec(p.alias)![0] : undefined;
+    if (base !== undefined && (!known.has(key(base)) || ["enablein", "enableout"].includes(key(base)) || key(base) === key(p.name.text))) {
+      r.diagnostics.push(error("E421", p.span, `\`${p.name.text}\` is an alias of \`${p.alias}\`: \`${base}\` isn't another parameter or local tag of \`${aoi.name.text}\``));
+    }
+  }
   // a box's preset (`[TON T 2s]`) is the default of a TIMER or COUNTER that has none
   for (const p of aoi.params) {
     const t = (p.type === "TIMER" || p.type === "COUNTER") && p.initial === undefined && p.dims === undefined ? r.tags.find((x) => key(x.name) === key(p.name.text)) : undefined;

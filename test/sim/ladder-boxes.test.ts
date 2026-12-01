@@ -219,3 +219,14 @@ describe("ladder boxes: others", () => {
     expect(v(s, "ran")).toBe(true);
   });
 });
+
+describe("bits of an integer (w.3)", () => {
+  it("a coil sets a bit, a contact reads it; the integer shows it", () => {
+    const s = sim("tag w : DINT", "rung b  ( w.3 )", "rung w.3  ( q )");
+    expect(run(s, "b", [true, true, false, false], "q")).toEqual([true, true, false, false]);
+    s.setTag("b", true);
+    s.scan();
+    expect(v(s, "w")).toBe(8);
+    expect(v(s, "w.3")).toBe(true);
+  });
+});

@@ -77,7 +77,7 @@ rung lv ( q )
   });
 });
 
-import { exportL5X } from "../../src/compile.js";
+import { compile, exportL5X } from "../../src/compile.js";
 
 describe("aoi export (6b-2)", () => {
   const src = `program m
@@ -144,5 +144,53 @@ describe("aoi import (6b-3)", () => {
   it("writes the definition and the instance back as Studio wrote them", () => {
     expect(section(back, /^<AddOnInstructionDefinition /)).toBe(section(studio, /^<AddOnInstructionDefinition /));
     expect(section(back, /^<Tag Name="Gma"/)).toBe(section(studio, /^<Tag Name="Gma"/));
+  });
+});
+
+import { Simulator } from "../../src/sim/index.js";
+
+describe("aoi alias parameters (decided 2026-11-30: `alias` after the type)", () => {
+  const src = `program m
+aoi Ilk "Interlocks"
+  in Inp : DINT alias Inputs "All inputs"
+  in Inp_Stop : BOOL alias Inputs.2 "Stop input"
+  out Sts_OK : BOOL
+  out Sts_Bit0 : BOOL alias Sts.0
+  local Inputs : DINT
+  local Sts : DINT
+  ladder Logic
+  rung NOT Inp_Stop ( Sts_OK )
+  rung Sts_OK ( Sts_Bit0 )
+end
+tag k : Ilk
+ladder main
+rung [Ilk k]
+`;
+  it("parses, checks and exports: an alias is not stored, written as Studio does", () => {
+    expect(errs(src)).toEqual([]);
+    const xml = exportL5X(src, { fileName: "m.qsfc" }).text!;
+    expect(xml).toContain('<Parameter Name="Inp_Stop" TagType="Alias" Usage="Input" Radix="Decimal" AliasFor="Inputs.2" Required="false" Visible="true" ExternalAccess="Read/Write">');
+    // the BOOL word holds EnableIn (1) and Sts_OK; then the locals Inputs and Sts
+    expect(xml).toMatch(/<Tag Name="k"[^]*?<!\[CDATA\[\[1,0,0\]\]\]>/);
+    expect(xml).toContain('<DataValueMember Name="Inp_Stop" DataType="BOOL" Value="0"/>');
+  });
+  it("E421: an alias of something the instruction doesn't have; E409 / E417 misuse", () => {
+    expect(errs(src.replace("alias Inputs.2", "alias Other.2"))).toContain("E421 4");
+    expect(errs(src.replace("  local Sts : DINT", "  local Sts : DINT alias Inputs"))).toContain("E409 8");
+    expect(errs(src.replace("alias Inputs.2", "alias Inputs.2 = 1"))).toContain("E417 4");
+  });
+  it("simulates: the alias reads and writes its target's bit, from inside and from outside", () => {
+    const s = new Simulator(compile(src, { fileName: "m.qsfc" }));
+    s.scan();
+    expect([s.valueOf("k.Sts_OK")?.value, s.valueOf("k.Sts_Bit0")?.value]).toEqual([true, true]);
+    s.setTag("k.Inp", 4);
+    s.scan();
+    expect([s.valueOf("k.Inp_Stop")?.value, s.valueOf("k.Sts_OK")?.value, s.valueOf("k.Sts_Bit0")?.value]).toEqual([true, false, false]);
+  });
+  it("imports back: the same alias lines", () => {
+    const back = importL5X(exportL5X(src, { fileName: "m.qsfc" }).text!);
+    expect(back.errors).toBe(0);
+    expect(back.source).toMatch(/\n  in Inp_Stop +: BOOL alias Inputs\.2 +"Stop input"\n/);
+    expect(back.source).toMatch(/\n  out Sts_Bit0 +: BOOL alias Sts\.0\n/);
   });
 });

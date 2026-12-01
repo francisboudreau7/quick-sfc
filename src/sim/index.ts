@@ -698,10 +698,19 @@ export class Simulator {
       return false;
     }
     const names = new Map<string, string>([["enablein", `${inst}.enablein`], ["enableout", `${inst}.enableout`]]);
+    // after the instance, each required parameter in order: an InOut is bound to its argument,
+    // a required input takes the argument's value now, a required output is copied to it after
+    const outs: Array<[string, string]> = [];
     let k = 1;
     for (const p of a.decl.params) {
       const n = p.name.text.toLowerCase();
-      if (p.alias === undefined) names.set(n, p.usage === "inout" ? (args[k] !== undefined ? path(args[k++]!) : `${inst}.${n}`) : `${inst}.${n}`);
+      const arg = p.usage !== "local" && p.required ? args[k++] : undefined;
+      if (p.usage === "inout") names.set(n, arg !== undefined && p.type !== "MODULE" ? path(arg) : `${inst}.${n}`);
+      else if (p.alias === undefined) names.set(n, `${inst}.${n}`);
+      if (arg === undefined || p.usage === "inout") continue;
+      const target = p.alias !== undefined ? `${inst}.${p.alias.toLowerCase()}` : `${inst}.${n}`;
+      if (p.usage === "in") this.writeAt(target, evaluate(parseExpr(arg), env));
+      else outs.push([target, path(arg)]);
     }
     // an alias stands for its target, wherever that is (a local tag, an InOut argument)
     for (const p of a.decl.params) {
@@ -720,6 +729,14 @@ export class Simulator {
       if (logic) this.run(logic);
     } finally {
       this.scope = outer;
+    }
+    if (outs.length) {
+      // read and written as held (paths already resolved), outside any instruction's names
+      const saved = this.scope;
+      this.scope = undefined;
+      const get = this.env(this.routines[0]!, undefined);
+      for (const [from, to] of outs) this.writeAt(to, get.get(from));
+      this.scope = saved;
     }
     return truthy(this.tags.get(`${inst}.enableout`)?.value ?? false);
   }

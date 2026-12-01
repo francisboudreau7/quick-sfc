@@ -54,11 +54,11 @@ function parameterLines(table: TypeTable, p: AoiParam): string[] {
   const access = p.usage === "in" ? "Read/Write" : "Read Only";
   if (p.alias !== undefined) {
     // as Studio writes one (LogixLibraries): no DataType, no default data (it has none of its own)
-    const head = `<Parameter Name="${p.name.text}" TagType="Alias" Usage="${usage}"${radixAttr(s) || ' Radix="Decimal"'} AliasFor="${p.alias}" Required="false" Visible="true" ExternalAccess="${access}"`;
+    const head = `<Parameter Name="${p.name.text}" TagType="Alias" Usage="${usage}"${radixAttr(s) || ' Radix="Decimal"'} AliasFor="${p.alias}" Required="${p.required ? "true" : "false"}" Visible="true" ExternalAccess="${access}"`;
     return p.description ? [`${head}>`, ...description(p.description), "</Parameter>"] : [`${head}/>`];
   }
   return [
-    `<Parameter Name="${p.name.text}" TagType="Base" ${typeAttrs(s)} Usage="${usage}"${radixAttr(s)} Required="false" Visible="true" ExternalAccess="${access}">`,
+    `<Parameter Name="${p.name.text}" TagType="Base" ${typeAttrs(s)} Usage="${usage}"${radixAttr(s)} Required="${p.required ? "true" : "false"}" Visible="true" ExternalAccess="${access}">`,
     ...description(p.description),
     ...defaultData(table, p, s),
     "</Parameter>",

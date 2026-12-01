@@ -99,12 +99,14 @@ function readAoi(
     if (attr(el, "TagType") === "Alias") {
       // its type is its target's, found once every parameter and local tag is read
       const p: AoiParam = { name: { text: pname, span: at0 }, usage, span: at0, alias: (attr(el, "AliasFor") ?? "").replace(/\s+/g, "") };
+      if (attr(el, "Required") === "true") p.required = true;
       const pd = descriptionOf(el);
       if (pd) p.description = pd;
       decl.params.push(p);
       continue;
     }
     const p: AoiParam = { name: { text: pname, span: at0 }, usage, span: at0 };
+    if (usage === "inout" || (!isLocal && attr(el, "Required") === "true")) p.required = true;
     if (SCALARS.has(dt.toUpperCase()) || CARRIED_TYPES.includes(dt.toUpperCase())) p.type = dt.toUpperCase() as TagType;
     else if (types.table.has(key(dt)) && !types.table.get(key(dt))!.aoi) {
       p.type = types.table.get(key(dt))!.stringLen !== undefined ? "STRING" : "STRUCT";
@@ -208,7 +210,7 @@ export function aoiBlocks(aois: readonly ImportedAoi[]): string[] {
     };
     const lefts = decl.params.map((p) => `${p.usage} ${p.name.text}`);
     const w = Math.max(0, ...lefts.map((l) => l.length));
-    const rights = decl.params.map((p) => `${typeText(p)}${p.alias !== undefined ? ` alias ${p.alias}` : valueText(p)}`);
+    const rights = decl.params.map((p) => `${typeText(p)}${p.required && p.usage !== "inout" ? " required" : ""}${p.alias !== undefined ? ` alias ${p.alias}` : valueText(p)}`);
     const tw = Math.max(0, ...rights.map((r) => r.length));
     const isRoutine = (n: string): boolean => routines.some((r) => key(r.name) === key(n));
     const preset = (tag: string): number => decl.params.find((p) => key(p.name.text) === key(tag))?.initial ?? 0;

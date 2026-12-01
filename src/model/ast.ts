@@ -197,6 +197,11 @@ export interface AoiParam extends TypeMember {
    * bit, an element or a member of another parameter or local tag, and holds no data of its own.
    */
   alias?: string;
+  /**
+   * `in Inp_Class : DINT required` (decided 2026-11-30): a call gives it, after the instance, in
+   * the order of the parameters. An `inout` parameter is always required.
+   */
+  required?: boolean;
   /** A default value (a BOOL / number, a TIMER's preset in ms), or a STRING's. */
   initial?: number;
   initialText?: string;

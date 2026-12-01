@@ -296,6 +296,14 @@ class Parser {
       this.diags.push(error("E409", span, `a ${shape.type} is an \`inout\` parameter of an Add-On Instruction`));
       return;
     }
+    // `required`: a call gives it (an `inout` parameter always is)
+    let required = false;
+    const rq = /^required\b/i.exec(raw.slice(i, end));
+    if (rq) {
+      if (word === "local") this.diags.push(error("E409", lineSpan(n, i, i + rq[0].length), "a local tag isn't given by a call: `required` is for an `in` or `out` parameter"));
+      else required = true;
+      i = skipWs(raw, i + rq[0].length, end);
+    }
     // `alias Inp.9`: a bit, an element or a member of another parameter or local tag
     let alias: string | undefined;
     const am = /^alias\b\s*([A-Za-z_]\w*(?:\s*\.\s*\w+|\s*\[\s*\d+\s*\])*)?/i.exec(raw.slice(i, end));
@@ -340,6 +348,7 @@ class Parser {
       }
       const p: AoiParam = { name, usage: word as AoiParam["usage"], span, ...shape };
       if (alias !== undefined) p.alias = alias;
+      if (required || word === "inout") p.required = true;
       if (shape.type === "STRUCT") this.structureRefs.push({ name: shape.udt!, span: name.span, target: p });
       if (description !== undefined) p.description = description;
       if (typeof value === "string") p.initialText = value;

@@ -194,3 +194,43 @@ rung [Ilk k]
     expect(back.source).toMatch(/\n  out Sts_Bit0 +: BOOL alias Sts\.0\n/);
   });
 });
+
+describe("aoi required parameters (decided 2026-11-30: `required` after the type)", () => {
+  const src = `program m
+aoi Scale2
+  in Raw : DINT required
+  in Span : REAL = 100.0
+  out Value : REAL required
+  out Ok : BOOL
+  st Logic
+    Value := Raw * Span / 1000.0;
+    Ok := Raw > 0;
+end
+tag s : Scale2
+tag v : REAL
+tag raw : DINT = 500
+st main
+  Scale2(s, raw, v);
+`;
+  it("a call gives the instance, then each required parameter in order", () => {
+    expect(errs(src)).toEqual([]);
+    expect(errs(src.replace("Scale2(s, raw, v);", "Scale2(s, raw);"))).toEqual(["E403 15"]);
+  });
+  it("exports Required, imports it back", () => {
+    const xml = exportL5X(src, { fileName: "m.qsfc" }).text!;
+    expect(xml).toContain('<Parameter Name="Raw" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">');
+    expect(xml).toContain('<Parameter Name="Span" TagType="Base" DataType="REAL" Usage="Input" Radix="Float" Required="false"');
+    const back = importL5X(xml);
+    expect(back.errors).toBe(0);
+    expect(back.source).toMatch(/\n  in Raw +: DINT required\n/);
+    expect(back.source).toMatch(/\n  out Value +: REAL required\n/);
+  });
+  it("simulates: the input takes the argument's value, the output is copied to its argument", () => {
+    const s = new Simulator(compile(src, { fileName: "m.qsfc" }));
+    s.scan();
+    expect([s.valueOf("s.Raw")?.value, s.valueOf("v")?.value, s.valueOf("s.Ok")?.value]).toEqual([500, 50, true]);
+  });
+  it("E409: a local tag isn't required", () => {
+    expect(errs("program m\naoi A\n  local x : BOOL required\n  ladder Logic\n  rung EnableIn ( EnableOut )\nend\n")).toContain("E409 3");
+  });
+});

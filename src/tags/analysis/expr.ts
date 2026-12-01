@@ -387,7 +387,8 @@ export class ExprParser {
   private aoiCall(idTok: Tok, aoi: AoiDecl): E {
     const diags = this.ctx.diags;
     const name = aoi.name.text;
-    const inouts = aoi.params.filter((p) => p.usage === "inout");
+    // after the instance, each required parameter in order (InOut ones always are)
+    const inouts = aoi.params.filter((p) => p.usage !== "local" && p.required);
     const open = this.toks[this.pos - 1] as Tok;
     let count = 0;
     const first = this.peek();
@@ -422,7 +423,7 @@ export class ExprParser {
     const close = this.isP(this.peek(), ")") ? this.toks[this.pos++]! : open;
     const want = 1 + inouts.length;
     if (count !== want) {
-      const what = inouts.length ? `its instance, then ${inouts.map((p) => `\`${p.name.text}\``).join(", ")} (InOut)` : "its instance";
+      const what = inouts.length ? `its instance, then ${inouts.map((p) => `\`${p.name.text}\``).join(", ")} (its required parameters)` : "its instance";
       diags.push(error("E403", { line: idTok.line, col: idTok.col, endLine: close.line, endCol: close.end },
         `\`${name}\` takes ${want} argument${want > 1 ? "s" : ""}, ${what}; this call gives ${count}`));
     }

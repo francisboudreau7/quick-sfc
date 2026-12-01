@@ -13,6 +13,17 @@ end
 tag label : STR_16 = 'Feed pump'
 tag names : ARRAY[0..2] OF STR_16
   [1] = 'Mixer'
+// T19: LREAL; a member that is a bit of another member; a BOOL array inside a structure
+tag ratio : LREAL = 0.333333333333 "64-bit REAL"
+type Flags
+  Status  : DINT                     "Status word"
+  Enabled : BOOL alias Status.0      "Bit 0 of Status"
+  Coils   : ARRAY[0..31] OF BOOL     "One value per element in the L5K"
+end
+tag fl : Flags
+  Status = 5
+  Coils[3] = 1
+
 tag st1 : Station
   name = 'S-01'
   id = 7
@@ -57,6 +68,8 @@ step run
   N: counts := counts + 1;
   N: call lines;
   N: call bits;
+  N: ratio := ratio * 2.0;
+  N: fl.Coils[0] := fl.Enabled;
 -- NOT go -> idle
 
 // T17: calls with required parameters; MSG; bit by bit logic; an indirect bit

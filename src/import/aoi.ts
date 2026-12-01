@@ -10,6 +10,7 @@ import { formatDuration } from "../render/ascii.js";
 import { attr, type ScanElement } from "../tidy/scan.js";
 import { quote, rllRungs, rungLines, stLines } from "./routines.js";
 import { leavesOf, type ImportedTypes } from "./structs.js";
+import { aoiType } from "../model/structs.js";
 
 const SCALARS = new Set(SCALAR_TYPES);
 const at0 = { line: 1, col: 1 };
@@ -31,6 +32,9 @@ const descriptionOf = (el: ScanElement): string | undefined => {
 
 /** A default as Decorated data gives it: a value, a TIMER's PRE, a STRING's DATA. */
 function defaultOf(el: ScanElement): string | undefined {
+  // Studio v35 writes a STRING's (or a string type's) default as `<DefaultData Format="String">'.'`
+  const text = el.children.find((c) => c.name === "DefaultData" && attr(c, "Format") === "String");
+  if (text) return text.text.trim();
   const d = el.children.find((c) => c.name === "DefaultData" && attr(c, "Format") === "Decorated")?.children[0];
   if (!d) return undefined;
   if (d.name === "DataValue") return decodeRadix(attr(d, "Value") ?? "0", attr(d, "DataType"));
@@ -132,7 +136,7 @@ function readAoi(
   }
   for (const p of decl.params) {
     if (p.alias === undefined) continue;
-    const t = aliasType(p.alias, decl.params, types);
+    const t = aliasType(p.alias, decl.params, types, kept);
     if (!t) return `${name}: the alias parameter ${p.name.text} stands for ${p.alias}, which qSFC can't follow`;
     p.type = t;
   }
@@ -152,7 +156,7 @@ function readAoi(
  * The type an alias parameter takes from what it stands for: `Inputs.9` a bit (BOOL),
  * `Values[2]` an element, `Name.LEN` a string's length (DINT), `Cfg.Speed` a member.
  */
-function aliasType(path: string, params: readonly AoiParam[], types: ImportedTypes): TagType | undefined {
+function aliasType(path: string, params: readonly AoiParam[], types: ImportedTypes, aois: ReadonlyMap<string, ImportedAoi>): TagType | undefined {
   const parts = path.match(/\[\d+\]|\.?\w+/g) ?? [];
   const base = params.find((p) => p.alias === undefined && key(p.name.text) === key(parts[0] ?? ""));
   if (!base?.type) return undefined;
@@ -175,7 +179,9 @@ function aliasType(path: string, params: readonly AoiParam[], types: ImportedTyp
     } else if (cur.type === "TIMER" || cur.type === "COUNTER") {
       cur = { type: ["pre", "acc"].includes(key(m)) ? "DINT" : "BOOL" };
     } else if (cur.type === "STRUCT" && cur.udt !== undefined) {
-      const mem = types.table.get(key(cur.udt))?.members.find((x) => key(x.name.text) === key(m));
+      // a member of a structure, or of an Add-On Instruction's instance (`LINT.MAX`)
+      const owner = types.table.get(key(cur.udt)) ?? (aois.has(key(cur.udt)) ? aoiType(aois.get(key(cur.udt))!.decl) : undefined);
+      const mem = owner?.members.find((x) => key(x.name.text) === key(m));
       if (!mem?.type) return undefined;
       cur = { type: mem.type, ...(mem.udt !== undefined ? { udt: mem.udt } : {}), ...(mem.dims !== undefined ? { dims: mem.dims } : {}) };
     } else return undefined;

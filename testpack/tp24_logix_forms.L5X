@@ -1,7 +1,26 @@
 ﻿<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="32.01" TargetName="tp24_logix_forms" TargetType="Program" ContainsContext="true" ExportDate="Tue Dec 01 09:12:17 2026" ExportOptions="References NoRawData L5KData DecoratedData Context Dependencies ForceProtectedEncoding AllProjDocTrans LogicalHierarchy">
+<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="32.01" TargetName="tp24_logix_forms" TargetType="Program" ContainsContext="true" ExportDate="Tue Dec 01 09:18:15 2026" ExportOptions="References NoRawData L5KData DecoratedData Context Dependencies ForceProtectedEncoding AllProjDocTrans LogicalHierarchy">
 <Controller Use="Context" Name="QuickSFC">
 <DataTypes Use="Context">
+<DataType Name="Flags" Family="NoFamily" Class="User">
+<Members>
+<Member Name="Status" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Status word]]>
+</Description>
+</Member>
+<Member Name="Enabled" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="Status" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Bit 0 of Status]]>
+</Description>
+</Member>
+<Member Name="Coils" DataType="BOOL" Dimension="32" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[One value per element in the L5K]]>
+</Description>
+</Member>
+</Members>
+</DataType>
 <DataType Name="Station" Family="NoFamily" Class="User">
 <Members>
 <Member Name="name" DataType="STR_16" Dimension="0" Radix="NullType" Hidden="false" ExternalAccess="Read/Write">
@@ -28,7 +47,7 @@
 <Modules Use="Context">
 </Modules>
 <AddOnInstructionDefinitions Use="Context">
-<AddOnInstructionDefinition Use="Context" Name="Ilk" Revision="1.1" ExecutePrescan="false" ExecutePostscan="false" ExecuteEnableInFalse="false" CreatedDate="2026-12-01T14:12:17.000Z" CreatedBy="qSFC" EditedDate="2026-12-01T14:12:17.000Z" EditedBy="qSFC" SoftwareRevision="v32.01">
+<AddOnInstructionDefinition Use="Context" Name="Ilk" Revision="1.1" ExecutePrescan="false" ExecutePostscan="false" ExecuteEnableInFalse="false" CreatedDate="2026-12-01T14:18:15.000Z" CreatedBy="qSFC" EditedDate="2026-12-01T14:18:15.000Z" EditedBy="qSFC" SoftwareRevision="v32.01">
 <Description>
 <![CDATA[Interlock word]]>
 </Description>
@@ -173,6 +192,51 @@
 <DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
 </Data>
 </Tag>
+<Tag Name="fl" TagType="Base" DataType="Flags" Constant="false" ExternalAccess="Read/Write">
+<Data Format="L5K">
+<![CDATA[[5,[2#0,2#0,2#0,2#1,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0]]]]>
+</Data>
+<Data Format="Decorated">
+<Structure DataType="Flags">
+<DataValueMember Name="Status" DataType="DINT" Radix="Decimal" Value="5"/>
+<DataValueMember Name="Enabled" DataType="BOOL" Value="1"/>
+<ArrayMember Name="Coils" DataType="BOOL" Dimensions="32" Radix="Decimal">
+<Element Index="[0]" Value="0"/>
+<Element Index="[1]" Value="0"/>
+<Element Index="[2]" Value="0"/>
+<Element Index="[3]" Value="1"/>
+<Element Index="[4]" Value="0"/>
+<Element Index="[5]" Value="0"/>
+<Element Index="[6]" Value="0"/>
+<Element Index="[7]" Value="0"/>
+<Element Index="[8]" Value="0"/>
+<Element Index="[9]" Value="0"/>
+<Element Index="[10]" Value="0"/>
+<Element Index="[11]" Value="0"/>
+<Element Index="[12]" Value="0"/>
+<Element Index="[13]" Value="0"/>
+<Element Index="[14]" Value="0"/>
+<Element Index="[15]" Value="0"/>
+<Element Index="[16]" Value="0"/>
+<Element Index="[17]" Value="0"/>
+<Element Index="[18]" Value="0"/>
+<Element Index="[19]" Value="0"/>
+<Element Index="[20]" Value="0"/>
+<Element Index="[21]" Value="0"/>
+<Element Index="[22]" Value="0"/>
+<Element Index="[23]" Value="0"/>
+<Element Index="[24]" Value="0"/>
+<Element Index="[25]" Value="0"/>
+<Element Index="[26]" Value="0"/>
+<Element Index="[27]" Value="0"/>
+<Element Index="[28]" Value="0"/>
+<Element Index="[29]" Value="0"/>
+<Element Index="[30]" Value="0"/>
+<Element Index="[31]" Value="0"/>
+</ArrayMember>
+</Structure>
+</Data>
+</Tag>
 <Tag Name="go" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
 <Data Format="L5K">
 <![CDATA[0]]>
@@ -272,6 +336,17 @@
 </Data>
 <Data Format="Decorated">
 <DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</Data>
+</Tag>
+<Tag Name="ratio" TagType="Base" DataType="LREAL" Radix="Float" Constant="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[64-bit REAL]]>
+</Description>
+<Data Format="L5K">
+<![CDATA[3.3333333333300003e-001]]>
+</Data>
+<Data Format="Decorated">
+<DataValue DataType="LREAL" Radix="Float" Value="0.333333333333"/>
 </Data>
 </Tag>
 <Tag Name="st1" TagType="Base" DataType="Station" Constant="false" ExternalAccess="Read/Write">
@@ -422,6 +497,12 @@
 <Line Number="3">
 <![CDATA[N: JSR(bits,0);]]>
 </Line>
+<Line Number="4">
+<![CDATA[N: ratio := ratio * 2.0;]]>
+</Line>
+<Line Number="5">
+<![CDATA[N: fl.Coils[0] := fl.Enabled;]]>
+</Line>
 </STContent>
 </Body>
 </Action>
@@ -435,7 +516,7 @@
 </STContent>
 </Condition>
 </Transition>
-<Transition ID="5" X="200" Y="482" Operand="Tran_001" HideDesc="true" DescX="260" DescY="462" DescWidth="0">
+<Transition ID="5" X="200" Y="528" Operand="Tran_001" HideDesc="true" DescX="260" DescY="508" DescWidth="0">
 <Condition>
 <STContent>
 <Line Number="0">

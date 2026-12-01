@@ -24,7 +24,7 @@ Test pack: **testpack/tp16_ladder** (`.qsfc`, `.L5X`, `.diagram.txt`) covers L1�
 
 ## Phase 6a · data types
 
-Test packs: **testpack/tp18_integers** covers T1–T3, **tp20_strings** T4–T6, **tp21_arrays** T7–T9, **tp22_structures** T10–T12, **tp23_aoi** A1–A4, **tp24_logix_forms** T13–T18; their README sections say what to look at. Phase 6 is checked in Studio in one session, once all of it is built (decided 2026-11-30): the packs pile up until then.
+Test packs: **testpack/tp18_integers** covers T1–T3, **tp20_strings** T4–T6, **tp21_arrays** T7–T9, **tp22_structures** T10–T12, **tp23_aoi** A1–A4, **tp24_logix_forms** T13–T19; their README sections say what to look at. Phase 6 is checked in Studio in one session, once all of it is built (decided 2026-11-30): the packs pile up until then.
 
 | # | What | Where in the code | How to check |
 |---|---|---|---|
@@ -50,6 +50,7 @@ Test packs: **testpack/tp18_integers** covers T1–T3, **tp20_strings** T4–T6,
 | T16 | An AOI with alias parameters (`Inp` for the local `Inputs`, `Inp_Stop` for its bit 2: TagType Alias, no data) and Required parameters (`Inp`, `Sts_OK`) | `src/l5x/aoi.ts` | Ilk's parameters: Inp and Inp_Stop are aliases, Inp and Sts_OK Required |
 | T17 | Calls with required parameters `Ilk(ilk1,inputs_word,ok1)`, `MSG(ident_msg)`, `inputs_word.[level MOD 32] := 1;` (an indirect bit), `AND` on DINTs | (Studio itself) | Verify: 0 errors |
 | T18 | Names that are qSFC keywords: the tag `Step`, Ilk's local `Init` | (Studio itself) | Verify: 0 errors |
+| T19 | `ratio : LREAL` (L5K with 16 decimals); type `Flags`: `Enabled` a BIT of `Status` (Target, BitNumber; no hidden SINT), `Coils : BOOL[32]` one value per element in the L5K (`2#0,2#0,2#0,2#1,…`) | `src/l5x/structs.ts` | `ratio` = 0.333333333333; Data Types → Flags shows Enabled as bit 0 of Status; `fl.Enabled` = 1, `fl.Coils[3]` = 1 |
 
 ## Older lines still marked UNVERIFIED in the code
 

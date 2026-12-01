@@ -31,6 +31,11 @@ function physical(t: TypeDecl): Physical[] {
   for (const m of t.members) {
     const s = shapeOf(m);
     if (!s) continue;
+    if (m.alias !== undefined) {
+      // a bit of another member (`Enabled : BOOL alias Status.0`): Studio's BIT with its Target
+      out.push({ member: m, shape: s });
+      continue;
+    }
     if (s.type === "BOOL" && s.dims === undefined) {
       if (!host || host.bits.length === 8) {
         host = { host: `ZZZZZZZZZZ${t.name.text.slice(0, 10)}${out.length}`, bits: [] };
@@ -83,6 +88,10 @@ export function dataTypeLines(table: TypeTable, names: Iterable<string>): string
         ];
       }
       const s = p.shape;
+      if (p.member.alias !== undefined) {
+        const [target, bit] = p.member.alias.split(".");
+        return memberLines(p.member, `DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="${target}" BitNumber="${bit}"`);
+      }
       return memberLines(p.member, `DataType="${typeName(s)}" Dimension="${s.dims ?? 0}" Radix="${radixOf(s)}" Hidden="false"`);
     });
     const deps = [...new Set(t.members.filter((m) => (m.type === "STRUCT" || m.type === "STRING") && m.udt).map((m) => m.udt!))];
@@ -131,7 +140,7 @@ export function l5kOf(table: TypeTable, s: Shape, values: Values, path: string):
       const t = table.get(key(s.udt!));
       if (!t) return "[]";
       if (t.aoi) return aoiL5K(table, t.aoi, withDefaults(t.aoi, values, path), path);
-      const parts = physical(t).map((p) => {
+      const parts = physical(t).filter((p) => !("member" in p && p.member.alias !== undefined)).map((p) => {
         if ("host" in p) return String(p.bits.reduce((acc, b, i) => (num(values, child(path, b.name.text)) ? acc | (1 << i) : acc), 0));
         return l5kOf(table, p.shape, values, child(path, p.member.name.text));
       });
@@ -182,6 +191,12 @@ function structureBody(table: TypeTable, udt: string, values: Values, path: stri
   if (t?.aoi) values = withDefaults(t.aoi, values, path);
   return (t?.members ?? []).flatMap((m) => {
     const s = shapeOf(m);
+    if (s && m.alias !== undefined && !t?.aoi) {
+      // a bit of another member shows that bit
+      const [target, bit] = m.alias.split(".");
+      const v = BigInt(Math.trunc(num(values, child(path, target!))));
+      return [`<DataValueMember Name="${m.name.text}" DataType="BOOL" Value="${(v >> BigInt(bit!)) & 1n}"/>`];
+    }
     return s ? memberData(table, m.name.text, s, values, child(path, m.name.text)) : [];
   });
 }

@@ -171,6 +171,11 @@ export interface TypeMember {
   /** An array member: its number of elements. */
   dims?: number;
   description?: string;
+  /**
+   * `alias Status.0` (decided 2026-11-30 for AOI parameters, 2026-12-01 for structure members):
+   * it stands for a bit, an element or a member of another member, and holds no data of its own.
+   */
+  alias?: string;
   span: Span;
 }
 
@@ -192,11 +197,6 @@ export interface TypeDecl {
 /** A parameter or local tag of an Add-On Instruction (Phase 6b): `in speed : REAL = 5 "rpm"`. */
 export interface AoiParam extends TypeMember {
   usage: "in" | "out" | "inout" | "local";
-  /**
-   * An alias parameter (`in Inp_Fault : BOOL alias Inp.9`, decided 2026-11-30): it stands for a
-   * bit, an element or a member of another parameter or local tag, and holds no data of its own.
-   */
-  alias?: string;
   /**
    * `in Inp_Class : DINT required` (decided 2026-11-30): a call gives it, after the instance, in
    * the order of the parameters. An `inout` parameter is always required.

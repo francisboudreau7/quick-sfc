@@ -41,6 +41,7 @@ export function readDataTypes(dataTypes: ScanElement | undefined): ImportedTypes
     const d = descriptionOf(e);
     if (d) decl.description = d;
     const members = e.children.find((c) => c.name === "Members")?.children.filter((c) => c.name === "Member") ?? [];
+    const hidden = new Set(members.filter((m) => attr(m, "Hidden") === "true").map((m) => attr(m, "Name") ?? ""));
     if (attr(e, "Family") === "StringFamily") {
       // a string type (`type STR_40 : STRING[40]`): its length is DATA's
       const len = Number(attr(members.find((m) => key(attr(m, "Name") ?? "") === "data") ?? e, "Dimension") ?? "0");
@@ -60,7 +61,12 @@ export function readDataTypes(dataTypes: ScanElement | undefined): ImportedTypes
       const member: TypeMember = { name: { text: attr(m, "Name") ?? "", span: at0 }, span: at0 };
       const md = descriptionOf(m);
       if (md) member.description = md;
-      if (mt === "BIT") member.type = "BOOL";
+      if (mt === "BIT") {
+        member.type = "BOOL";
+        // a bit of a visible member (`Enabled` = `Status.0`): an alias; of a hidden SINT, a plain BOOL
+        const target = attr(m, "Target");
+        if (target !== undefined && !hidden.has(target)) member.alias = `${target}.${attr(m, "BitNumber") ?? "0"}`;
+      }
       else if (SCALARS.has(mt)) member.type = mt as TagType;
       else if (names.has(key(mt))) {
         member.type = families.has(key(mt)) ? "STRING" : "STRUCT";
@@ -113,9 +119,11 @@ export function typeBlocks(types: ImportedTypes, used: Iterable<string>): string
         return m.dims !== undefined ? `ARRAY[0..${m.dims - 1}] OF ${base}` : base;
       };
       const tw = Math.max(...t.members.map((m) => typeText(m).length));
+      const right = (m: TypeMember): string => `${typeText(m)}${m.alias !== undefined ? ` alias ${m.alias}` : ""}`;
+      const rw = Math.max(...t.members.map((m) => right(m).length));
       return [
         `type ${t.name.text}${t.description ? ` ${quote(t.description)}` : ""}`,
-        ...t.members.map((m) => `  ${m.name.text.padEnd(w)} : ${m.description ? `${typeText(m).padEnd(tw)}  ${quote(m.description)}` : typeText(m)}`),
+        ...t.members.map((m) => `  ${m.name.text.padEnd(w)} : ${m.description ? `${right(m).padEnd(rw)}  ${quote(m.description)}` : right(m)}`),
         "end",
         "",
       ];
@@ -154,6 +162,15 @@ export function leavesOf(el: ScanElement, path: string, out: Array<[string, stri
   }
 }
 
+/** Whether `path` ends on an alias member (a bit of another member). */
+function aliasAt(table: TypeTable, shape: Shape, path: string): boolean {
+  const m = /^(.*?)\.?([A-Za-z_]\w*)$/.exec(path);
+  if (!m) return false;
+  const owner = m[1] ? resolvePath(table, shape, m[1]).shape : shape;
+  if (!owner || owner.type !== "STRUCT" || owner.udt === undefined || owner.dims !== undefined) return false;
+  return table.get(key(owner.udt))?.members.find((x) => key(x.name.text) === key(m[2]!))?.alias !== undefined;
+}
+
 /** The value lines of a tag of a structure type (or an array of them), from its Decorated data. */
 export function valueLines(types: ImportedTypes, shape: Shape, decorated: ScanElement | undefined): string[] {
   if (!decorated) return [];
@@ -164,6 +181,8 @@ export function valueLines(types: ImportedTypes, shape: Shape, decorated: ScanEl
   for (const [path, raw] of leaves) {
     const r = resolvePath(types.table, shape, path);
     if (!r.shape) continue;
+    // an alias member's value is its target's bit: not written again
+    if (aliasAt(types.table, shape, path)) continue;
     const t = r.shape.type;
     let v: string | undefined;
     if (t === "STRING") {

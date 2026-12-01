@@ -212,6 +212,7 @@ export class Simulator {
           }
           continue;
         }
+        this.structAliases(t.name, shape, types);
         for (const leaf of leaves(types, shape)) {
           const name = leaf.path.startsWith("[") ? `${t.name}${leaf.path}` : `${t.name}.${leaf.path}`;
           const e = given.get(leaf.path.toLowerCase());
@@ -622,6 +623,26 @@ export class Simulator {
       if (t) runRung(t, host, states);
       r.states![i] = states;
     });
+  }
+
+  /** A structure's alias members (`Enabled : BOOL alias Status.0`), for every element: `p.enabled` → `p.status.0`. */
+  private structAliases(prefix: string, shape: Shape, types: TypeTable, seen: ReadonlySet<string> = new Set()): void {
+    if (shape.dims !== undefined) {
+      const el: Shape = shape.udt !== undefined ? { type: shape.type, udt: shape.udt } : { type: shape.type };
+      for (let i = 0; i < shape.dims; i++) this.structAliases(`${prefix}[${i}]`, el, types, seen);
+      return;
+    }
+    const t = shape.type === "STRUCT" && shape.udt !== undefined ? types.get(shape.udt.toLowerCase()) : undefined;
+    if (!t || seen.has(shape.udt!.toLowerCase())) return;
+    const inner = new Set(seen).add(shape.udt!.toLowerCase());
+    for (const m of t.members) {
+      const path = `${prefix}.${m.name.text}`;
+      if (m.alias !== undefined) this.aliasPaths.set(path.toLowerCase(), `${prefix}.${m.alias}`.toLowerCase());
+      else if (m.type === "STRUCT" || m.dims !== undefined) {
+        const s = shapeOf(m);
+        if (s) this.structAliases(path, s, types, inner);
+      }
+    }
   }
 
   /** A routine called by `call`, JSR or a JSR box: inside an Add-On Instruction, one of its own. */

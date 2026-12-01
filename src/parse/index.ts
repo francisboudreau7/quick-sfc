@@ -197,6 +197,8 @@ class Parser {
   private structureRefs: Array<{ name: string; span: Span; target: { type?: TagType; udt?: string } }> = [];
   /** Value lines of structures, checked once the file is read. */
   private pendingValues: Array<{ decl: TagDecl; path: string; text: string; pathSpan: Span; span: Span }> = [];
+  /** An AOI parameter's default whose type is a name (a string type): checked once the types are read. */
+  private pendingParamValues: Array<{ param: AoiParam; text: string; span: Span }> = [];
 
   private readonly unnamed: TransitionNode[] = [];
   private readonly used = new Set<string>();
@@ -318,6 +320,7 @@ class Parser {
       i = skipWs(raw, i + am[0].length, end);
     }
     let value: number | string | undefined;
+    let deferred: { text: string; span: Span } | undefined;
     if (raw[i] === "=" && alias !== undefined) {
       this.diags.push(error("E417", lineSpan(n, i, i + 1), "an alias holds no value of its own: its value is what it stands for"));
       while (i < end && raw[i] !== '"') i++;
@@ -328,7 +331,9 @@ class Parser {
       if (raw[i] === "'") i = Math.min(end, readStringLiteral(raw, i).end);
       else while (i < end && !isWs(raw[i]) && raw[i] !== '"') i++;
       const vspan = lineSpan(n, vs, Math.max(i, vs + 1));
-      if (!shape.type || shape.type === "STRUCT" || shape.dims !== undefined) this.diags.push(error("E417", vspan, "a default value is for a BOOL, a number, a STRING or a TIMER's preset"));
+      // a string type's default (`local Dot : STR_4 = '.'`): checked once the types are read
+      if (shape.type === "STRUCT" && shape.dims === undefined && raw[vs] === "'") deferred = { text: raw.slice(vs, i), span: vspan };
+      else if (!shape.type || shape.type === "STRUCT" || shape.dims !== undefined) this.diags.push(error("E417", vspan, "a default value is for a BOOL, a number, a STRING or a TIMER's preset"));
       else value = this.typedValue(shape.type, raw.slice(vs, i), vspan);
       i = skipWs(raw, i, end);
     }
@@ -351,6 +356,7 @@ class Parser {
       }
       const p: AoiParam = { name, usage: word as AoiParam["usage"], span, ...shape };
       if (alias !== undefined) p.alias = alias;
+      if (deferred) this.pendingParamValues.push({ param: p, ...deferred });
       if (required || word === "inout") p.required = true;
       if (shape.type === "STRUCT") this.structureRefs.push({ name: shape.udt!, span: name.span, target: p });
       if (description !== undefined) p.description = description;
@@ -452,6 +458,13 @@ class Parser {
     const member: TypeMember = { name, span };
     i = this.typeSpec(n, raw, skipWs(raw, i + 1, end), end, member);
     i = skipWs(raw, i, end);
+    // `Enabled : BOOL alias Status.0`: a bit of another member (decided 2026-12-01)
+    const am = /^alias\b\s*([A-Za-z_]\w*\.\d+)?/i.exec(raw.slice(i, end));
+    if (am) {
+      if (!am[1] || member.type !== "BOOL") this.diags.push(error("E409", lineSpan(n, i, i + am[0].length), "a member's alias is a BOOL standing for a bit of another member: `Enabled : BOOL alias Status.0`"));
+      else member.alias = am[1];
+      i = skipWs(raw, i + am[0].length, end);
+    }
     if (raw[i] === '"') {
       const d = this.description(n, raw, i, end);
       member.description = d.value;
@@ -565,6 +578,14 @@ class Parser {
       this.diags.push(error("E417", span, `a ${udt} holds at most ${len} characters; this one has ${[...text].length}`));
       return true;
     };
+    for (const v of this.pendingParamValues) {
+      if (v.param.type !== "STRING") {
+        this.diags.push(error("E417", v.span, "a default value is for a BOOL, a number, a STRING or a TIMER's preset"));
+        continue;
+      }
+      const value = this.typedValue("STRING", v.text, v.span);
+      if (typeof value === "string" && !tooLong(v.param.udt, value, v.span)) v.param.initialText = value;
+    }
     for (const v of this.pendingValues) {
       const d = v.decl;
       if (!d.type) continue;

@@ -126,7 +126,8 @@ export function leaves(table: TypeTable, shape: Shape, prefix = "", seen: Readon
   const t = shape.udt !== undefined ? table.get(key(shape.udt)) : undefined;
   if (!t || seen.has(key(t.name.text))) return [];
   const inner = new Set(seen).add(key(t.name.text));
-  return t.members.flatMap((m) => {
+  // an alias member holds no data of its own: not a leaf
+  return t.members.filter((m) => m.alias === undefined).flatMap((m) => {
     const s = shapeOf(m);
     return s ? leaves(table, s, prefix ? `${prefix}.${m.name.text}` : m.name.text, inner) : [];
   });

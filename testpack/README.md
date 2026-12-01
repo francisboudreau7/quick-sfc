@@ -359,7 +359,7 @@ Report any import message verbatim. The definition's shape follows Studio's own 
 
 ## tp24_logix_forms: types and AOI forms from real programs (Phase 6, added 2026-12-01)
 
-Covers T13–T18 of `docs/STUDIO_CHECKS.md`: what LogixLibraries' programs needed to import (11 of its 14 programs now import with 0 errors). Unsigned `UDINT` / `USINT` tags; a string type `type STR_16 : STRING[16]` with a tag, an array and a structure member of it; a MESSAGE tag `ident_msg` with its setup on value lines (a CIP Generic read of the controller's own Identity object into `vendor`); an Add-On Instruction `Ilk` with alias parameters (`Inp` for its local `Inputs`, `Inp_Stop` for bit 2) and required parameters (`Inp`, `Sts_OK`), called as `[Ilk ilk1 inputs_word ok1]`; `MSG`; an indirect bit `inputs_word.[level MOD 32]`; `AND` on DINTs; the names `Step` and `Init`.
+Covers T13–T19 of `docs/STUDIO_CHECKS.md`: what LogixLibraries' programs needed to import (11 of its 14 programs now import with 0 errors). Unsigned `UDINT` / `USINT` tags; a string type `type STR_16 : STRING[16]` with a tag, an array and a structure member of it; a MESSAGE tag `ident_msg` with its setup on value lines (a CIP Generic read of the controller's own Identity object into `vendor`); an Add-On Instruction `Ilk` with alias parameters (`Inp` for its local `Inputs`, `Inp_Stop` for bit 2) and required parameters (`Inp`, `Sts_OK`), called as `[Ilk ilk1 inputs_word ok1]`; `MSG`; an indirect bit `inputs_word.[level MOD 32]`; `AND` on DINTs; the names `Step` and `Init`.
 
 Check after the import (and **Verify**, expect 0 errors):
 - **T13:** `counts` is a UDINT of 4000000000, `level` a USINT of 200.
@@ -367,5 +367,6 @@ Check after the import (and **Verify**, expect 0 errors):
 - **T15:** `ident_msg`'s Message Configuration: CIP Generic, service 0E (Get Attribute Single), class 1, instance 1, attribute 1, destination `vendor`. Optionally run it: `vendor` gets the vendor ID (1 for Rockwell).
 - **T16:** Ilk's parameters: Inp and Inp_Stop are aliases (of Inputs and Inputs.2), Inp and Sts_OK are Required.
 - **T17, T18:** Verify passes.
+- **T19:** `ratio` is an LREAL of 0.333333333333; Data Types → Flags shows `Enabled` as bit 0 of `Status` and `Coils` as BOOL[32]; `fl.Enabled` = 1 (Status = 5), `fl.Coils[3]` = 1.
 
 Report any import message verbatim: the string type, MESSAGE, alias and required shapes follow Studio's own exports (LogixLibraries), but no qSFC export with them has been imported yet.

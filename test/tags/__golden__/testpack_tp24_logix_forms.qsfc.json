@@ -6,15 +6,15 @@
    "declared": true,
    "uses": [
     {
-     "line": 57,
+     "line": 68,
      "col": 6,
-     "endLine": 57,
+     "endLine": 68,
      "endCol": 12
     },
     {
-     "line": 57,
+     "line": 68,
      "col": 16,
-     "endLine": 57,
+     "endLine": 68,
      "endCol": 22
     }
    ],
@@ -27,10 +27,40 @@
    "declared": false,
    "uses": [
     {
-     "line": 66,
+     "line": 79,
      "col": 22,
-     "endLine": 66,
+     "endLine": 79,
      "endCol": 26
+    }
+   ]
+  },
+  {
+   "name": "fl",
+   "type": "STRUCT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 72,
+     "col": 6,
+     "endLine": 72,
+     "endCol": 8
+    },
+    {
+     "line": 72,
+     "col": 21,
+     "endLine": 72,
+     "endCol": 23
+    }
+   ],
+   "udt": "Flags",
+   "values": [
+    {
+     "path": "Status",
+     "value": 5
+    },
+    {
+     "path": "Coils[3]",
+     "value": 1
     }
    ]
   },
@@ -40,21 +70,21 @@
    "declared": false,
    "uses": [
     {
-     "line": 55,
+     "line": 66,
      "col": 4,
-     "endLine": 55,
+     "endLine": 66,
      "endCol": 6
     },
     {
-     "line": 60,
+     "line": 73,
      "col": 8,
-     "endLine": 60,
+     "endLine": 73,
      "endCol": 10
     },
     {
-     "line": 65,
+     "line": 78,
      "col": 6,
-     "endLine": 65,
+     "endLine": 78,
      "endCol": 8
     }
    ]
@@ -65,15 +95,15 @@
    "declared": true,
    "uses": [
     {
-     "line": 65,
+     "line": 78,
      "col": 15,
-     "endLine": 65,
+     "endLine": 78,
      "endCol": 24
     },
     {
-     "line": 66,
+     "line": 79,
      "col": 6,
-     "endLine": 66,
+     "endLine": 79,
      "endCol": 15
     }
    ],
@@ -131,9 +161,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 64,
+     "line": 77,
      "col": 11,
-     "endLine": 64,
+     "endLine": 77,
      "endCol": 15
     }
    ],
@@ -145,21 +175,21 @@
    "declared": true,
    "uses": [
     {
-     "line": 64,
+     "line": 77,
      "col": 17,
-     "endLine": 64,
+     "endLine": 77,
      "endCol": 28
     },
     {
-     "line": 71,
+     "line": 84,
      "col": 3,
-     "endLine": 71,
+     "endLine": 84,
      "endCol": 14
     },
     {
-     "line": 72,
+     "line": 85,
      "col": 12,
-     "endLine": 72,
+     "endLine": 85,
      "endCol": 23
     }
    ]
@@ -170,9 +200,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 67,
+     "line": 80,
      "col": 19,
-     "endLine": 67,
+     "endLine": 80,
      "endCol": 24
     }
    ],
@@ -185,21 +215,21 @@
    "declared": true,
    "uses": [
     {
-     "line": 68,
+     "line": 81,
      "col": 7,
-     "endLine": 68,
+     "endLine": 81,
      "endCol": 12
     },
     {
-     "line": 68,
+     "line": 81,
      "col": 16,
-     "endLine": 68,
+     "endLine": 81,
      "endCol": 21
     },
     {
-     "line": 71,
+     "line": 84,
      "col": 16,
-     "endLine": 71,
+     "endLine": 84,
      "endCol": 21
     }
    ],
@@ -211,9 +241,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 67,
+     "line": 80,
      "col": 7,
-     "endLine": 67,
+     "endLine": 80,
      "endCol": 12
     }
    ],
@@ -232,12 +262,33 @@
    "declared": true,
    "uses": [
     {
-     "line": 64,
+     "line": 77,
      "col": 30,
-     "endLine": 64,
+     "endLine": 77,
      "endCol": 33
     }
    ]
+  },
+  {
+   "name": "ratio",
+   "type": "LREAL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 71,
+     "col": 6,
+     "endLine": 71,
+     "endCol": 11
+    },
+    {
+     "line": 71,
+     "col": 15,
+     "endLine": 71,
+     "endCol": 20
+    }
+   ],
+   "description": "64-bit REAL",
+   "initial": 0.333333333333
   },
   {
    "name": "st1",
@@ -262,9 +313,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 72,
+     "line": 85,
      "col": 3,
-     "endLine": 72,
+     "endLine": 85,
      "endCol": 7
     }
    ],
@@ -276,9 +327,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 32,
+     "line": 43,
      "col": 3,
-     "endLine": 32,
+     "endLine": 43,
      "endCol": 28
     }
    ]
@@ -289,9 +340,9 @@
   {
    "name": "lines",
    "span": {
-    "line": 58,
+    "line": 69,
     "col": 11,
-    "endLine": 58,
+    "endLine": 69,
     "endCol": 16
    },
    "via": "call",
@@ -300,9 +351,9 @@
   {
    "name": "bits",
    "span": {
-    "line": 59,
+    "line": 70,
     "col": 11,
-    "endLine": 59,
+    "endLine": 70,
     "endCol": 15
    },
    "via": "call",

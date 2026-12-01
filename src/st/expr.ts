@@ -290,8 +290,11 @@ export function evaluate(e: Expr, env: Env): Value {
       return env.get(elementPath(e, env));
     case "after":
       return env.after ? env.after(e.ms) : false;
-    case "not":
-      return !bool(evaluate(e.a, env));
+    case "not": {
+      // NOT of an integer is bitwise (Logix): NOT 5 = -6
+      const v = evaluate(e.a, env);
+      return typeof v === "number" ? ~Math.trunc(v) : !bool(v);
+    }
     case "neg":
       return -num(evaluate(e.a, env));
     case "cmp": {
@@ -308,9 +311,19 @@ export function evaluate(e: Expr, env: Env): Value {
       return e.op === "=" ? a === b : e.op === "<>" ? a !== b : e.op === "<" ? a < b : e.op === ">" ? a > b : e.op === "<=" ? a <= b : a >= b;
     }
     case "bin": {
-      if (e.op === "AND") return bool(evaluate(e.a, env)) && bool(evaluate(e.b, env));
-      if (e.op === "OR") return bool(evaluate(e.a, env)) || bool(evaluate(e.b, env));
-      if (e.op === "XOR") return bool(evaluate(e.a, env)) !== bool(evaluate(e.b, env));
+      if (e.op === "AND" || e.op === "OR" || e.op === "XOR") {
+        const x = evaluate(e.a, env);
+        const y = evaluate(e.b, env);
+        // two integers are combined bit by bit (Logix: DINT AND DINT is a DINT)
+        if (typeof x === "number" && typeof y === "number") {
+          const a = BigInt(Math.trunc(x));
+          const b = BigInt(Math.trunc(y));
+          return Number(BigInt.asIntN(64, e.op === "AND" ? a & b : e.op === "OR" ? a | b : a ^ b));
+        }
+        if (e.op === "AND") return bool(x) && bool(y);
+        if (e.op === "OR") return bool(x) || bool(y);
+        return bool(x) !== bool(y);
+      }
       const a = num(evaluate(e.a, env));
       const b = num(evaluate(e.b, env));
       switch (e.op) {

@@ -29,7 +29,7 @@ describe("MESSAGE and MODULE (decided 2026-11-30: a MESSAGE's setup on value lin
   const msg = ["tag m : MESSAGE \"Read id\"", "  MessageType = 'CIP Generic'", "  ServiceCode = 16#0001", "  DestinationTag = 'buf'", "tag buf : DINT", "ladder main", "rung go [MSG m]", "rung m.DN ( done )"];
   it("a MESSAGE tag: its members are Logix's, the tag its setup names is used", () => {
     const r = compile([...msg, ""].join("\n"), { fileName: "t.qsfc" });
-    expect(r.diagnostics.filter((d) => d.severity !== "info").map((d) => d.code)).toEqual([]);
+    expect(r.diagnostics.filter((d) => d.severity === "error" || d.severity === "warning").map((d) => d.code)).toEqual([]);
     expect(r.tags.find((t) => t.name === "m")?.values).toEqual([{ path: "MessageType", value: "CIP Generic" }, { path: "ServiceCode", value: "16#0001" }, { path: "DestinationTag", value: "buf" }]);
   });
   it("exports Studio's Message data and imports it back", () => {
@@ -50,5 +50,21 @@ describe("MESSAGE and MODULE (decided 2026-11-30: a MESSAGE's setup on value lin
   });
   it("a STRING's characters: s.DATA[i], a member's d.name.DATA[1] (SINTs)", () => {
     expect(errors("type S : STRING[4]", "type D", "  name : S", "end", "tag s : STRING", "tag d : D", "tag i : DINT", "tag c : SINT", "st main", "  c := s.DATA[i * 2 + 1];", "  c := d.name.DATA[1];", "  i := d.name.LEN;")).toEqual([]);
+  });
+});
+
+import { Simulator } from "../../src/sim/index.js";
+
+describe("AND / OR / XOR / NOT on integers: bit by bit (Logix)", () => {
+  it("no E404 for declared integers; BOOLs stay BOOLs; the simulation combines the bits", () => {
+    const src = ["tag a : DINT = 12", "tag b : DINT = 10", "tag o : DINT", "tag p : DINT", "tag n : DINT", "tag x : BOOL", "tag y : BOOL = 1", "st main", "  o := a AND b;", "  p := a OR b XOR 1;", "  n := NOT a;", "  x := y AND NOT x;", ""].join("\n");
+    const r = compile(src, { fileName: "t.qsfc" });
+    expect(r.diagnostics.filter((d) => d.severity === "error")).toEqual([]);
+    const s = new Simulator(r);
+    s.scan();
+    expect(["o", "p", "n", "x"].map((t) => s.valueOf(t)?.value)).toEqual([8, 15, -13, true]);
+  });
+  it("an undeclared tag in AND is still a BOOL", () => {
+    expect(compile("st main\n  q := go AND ready;\n", { fileName: "t.qsfc" }).tags.map((t) => `${t.name}:${t.type}`).sort()).toEqual(["go:BOOL", "q:BOOL", "ready:BOOL"]);
   });
 });

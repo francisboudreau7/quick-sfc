@@ -25,6 +25,8 @@ export interface E {
   tags: Ref[];
   /** contains a decimal literal */
   real: boolean;
+  /** the result of AND / OR / XOR / NOT: a BOOL, or an integer (bit by bit) */
+  logic?: boolean;
   lit?: "int01" | "int" | "real" | "bool" | "str" | "other";
 }
 
@@ -34,9 +36,9 @@ const numericTags = (e: E): Ref[] => (e.cls === "tag" && e.tag ? [e.tag] : e.cls
 export function emitNumeric(ctx: TagContext, e: E, real: boolean): void {
   for (const r of numericTags(e)) ctx.evid(r, real ? "REAL" : "DINT");
 }
-/** The expression is used as a Boolean. */
-export function consumeBool(ctx: TagContext, e: E): void {
-  if (e.cls === "tag" && e.tag) ctx.evid(e.tag, "BOOL");
+/** The expression is used as a Boolean (`logic`: an operand of AND / OR / XOR / NOT, an integer there is fine). */
+export function consumeBool(ctx: TagContext, e: E, logic = false): void {
+  if (e.cls === "tag" && e.tag) ctx.evid(e.tag, "BOOL", false, false, logic);
   else if (e.cls === "arith") emitNumeric(ctx, e, e.real);
 }
 /** The expression is used as an integer (an index, a CASE selector, a FOR bound). */
@@ -85,9 +87,9 @@ export class ExprParser {
     while (this.isKw(this.peek(), "OR")) {
       this.pos++;
       const r = this.xor();
-      consumeBool(this.ctx, l);
-      consumeBool(this.ctx, r);
-      l = { cls: "bool", tags: [], real: false };
+      consumeBool(this.ctx, l, true);
+      consumeBool(this.ctx, r, true);
+      l = { cls: "bool", tags: [], real: false, logic: true };
     }
     return l;
   }
@@ -96,9 +98,9 @@ export class ExprParser {
     while (this.isKw(this.peek(), "XOR")) {
       this.pos++;
       const r = this.and();
-      consumeBool(this.ctx, l);
-      consumeBool(this.ctx, r);
-      l = { cls: "bool", tags: [], real: false };
+      consumeBool(this.ctx, l, true);
+      consumeBool(this.ctx, r, true);
+      l = { cls: "bool", tags: [], real: false, logic: true };
     }
     return l;
   }
@@ -107,9 +109,9 @@ export class ExprParser {
     while (this.isKw(this.peek(), "AND") || this.isOp(this.peek(), "&")) {
       this.pos++;
       const r = this.eq();
-      consumeBool(this.ctx, l);
-      consumeBool(this.ctx, r);
-      l = { cls: "bool", tags: [], real: false };
+      consumeBool(this.ctx, l, true);
+      consumeBool(this.ctx, r, true);
+      l = { cls: "bool", tags: [], real: false, logic: true };
     }
     return l;
   }
@@ -187,8 +189,8 @@ export class ExprParser {
     const t = this.peek();
     if (this.isKw(t, "NOT")) {
       this.pos++;
-      consumeBool(this.ctx, this.unary());
-      return { cls: "bool", tags: [], real: false };
+      consumeBool(this.ctx, this.unary(), true);
+      return { cls: "bool", tags: [], real: false, logic: true };
     }
     if (this.isOp(t, "-") || this.isOp(t, "+")) {
       this.pos++;

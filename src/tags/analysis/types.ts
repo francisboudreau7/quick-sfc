@@ -60,7 +60,8 @@ export function decideTypes(ctx: TagContext, sortedRecs: readonly Rec[]): Map<st
         // a declared integer in REAL math (`v := n * 2.5`, `n := x * 2.5`, `n > 2.5`): Logix converts
         // it, rounding to the nearest when it is written; REAL evidence on an undeclared tag of an
         // integer's group still conflicts (its type is ambiguous)
-        if (isInteger(t)) return (e.type === "BOOL" && !e.weak) || (e.type === "REAL" && (!own || !!e.literal));
+        // and a declared integer in AND / OR / XOR / NOT is combined bit by bit (`Out := PCmd AND Exists`)
+        if (isInteger(t)) return (e.type === "BOOL" && !e.weak && !(e.logic && own)) || (e.type === "REAL" && (!own || !!e.literal));
         return e.type === "BOOL" && !e.weak;
       };
       const badEv = evs.find(conflicts);

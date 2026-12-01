@@ -128,7 +128,7 @@ const assignEvidence = (ctx: TagContext, lhs: E, rhs: E): void => {
       if (a) ctx.evid(a, rhs.real ? "REAL" : "DINT");
       return;
     case "bool":
-      if (a) ctx.evid(a, "BOOL");
+      if (a) ctx.evid(a, "BOOL", false, false, !!rhs.logic);
       return;
     default:
   }

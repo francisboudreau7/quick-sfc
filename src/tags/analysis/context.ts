@@ -97,9 +97,10 @@ export class TagContext {
     return { key: k, name: t.t, span: spanOf(t) };
   }
   /** Evidence of a tag's type. */
-  evid(r: Ref, type: EvType, weak = false, literal = false): void {
+  evid(r: Ref, type: EvType, weak = false, literal = false, logic = false): void {
     const ev: Ev = { type, weak, span: r.span, tag: r.name };
     if (literal) ev.literal = true;
+    if (logic) ev.logic = true;
     this.getRec(r.key).ev.push(ev);
   }
 }

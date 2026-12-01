@@ -65,6 +65,8 @@ export interface Ev {
   weak: boolean;
   /** A decimal literal written into the tag (`n := 1.5`): wrong for a declared integer. */
   literal?: boolean;
+  /** From AND / OR / XOR / NOT: a BOOL, or an integer combined bit by bit (Logix). */
+  logic?: boolean;
   span: Span;
   tag: string;
 }

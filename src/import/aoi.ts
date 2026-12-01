@@ -5,7 +5,7 @@
  * As Studio writes them: testpack/tp17_aoi_gemma.L5X, tp19_udt_machine.L5X.
  */
 import { type AoiDecl, type AoiParam, key, type TagType } from "../model/ast.js";
-import { readStringLiteral, SCALAR_TYPES, stringLiteral } from "../model/types.js";
+import { CARRIED_TYPES, readStringLiteral, SCALAR_TYPES, stringLiteral } from "../model/types.js";
 import { formatDuration } from "../render/ascii.js";
 import { attr, type ScanElement } from "../tidy/scan.js";
 import { quote, rllRungs, rungLines, stLines } from "./routines.js";
@@ -105,7 +105,7 @@ function readAoi(
       continue;
     }
     const p: AoiParam = { name: { text: pname, span: at0 }, usage, span: at0 };
-    if (SCALARS.has(dt.toUpperCase())) p.type = dt.toUpperCase() as TagType;
+    if (SCALARS.has(dt.toUpperCase()) || CARRIED_TYPES.includes(dt.toUpperCase())) p.type = dt.toUpperCase() as TagType;
     else if (types.table.has(key(dt)) && !types.table.get(key(dt))!.aoi) {
       p.type = types.table.get(key(dt))!.stringLen !== undefined ? "STRING" : "STRUCT";
       p.udt = types.table.get(key(dt))!.name.text;

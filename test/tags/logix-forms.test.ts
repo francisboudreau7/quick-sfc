@@ -21,3 +21,34 @@ describe("Logix ST forms", () => {
     expect(errors("type V", "  x : REAL", "end", "tag a : V", "tag b : V", "st main", "  b := a;")).toEqual(["E403 `b` is a structure: use one of its members, `b.member`", "E403 `a` is a structure: use one of its members, `a.member`"]);
   });
 });
+
+import { exportL5X } from "../../src/compile.js";
+import { importL5X } from "../../src/import/index.js";
+
+describe("MESSAGE and MODULE (decided 2026-11-30: a MESSAGE's setup on value lines)", () => {
+  const msg = ["tag m : MESSAGE \"Read id\"", "  MessageType = 'CIP Generic'", "  ServiceCode = 16#0001", "  DestinationTag = 'buf'", "tag buf : DINT", "ladder main", "rung go [MSG m]", "rung m.DN ( done )"];
+  it("a MESSAGE tag: its members are Logix's, the tag its setup names is used", () => {
+    const r = compile([...msg, ""].join("\n"), { fileName: "t.qsfc" });
+    expect(r.diagnostics.filter((d) => d.severity !== "info").map((d) => d.code)).toEqual([]);
+    expect(r.tags.find((t) => t.name === "m")?.values).toEqual([{ path: "MessageType", value: "CIP Generic" }, { path: "ServiceCode", value: "16#0001" }, { path: "DestinationTag", value: "buf" }]);
+  });
+  it("exports Studio's Message data and imports it back", () => {
+    const xml = exportL5X([...msg, ""].join("\n"), { fileName: "t.qsfc" }).text!;
+    expect(xml).toContain('<Tag Name="m" TagType="Base" DataType="MESSAGE" ExternalAccess="Read/Write">');
+    expect(xml).toContain('<MessageParameters MessageType="CIP Generic" ServiceCode="16#0001" DestinationTag="buf"/>');
+    const back = importL5X(xml);
+    expect(back.errors).toBe(0);
+    expect(back.source).toContain("tag m : MESSAGE \"Read id\"\n  MessageType = 'CIP Generic'\n  ServiceCode = 16#0001\n  DestinationTag = 'buf'\n");
+  });
+  it("MODULE and MESSAGE are an Add-On Instruction's InOut parameters; a MODULE argument is a module's name", () => {
+    const aoi = ["aoi Drv", "  inout Ref_Module : MODULE", "  inout Ref_Msg : MESSAGE", "  out Ok : BOOL", "  ladder Logic", "  rung Ref_Msg.DN ( Ok )", "end", "tag d : Drv", "tag m : MESSAGE", "ladder main", "rung [Drv d Rack1_Drive m]"];
+    expect(errors(...aoi)).toEqual([]);
+    expect(tagNames(...aoi)).toEqual(["d", "m"]);
+    expect(exportL5X([...aoi, ""].join("\n"), { fileName: "t.qsfc" }).text).toContain('<Parameter Name="Ref_Module" TagType="Base" DataType="MODULE" Usage="InOut" Required="true" Visible="true"/>');
+    expect(errors("tag x : MODULE", "st main", "  y := 1;")[0]).toMatch(/^E409 MODULE is the type of an Add-On Instruction's `inout` parameter/);
+    expect(errors("aoi A", "  local m : MESSAGE", "  ladder Logic", "  rung EnableIn ( EnableOut )", "end", "st main", "  y := 1;")[0]).toMatch(/^E409 a MESSAGE is an `inout` parameter/);
+  });
+  it("a STRING's characters: s.DATA[i], a member's d.name.DATA[1] (SINTs)", () => {
+    expect(errors("type S : STRING[4]", "type D", "  name : S", "end", "tag s : STRING", "tag d : D", "tag i : DINT", "tag c : SINT", "st main", "  c := s.DATA[i * 2 + 1];", "  c := d.name.DATA[1];", "  i := d.name.LEN;")).toEqual([]);
+  });
+});

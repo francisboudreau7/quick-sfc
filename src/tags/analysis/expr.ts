@@ -409,7 +409,10 @@ export class ExprParser {
     }
     while (this.pos < this.toks.length && !this.isP(this.peek(), ")")) {
       const before = this.pos;
-      if (!this.wholeArg()) consumeArg(this.ctx, this.or());
+      if (inouts[count - 1]?.type === "MODULE") {
+        // a MODULE argument is a module's name (an I/O module of the project), not a tag
+        while (this.pos < this.toks.length && !this.isP(this.peek(), ",") && !this.isP(this.peek(), ")")) this.pos++;
+      } else if (!this.wholeArg()) consumeArg(this.ctx, this.or());
       if (this.pos === before) this.pos++;
       count++;
       if (this.isP(this.peek(), ",")) this.pos++;
@@ -526,9 +529,11 @@ export class ExprParser {
       if (p.kind === "bit") break;
       if (p.kind === "index") path += `[${p.constant ?? 0}]`;
       else {
-        // the members of a TIMER, COUNTER or STRING leaf are Logix's own: not checked here
+        // the members of a TIMER, COUNTER or MESSAGE leaf are Logix's own: not checked here; a
+        // STRING's LEN and DATA are followed (`d.name.DATA[1]` is a SINT)
         const so = resolvePath(this.ctx.types, decl, path);
-        if (path && so.shape && so.shape.type !== "STRUCT" && so.shape.dims === undefined) break;
+        const text = so.shape?.type === "STRING" && ["len", "data"].includes(key(p.tok.t));
+        if (path && so.shape && so.shape.type !== "STRUCT" && so.shape.dims === undefined && !text) return E_UNK();
         path += path ? `.${p.tok.t}` : p.tok.t;
       }
     }
@@ -563,6 +568,11 @@ export class ExprParser {
     if (this.ctx.declType.get(k) === "STRUCT" && dims === undefined && post[0]?.kind === "member") {
       // a structure's member path, indexes inside it included (`l1.pumps[0].speed`)
       return this.checkMembers(idTok, k, post, whole);
+    }
+    const builtin = this.ctx.declType.get(k);
+    if (dims === undefined && post[0]?.kind === "member" && (builtin === "STRING" || builtin === "MESSAGE")) {
+      // a STRING's characters (`s.DATA[i]`, SINTs) or a MESSAGE's members: Logix's own
+      return E_UNK();
     }
     if (index && index.kind === "index") {
       const text = index.close ? this.sliceText(idTok, index.close) : `${idTok.t}[`;

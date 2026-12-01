@@ -10,6 +10,7 @@ import type { TagContext } from "./context.js";
 
 export function collectDeclarations(ctx: TagContext): void {
   tagLines(ctx);
+  messageTargets(ctx);
   ladderStructures(ctx);
   operandTags(ctx);
   ioBlock(ctx);
@@ -136,5 +137,17 @@ function ioBlock(ctx: TagContext): void {
       continue;
     }
     r.ev.push({ type: "BOOL", weak: false, span: e.address.span, tag: e.name.text });
+  }
+}
+
+/** A MESSAGE's setup naming a tag of the program (`DestinationTag = 'buf'`): a use of it. */
+function messageTargets(ctx: TagContext): void {
+  for (const d of ctx.program.tagDecls) {
+    if (d.type !== "MESSAGE") continue;
+    for (const v of d.values ?? []) {
+      if (!["destinationtag", "localelement", "sourceelement"].includes(v.path.toLowerCase()) || typeof v.value !== "string") continue;
+      const base = /^[A-Za-z_]\w*/.exec(v.value)?.[0];
+      if (base && ctx.declType.has(base.toLowerCase())) ctx.getRec(base.toLowerCase()).uses.push({ name: base, span: v.span });
+    }
   }
 }

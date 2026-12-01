@@ -86,6 +86,8 @@ export interface ImportOptions {
 interface L5XTag {
   name: string;
   alias?: string;
+  /** A MESSAGE tag's setup: `<MessageParameters>`'s attributes, in their order. */
+  message?: Array<[string, string]>;
   dataType: string;
   description?: string;
   /** Decorated data: a plain value, or structure members (lower-case names). */
@@ -109,6 +111,10 @@ function descriptionOf(el: ScanElement): string | undefined {
   return text || undefined;
 }
 
+/** An attribute's raw value with the XML entities decoded. */
+const decodeXml = (v: string): string =>
+  v.replace(/&(quot|apos|lt|gt|amp);/g, (_m, e: string) => ({ quot: '"', apos: "'", lt: "<", gt: ">", amp: "&" })[e]!);
+
 function readTags(scope: ScanElement | undefined): L5XTag[] {
   const tags: L5XTag[] = [];
   for (const t of scope?.children.filter((c) => c.name === "Tag") ?? []) {
@@ -116,6 +122,8 @@ function readTags(scope: ScanElement | undefined): L5XTag[] {
     if (attr(t, "TagType") === "Alias") tag.alias = attr(t, "AliasFor") ?? "";
     const desc = descriptionOf(t);
     if (desc !== undefined) tag.description = desc;
+    const message = t.children.find((c) => c.name === "Data" && attr(c, "Format") === "Message")?.children.find((c) => c.name === "MessageParameters");
+    if (message) tag.message = message.attrs.map((a) => [a.name, decodeXml(a.value)]);
     const data = t.children.find((c) => c.name === "Data" && attr(c, "Format") === "Decorated");
     const top = data?.children[0];
     if (top) tag.decorated = top;
@@ -554,6 +562,12 @@ function importProgram(
       const name = aoi.decl.name.text;
       tagLines.push(`tag ${t.name} : ${t.dims !== undefined ? `ARRAY[0..${t.dims - 1}] OF ${name}` : name}${t.description ? ` ${quote(t.description)}` : ""}`);
       tagLines.push(...aoiValueLines(aoi, t.decorated));
+      continue;
+    }
+    if (type === "MESSAGE") {
+      // decided 2026-11-30: its setup as value lines, Studio's names; numbers and 16#… as written
+      tagLines.push(`tag ${t.name} : MESSAGE${t.description ? ` ${quote(t.description)}` : ""}`);
+      for (const [n, v] of t.message ?? []) tagLines.push(`  ${n} = ${/^(-?\d+(\.\d+)?|16#[0-9A-Fa-f_]+|true|false)$/.test(v) ? v : stringLiteral(v)}`);
       continue;
     }
     const family = types.table.get(key(type));

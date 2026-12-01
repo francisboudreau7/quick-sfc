@@ -6,16 +6,23 @@
 import type { TagType } from "./ast.js";
 
 /** Every type a `tag` line can name. */
-export const TAG_TYPES: readonly TagType[] = ["BOOL", "SINT", "INT", "DINT", "LINT", "USINT", "UINT", "UDINT", "ULINT", "REAL", "STRING", "TIMER", "COUNTER", "SFC_STEP", "SFC_ACTION"];
+export const TAG_TYPES: readonly TagType[] = ["BOOL", "SINT", "INT", "DINT", "LINT", "USINT", "UINT", "UDINT", "ULINT", "REAL", "STRING", "TIMER", "COUNTER", "MESSAGE", "MODULE", "SFC_STEP", "SFC_ACTION"];
 
 /** The types a user writes (SFC_STEP and SFC_ACTION are for other routines' elements). */
-export const USER_TYPES = "BOOL, SINT, INT, DINT, LINT, USINT, UINT, UDINT, ULINT, REAL, STRING, TIMER, COUNTER";
+export const USER_TYPES = "BOOL, SINT, INT, DINT, LINT, USINT, UINT, UDINT, ULINT, REAL, STRING, TIMER, COUNTER, MESSAGE";
 
 /** The types of a single number or bit: what an Add-On Instruction's `in` / `out` parameter may be. */
 export const ATOMIC_TYPES: readonly string[] = ["BOOL", "SINT", "INT", "DINT", "LINT", "USINT", "UINT", "UDINT", "ULINT", "REAL"];
 
 /** The types qSFC declares by name (not a structure). */
 export const SCALAR_TYPES: readonly string[] = [...ATOMIC_TYPES, "STRING", "TIMER", "COUNTER"];
+
+/**
+ * Types qSFC carries without simulating them (decided 2026-11-30): a MESSAGE tag (the MSG
+ * instruction's) with its setup on value lines, and MODULE, only an Add-On Instruction's InOut
+ * parameter (its argument is a module's name).
+ */
+export const CARRIED_TYPES: readonly string[] = ["MESSAGE", "MODULE"];
 
 export type IntegerType = "SINT" | "INT" | "DINT" | "LINT" | "USINT" | "UINT" | "UDINT" | "ULINT";
 

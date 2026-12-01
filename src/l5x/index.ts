@@ -379,6 +379,20 @@ function moduleLines(tags: TagInfo[]): string[] {
     .flatMap((m) => [`<Module Use="Reference" Name="${m}">`, "</Module>"]);
 }
 
+/**
+ * A MESSAGE tag (decided 2026-11-30): its setup as Studio writes it, `<Data Format="Message">`
+ * with one `<MessageParameters>` attribute per value line, in their order (LogixLibraries'
+ * System_Program). UNVERIFIED by a Studio import of a qSFC export; one without a setup is written
+ * with an empty `<MessageParameters/>` (set it up in Studio).
+ */
+function messageTag(t: TagInfo): TagLines {
+  const attrs = (t.values ?? []).map((v) => ` ${v.path}="${esc(String(v.value))}"`).join("");
+  // no Constant attribute on a MESSAGE tag (Studio's own)
+  const lines = baseTag(t.name, "MESSAGE", ['<Data Format="Message">', `<MessageParameters${attrs}/>`, "</Data>"], t.description, null);
+  lines.lines[0] = lines.lines[0]!.replace(' Constant="false"', "");
+  return lines;
+}
+
 /** A tag of a structure type, or an array of them (Phase 6a-4): src/l5x/structs.ts. */
 function structTag(t: TagInfo, table: TypeTable): TagLines {
   const s: Shape = t.dims !== undefined ? { type: "STRUCT", udt: t.udt!, dims: t.dims } : { type: "STRUCT", udt: t.udt! };
@@ -405,6 +419,8 @@ function userTag(t: TagInfo, table: TypeTable): TagLines {
       return intTag(t.type, t.name, t.description, t.initial);
     case "REAL":
       return realTag(t.name, t.description, t.initial);
+    case "MESSAGE":
+      return messageTag(t);
     case "STRING":
       return t.udt !== undefined ? stringTag(t.name, t.description, t.initialText, t.udt, stringLength(table, t.udt)) : stringTag(t.name, t.description, t.initialText);
     case "SFC_STEP":

@@ -45,7 +45,9 @@ function parameterLines(table: TypeTable, p: AoiParam): string[] {
   const s = shapeOf(p);
   if (!s) return [];
   if (p.usage === "inout") {
-    const head = `<Parameter Name="${p.name.text}" TagType="Base" ${typeAttrs(s)} Usage="InOut"${radixAttr(s)} Required="true" Visible="true" Constant="false"`;
+    // a MESSAGE or a MODULE has no Constant attribute (LogixLibraries)
+    const constant = s.type === "MESSAGE" || s.type === "MODULE" ? "" : ' Constant="false"';
+    const head = `<Parameter Name="${p.name.text}" TagType="Base" ${typeAttrs(s)} Usage="InOut"${radixAttr(s)} Required="true" Visible="true"${constant}`;
     return p.description ? [`${head}>`, ...description(p.description), "</Parameter>"] : [`${head}/>`];
   }
   const usage = p.usage === "in" ? "Input" : "Output";

@@ -101,6 +101,9 @@ export function reportTags(ctx: TagContext, sortedRecs: readonly Rec[], typeOf: 
       diags.push(error("E417", valued.valueSpan!, `\`${canonical}\` is an I/O point: its value comes from the module, it can't have one of its own`));
     } else if (valued?.initial !== undefined) info.initial = valued.initial;
     else if (valued?.initialText !== undefined) info.initialText = valued.initialText;
+    // a MESSAGE's setup (decided 2026-11-30), as written
+    const message = r.decls.find((d) => d.type === "MESSAGE" && d.values?.length);
+    if (message) info.values = message.values!.map((v) => ({ path: v.path, value: v.value }));
     const struct = r.decls.find((d) => d.udt !== undefined);
     if (struct) {
       info.udt = struct.udt!;

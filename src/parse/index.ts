@@ -291,6 +291,11 @@ class Parser {
       this.diags.push(error("E409", span, `an \`${word}\` parameter is a BOOL, SINT, INT, DINT, LINT or REAL; a structure, a STRING, a TIMER or an array is an \`inout\` parameter`));
       return;
     }
+    if (word !== "inout" && (shape.type === "MESSAGE" || shape.type === "MODULE")) {
+      // Logix passes a message and a module to an Add-On Instruction by reference only
+      this.diags.push(error("E409", span, `a ${shape.type} is an \`inout\` parameter of an Add-On Instruction`));
+      return;
+    }
     // `alias Inp.9`: a bit, an element or a member of another parameter or local tag
     let alias: string | undefined;
     const am = /^alias\b\s*([A-Za-z_]\w*(?:\s*\.\s*\w+|\s*\[\s*\d+\s*\])*)?/i.exec(raw.slice(i, end));
@@ -496,6 +501,33 @@ class Parser {
     return true;
   }
 
+  /**
+   * `  MessageType = 'CIP Generic'`, `  ServiceCode = 16#0001` under a MESSAGE tag (decided
+   * 2026-11-30): its setup as Studio names it, kept as written (a quoted value without its quotes).
+   */
+  private messageLine(n: number, raw: string, indent: number, decl: TagDecl): boolean {
+    const end = contentEnd(raw);
+    const m = /^([A-Za-z_]\w*)\s*=(?!=)\s*/.exec(raw.slice(indent, end));
+    if (!m) return false;
+    const vs = indent + m[0].length;
+    let i = vs;
+    let value: string;
+    if (raw[i] === "'") {
+      const lit = readStringLiteral(raw, i);
+      value = lit.value;
+      i = Math.min(end, lit.end);
+    } else {
+      while (i < end && !isWs(raw[i])) i++;
+      value = raw.slice(vs, i);
+    }
+    const span = lineSpan(n, indent, i);
+    this.extraText(n, raw, skipWs(raw, i, end), end, `the setting of \`${decl.name.text}\``);
+    const list = (decl.values ??= []);
+    if (list.some((x) => key(x.path) === key(m[1]!))) this.diags.push(error("E417", span, `\`${decl.name.text}\` has a \`${m[1]}\` already`));
+    else list.push({ path: m[1]!, value, span });
+    return true;
+  }
+
   /** Once the file is read: structure names exist, types aren't used inside themselves, value lines fit. */
   private checkStructures(): void {
     const table = typeTable(programTypes(this.program));
@@ -616,6 +648,7 @@ class Parser {
       const d = this.valuesFor;
       // a structure's (or an array of structures') `path = value`; an array's `[i] = value`
       if (indent > 0 && d.type === "STRUCT" && this.valueLine(n, raw, indent, d)) return;
+      if (indent > 0 && d.type === "MESSAGE" && this.messageLine(n, raw, indent, d)) return;
       if (indent > 0 && d.type !== "STRUCT" && t.startsWith("[")) {
         this.elementLine(n, raw, indent, d);
         return;
@@ -1177,7 +1210,9 @@ class Parser {
     this.extraText(n, raw, i, end, `the declaration of tag \`${name.text}\``);
     this.program.tagDecls.push(decl);
     // an array's element values follow on indented `[i] = v` lines
-    if (decl.dims !== undefined || decl.type === "STRUCT") this.valuesFor = decl;
+    if (decl.dims !== undefined || decl.type === "STRUCT" || decl.type === "MESSAGE") this.valuesFor = decl;
+    if (decl.type === "MODULE") this.diags.push(error("E409", decl.name.span, "MODULE is the type of an Add-On Instruction's `inout` parameter (a module's name), not of a tag"));
+    if (decl.type === "MESSAGE" && decl.dims !== undefined) this.diags.push(error("E409", decl.name.span, "an array of MESSAGE isn't carried yet: one tag per message"));
   }
 
   /** Checks an initial value against the declared type (E417); sets decl.initial when valid. */

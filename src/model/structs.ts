@@ -93,6 +93,12 @@ export function resolvePath(table: TypeTable, shape: Shape, path: string): { sha
       continue;
     }
     if (cur.dims !== undefined) return { error: `\`${seen}\` is an array: give an index first, \`${seen}[0]\`` };
+    if (cur.type === "STRING" && (key(p.name) === "len" || key(p.name) === "data")) {
+      // a STRING's length, or its characters (SINTs)
+      seen += `.${p.name}`;
+      cur = key(p.name) === "len" ? { type: "DINT" } : { type: "SINT", dims: stringLength(table, cur.udt) };
+      continue;
+    }
     if (cur.type !== "STRUCT" || cur.udt === undefined) return { error: `\`${seen || p.name}\` is not a structure: it has no member \`${p.name}\`` };
     const m = memberOf(table, cur.udt, p.name);
     if (!m) return { error: `\`${cur.udt}\` has no member \`${p.name}\`` };

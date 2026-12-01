@@ -188,7 +188,8 @@ export class Simulator {
     this.dims.clear();
     const types = typeTable(programTypes(this.result.program));
     for (const t of this.result.tags) {
-      if (t.type === "SFC_STEP" || t.type === "SFC_ACTION") continue;
+      // a MESSAGE is carried, not simulated: its members read 0 (MSG notes it)
+      if (t.type === "SFC_STEP" || t.type === "SFC_ACTION" || t.type === "MESSAGE" || t.type === "MODULE") continue;
       if (t.dims !== undefined || t.type === "STRUCT") {
         // an array or a structure (Phase 6a-3, 6a-4): each leaf a tag of its own, `levels[0]`,
         // `pump1.speed`, `l1.pumps[1].speed`…, its value from the tag's value lines

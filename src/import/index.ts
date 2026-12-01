@@ -20,7 +20,7 @@ import { readDataTypes, typeBlocks, valueLines, type ImportedTypes } from "./str
 import { quote, rllRungs, rungLines, stLines } from "./routines.js";
 import { programTypes, typeTable, type Shape } from "../model/structs.js";
 import { aoiBlocks, aoiValueLines, readAois, type ImportedAoi } from "./aoi.js";
-import { readStringLiteral, SCALAR_TYPES, stringLiteral } from "../model/types.js";
+import { decodeRadix, readStringLiteral, SCALAR_TYPES, stringLiteral } from "../model/types.js";
 import { compile, exportedTexts } from "../compile.js";
 import { key } from "../model/ast.js";
 import { hasErrors } from "../model/diagnostics.js";
@@ -124,10 +124,13 @@ function readTags(scope: ScanElement | undefined): L5XTag[] {
     if (desc !== undefined) tag.description = desc;
     const message = t.children.find((c) => c.name === "Data" && attr(c, "Format") === "Message")?.children.find((c) => c.name === "MessageParameters");
     if (message) tag.message = message.attrs.map((a) => [a.name, decodeXml(a.value)]);
+    // Studio v35 writes a STRING's (or a string type's) value as `<Data Format="String">'text'`
+    const text = t.children.find((c) => c.name === "Data" && attr(c, "Format") === "String");
+    if (text) tag.members.set("data", text.text.trim());
     const data = t.children.find((c) => c.name === "Data" && attr(c, "Format") === "Decorated");
     const top = data?.children[0];
     if (top) tag.decorated = top;
-    if (top?.name === "DataValue") tag.value = attr(top, "Value");
+    if (top?.name === "DataValue") tag.value = decodeRadix(attr(top, "Value") ?? "", attr(top, "DataType"));
     else if (top?.name === "Array" && /^\d+$/.test(attr(top, "Dimensions") ?? "")) {
       // Phase 6a-3: a one-dimension array of a scalar, a STRING, a TIMER or a COUNTER
       tag.dims = Number(attr(top, "Dimensions"));
@@ -135,7 +138,7 @@ function readTags(scope: ScanElement | undefined): L5XTag[] {
       for (const e of top.children.filter((c) => c.name === "Element")) {
         const index = Number(/\d+/.exec(attr(e, "Index") ?? "")?.[0] ?? -1);
         const value = attr(e, "Value");
-        if (value !== undefined) tag.elements.push([index, value]);
+        if (value !== undefined) tag.elements.push([index, decodeRadix(value, attr(top, "DataType"))]);
         else {
           const data = e.children[0]?.children.find((m) => (attr(m, "Name") ?? "").toLowerCase() === "data");
           const pre = e.children[0]?.children.find((m) => (attr(m, "Name") ?? "").toLowerCase() === "pre");
@@ -146,7 +149,7 @@ function readTags(scope: ScanElement | undefined): L5XTag[] {
     } else if (top?.name === "Structure") {
       for (const m of top.children) {
         // a STRING's DATA holds its text in the element ('Batch A'), not in a Value attribute
-        if (m.name === "DataValueMember") tag.members.set((attr(m, "Name") ?? "").toLowerCase(), attr(m, "Value") ?? m.text.trim());
+        if (m.name === "DataValueMember") tag.members.set((attr(m, "Name") ?? "").toLowerCase(), attr(m, "Value") !== undefined ? decodeRadix(attr(m, "Value")!, attr(m, "DataType")) : m.text.trim());
         else tag.complex = true;
       }
     } else if (top) tag.complex = true;

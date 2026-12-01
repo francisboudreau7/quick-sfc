@@ -1,7 +1,7 @@
 /**
  * Glue between the pipeline stages (docs/ARCHITECTURE.md). Pure: no file I/O.
  */
-import { IO_ADDRESS_RE, key, type Chart, type ProgramNode, type RoutineNode } from "./model/ast.js";
+import { IO_ADDRESS_RE, key, type AoiDecl, type Chart, type ProgramNode, type RoutineNode } from "./model/ast.js";
 import { hasErrors, sortDiagnostics, error, type Diagnostic } from "./model/diagnostics.js";
 import type { Graph, GStep, TagInfo } from "./model/graph.js";
 import type { L5XPositions } from "./model/positions.js";
@@ -207,7 +207,7 @@ export function exportL5X(source: string, options: ExportOptions): ExportResult 
     r.node.kind === "st"
       ? { kind: "st", name: r.name, lines: rewriteLines(r.node.body.map((l) => l.text), operands) }
       : r.node.kind === "ladder"
-        ? { kind: "ladder", name: r.name, rungs: ladderRungs(r.node, operands) }
+        ? { kind: "ladder", name: r.name, rungs: ladderRungs(r.node, operands, result.program.aois) }
         : sfcForL5X(r.name, r.graph!, r.layout!, r.positions!, operands),
   );
   const l5xOptions: L5XProgramOptions = { programName: program };
@@ -228,7 +228,7 @@ export function exportL5X(source: string, options: ExportOptions): ExportResult 
       routines: decl.routines.map((r) =>
         r.kind === "st"
           ? { kind: "st" as const, name: r.name.text, lines: rewriteLines(r.body.map((l) => l.text), new Map()) }
-          : { kind: "ladder" as const, name: r.name.text, rungs: ladderRungs(r, new Map()) },
+          : { kind: "ladder" as const, name: r.name.text, rungs: ladderRungs(r, new Map(), result.program.aois) },
       ),
     }));
   }
@@ -319,9 +319,16 @@ function rewriteSt(text: string, operands: Map<string, string>): string {
  * A ladder routine's rungs as exported (SPEC §4.6): neutral text, step members as operands
  * (`fill.done` → `Step_001.DN`), `.done` of a timer or counter → `.DN`.
  */
-function ladderRungs(node: Extract<RoutineNode, { kind: "ladder" }>, operands: Map<string, string>): Array<{ text: string; comment?: string }> {
+function ladderRungs(
+  node: Extract<RoutineNode, { kind: "ladder" }>,
+  operands: Map<string, string>,
+  aois: readonly AoiDecl[] = [],
+): Array<{ text: string; comment?: string }> {
+  // an Add-On Instruction's call keeps its own spelling (the ladder reads instructions in capitals)
+  const spell = aois.map((a) => [new RegExp(`\\b${a.name.text}\\s*\\(`, "gi"), `${a.name.text}(`] as const);
   return node.rungs.map((g) => {
-    const text = rewriteSt(rungText(g, (t) => t), operands).replace(/\.done\b/gi, ".DN");
+    let text = rewriteSt(rungText(g, (t) => t), operands).replace(/\.done\b/gi, ".DN");
+    for (const [re, to] of spell) text = text.replace(re, to);
     return g.comment ? { text, comment: g.comment } : { text };
   });
 }

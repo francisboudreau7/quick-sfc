@@ -7,7 +7,7 @@
  */
 import { key, type TagType, type TypeDecl, type TypeMember } from "../model/ast.js";
 import { resolvePath, typeTable, type Shape, type TypeTable } from "../model/structs.js";
-import { readStringLiteral, SCALAR_TYPES, stringLiteral } from "../model/types.js";
+import { decodeRadix, readStringLiteral, SCALAR_TYPES, stringLiteral } from "../model/types.js";
 import { formatDuration } from "../render/ascii.js";
 import { attr, type ScanElement } from "../tidy/scan.js";
 
@@ -140,14 +140,14 @@ export function leavesOf(el: ScanElement, path: string, out: Array<[string, stri
   }
   for (const c of el.children) {
     const name = attr(c, "Name") ?? "";
-    if (c.name === "DataValueMember") out.push([child(name), attr(c, "Value") ?? "0"]);
+    if (c.name === "DataValueMember") out.push([child(name), decodeRadix(attr(c, "Value") ?? "0", attr(c, "DataType"))]);
     else if (c.name === "StructureMember") leavesOf(c, child(name), out);
     else if (c.name === "ArrayMember" || c.name === "Array") {
       const base = c.name === "Array" ? path : child(name);
       for (const e of c.children.filter((x) => x.name === "Element")) {
         const i = /\d+/.exec(attr(e, "Index") ?? "")?.[0] ?? "0";
         const v = attr(e, "Value");
-        if (v !== undefined) out.push([`${base}[${i}]`, v]);
+        if (v !== undefined) out.push([`${base}[${i}]`, decodeRadix(v, attr(c, "DataType"))]);
         else if (e.children[0]) leavesOf(e.children[0], `${base}[${i}]`, out);
       }
     }

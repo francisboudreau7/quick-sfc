@@ -120,13 +120,9 @@ export function l5kOf(table: TypeTable, s: Shape, values: Values, path: string):
   if (s.dims !== undefined) {
     const el = element(s);
     if (s.type === "BOOL") {
-      const words: number[] = [];
-      for (let w = 0; w < s.dims; w += 32) {
-        let word = 0;
-        for (let i = w; i < Math.min(w + 32, s.dims); i++) if (num(values, `${path}[${i}]`)) word |= 1 << (i - w);
-        words.push(word);
-      }
-      return `[${words.join(",")}]`;
+      // inside a structure, one value per element, in binary (LogixLibraries' ST_MBTCP_ClientData:
+      // BOOL[1024] is 1024 values `2#1,2#0,…`)
+      return `[${[...Array(s.dims).keys()].map((i) => (num(values, `${path}[${i}]`) ? "2#1" : "2#0")).join(",")}]`;
     }
     return `[${[...Array(s.dims).keys()].map((i) => l5kOf(table, el, values, `${path}[${i}]`)).join(",")}]`;
   }

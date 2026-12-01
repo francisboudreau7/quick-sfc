@@ -5,7 +5,7 @@
  * As Studio writes them: testpack/tp17_aoi_gemma.L5X, tp19_udt_machine.L5X.
  */
 import { type AoiDecl, type AoiParam, key, type TagType } from "../model/ast.js";
-import { CARRIED_TYPES, readStringLiteral, SCALAR_TYPES, stringLiteral } from "../model/types.js";
+import { CARRIED_TYPES, decodeRadix, readStringLiteral, SCALAR_TYPES, stringLiteral } from "../model/types.js";
 import { formatDuration } from "../render/ascii.js";
 import { attr, type ScanElement } from "../tidy/scan.js";
 import { quote, rllRungs, rungLines, stLines } from "./routines.js";
@@ -33,7 +33,7 @@ const descriptionOf = (el: ScanElement): string | undefined => {
 function defaultOf(el: ScanElement): string | undefined {
   const d = el.children.find((c) => c.name === "DefaultData" && attr(c, "Format") === "Decorated")?.children[0];
   if (!d) return undefined;
-  if (d.name === "DataValue") return attr(d, "Value");
+  if (d.name === "DataValue") return decodeRadix(attr(d, "Value") ?? "0", attr(d, "DataType"));
   const out: Array<[string, string]> = [];
   leavesOf(d, "", out);
   return out.length === 1 && out[0]![0] === "" ? out[0]![1] : undefined;

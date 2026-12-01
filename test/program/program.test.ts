@@ -53,20 +53,21 @@ describe("parse: routines", () => {
     ]);
   });
 
-  it("ST bodies: blank lines kept inside, trailing comments dropped, `tag` lines anywhere", () => {
+  it("ST bodies: blank lines kept inside, trailing indented comments kept (Studio's), `tag` lines anywhere", () => {
     const { program, diagnostics } = parse(src(
       "st a",
       "",
       "    x := 1;",
       "",
       "      y := 2;",
-      "    // about the next routine",
+      "    // the routine's last comment",
+      "// about the next routine",
       "tag z : DINT",
       "st b",
     ));
     expect(diagnostics).toEqual([]);
     const a = program.routines[0]!;
-    expect(a.kind === "st" && a.body.map((l) => l.text)).toEqual(["x := 1;", "", "  y := 2;"]);
+    expect(a.kind === "st" && a.body.map((l) => l.text)).toEqual(["x := 1;", "", "  y := 2;", "// the routine's last comment"]);
     expect(a.kind === "st" && a.body[0]!.span).toEqual({ line: 3, col: 5, endLine: 3, endCol: 12 });
     expect(program.tagDecls.map((d) => d.name.text)).toEqual(["z"]);
   });

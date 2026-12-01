@@ -134,11 +134,14 @@ function looksLikeV1(t: string): boolean {
  * Dedent a block of lines (SPEC §4.3): drop blank lines at the start and blank or comment
  * lines at the end, remove the common leading whitespace. Blank lines get text "".
  */
-function dedent(buf: BufferedLine[]): SourceText[] {
+function dedent(buf: BufferedLine[], headerIndent = -1): SourceText[] {
   const first = buf.findIndex((b) => b.kind !== "blank");
   let last = -1;
   for (let k = buf.length - 1; k >= 0; k--) {
-    if (buf[k]!.kind === "st") {
+    // the code, and the comments after it indented under the routine's header (a comment at the
+    // header's level belongs to what follows)
+    const b = buf[k]!;
+    if (b.kind === "st" || (b.kind === "comment" && headerIndent >= 0 && /^[ \t]*/.exec(b.raw)![0].length > headerIndent)) {
       last = k;
       break;
     }
@@ -1175,7 +1178,7 @@ class Parser {
   private flushSt(): void {
     const routine = this.st;
     if (!routine) return;
-    routine.body = dedent(this.stBuffer);
+    routine.body = dedent(this.stBuffer, routine.span.col - 1);
     this.stBuffer = [];
     for (const a of routine.body) {
       if (a.text === "") continue;

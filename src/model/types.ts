@@ -60,6 +60,25 @@ export function integerText(type: TagType, v: number): string {
   return String(b < r.min ? r.min : b > r.max ? r.max : b);
 }
 
+/**
+ * A value as Studio may write it in Decorated data: in another radix (`16#ffff_0000`,
+ * `2#0000_0101`, `8#17`) given in decimal, the bits read in the type's width (a DINT's
+ * `16#ffff_0000` is -65536). Any other text is given back as it is.
+ */
+export function decodeRadix(raw: string, type: string | undefined): string {
+  const m = /^(2|8|16)#([0-9A-Fa-f_]+)$/.exec(raw.trim());
+  if (!m) return raw;
+  const digits = m[2]!.replace(/_/g, "");
+  if (!digits) return raw;
+  const prefix = m[1] === "2" ? "0b" : m[1] === "8" ? "0o" : "0x";
+  const v = BigInt(prefix + digits);
+  const t = (type ?? "").toUpperCase() as TagType;
+  if (t === "BOOL") return v ? "1" : "0";
+  if (!isInteger(t)) return String(v);
+  const r = INTEGER[t];
+  return String(r.min < 0n ? BigInt.asIntN(r.bits, v) : BigInt.asUintN(r.bits, v));
+}
+
 /** Rounds to the nearest whole number, a half to the even one (2.5 -> 2, 3.5 -> 4), as Logix converts a REAL. */
 export function roundHalfEven(n: number): number {
   const r = Math.round(n);

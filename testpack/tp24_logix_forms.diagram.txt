@@ -1,0 +1,27 @@
+== sfc tp24_logix_forms (main) ==
+calls: lines, bits
+
+╔═══════╗ ◄ from T2
+║ idle  ║
+╚═══╤═══╝
+    ┼ go
+┌───┴───┐
+│  run  │─[ N: counts := counts + 1; … ]
+└───┬───┘
+    ┼ NOT go
+    → idle (T2)
+
+== ladder lines ==
+called by: tp24_logix_forms
+
+  rung [Ilk ilk1 inputs_word ok1]  "T17: instance, then the required Inp and Sts_OK"
+  rung go  [MSG ident_msg]  "T17: MSG on a MESSAGE tag"
+  rung ident_msg.DN  ( done )
+  rung [names[0] := label]  "T14: a string type's tag copied"
+  rung [level := level + 1]  "T13: USINT wraps at 255 in the simulation"
+
+== st bits ==
+called by: tp24_logix_forms
+
+  inputs_word.[level MOD 32] := TRUE;
+  Step := (inputs_word AND 1) <> 0;  // T18, and AND bit by bit on a DINT

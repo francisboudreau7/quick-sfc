@@ -1,0 +1,9 @@
+╔═══════╗ ◄ from T2
+║ idle  ║
+╚═══╤═══╝
+    ┼ go
+┌───┴───┐
+│  run  │─[ N: counts := counts + 1; … ]
+└───┬───┘
+    ┼ NOT go
+    → idle (T2)

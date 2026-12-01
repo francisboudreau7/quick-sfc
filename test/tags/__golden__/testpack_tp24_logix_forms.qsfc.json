@@ -1,0 +1,313 @@
+{
+ "tags": [
+  {
+   "name": "counts",
+   "type": "UDINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 57,
+     "col": 6,
+     "endLine": 57,
+     "endCol": 12
+    },
+    {
+     "line": 57,
+     "col": 16,
+     "endLine": 57,
+     "endCol": 22
+    }
+   ],
+   "description": "Counts past 2^31",
+   "initial": 4000000000
+  },
+  {
+   "name": "done",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 66,
+     "col": 22,
+     "endLine": 66,
+     "endCol": 26
+    }
+   ]
+  },
+  {
+   "name": "go",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 55,
+     "col": 4,
+     "endLine": 55,
+     "endCol": 6
+    },
+    {
+     "line": 60,
+     "col": 8,
+     "endLine": 60,
+     "endCol": 10
+    },
+    {
+     "line": 65,
+     "col": 6,
+     "endLine": 65,
+     "endCol": 8
+    }
+   ]
+  },
+  {
+   "name": "ident_msg",
+   "type": "MESSAGE",
+   "declared": true,
+   "uses": [
+    {
+     "line": 65,
+     "col": 15,
+     "endLine": 65,
+     "endCol": 24
+    },
+    {
+     "line": 66,
+     "col": 6,
+     "endLine": 66,
+     "endCol": 15
+    }
+   ],
+   "description": "Reads the Identity object",
+   "values": [
+    {
+     "path": "MessageType",
+     "value": "CIP Generic"
+    },
+    {
+     "path": "RequestedLength",
+     "value": "0"
+    },
+    {
+     "path": "ConnectedFlag",
+     "value": "2"
+    },
+    {
+     "path": "ConnectionPath",
+     "value": "THIS"
+    },
+    {
+     "path": "CommTypeCode",
+     "value": "0"
+    },
+    {
+     "path": "ServiceCode",
+     "value": "16#000e"
+    },
+    {
+     "path": "ObjectType",
+     "value": "16#0001"
+    },
+    {
+     "path": "TargetObject",
+     "value": "1"
+    },
+    {
+     "path": "AttributeNumber",
+     "value": "16#0001"
+    },
+    {
+     "path": "LocalIndex",
+     "value": "0"
+    },
+    {
+     "path": "DestinationTag",
+     "value": "vendor"
+    }
+   ]
+  },
+  {
+   "name": "ilk1",
+   "type": "STRUCT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 64,
+     "col": 11,
+     "endLine": 64,
+     "endCol": 15
+    }
+   ],
+   "udt": "Ilk"
+  },
+  {
+   "name": "inputs_word",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 64,
+     "col": 17,
+     "endLine": 64,
+     "endCol": 28
+    },
+    {
+     "line": 71,
+     "col": 3,
+     "endLine": 71,
+     "endCol": 14
+    },
+    {
+     "line": 72,
+     "col": 12,
+     "endLine": 72,
+     "endCol": 23
+    }
+   ]
+  },
+  {
+   "name": "label",
+   "type": "STRING",
+   "declared": true,
+   "uses": [
+    {
+     "line": 67,
+     "col": 19,
+     "endLine": 67,
+     "endCol": 24
+    }
+   ],
+   "initialText": "Feed pump",
+   "udt": "STR_16"
+  },
+  {
+   "name": "level",
+   "type": "USINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 68,
+     "col": 7,
+     "endLine": 68,
+     "endCol": 12
+    },
+    {
+     "line": 68,
+     "col": 16,
+     "endLine": 68,
+     "endCol": 21
+    },
+    {
+     "line": 71,
+     "col": 16,
+     "endLine": 71,
+     "endCol": 21
+    }
+   ],
+   "initial": 200
+  },
+  {
+   "name": "names",
+   "type": "STRING",
+   "declared": true,
+   "uses": [
+    {
+     "line": 67,
+     "col": 7,
+     "endLine": 67,
+     "endCol": 12
+    }
+   ],
+   "udt": "STR_16",
+   "dims": 3,
+   "elements": [
+    {
+     "index": 1,
+     "value": "Mixer"
+    }
+   ]
+  },
+  {
+   "name": "ok1",
+   "type": "BOOL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 64,
+     "col": 30,
+     "endLine": 64,
+     "endCol": 33
+    }
+   ]
+  },
+  {
+   "name": "st1",
+   "type": "STRUCT",
+   "declared": true,
+   "uses": [],
+   "udt": "Station",
+   "values": [
+    {
+     "path": "name",
+     "value": "S-01"
+    },
+    {
+     "path": "id",
+     "value": 7
+    }
+   ]
+  },
+  {
+   "name": "Step",
+   "type": "BOOL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 72,
+     "col": 3,
+     "endLine": 72,
+     "endCol": 7
+    }
+   ],
+   "description": "A keyword as a tag name (T18)"
+  },
+  {
+   "name": "vendor",
+   "type": "INT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 32,
+     "col": 3,
+     "endLine": 32,
+     "endCol": 28
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [
+  {
+   "name": "lines",
+   "span": {
+    "line": 58,
+    "col": 11,
+    "endLine": 58,
+    "endCol": 16
+   },
+   "via": "call",
+   "from": "tp24_logix_forms"
+  },
+  {
+   "name": "bits",
+   "span": {
+    "line": 59,
+    "col": 11,
+    "endLine": 59,
+    "endCol": 15
+   },
+   "via": "call",
+   "from": "tp24_logix_forms"
+  }
+ ],
+ "outside": []
+}

@@ -1,0 +1,72 @@
+program tp24_logix_forms "Phase 6: types and AOI forms from real programs (docs/STUDIO_CHECKS.md T13-T18)"
+
+// T13: unsigned integers
+tag counts : UDINT = 4000000000 "Counts past 2^31"
+tag level : USINT = 200
+
+// T14: a string type, its tags, an array of them, a structure member of it
+type STR_16 : STRING[16] "Short text"
+type Station
+  name : STR_16 "Station name"
+  id   : UINT
+end
+tag label : STR_16 = 'Feed pump'
+tag names : ARRAY[0..2] OF STR_16
+  [1] = 'Mixer'
+tag st1 : Station
+  name = 'S-01'
+  id = 7
+
+// T15: a MESSAGE tag and its setup (a CIP Generic read of the controller's own Identity object)
+tag ident_msg : MESSAGE "Reads the Identity object"
+  MessageType = 'CIP Generic'
+  RequestedLength = 0
+  ConnectedFlag = 2
+  ConnectionPath = 'THIS'
+  CommTypeCode = 0
+  ServiceCode = 16#000e
+  ObjectType = 16#0001
+  TargetObject = 1
+  AttributeNumber = 16#0001
+  LocalIndex = 0
+  DestinationTag = 'vendor'
+tag vendor : INT
+
+// T16: an Add-On Instruction with alias parameters (bits of a local DINT) and required parameters
+aoi Ilk rev 1.1 "Interlock word"
+  in Inp       : DINT required alias Inputs  "All inputs, bit by bit"
+  in Inp_Stop  : BOOL alias Inputs.2         "Stop input"
+  out Sts_OK   : BOOL required               "No interlock"
+  out Sts_Word : DINT                        "Interlocks, bit by bit"
+  local Inputs : DINT
+  local Init   : BOOL                        "A keyword as a name (T18)"
+  st Logic
+    Sts_Word := Inputs AND 16#0F;
+    Sts_OK := Sts_Word = 0;
+    Init := NOT Init;
+end
+tag ilk1 : Ilk
+tag inputs_word : DINT
+tag ok1 : BOOL
+tag Step : BOOL "A keyword as a tag name (T18)"
+
+sfc tp24_logix_forms
+init idle
+-- go
+step run
+  N: counts := counts + 1;
+  N: call lines;
+  N: call bits;
+-- NOT go -> idle
+
+// T17: calls with required parameters; MSG; bit by bit logic; an indirect bit
+ladder lines
+rung [Ilk ilk1 inputs_word ok1]  "T17: instance, then the required Inp and Sts_OK"
+rung go  [MSG ident_msg]  "T17: MSG on a MESSAGE tag"
+rung ident_msg.DN  ( done )
+rung [names[0] := label]  "T14: a string type's tag copied"
+rung [level := level + 1]  "T13: USINT wraps at 255 in the simulation"
+
+st bits
+  inputs_word.[level MOD 32] := TRUE;
+  Step := (inputs_word AND 1) <> 0;  // T18, and AND bit by bit on a DINT

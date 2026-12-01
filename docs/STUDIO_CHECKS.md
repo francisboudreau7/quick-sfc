@@ -24,7 +24,7 @@ Test pack: **testpack/tp16_ladder** (`.qsfc`, `.L5X`, `.diagram.txt`) covers L1�
 
 ## Phase 6a · data types
 
-Test packs: **testpack/tp18_integers** covers T1–T3, **tp20_strings** T4–T6, **tp21_arrays** T7–T9, **tp22_structures** T10–T12, **tp23_aoi** A1–A4; their README sections say what to look at. Phase 6 is checked in Studio in one session, once all of it is built (decided 2026-11-30): the packs pile up until then.
+Test packs: **testpack/tp18_integers** covers T1–T3, **tp20_strings** T4–T6, **tp21_arrays** T7–T9, **tp22_structures** T10–T12, **tp23_aoi** A1–A4, **tp24_logix_forms** T13–T18; their README sections say what to look at. Phase 6 is checked in Studio in one session, once all of it is built (decided 2026-11-30): the packs pile up until then.
 
 | # | What | Where in the code | How to check |
 |---|---|---|---|
@@ -44,6 +44,12 @@ Test packs: **testpack/tp18_integers** covers T1–T3, **tp20_strings** T4–T6,
 | A2 | Instances: L5K with the BOOLs packed in a leading DINT, then the other members (tp19's GEMMA instance writes back identically) | `src/l5x/structs.ts` aoiL5K | `m1` EnableIn 1; `lvl.Span` 250; `pumps` two instances |
 | A3 | Calls: `Seal(m1,starts)` in a rung, `Seal(pumps[i],pump_starts)` (an element, EnableOut as the rung's output), `Scale(lvl);` in an SFC action | (Studio itself) | Verify: 0 errors |
 | A4 | Studio's export of a program with AOIs reads back as `aoi` blocks, instances and calls | `src/import/aoi.ts` | Export the program, open it in QuickSFC: the same blocks (tp19's GEMMA already does) |
+| T13 | Unsigned integers (testpack/tp24_logix_forms): `counts : UDINT = 4000000000`, `level : USINT = 200`, in DINT's shape with their own DataType | `src/l5x/index.ts` intTag | Import; the two tags show their type and value |
+| T14 | A string type: `<DataType Name="STR_16" Family="StringFamily">` (LEN, DATA SINT[16]); a tag, an array and a structure member of it, L5K padded to 16, Decorated DATA carrying `STR_16` | `src/l5x/structs.ts` dataTypeLines | Data Types → Strings shows STR_16 (16); `label` = Feed pump, `names[1]` = Mixer, `st1.name` = S-01 |
+| T15 | A MESSAGE tag with its setup: `<Data Format="Message"><MessageParameters MessageType="CIP Generic" …/>` (the shape of LogixLibraries' own) | `src/l5x/index.ts` messageTag | Open `ident_msg`'s configuration: CIP Generic, service 0E, class 1, instance 1, attribute 1, destination `vendor` |
+| T16 | An AOI with alias parameters (`Inp` for the local `Inputs`, `Inp_Stop` for its bit 2: TagType Alias, no data) and Required parameters (`Inp`, `Sts_OK`) | `src/l5x/aoi.ts` | Ilk's parameters: Inp and Inp_Stop are aliases, Inp and Sts_OK Required |
+| T17 | Calls with required parameters `Ilk(ilk1,inputs_word,ok1)`, `MSG(ident_msg)`, `inputs_word.[level MOD 32] := 1;` (an indirect bit), `AND` on DINTs | (Studio itself) | Verify: 0 errors |
+| T18 | Names that are qSFC keywords: the tag `Step`, Ilk's local `Init` | (Studio itself) | Verify: 0 errors |
 
 ## Older lines still marked UNVERIFIED in the code
 

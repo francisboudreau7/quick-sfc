@@ -1,0 +1,1636 @@
+{
+ "tags": [
+  {
+   "name": "ack_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 96,
+     "col": 6,
+     "endLine": 96,
+     "endCol": 13
+    },
+    {
+     "line": 236,
+     "col": 9,
+     "endLine": 236,
+     "endCol": 16
+    }
+   ],
+   "description": "Acknowledge faults",
+   "address": "Local:1:I.Data.3"
+  },
+  {
+   "name": "agit_high",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 150,
+     "col": 8,
+     "endLine": 150,
+     "endCol": 17
+    }
+   ],
+   "description": "M-103 agitator, high speed",
+   "address": "Local:2:O.Data.3"
+  },
+  {
+   "name": "agitator",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 147,
+     "col": 6,
+     "endLine": 147,
+     "endCol": 14
+    },
+    {
+     "line": 153,
+     "col": 6,
+     "endLine": 153,
+     "endCol": 14
+    },
+    {
+     "line": 161,
+     "col": 6,
+     "endLine": 161,
+     "endCol": 14
+    }
+   ],
+   "description": "M-103 agitator",
+   "address": "Local:2:O.Data.2"
+  },
+  {
+   "name": "alarm_txt",
+   "type": "STRING",
+   "declared": true,
+   "uses": [
+    {
+     "line": 240,
+     "col": 5,
+     "endLine": 240,
+     "endCol": 14
+    },
+    {
+     "line": 242,
+     "col": 5,
+     "endLine": 242,
+     "endCol": 14
+    },
+    {
+     "line": 244,
+     "col": 5,
+     "endLine": 244,
+     "endCol": 14
+    },
+    {
+     "line": 246,
+     "col": 5,
+     "endLine": 246,
+     "endCol": 14
+    }
+   ],
+   "description": "The active alarm"
+  },
+  {
+   "name": "amber_lamp",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 117,
+     "col": 26,
+     "endLine": 117,
+     "endCol": 36
+    }
+   ],
+   "description": "Order done, or a batch was dumped",
+   "address": "Local:4:O.Data.1"
+  },
+  {
+   "name": "attempts",
+   "type": "DINT",
+   "declared": false,
+   "uses": [
+    {
+     "line": 126,
+     "col": 3,
+     "endLine": 126,
+     "endCol": 11
+    },
+    {
+     "line": 158,
+     "col": 5,
+     "endLine": 158,
+     "endCol": 13
+    },
+    {
+     "line": 158,
+     "col": 17,
+     "endLine": 158,
+     "endCol": 25
+    },
+    {
+     "line": 184,
+     "col": 13,
+     "endLine": 184,
+     "endCol": 21
+    }
+   ]
+  },
+  {
+   "name": "batch_log",
+   "type": "REAL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 175,
+     "col": 7,
+     "endLine": 175,
+     "endCol": 16
+    }
+   ],
+   "description": "Product temperature of the last 5 good batches",
+   "dims": 5
+  },
+  {
+   "name": "blink",
+   "type": "TIMER",
+   "declared": false,
+   "uses": [
+    {
+     "line": 113,
+     "col": 18,
+     "endLine": 113,
+     "endCol": 23
+    },
+    {
+     "line": 114,
+     "col": 6,
+     "endLine": 114,
+     "endCol": 11
+    },
+    {
+     "line": 114,
+     "col": 21,
+     "endLine": 114,
+     "endCol": 26
+    },
+    {
+     "line": 115,
+     "col": 17,
+     "endLine": 115,
+     "endCol": 22
+    }
+   ],
+   "initial": 400
+  },
+  {
+   "name": "bottle_eye",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 205,
+     "col": 4,
+     "endLine": 205,
+     "endCol": 14
+    },
+    {
+     "line": 290,
+     "col": 3,
+     "endLine": 290,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "bottle_pos",
+   "type": "DINT",
+   "declared": false,
+   "uses": [
+    {
+     "line": 287,
+     "col": 5,
+     "endLine": 287,
+     "endCol": 15
+    },
+    {
+     "line": 287,
+     "col": 19,
+     "endLine": 287,
+     "endCol": 29
+    },
+    {
+     "line": 290,
+     "col": 17,
+     "endLine": 290,
+     "endCol": 27
+    },
+    {
+     "line": 294,
+     "col": 5,
+     "endLine": 294,
+     "endCol": 15
+    }
+   ]
+  },
+  {
+   "name": "bottles",
+   "type": "DINT",
+   "declared": false,
+   "uses": [
+    {
+     "line": 214,
+     "col": 5,
+     "endLine": 214,
+     "endCol": 12
+    },
+    {
+     "line": 214,
+     "col": 16,
+     "endLine": 214,
+     "endCol": 23
+    }
+   ]
+  },
+  {
+   "name": "brix_ok",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 170,
+     "col": 12,
+     "endLine": 170,
+     "endCol": 19
+    },
+    {
+     "line": 184,
+     "col": 34,
+     "endLine": 184,
+     "endCol": 41
+    },
+    {
+     "line": 282,
+     "col": 3,
+     "endLine": 282,
+     "endCol": 10
+    }
+   ]
+  },
+  {
+   "name": "buffer",
+   "type": "STRUCT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 127,
+     "col": 31,
+     "endLine": 127,
+     "endCol": 37
+    },
+    {
+     "line": 201,
+     "col": 31,
+     "endLine": 201,
+     "endCol": 37
+    },
+    {
+     "line": 226,
+     "col": 67,
+     "endLine": 226,
+     "endCol": 73
+    },
+    {
+     "line": 274,
+     "col": 7,
+     "endLine": 274,
+     "endCol": 13
+    },
+    {
+     "line": 274,
+     "col": 23,
+     "endLine": 274,
+     "endCol": 29
+    },
+    {
+     "line": 291,
+     "col": 23,
+     "endLine": 291,
+     "endCol": 29
+    },
+    {
+     "line": 293,
+     "col": 5,
+     "endLine": 293,
+     "endCol": 11
+    },
+    {
+     "line": 293,
+     "col": 21,
+     "endLine": 293,
+     "endCol": 27
+    }
+   ],
+   "description": "TK-201 buffer tank, cooled",
+   "udt": "Tank",
+   "values": [
+    {
+     "path": "temp",
+     "value": 4
+    }
+   ]
+  },
+  {
+   "name": "capper",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 211,
+     "col": 6,
+     "endLine": 211,
+     "endCol": 12
+    }
+   ],
+   "description": "M-303 capper",
+   "address": "Local:3:O.Data.2"
+  },
+  {
+   "name": "case_packer",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 220,
+     "col": 8,
+     "endLine": 220,
+     "endCol": 19
+    }
+   ],
+   "description": "M-304 case packer",
+   "address": "Local:3:O.Data.3"
+  },
+  {
+   "name": "case_size",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 218,
+     "col": 28,
+     "endLine": 218,
+     "endCol": 37
+    },
+    {
+     "line": 226,
+     "col": 27,
+     "endLine": 226,
+     "endCol": 36
+    }
+   ],
+   "description": "Bottles per case",
+   "initial": 6
+  },
+  {
+   "name": "conc_cmd",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 105,
+     "col": 5,
+     "endLine": 105,
+     "endCol": 13
+    },
+    {
+     "line": 136,
+     "col": 8,
+     "endLine": 136,
+     "endCol": 16
+    }
+   ]
+  },
+  {
+   "name": "conc_kg",
+   "type": "REAL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 125,
+     "col": 3,
+     "endLine": 125,
+     "endCol": 10
+    },
+    {
+     "line": 137,
+     "col": 6,
+     "endLine": 137,
+     "endCol": 13
+    },
+    {
+     "line": 260,
+     "col": 5,
+     "endLine": 260,
+     "endCol": 12
+    },
+    {
+     "line": 260,
+     "col": 16,
+     "endLine": 260,
+     "endCol": 23
+    }
+   ]
+  },
+  {
+   "name": "conc_pump",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 105,
+     "col": 18,
+     "endLine": 105,
+     "endCol": 27
+    },
+    {
+     "line": 259,
+     "col": 6,
+     "endLine": 259,
+     "endCol": 15
+    }
+   ],
+   "description": "P-102 concentrate dosing pump",
+   "address": "Local:2:O.Data.1"
+  },
+  {
+   "name": "conv",
+   "type": "STRUCT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 95,
+     "col": 33,
+     "endLine": 95,
+     "endCol": 37
+    },
+    {
+     "line": 96,
+     "col": 17,
+     "endLine": 96,
+     "endCol": 21
+    },
+    {
+     "line": 97,
+     "col": 13,
+     "endLine": 97,
+     "endCol": 17
+    },
+    {
+     "line": 98,
+     "col": 6,
+     "endLine": 98,
+     "endCol": 10
+    },
+    {
+     "line": 234,
+     "col": 16,
+     "endLine": 234,
+     "endCol": 20
+    },
+    {
+     "line": 241,
+     "col": 9,
+     "endLine": 241,
+     "endCol": 13
+    },
+    {
+     "line": 285,
+     "col": 3,
+     "endLine": 285,
+     "endCol": 7
+    },
+    {
+     "line": 286,
+     "col": 6,
+     "endLine": 286,
+     "endCol": 10
+    }
+   ],
+   "description": "CV-301 bottle conveyor",
+   "udt": "Motor"
+  },
+  {
+   "name": "conveyor",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 98,
+     "col": 18,
+     "endLine": 98,
+     "endCol": 26
+    },
+    {
+     "line": 285,
+     "col": 20,
+     "endLine": 285,
+     "endCol": 28
+    }
+   ],
+   "description": "CV-301 conveyor contactor",
+   "address": "Local:3:O.Data.0"
+  },
+  {
+   "name": "conveyor_cmd",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 95,
+     "col": 6,
+     "endLine": 95,
+     "endCol": 18
+    },
+    {
+     "line": 203,
+     "col": 6,
+     "endLine": 203,
+     "endCol": 18
+    }
+   ]
+  },
+  {
+   "name": "drain_valve",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 188,
+     "col": 8,
+     "endLine": 188,
+     "endCol": 19
+    },
+    {
+     "line": 271,
+     "col": 24,
+     "endLine": 271,
+     "endCol": 35
+    }
+   ],
+   "description": "XV-106 drain to the waste",
+   "address": "Local:2:O.Data.6"
+  },
+  {
+   "name": "e_stop",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 92,
+     "col": 39,
+     "endLine": 92,
+     "endCol": 45
+    },
+    {
+     "line": 103,
+     "col": 10,
+     "endLine": 103,
+     "endCol": 16
+    },
+    {
+     "line": 234,
+     "col": 6,
+     "endLine": 234,
+     "endCol": 12
+    },
+    {
+     "line": 239,
+     "col": 6,
+     "endLine": 239,
+     "endCol": 12
+    }
+   ],
+   "description": "Emergency stop pressed",
+   "address": "Local:1:I.Data.2"
+  },
+  {
+   "name": "fault",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 95,
+     "col": 24,
+     "endLine": 95,
+     "endCol": 29
+    },
+    {
+     "line": 111,
+     "col": 13,
+     "endLine": 111,
+     "endCol": 18
+    },
+    {
+     "line": 113,
+     "col": 6,
+     "endLine": 113,
+     "endCol": 11
+    },
+    {
+     "line": 115,
+     "col": 6,
+     "endLine": 115,
+     "endCol": 11
+    },
+    {
+     "line": 116,
+     "col": 20,
+     "endLine": 116,
+     "endCol": 25
+    },
+    {
+     "line": 127,
+     "col": 21,
+     "endLine": 127,
+     "endCol": 26
+    },
+    {
+     "line": 145,
+     "col": 8,
+     "endLine": 145,
+     "endCol": 13
+    },
+    {
+     "line": 201,
+     "col": 21,
+     "endLine": 201,
+     "endCol": 26
+    },
+    {
+     "line": 205,
+     "col": 23,
+     "endLine": 205,
+     "endCol": 28
+    },
+    {
+     "line": 226,
+     "col": 58,
+     "endLine": 226,
+     "endCol": 63
+    },
+    {
+     "line": 235,
+     "col": 5,
+     "endLine": 235,
+     "endCol": 10
+    },
+    {
+     "line": 237,
+     "col": 5,
+     "endLine": 237,
+     "endCol": 10
+    },
+    {
+     "line": 245,
+     "col": 13,
+     "endLine": 245,
+     "endCol": 18
+    }
+   ]
+  },
+  {
+   "name": "fault_ons",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 111,
+     "col": 13,
+     "endLine": 111,
+     "endCol": 18
+    }
+   ]
+  },
+  {
+   "name": "faults",
+   "type": "DINT",
+   "declared": false,
+   "uses": [
+    {
+     "line": 111,
+     "col": 21,
+     "endLine": 111,
+     "endCol": 27
+    },
+    {
+     "line": 111,
+     "col": 31,
+     "endLine": 111,
+     "endCol": 37
+    }
+   ]
+  },
+  {
+   "name": "fill_ml",
+   "type": "DINT",
+   "declared": false,
+   "uses": [
+    {
+     "line": 209,
+     "col": 4,
+     "endLine": 209,
+     "endCol": 11
+    },
+    {
+     "line": 288,
+     "col": 5,
+     "endLine": 288,
+     "endCol": 12
+    },
+    {
+     "line": 292,
+     "col": 5,
+     "endLine": 292,
+     "endCol": 12
+    },
+    {
+     "line": 292,
+     "col": 16,
+     "endLine": 292,
+     "endCol": 23
+    }
+   ]
+  },
+  {
+   "name": "filler_valve",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 207,
+     "col": 6,
+     "endLine": 207,
+     "endCol": 18
+    },
+    {
+     "line": 291,
+     "col": 6,
+     "endLine": 291,
+     "endCol": 18
+    }
+   ],
+   "description": "XV-302 filler",
+   "address": "Local:3:O.Data.1"
+  },
+  {
+   "name": "good_batches",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 109,
+     "col": 7,
+     "endLine": 109,
+     "endCol": 19
+    }
+   ],
+   "description": "Batches sent to the buffer"
+  },
+  {
+   "name": "green_lamp",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 116,
+     "col": 29,
+     "endLine": 116,
+     "endCol": 39
+    }
+   ],
+   "description": "Running",
+   "address": "Local:4:O.Data.0"
+  },
+  {
+   "name": "horn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 193,
+     "col": 10,
+     "endLine": 193,
+     "endCol": 14
+    }
+   ],
+   "description": "Horn",
+   "address": "Local:4:O.Data.3"
+  },
+  {
+   "name": "in_case",
+   "type": "DINT",
+   "declared": false,
+   "uses": [
+    {
+     "line": 213,
+     "col": 5,
+     "endLine": 213,
+     "endCol": 12
+    },
+    {
+     "line": 213,
+     "col": 16,
+     "endLine": 213,
+     "endCol": 23
+    },
+    {
+     "line": 218,
+     "col": 17,
+     "endLine": 218,
+     "endCol": 24
+    },
+    {
+     "line": 223,
+     "col": 7,
+     "endLine": 223,
+     "endCol": 14
+    },
+    {
+     "line": 226,
+     "col": 17,
+     "endLine": 226,
+     "endCol": 24
+    }
+   ]
+  },
+  {
+   "name": "kitchen_txt",
+   "type": "STRING",
+   "declared": true,
+   "uses": [
+    {
+     "line": 123,
+     "col": 3,
+     "endLine": 123,
+     "endCol": 14
+    },
+    {
+     "line": 131,
+     "col": 5,
+     "endLine": 131,
+     "endCol": 16
+    },
+    {
+     "line": 148,
+     "col": 3,
+     "endLine": 148,
+     "endCol": 14
+    },
+    {
+     "line": 154,
+     "col": 3,
+     "endLine": 154,
+     "endCol": 14
+    },
+    {
+     "line": 163,
+     "col": 3,
+     "endLine": 163,
+     "endCol": 14
+    },
+    {
+     "line": 166,
+     "col": 3,
+     "endLine": 166,
+     "endCol": 14
+    },
+    {
+     "line": 173,
+     "col": 5,
+     "endLine": 173,
+     "endCol": 16
+    },
+    {
+     "line": 189,
+     "col": 5,
+     "endLine": 189,
+     "endCol": 16
+    }
+   ],
+   "description": "What the kitchen is doing"
+  },
+  {
+   "name": "line_txt",
+   "type": "STRING",
+   "declared": true,
+   "uses": [
+    {
+     "line": 200,
+     "col": 3,
+     "endLine": 200,
+     "endCol": 11
+    },
+    {
+     "line": 204,
+     "col": 3,
+     "endLine": 204,
+     "endCol": 11
+    },
+    {
+     "line": 208,
+     "col": 3,
+     "endLine": 208,
+     "endCol": 11
+    },
+    {
+     "line": 221,
+     "col": 5,
+     "endLine": 221,
+     "endCol": 13
+    }
+   ],
+   "description": "What the bottling line is doing"
+  },
+  {
+   "name": "log_i",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 175,
+     "col": 17,
+     "endLine": 175,
+     "endCol": 22
+    },
+    {
+     "line": 176,
+     "col": 7,
+     "endLine": 176,
+     "endCol": 12
+    },
+    {
+     "line": 176,
+     "col": 16,
+     "endLine": 176,
+     "endCol": 21
+    },
+    {
+     "line": 177,
+     "col": 10,
+     "endLine": 177,
+     "endCol": 15
+    },
+    {
+     "line": 178,
+     "col": 9,
+     "endLine": 178,
+     "endCol": 14
+    }
+   ],
+   "description": "Next entry of batch_log"
+  },
+  {
+   "name": "mix_hh",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 103,
+     "col": 22,
+     "endLine": 103,
+     "endCol": 28
+    },
+    {
+     "line": 234,
+     "col": 30,
+     "endLine": 234,
+     "endCol": 36
+    },
+    {
+     "line": 243,
+     "col": 9,
+     "endLine": 243,
+     "endCol": 15
+    },
+    {
+     "line": 281,
+     "col": 3,
+     "endLine": 281,
+     "endCol": 9
+    }
+   ]
+  },
+  {
+   "name": "mix_tank",
+   "type": "STRUCT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 159,
+     "col": 4,
+     "endLine": 159,
+     "endCol": 12
+    },
+    {
+     "line": 162,
+     "col": 18,
+     "endLine": 162,
+     "endCol": 26
+    },
+    {
+     "line": 175,
+     "col": 27,
+     "endLine": 175,
+     "endCol": 35
+    },
+    {
+     "line": 182,
+     "col": 6,
+     "endLine": 182,
+     "endCol": 14
+    },
+    {
+     "line": 194,
+     "col": 6,
+     "endLine": 194,
+     "endCol": 14
+    },
+    {
+     "line": 254,
+     "col": 5,
+     "endLine": 254,
+     "endCol": 13
+    },
+    {
+     "line": 254,
+     "col": 23,
+     "endLine": 254,
+     "endCol": 31
+    },
+    {
+     "line": 255,
+     "col": 8,
+     "endLine": 255,
+     "endCol": 16
+    },
+    {
+     "line": 256,
+     "col": 7,
+     "endLine": 256,
+     "endCol": 15
+    },
+    {
+     "line": 256,
+     "col": 24,
+     "endLine": 256,
+     "endCol": 32
+    },
+    {
+     "line": 261,
+     "col": 5,
+     "endLine": 261,
+     "endCol": 13
+    },
+    {
+     "line": 261,
+     "col": 23,
+     "endLine": 261,
+     "endCol": 31
+    },
+    {
+     "line": 264,
+     "col": 5,
+     "endLine": 264,
+     "endCol": 13
+    },
+    {
+     "line": 264,
+     "col": 22,
+     "endLine": 264,
+     "endCol": 30
+    },
+    {
+     "line": 265,
+     "col": 9,
+     "endLine": 265,
+     "endCol": 17
+    },
+    {
+     "line": 266,
+     "col": 5,
+     "endLine": 266,
+     "endCol": 13
+    },
+    {
+     "line": 266,
+     "col": 22,
+     "endLine": 266,
+     "endCol": 30
+    },
+    {
+     "line": 269,
+     "col": 5,
+     "endLine": 269,
+     "endCol": 13
+    },
+    {
+     "line": 269,
+     "col": 22,
+     "endLine": 269,
+     "endCol": 30
+    },
+    {
+     "line": 271,
+     "col": 41,
+     "endLine": 271,
+     "endCol": 49
+    },
+    {
+     "line": 272,
+     "col": 5,
+     "endLine": 272,
+     "endCol": 13
+    },
+    {
+     "line": 272,
+     "col": 23,
+     "endLine": 272,
+     "endCol": 31
+    },
+    {
+     "line": 277,
+     "col": 6,
+     "endLine": 277,
+     "endCol": 14
+    },
+    {
+     "line": 278,
+     "col": 5,
+     "endLine": 278,
+     "endCol": 13
+    },
+    {
+     "line": 279,
+     "col": 5,
+     "endLine": 279,
+     "endCol": 13
+    },
+    {
+     "line": 281,
+     "col": 13,
+     "endLine": 281,
+     "endCol": 21
+    }
+   ],
+   "description": "TK-101 mix tank",
+   "udt": "Tank",
+   "values": [
+    {
+     "path": "temp",
+     "value": 18
+    }
+   ]
+  },
+  {
+   "name": "motor_trip",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 285,
+     "col": 37,
+     "endLine": 285,
+     "endCol": 47
+    }
+   ],
+   "description": "Simulation: the conveyor contactor drops out"
+  },
+  {
+   "name": "order_ctr",
+   "type": "COUNTER",
+   "declared": false,
+   "uses": [
+    {
+     "line": 92,
+     "col": 51,
+     "endLine": 92,
+     "endCol": 60
+    },
+    {
+     "line": 107,
+     "col": 29,
+     "endLine": 107,
+     "endCol": 38
+    },
+    {
+     "line": 108,
+     "col": 22,
+     "endLine": 108,
+     "endCol": 31
+    },
+    {
+     "line": 117,
+     "col": 8,
+     "endLine": 117,
+     "endCol": 17
+    }
+   ],
+   "initial": 4
+  },
+  {
+   "name": "plant_on",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 92,
+     "col": 67,
+     "endLine": 92,
+     "endCol": 75
+    },
+    {
+     "line": 93,
+     "col": 8,
+     "endLine": 93,
+     "endCol": 16
+    },
+    {
+     "line": 110,
+     "col": 6,
+     "endLine": 110,
+     "endCol": 14
+    },
+    {
+     "line": 116,
+     "col": 6,
+     "endLine": 116,
+     "endCol": 14
+    },
+    {
+     "line": 127,
+     "col": 4,
+     "endLine": 127,
+     "endCol": 12
+    },
+    {
+     "line": 201,
+     "col": 4,
+     "endLine": 201,
+     "endCol": 12
+    },
+    {
+     "line": 226,
+     "col": 46,
+     "endLine": 226,
+     "endCol": 54
+    }
+   ]
+  },
+  {
+   "name": "red_lamp",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 115,
+     "col": 29,
+     "endLine": 115,
+     "endCol": 37
+    }
+   ],
+   "description": "Fault (blinks)",
+   "address": "Local:4:O.Data.2"
+  },
+  {
+   "name": "reset_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 108,
+     "col": 6,
+     "endLine": 108,
+     "endCol": 15
+    }
+   ],
+   "description": "Start a new order",
+   "address": "Local:1:I.Data.4"
+  },
+  {
+   "name": "rinse_valve",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 141,
+     "col": 8,
+     "endLine": 141,
+     "endCol": 19
+    }
+   ],
+   "description": "XV-108 filler line rinse",
+   "address": "Local:2:O.Data.8"
+  },
+  {
+   "name": "spoil_sw",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 282,
+     "col": 18,
+     "endLine": 282,
+     "endCol": 26
+    }
+   ],
+   "description": "Simulation: the next quality checks fail"
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 92,
+     "col": 8,
+     "endLine": 92,
+     "endCol": 17
+    }
+   ],
+   "description": "Start (green)",
+   "address": "Local:1:I.Data.0"
+  },
+  {
+   "name": "steam_boost",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 156,
+     "col": 8,
+     "endLine": 156,
+     "endCol": 19
+    },
+    {
+     "line": 268,
+     "col": 6,
+     "endLine": 268,
+     "endCol": 17
+    }
+   ],
+   "description": "XV-105 steam boost",
+   "address": "Local:2:O.Data.5"
+  },
+  {
+   "name": "steam_cmd",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 106,
+     "col": 5,
+     "endLine": 106,
+     "endCol": 14
+    },
+    {
+     "line": 153,
+     "col": 16,
+     "endLine": 153,
+     "endCol": 25
+    },
+    {
+     "line": 162,
+     "col": 3,
+     "endLine": 162,
+     "endCol": 12
+    }
+   ]
+  },
+  {
+   "name": "steam_valve",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 106,
+     "col": 18,
+     "endLine": 106,
+     "endCol": 29
+    },
+    {
+     "line": 263,
+     "col": 6,
+     "endLine": 263,
+     "endCol": 17
+    }
+   ],
+   "description": "XV-104 steam to the jacket",
+   "address": "Local:2:O.Data.4"
+  },
+  {
+   "name": "stop_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 92,
+     "col": 25,
+     "endLine": 92,
+     "endCol": 33
+    }
+   ],
+   "description": "Stop (red)",
+   "address": "Local:1:I.Data.1"
+  },
+  {
+   "name": "transfer_pump",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 172,
+     "col": 8,
+     "endLine": 172,
+     "endCol": 21
+    },
+    {
+     "line": 271,
+     "col": 7,
+     "endLine": 271,
+     "endCol": 20
+    },
+    {
+     "line": 273,
+     "col": 8,
+     "endLine": 273,
+     "endCol": 21
+    }
+   ],
+   "description": "P-107 transfer to the buffer",
+   "address": "Local:2:O.Data.7"
+  },
+  {
+   "name": "uptime",
+   "type": "TIMER",
+   "declared": false,
+   "uses": [
+    {
+     "line": 110,
+     "col": 21,
+     "endLine": 110,
+     "endCol": 27
+    }
+   ],
+   "initial": 86400000
+  },
+  {
+   "name": "waste_lamp",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 118,
+     "col": 8,
+     "endLine": 118,
+     "endCol": 18
+    },
+    {
+     "line": 181,
+     "col": 7,
+     "endLine": 181,
+     "endCol": 17
+    },
+    {
+     "line": 191,
+     "col": 7,
+     "endLine": 191,
+     "endCol": 17
+    }
+   ]
+  },
+  {
+   "name": "water_cmd",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 104,
+     "col": 5,
+     "endLine": 104,
+     "endCol": 14
+    },
+    {
+     "line": 130,
+     "col": 8,
+     "endLine": 130,
+     "endCol": 17
+    }
+   ]
+  },
+  {
+   "name": "water_l",
+   "type": "REAL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 124,
+     "col": 3,
+     "endLine": 124,
+     "endCol": 10
+    },
+    {
+     "line": 132,
+     "col": 6,
+     "endLine": 132,
+     "endCol": 13
+    },
+    {
+     "line": 253,
+     "col": 5,
+     "endLine": 253,
+     "endCol": 12
+    },
+    {
+     "line": 253,
+     "col": 16,
+     "endLine": 253,
+     "endCol": 23
+    }
+   ]
+  },
+  {
+   "name": "water_valve",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 104,
+     "col": 18,
+     "endLine": 104,
+     "endCol": 29
+    },
+    {
+     "line": 252,
+     "col": 6,
+     "endLine": 252,
+     "endCol": 17
+    }
+   ],
+   "description": "XV-101 water inlet",
+   "address": "Local:2:O.Data.0"
+  }
+ ],
+ "diagnostics": [],
+ "calls": [
+  {
+   "name": "plant_model",
+   "span": {
+    "line": 94,
+    "col": 12,
+    "endLine": 94,
+    "endCol": 23
+   },
+   "via": "call",
+   "from": "main"
+  },
+  {
+   "name": "alarms",
+   "span": {
+    "line": 99,
+    "col": 12,
+    "endLine": 99,
+    "endCol": 18
+   },
+   "via": "call",
+   "from": "main"
+  },
+  {
+   "name": "kitchen",
+   "span": {
+    "line": 100,
+    "col": 12,
+    "endLine": 100,
+    "endCol": 19
+   },
+   "via": "call",
+   "from": "main"
+  },
+  {
+   "name": "bottling",
+   "span": {
+    "line": 101,
+    "col": 12,
+    "endLine": 101,
+    "endCol": 20
+   },
+   "via": "call",
+   "from": "main"
+  }
+ ],
+ "outside": []
+}

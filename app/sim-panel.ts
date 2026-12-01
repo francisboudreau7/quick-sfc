@@ -193,8 +193,19 @@ export function renderSimPanels(): void {
   for (const t of outs) {
     const row = cell("div", "", "live-row");
     if (t.type === "BOOL") row.append(cell("span", "", `live-lamp${t.value ? " on" : ""}`));
-    else row.append(cell("span", typeof t.value === "number" ? String(Math.round(t.value * 100) / 100) : String(t.value), "live-val"));
-    row.append(cell("span", t.name, "live-name"), cell("span", t.description ?? "", "live-note"));
+    else if (typeof t.value === "string") row.append(cell("span", "", "live-val"));
+    else {
+      // a long number is cut with an ellipsis; its full value on hover
+      const v = typeof t.value === "number" ? String(Math.round(t.value * 100) / 100) : String(t.value);
+      const val = cell("span", v, "live-val");
+      val.title = `${t.name} = ${v}`;
+      row.append(val);
+    }
+    const note = cell("span", "", "live-note");
+    // a STRING's text goes after its name, where it has room (the value column is narrow)
+    if (typeof t.value === "string") note.append(cell("span", `'${t.value}'`, "live-str"));
+    note.append(t.description ?? "");
+    row.append(cell("span", t.name, "live-name"), note);
     rows.push(row);
   }
   const steps = s.stepList();

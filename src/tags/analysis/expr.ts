@@ -452,6 +452,15 @@ export class ExprParser {
     const post: Post[] = [];
     for (;;) {
       const t = this.peek();
+      if (this.isP(t, ".") && this.isP(this.toks[this.pos + 1], "[")) {
+        // `FOut.[i]`: a bit of an integer chosen at run time (Logix indirect bit address)
+        this.pos += 2;
+        consumeInt(this.ctx, this.or());
+        const close = this.peek();
+        if (this.isP(close, "]")) this.pos++;
+        post.push({ kind: "bit", tok: close ?? t! });
+        continue;
+      }
       if (this.isP(t, ".")) {
         const nx = this.toks[this.pos + 1];
         if (nx && (nx.k === "id" || nx.k === "kw")) {

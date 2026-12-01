@@ -195,22 +195,24 @@ function setInitial(p: AoiParam, raw: string): void {
 }
 
 /** A parameter's or local tag's default as written on its line (`= 1`, `= 2s`, `= 'A'`). */
-function valueText(p: AoiParam): string {
+function valueText(p: AoiParam, raw?: string): string {
   if (p.initialText !== undefined) return ` = ${stringLiteral(p.initialText)}`;
   if (p.initial === undefined) return "";
+  // an integer as the L5X writes it: a 64-bit limit keeps its digits
+  if (raw !== undefined && /^-?\d+$/.test(raw) && p.type !== "BOOL" && p.type !== "TIMER") return ` = ${raw}`;
   return ` = ${p.type === "TIMER" && Number.isInteger(p.initial) && p.initial > 0 ? formatDuration(p.initial) : p.initial}`;
 }
 
 /** The `aoi` blocks of the given instructions. */
 export function aoiBlocks(aois: readonly ImportedAoi[]): string[] {
-  return aois.flatMap(({ decl, routines }) => {
+  return aois.flatMap(({ decl, routines, defaults }) => {
     const typeText = (p: AoiParam): string => {
       const base = p.udt ?? p.type!;
       return p.dims !== undefined ? `ARRAY[0..${p.dims - 1}] OF ${base}` : base;
     };
     const lefts = decl.params.map((p) => `${p.usage} ${p.name.text}`);
     const w = Math.max(0, ...lefts.map((l) => l.length));
-    const rights = decl.params.map((p) => `${typeText(p)}${p.required && p.usage !== "inout" ? " required" : ""}${p.alias !== undefined ? ` alias ${p.alias}` : valueText(p)}`);
+    const rights = decl.params.map((p) => `${typeText(p)}${p.required && p.usage !== "inout" ? " required" : ""}${p.alias !== undefined ? ` alias ${p.alias}` : valueText(p, defaults.get(key(p.name.text)))}`);
     const tw = Math.max(0, ...rights.map((r) => r.length));
     const isRoutine = (n: string): boolean => routines.some((r) => key(r.name) === key(n));
     const preset = (tag: string): number => decl.params.find((p) => key(p.name.text) === key(tag))?.initial ?? 0;

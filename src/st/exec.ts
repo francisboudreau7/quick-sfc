@@ -151,6 +151,13 @@ export function parseStatements(lines: readonly string[], firstLine = 1): Stmt[]
           j = k + 1;
           continue;
         }
+        if (isP(toks[j], ".") && isP(toks[j + 1], "[")) {
+          // `FOut.[i] := 1;`: a bit chosen at run time
+          chain.push(".");
+          indexed = true;
+          j++;
+          continue;
+        }
         if (isP(toks[j], ".") && toks[j + 1] && (toks[j + 1]!.k === "id" || toks[j + 1]!.k === "kw")) {
           chain.push(`.${toks[j + 1]!.t.toLowerCase()}`);
           j += 2;

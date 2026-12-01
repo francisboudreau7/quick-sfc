@@ -2,7 +2,7 @@
  * L5X writer (Studio 5000, Program-level export) and self-check.
  * Serialization follows l5xgen.py / L5X_GUIDE.md, verified by real imports.
  */
-import { STRING_MAX, stringL5K, stringLiteral, type IntegerType } from "../model/types.js";
+import { integerText, STRING_MAX, stringL5K, stringLiteral, type IntegerType } from "../model/types.js";
 import { escapeXml } from "../escape.js";
 import type { Qualifier } from "../model/ast.js";
 import type { Graph, GStep, TagInfo } from "../model/graph.js";
@@ -178,7 +178,7 @@ const boolTag = (name: string, desc?: string, v = 0) =>
 
 /** SINT, INT, DINT, LINT: the same shape as DINT's (MainProgram.L5X); SINT / INT / LINT UNVERIFIED (test pack tp18). */
 const intTag = (type: IntegerType, name: string, desc?: string, v = 0) =>
-  baseTag(name, type, data(`${v}`, [`<DataValue DataType="${type}" Radix="Decimal" Value="${v}"/>`]), desc, "Decimal");
+  baseTag(name, type, data(integerText(type, v), [`<DataValue DataType="${type}" Radix="Decimal" Value="${integerText(type, v)}"/>`]), desc, "Decimal");
 
 
 /** L5K `0.00000000e+000`, Decorated Radix Float `Value="0.0"`: VERIFIED against Studio's own exports (STATION2_MainProgram, tp17_aoi_machine: `8.00000000e+000`, `Value="8.0"`). */
@@ -264,8 +264,8 @@ function arrayTag(t: TagInfo, table: TypeTable): TagLines {
       // 32 BOOLs per DINT word, bit 0 = element 0
       const words = indexes.filter((i) => i % 32 === 0).map((w) => indexes.slice(w, w + 32).reduce((acc, i) => (num(i) ? acc | (1 << (i - w)) : acc), 0));
       l5k = `[${words.join(",")}]`;
-    } else l5k = `[${indexes.map((i) => (type === "REAL" ? realL5K(num(i)) : String(num(i)))).join(",")}]`;
-    const shown = (i: number): string => (type === "REAL" ? (Number.isInteger(num(i)) ? num(i).toFixed(1) : String(num(i))) : String(num(i)));
+    } else l5k = `[${indexes.map((i) => (type === "REAL" ? realL5K(num(i)) : integerText(type, num(i)))).join(",")}]`;
+    const shown = (i: number): string => (type === "REAL" ? (Number.isInteger(num(i)) ? num(i).toFixed(1) : String(num(i))) : integerText(type, num(i)));
     elements = indexes.map((i) => `<Element Index="[${i}]" Value="${shown(i)}"/>`);
   }
   const head = `<Array DataType="${family}" Dimensions="${n}"${radix ? ` Radix="${radix}"` : ""}>`;

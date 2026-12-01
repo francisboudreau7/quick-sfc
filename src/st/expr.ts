@@ -201,6 +201,13 @@ export function parseExpr(text: string): Expr {
           continue;
         }
         const m = toks[i + 1];
+        if (isOp(peek(), ".") && isOp(m, "[")) {
+          // `FOut.[i]`: a bit of an integer chosen at run time (Logix indirect bit address)
+          parts.push(".");
+          i++;
+          indexed = true;
+          continue;
+        }
         if (isOp(peek(), ".") && m && (m.k === "id" || m.k === "kw" || m.k === "num")) {
           // a step's readable members (`fill.done` = `fill.DN`), outside arrays and structures
           const member = indexed ? m.t : (READABLE_MEMBERS[m.t.toLowerCase()] ?? m.t);
@@ -351,7 +358,12 @@ export const truthy = bool;
 
 /** The path of an array element at the index's value now: `levels[3]`, `timers[1].dn`. */
 export function elementPath(e: Extract<Expr, { k: "elem" }>, env: Env): string {
-  return e.parts.map((p) => (typeof p === "string" ? p : `[${Math.trunc(num(evaluate(p, env)))}]`)).join("");
+  return chainPath(e.parts, env);
+}
+
+/** A path with its indexes at their values now: `levels[2]`; after a lone `.`, a bit: `FOut.3`. */
+export function chainPath(parts: ReadonlyArray<string | Expr>, env: Env): string {
+  return parts.map((p, i) => (typeof p === "string" ? p : parts[i - 1] === "." ? `${Math.trunc(num(evaluate(p, env)))}` : `[${Math.trunc(num(evaluate(p, env)))}]`)).join("");
 }
 
 // ---- satisfiability (logic checks, SPEC §9 W700-W704) ------------------------------------------

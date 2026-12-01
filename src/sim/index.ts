@@ -10,7 +10,7 @@ import type { AoiDecl, TagType } from "../model/ast.js";
 import { INTEGER, isInteger, STRING_MAX, wrapInteger, type IntegerType } from "../model/types.js";
 import { leaves, programTypes, shapeOf, typeTable, type Shape, type TypeTable } from "../model/structs.js";
 import type { GAction, Graph, GraphId, GTransition } from "../model/graph.js";
-import { evaluate, parseExpr, truthy, type Env, type Expr, type Value } from "../st/expr.js";
+import { chainPath, evaluate, parseExpr, truthy, type Env, type Expr, type Value } from "../st/expr.js";
 import { parseStatements, targets, type Stmt } from "../st/exec.js";
 import { parts, type LNode } from "../ladder/model.js";
 import { ladderTargets, newStruct, rungTree, runRung, structMember, type LadderHost, type PartState, type Struct } from "./ladder.js";
@@ -556,7 +556,7 @@ export class Simulator {
           const env = this.env(r, undefined);
           if (s.chain) {
             // an element (Phase 6a-3, 6a-4) at the indexes' values now; outside an array the controller faults
-            const path = s.chain.map((p) => (typeof p === "string" ? p : `[${Math.trunc(Number(evaluate(p, env)))}]`)).join("");
+            const path = chainPath(s.chain, env);
             if (!this.writable(path)) {
               this.note(`index:${s.target}`, `${path} is outside its array: the controller would stop with a major fault; the write is skipped`);
               break;

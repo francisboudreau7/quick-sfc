@@ -101,7 +101,8 @@ export function typeBlocks(types: ImportedTypes, used: Iterable<string>): string
     for (const m of t.members) if (m.udt) add(m.udt);
   };
   for (const n of used) add(n);
-  const quote = (s: string): string => `"${s.replace(/"/g, "'")}"`;
+  // one line: a description written on several lines in Studio is joined
+  const quote = (s: string): string => `"${s.replace(/\s*\n\s*/g, " ").replace(/"/g, "'")}"`;
   return types.decls
     .filter((t) => wanted.has(key(t.name.text)))
     .flatMap((t) => {

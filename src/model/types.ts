@@ -48,6 +48,18 @@ export function integerValue(type: IntegerType, text: string): number | undefine
   return v < r.min || v > r.max ? undefined : Number(v);
 }
 
+/**
+ * An integer as the L5X writes it, held to the type's range: a 64-bit limit kept as a JavaScript
+ * number (9223372036854775807 reads as …808) is written as the limit itself.
+ */
+export function integerText(type: TagType, v: number): string {
+  if (!isInteger(type)) return String(v);
+  const r = INTEGER[type];
+  if (!Number.isFinite(v)) return "0";
+  const b = BigInt(Math.round(v));
+  return String(b < r.min ? r.min : b > r.max ? r.max : b);
+}
+
 /** Rounds to the nearest whole number, a half to the even one (2.5 -> 2, 3.5 -> 4), as Logix converts a REAL. */
 export function roundHalfEven(n: number): number {
   const r = Math.round(n);

@@ -15,7 +15,7 @@
  */
 import { type AoiDecl, key, type TagType, type TypeDecl, type TypeMember } from "../model/ast.js";
 import { shapeOf, stringLength, usedTypes, type Shape, type TypeTable } from "../model/structs.js";
-import { STRING_MAX, stringL5K, stringLiteral } from "../model/types.js";
+import { integerText, STRING_MAX, stringL5K, stringLiteral } from "../model/types.js";
 import { cdata, description, realL5K, realShown } from "./encode.js";
 
 /** The values given (path, lower case, → value). */
@@ -151,7 +151,7 @@ export function l5kOf(table: TypeTable, s: Shape, values: Values, path: string):
     case "BOOL":
       return num(values, path) ? "1" : "0";
     default:
-      return String(num(values, path));
+      return integerText(s.type, num(values, path));
   }
 }
 
@@ -176,7 +176,7 @@ function timerMembers(type: TagType, pre: number): string[] {
 }
 
 /** A leaf's value as Decorated data shows it. */
-const shown = (type: TagType, v: number): string => (type === "REAL" ? realShown(v) : type === "BOOL" ? (v ? "1" : "0") : String(v));
+const shown = (type: TagType, v: number): string => (type === "REAL" ? realShown(v) : type === "BOOL" ? (v ? "1" : "0") : integerText(type, v));
 
 /** The inside of a structure (its members' Decorated data). */
 function structureBody(table: TypeTable, udt: string, values: Values, path: string): string[] {

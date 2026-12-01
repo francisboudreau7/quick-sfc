@@ -9,6 +9,24 @@ const errors = (...lines: string[]): string[] =>
   compile([...lines, ""].join("\n"), { fileName: "t.qsfc" }).diagnostics.filter((d) => d.severity === "error").map((d) => `${d.code} ${d.message}`);
 const tagNames = (...lines: string[]): string[] => compile([...lines, ""].join("\n"), { fileName: "t.qsfc" }).tags.map((t) => t.name).sort();
 
+describe("more Logix forms found importing LogixLibraries", () => {
+  it("FOut.[i]: a bit of an integer chosen at run time, read and written", async () => {
+    const src = ["tag f : DINT", "tag i : DINT = 2", "tag b : BOOL", "st main", "  f.[i] := TRUE;", "  b := f.[i + 1 - 1];", ""].join("\n");
+    const r = compile(src, { fileName: "t.qsfc" });
+    expect(r.diagnostics.filter((d) => d.severity === "error")).toEqual([]);
+    const { Simulator } = await import("../../src/sim/index.js");
+    const s = new Simulator(r);
+    s.scan();
+    expect([s.valueOf("f")?.value, s.valueOf("b")?.value]).toEqual([4, true]);
+  });
+  it("64-bit limits are written exactly (a JavaScript number would round them)", async () => {
+    const { exportL5X: ex } = await import("../../src/compile.js");
+    const xml = ex(["tag a : LINT = 9223372036854775807", "tag b : ULINT = 18446744073709551615", "st main", "  a := a;", "  b := b;", ""].join("\n"), { fileName: "t.qsfc" }).text!;
+    expect(xml).toContain('Value="9223372036854775807"');
+    expect(xml).toContain('Value="18446744073709551615"');
+  });
+});
+
 describe("qSFC keywords as names (decided 2026-11-30)", () => {
   it("a tag, a parameter or a member may be named Init, Tag, Step…; a keyword starts a line only before a name", () => {
     expect(

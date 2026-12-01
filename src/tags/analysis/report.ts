@@ -72,7 +72,9 @@ export function reportTags(ctx: TagContext, sortedRecs: readonly Rec[], typeOf: 
       if (r.decls.length && !flagged.has(r.key)) {
         diags.push(warning("W404", (firstDecl as TagDecl).name.span, `tag \`${canonical}\` is declared but never used`));
       }
-      continue;
+      // decided 2026-12-01: a declared tag is exported even when nothing uses it (a Studio tag
+      // brought back by the import stays in the program)
+      if (!r.decls.length) continue;
     }
     // an io description wins over a `tag` line's (SPEC §7.6)
     const description = r.io?.description ?? r.decls.find((d) => d.description !== undefined)?.description;

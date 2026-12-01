@@ -8,7 +8,7 @@ import { type Span, error, warning } from "../../model/diagnostics.js";
 import type { Scan, Tok } from "../lexer.js";
 import type { TagContext } from "./context.js";
 import { resolvePath } from "../../model/structs.js";
-import { isInteger } from "../../model/types.js";
+import { isFloat, isInteger } from "../../model/types.js";
 import { ACTION_MEMBERS, type CallRef, type EvType, MEMBER_BY_KEY, READABLE, type Ref, STEP_MEMBERS, closest, spanOf } from "./shared.js";
 
 type Cls = "tag" | "arith" | "bool" | "lit" | "call" | "unk";
@@ -554,7 +554,7 @@ export class ExprParser {
       // a leaf's type is evidence for what it is used with: `x := pump1.speed` makes x a REAL
       const leaf = r.shape;
       if (leaf.dims !== undefined || post[post.length - 1]?.kind === "bit") return E_UNK();
-      if (leaf.type === "REAL") return { cls: "arith", tags: [], real: true };
+      if (isFloat(leaf.type)) return { cls: "arith", tags: [], real: true };
       if (isInteger(leaf.type)) return { cls: "arith", tags: [], real: false };
       if (leaf.type === "BOOL") return { cls: "bool", tags: [], real: false };
       if (leaf.type === "STRING") return { cls: "lit", lit: "str", tags: [], real: false };

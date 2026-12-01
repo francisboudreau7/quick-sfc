@@ -6,13 +6,16 @@
 import type { TagType } from "./ast.js";
 
 /** Every type a `tag` line can name. */
-export const TAG_TYPES: readonly TagType[] = ["BOOL", "SINT", "INT", "DINT", "LINT", "USINT", "UINT", "UDINT", "ULINT", "REAL", "STRING", "TIMER", "COUNTER", "MESSAGE", "MODULE", "SFC_STEP", "SFC_ACTION"];
+export const TAG_TYPES: readonly TagType[] = ["BOOL", "SINT", "INT", "DINT", "LINT", "USINT", "UINT", "UDINT", "ULINT", "REAL", "LREAL", "STRING", "TIMER", "COUNTER", "MESSAGE", "MODULE", "SFC_STEP", "SFC_ACTION"];
 
 /** The types a user writes (SFC_STEP and SFC_ACTION are for other routines' elements). */
-export const USER_TYPES = "BOOL, SINT, INT, DINT, LINT, USINT, UINT, UDINT, ULINT, REAL, STRING, TIMER, COUNTER, MESSAGE";
+export const USER_TYPES = "BOOL, SINT, INT, DINT, LINT, USINT, UINT, UDINT, ULINT, REAL, LREAL, STRING, TIMER, COUNTER, MESSAGE";
 
 /** The types of a single number or bit: what an Add-On Instruction's `in` / `out` parameter may be. */
-export const ATOMIC_TYPES: readonly string[] = ["BOOL", "SINT", "INT", "DINT", "LINT", "USINT", "UINT", "UDINT", "ULINT", "REAL"];
+export const ATOMIC_TYPES: readonly string[] = ["BOOL", "SINT", "INT", "DINT", "LINT", "USINT", "UINT", "UDINT", "ULINT", "REAL", "LREAL"];
+
+/** A floating-point type: REAL (32 bits) or LREAL (64 bits, Logix v32). */
+export const isFloat = (t: string | undefined): boolean => t === "REAL" || t === "LREAL";
 
 /** The types qSFC declares by name (not a structure). */
 export const SCALAR_TYPES: readonly string[] = [...ATOMIC_TYPES, "STRING", "TIMER", "COUNTER"];

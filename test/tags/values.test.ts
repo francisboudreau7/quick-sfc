@@ -32,10 +32,10 @@ describe("tag values (SPEC §7.4)", () => {
     expect(errs(`io\n  b  Local:1:I.Data.0\nend\ntag b : BOOL = 1\ninit a\n-- b -> a\n`)[0]).toMatch(/^E417 `b` is an I\/O point/);
   });
 
-  it("a tag with a value exists even when unused, without W404", () => {
+  it("a declared tag exists even when unused (decided 2026-12-01); W404 only without a value", () => {
     const r = compile(`tag spare : TIMER 2s\ntag unused : DINT\n${BODY}`);
     expect(r.tags.map((t) => t.name)).toContain("spare");
-    expect(r.tags.map((t) => t.name)).not.toContain("unused");
+    expect(r.tags.map((t) => t.name)).toContain("unused");
     expect(r.diagnostics.filter((d) => d.code === "W404").map((d) => d.message)).toEqual(["tag `unused` is declared but never used"]);
   });
 

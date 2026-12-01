@@ -7,7 +7,7 @@
  */
 import type { CompileResult } from "../compile.js";
 import type { AoiDecl, TagType } from "../model/ast.js";
-import { INTEGER, isInteger, STRING_MAX, wrapInteger, type IntegerType } from "../model/types.js";
+import { INTEGER, isFloat, isInteger, STRING_MAX, wrapInteger, type IntegerType } from "../model/types.js";
 import { leaves, programTypes, shapeOf, typeTable, type Shape, type TypeTable } from "../model/structs.js";
 import type { GAction, Graph, GraphId, GTransition } from "../model/graph.js";
 import { chainPath, evaluate, parseExpr, truthy, type Env, type Expr, type Value } from "../st/expr.js";
@@ -860,7 +860,7 @@ export class Simulator {
       isInt: (path) => {
         path = this.resolve(path);
         const tag = this.tags.get(path);
-        if (tag) return tag.type !== "REAL";
+        if (tag) return !isFloat(tag.type);
         // members of timers, counters and steps: ACC, PRE, T, count… and bits
         return path.includes(".");
       },

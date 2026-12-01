@@ -15,8 +15,8 @@
  */
 import { type AoiDecl, key, type TagType, type TypeDecl, type TypeMember } from "../model/ast.js";
 import { shapeOf, stringLength, usedTypes, type Shape, type TypeTable } from "../model/structs.js";
-import { integerText, STRING_MAX, stringL5K, stringLiteral } from "../model/types.js";
-import { cdata, description, realL5K, realShown } from "./encode.js";
+import { integerText, isFloat, STRING_MAX, stringL5K, stringLiteral } from "../model/types.js";
+import { cdata, description, lrealL5K, realL5K, realShown } from "./encode.js";
 
 /** The values given (path, lower case, → value). */
 export type Values = ReadonlyMap<string, number | string>;
@@ -46,7 +46,7 @@ function physical(t: TypeDecl): Physical[] {
 }
 
 const radixOf = (s: Shape): string =>
-  s.type === "REAL" ? "Float" : s.type === "STRING" || s.type === "TIMER" || s.type === "COUNTER" || s.type === "STRUCT" ? "NullType" : "Decimal";
+  isFloat(s.type) ? "Float" : s.type === "STRING" || s.type === "TIMER" || s.type === "COUNTER" || s.type === "STRUCT" ? "NullType" : "Decimal";
 
 /** The type name Studio writes for a shape (`DINT`, `Pump`). */
 const typeName = (s: Shape): string => (s.type === "STRUCT" || (s.type === "STRING" && s.udt !== undefined) ? s.udt! : s.type);
@@ -144,6 +144,8 @@ export function l5kOf(table: TypeTable, s: Shape, values: Values, path: string):
       return `[0,${num(values, path)},0]`;
     case "REAL":
       return realL5K(num(values, path));
+    case "LREAL":
+      return lrealL5K(num(values, path));
     case "BOOL":
       return num(values, path) ? "1" : "0";
     default:
@@ -172,7 +174,7 @@ function timerMembers(type: TagType, pre: number): string[] {
 }
 
 /** A leaf's value as Decorated data shows it. */
-const shown = (type: TagType, v: number): string => (type === "REAL" ? realShown(v) : type === "BOOL" ? (v ? "1" : "0") : integerText(type, v));
+const shown = (type: TagType, v: number): string => (isFloat(type) ? realShown(v) : type === "BOOL" ? (v ? "1" : "0") : integerText(type, v));
 
 /** The inside of a structure (its members' Decorated data). */
 function structureBody(table: TypeTable, udt: string, values: Values, path: string): string[] {

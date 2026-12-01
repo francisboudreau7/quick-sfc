@@ -160,7 +160,7 @@ export type Sequence = Element[];
  * `SFC_STEP` / `SFC_ACTION` only declare the tag of an element of another routine
  * (`tag Step_016 : SFC_STEP`, SPEC §7.3): an operand name, never a tag of the code.
  */
-export type TagType = "BOOL" | "SINT" | "INT" | "DINT" | "LINT" | "USINT" | "UINT" | "UDINT" | "ULINT" | "REAL" | "STRING" | "TIMER" | "COUNTER" | "MESSAGE" | "MODULE" | "SFC_STEP" | "SFC_ACTION" | "STRUCT";
+export type TagType = "BOOL" | "SINT" | "INT" | "DINT" | "LINT" | "USINT" | "UINT" | "UDINT" | "ULINT" | "REAL" | "LREAL" | "STRING" | "TIMER" | "COUNTER" | "MESSAGE" | "MODULE" | "SFC_STEP" | "SFC_ACTION" | "STRUCT";
 
 /** A member of a structure type (Phase 6a-4): `speed : REAL "rpm"`. */
 export interface TypeMember {

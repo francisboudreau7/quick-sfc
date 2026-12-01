@@ -1,12 +1,12 @@
 ﻿<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="32.01" TargetName="tp23_aoi" TargetType="Program" ContainsContext="true" ExportDate="Mon Nov 30 15:13:18 2026" ExportOptions="References NoRawData L5KData DecoratedData Context Dependencies ForceProtectedEncoding AllProjDocTrans LogicalHierarchy">
+<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="32.01" TargetName="tp23_aoi" TargetType="Program" ContainsContext="true" ExportDate="Tue Dec 01 09:12:16 2026" ExportOptions="References NoRawData L5KData DecoratedData Context Dependencies ForceProtectedEncoding AllProjDocTrans LogicalHierarchy">
 <Controller Use="Context" Name="QuickSFC">
 <DataTypes Use="Context">
 </DataTypes>
 <Modules Use="Context">
 </Modules>
 <AddOnInstructionDefinitions Use="Context">
-<AddOnInstructionDefinition Use="Context" Name="Seal" Revision="1.2" ExecutePrescan="false" ExecutePostscan="false" ExecuteEnableInFalse="false" CreatedDate="2026-11-30T20:13:18.000Z" CreatedBy="qSFC" EditedDate="2026-11-30T20:13:18.000Z" EditedBy="qSFC" SoftwareRevision="v32.01">
+<AddOnInstructionDefinition Use="Context" Name="Seal" Revision="1.2" ExecutePrescan="false" ExecutePostscan="false" ExecuteEnableInFalse="false" CreatedDate="2026-12-01T14:12:16.000Z" CreatedBy="qSFC" EditedDate="2026-12-01T14:12:16.000Z" EditedBy="qSFC" SoftwareRevision="v32.01">
 <Description>
 <![CDATA[Start / stop with a seal-in, and a delayed output]]>
 </Description>
@@ -134,7 +134,7 @@
 </Routine>
 </Routines>
 </AddOnInstructionDefinition>
-<AddOnInstructionDefinition Use="Context" Name="Scale" Revision="1.0" ExecutePrescan="false" ExecutePostscan="false" ExecuteEnableInFalse="false" CreatedDate="2026-11-30T20:13:18.000Z" CreatedBy="qSFC" EditedDate="2026-11-30T20:13:18.000Z" EditedBy="qSFC" SoftwareRevision="v32.01">
+<AddOnInstructionDefinition Use="Context" Name="Scale" Revision="1.0" ExecutePrescan="false" ExecutePostscan="false" ExecuteEnableInFalse="false" CreatedDate="2026-12-01T14:12:16.000Z" CreatedBy="qSFC" EditedDate="2026-12-01T14:12:16.000Z" EditedBy="qSFC" SoftwareRevision="v32.01">
 <Description>
 <![CDATA[Raw counts to engineering units]]>
 </Description>
@@ -519,7 +519,7 @@
 <![CDATA[A3: EnableIn on, every scan]]>
 </Comment>
 <Text>
-<![CDATA[SEAL(m1,starts);]]>
+<![CDATA[Seal(m1,starts);]]>
 </Text>
 </Rung>
 <Rung Number="2" Type="N">
@@ -527,7 +527,7 @@
 <![CDATA[A3: EnableOut is the rung's output]]>
 </Comment>
 <Text>
-<![CDATA[XIC(m1.Late)SEAL(pumps[i],pump_starts)OTE(pumps_on);]]>
+<![CDATA[XIC(m1.Late)Seal(pumps[i],pump_starts)OTE(pumps_on);]]>
 </Text>
 </Rung>
 <Rung Number="3" Type="N">

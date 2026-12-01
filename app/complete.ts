@@ -113,6 +113,7 @@ export const TAG_TYPES: ReadonlyArray<{ name: string; detail: string }> = [
   { name: "UDINT", detail: "32-bit unsigned" },
   { name: "ULINT", detail: "64-bit unsigned" },
   { name: "REAL", detail: "floating point" },
+  { name: "LREAL", detail: "64-bit floating point" },
   { name: "STRING", detail: "text, 82 characters (.LEN)" },
   { name: "TIMER", detail: "timer (.DN, .ACC, .PRE)" },
   { name: "COUNTER", detail: "counter (.DN, .ACC, .PRE)" },

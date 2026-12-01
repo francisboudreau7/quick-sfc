@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="32.01" TargetName="tp24_logix_forms" TargetType="Program" ContainsContext="true" ExportDate="Tue Dec 01 00:18:48 2026" ExportOptions="References NoRawData L5KData DecoratedData Context Dependencies ForceProtectedEncoding AllProjDocTrans LogicalHierarchy">
+<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="32.01" TargetName="tp24_logix_forms" TargetType="Program" ContainsContext="true" ExportDate="Tue Dec 01 09:12:17 2026" ExportOptions="References NoRawData L5KData DecoratedData Context Dependencies ForceProtectedEncoding AllProjDocTrans LogicalHierarchy">
 <Controller Use="Context" Name="QuickSFC">
 <DataTypes Use="Context">
 <DataType Name="Station" Family="NoFamily" Class="User">
@@ -28,7 +28,7 @@
 <Modules Use="Context">
 </Modules>
 <AddOnInstructionDefinitions Use="Context">
-<AddOnInstructionDefinition Use="Context" Name="Ilk" Revision="1.1" ExecutePrescan="false" ExecutePostscan="false" ExecuteEnableInFalse="false" CreatedDate="2026-12-01T05:18:48.000Z" CreatedBy="qSFC" EditedDate="2026-12-01T05:18:48.000Z" EditedBy="qSFC" SoftwareRevision="v32.01">
+<AddOnInstructionDefinition Use="Context" Name="Ilk" Revision="1.1" ExecutePrescan="false" ExecutePostscan="false" ExecuteEnableInFalse="false" CreatedDate="2026-12-01T14:12:17.000Z" CreatedBy="qSFC" EditedDate="2026-12-01T14:12:17.000Z" EditedBy="qSFC" SoftwareRevision="v32.01">
 <Description>
 <![CDATA[Interlock word]]>
 </Description>
@@ -457,7 +457,7 @@
 <![CDATA[T17: instance, then the required Inp and Sts_OK]]>
 </Comment>
 <Text>
-<![CDATA[ILK(ilk1,inputs_word,ok1);]]>
+<![CDATA[Ilk(ilk1,inputs_word,ok1);]]>
 </Text>
 </Rung>
 <Rung Number="1" Type="N">

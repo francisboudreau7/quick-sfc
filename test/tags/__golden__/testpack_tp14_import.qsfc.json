@@ -471,6 +471,24 @@
    "declared": true,
    "uses": [],
    "initial": 1
+  },
+  {
+   "name": "Y",
+   "type": "DINT",
+   "declared": true,
+   "uses": []
+  },
+  {
+   "name": "Y5a",
+   "type": "BOOL",
+   "declared": true,
+   "uses": []
+  },
+  {
+   "name": "Y5b",
+   "type": "BOOL",
+   "declared": true,
+   "uses": []
   }
  ],
  "diagnostics": [

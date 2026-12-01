@@ -10,7 +10,7 @@
  */
 import { type AoiDecl, type AoiParam, key } from "../model/ast.js";
 import { shapeOf, type Shape, type TypeTable } from "../model/structs.js";
-import { ATOMIC_TYPES } from "../model/types.js";
+import { ATOMIC_TYPES, isFloat } from "../model/types.js";
 import { description } from "./encode.js";
 import { cdata } from "./encode.js";
 import { decoratedOf, l5kOf } from "./structs.js";
@@ -18,7 +18,7 @@ import { decoratedOf, l5kOf } from "./structs.js";
 const ATOMIC = new Set(ATOMIC_TYPES);
 
 const radixAttr = (s: Shape): string =>
-  s.dims === undefined && !ATOMIC.has(s.type) ? "" : s.type === "REAL" ? ' Radix="Float"' : ATOMIC.has(s.type) ? ' Radix="Decimal"' : "";
+  s.dims === undefined && !ATOMIC.has(s.type) ? "" : isFloat(s.type) ? ' Radix="Float"' : ATOMIC.has(s.type) ? ' Radix="Decimal"' : "";
 
 const typeAttrs = (s: Shape): string => `DataType="${s.udt ?? s.type}"${s.dims !== undefined ? ` Dimensions="${s.dims}"` : ""}`;
 

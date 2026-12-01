@@ -418,13 +418,13 @@ describe("tag declarations (7.4)", () => {
     const r = act(["count := 5;"], { tagDecls: [{ name: "count", type: "DINT" }, { name: "count", type: "DINT" }] });
     expect(codes(r)).not.toContain("E408");
   });
-  it("W404: declared but never used; not part of the tag list", () => {
+  it("W404: declared but never used; still a tag (decided 2026-12-01)", () => {
     const r = act(["a := 1;"], { tagDecls: [{ name: "spare", type: "BOOL" }] });
     const d = byCode(r, "W404");
     expect(d).toHaveLength(1);
     expect(d[0]!.message).toBe("tag `spare` is declared but never used");
     expect(d[0]!.span).toEqual({ line: 1, col: 5 });
-    expect(r.tags.map((t) => t.name)).toEqual(["a"]);
+    expect(r.tags.map((t) => t.name).sort()).toEqual(["a", "spare"]);
   });
   it("the declaration spelling is the first spelling", () => {
     const r = act(["valve := 1;", "VALVE := 0;"], { tagDecls: [{ name: "Valve", type: "BOOL" }] });

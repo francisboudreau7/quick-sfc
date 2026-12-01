@@ -1298,9 +1298,10 @@ class Parser {
         if ([...lit.value].length > STRING_MAX) return bad(`a STRING holds at most ${STRING_MAX} characters; this one has ${[...lit.value].length}`);
         return lit.value;
       }
-      case "REAL": {
+      case "REAL":
+      case "LREAL": {
         const v = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(text) ? Number(text) : NaN;
-        return !Number.isFinite(v) ? bad(`\`${text}\` is not a REAL value, e.g. 1.5 or -2.0e3`) : v;
+        return !Number.isFinite(v) ? bad(`\`${text}\` is not a ${type} value, e.g. 1.5 or -2.0e3`) : v;
       }
     }
   }

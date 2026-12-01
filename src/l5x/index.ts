@@ -2,12 +2,12 @@
  * L5X writer (Studio 5000, Program-level export) and self-check.
  * Serialization follows l5xgen.py / L5X_GUIDE.md, verified by real imports.
  */
-import { integerText, STRING_MAX, stringL5K, stringLiteral, type IntegerType } from "../model/types.js";
+import { integerText, isFloat, STRING_MAX, stringL5K, stringLiteral, type IntegerType } from "../model/types.js";
 import { escapeXml } from "../escape.js";
 import type { Qualifier } from "../model/ast.js";
 import type { Graph, GStep, TagInfo } from "../model/graph.js";
 import type { L5XPositions } from "../model/positions.js";
-import { cdata, description, realL5K } from "./encode.js";
+import { cdata, description, lrealL5K, realL5K } from "./encode.js";
 import { dataTypeLines, l5kOf, structTagDecorated } from "./structs.js";
 import { programTypes, stringLength, typeTable, type Shape, type TypeTable } from "../model/structs.js";
 import type { AoiDecl, TypeDecl } from "../model/ast.js";
@@ -182,11 +182,11 @@ const intTag = (type: IntegerType, name: string, desc?: string, v = 0) =>
 
 
 /** L5K `0.00000000e+000`, Decorated Radix Float `Value="0.0"`: VERIFIED against Studio's own exports (STATION2_MainProgram, tp17_aoi_machine: `8.00000000e+000`, `Value="8.0"`). */
-const realTag = (name: string, desc?: string, v = 0) =>
+const realTag = (name: string, desc?: string, v = 0, type: "REAL" | "LREAL" = "REAL") =>
   baseTag(
     name,
-    "REAL",
-    data(realL5K(v), [`<DataValue DataType="REAL" Radix="Float" Value="${Number.isInteger(v) ? v.toFixed(1) : String(v)}"/>`]),
+    type,
+    data(type === "LREAL" ? lrealL5K(v) : realL5K(v), [`<DataValue DataType="${type}" Radix="Float" Value="${Number.isInteger(v) ? v.toFixed(1) : String(v)}"/>`]),
     desc,
     "Float",
   );
@@ -235,7 +235,7 @@ function arrayTag(t: TagInfo, table: TypeTable): TagLines {
   const num = (i: number): number => (typeof at.get(i) === "number" ? (at.get(i) as number) : 0);
   const text = (i: number): string => (typeof at.get(i) === "string" ? (at.get(i) as string) : "");
   const indexes = [...Array(n).keys()];
-  const radix = type === "REAL" ? "Float" : type === "STRING" || type === "TIMER" || type === "COUNTER" ? null : "Decimal";
+  const radix = isFloat(type) ? "Float" : type === "STRING" || type === "TIMER" || type === "COUNTER" ? null : "Decimal";
   let l5k: string;
   let elements: string[];
   if (type === "STRING") {
@@ -264,8 +264,8 @@ function arrayTag(t: TagInfo, table: TypeTable): TagLines {
       // 32 BOOLs per DINT word, bit 0 = element 0
       const words = indexes.filter((i) => i % 32 === 0).map((w) => indexes.slice(w, w + 32).reduce((acc, i) => (num(i) ? acc | (1 << (i - w)) : acc), 0));
       l5k = `[${words.join(",")}]`;
-    } else l5k = `[${indexes.map((i) => (type === "REAL" ? realL5K(num(i)) : integerText(type, num(i)))).join(",")}]`;
-    const shown = (i: number): string => (type === "REAL" ? (Number.isInteger(num(i)) ? num(i).toFixed(1) : String(num(i))) : integerText(type, num(i)));
+    } else l5k = `[${indexes.map((i) => (type === "REAL" ? realL5K(num(i)) : type === "LREAL" ? lrealL5K(num(i)) : integerText(type, num(i)))).join(",")}]`;
+    const shown = (i: number): string => (isFloat(type) ? (Number.isInteger(num(i)) ? num(i).toFixed(1) : String(num(i))) : integerText(type, num(i)));
     elements = indexes.map((i) => `<Element Index="[${i}]" Value="${shown(i)}"/>`);
   }
   const head = `<Array DataType="${family}" Dimensions="${n}"${radix ? ` Radix="${radix}"` : ""}>`;
@@ -402,7 +402,7 @@ function structTag(t: TagInfo, table: TypeTable): TagLines {
 
 function userTag(t: TagInfo, table: TypeTable): TagLines {
   assertName(t.name, "tag");
-  if (t.address !== undefined) return aliasTag(t.name, t.address, t.description, t.declared && t.type === "REAL");
+  if (t.address !== undefined) return aliasTag(t.name, t.address, t.description, t.declared && isFloat(t.type));
   if (t.type === "STRUCT" && t.udt !== undefined) return structTag(t, table);
   if (t.dims !== undefined) return arrayTag(t, table);
   switch (t.type) {
@@ -418,7 +418,8 @@ function userTag(t: TagInfo, table: TypeTable): TagLines {
     case "ULINT":
       return intTag(t.type, t.name, t.description, t.initial);
     case "REAL":
-      return realTag(t.name, t.description, t.initial);
+    case "LREAL":
+      return realTag(t.name, t.description, t.initial, t.type);
     case "MESSAGE":
       return messageTag(t);
     case "STRING":

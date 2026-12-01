@@ -12,6 +12,12 @@
      "endCol": 6
     }
    ]
+  },
+  {
+   "name": "spare",
+   "type": "DINT",
+   "declared": true,
+   "uses": []
   }
  ],
  "diagnostics": [

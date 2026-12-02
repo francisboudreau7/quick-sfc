@@ -296,8 +296,9 @@ test("live tags: a BOOL input's Hold button is on while held, back off when rele
   await expect(page.locator("#live-tags .live-group").first()).toContainText("Toggle");
   await expect(page.locator("#live-tags .live-group").first()).toContainText("Hold");
   const push = page.locator('#live-tags .live-push[data-tag="start_btn"]');
-  const box = (await push.boundingBox())!;
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  // the list is rebuilt every scan while playing: the button is found, scrolled into view and
+  // measured in one step in the page (a locator's element may be gone a moment later)
+  await page.mouse.move(...(await centerOf(page, '#live-tags .live-push[data-tag="start_btn"]')));
   await page.mouse.down();
   // while playing the list is rebuilt every scan: the input stays on while the button is down
   await page.waitForTimeout(400);
@@ -309,8 +310,7 @@ test("live tags: a BOOL input's Hold button is on while held, back off when rele
   // holding a latched input leaves it latched
   await page.locator('#live-tags .live-sw[data-tag="latched"]').dispatchEvent("pointerdown", { button: 0 });
   await expect(page.locator('#live-tags .live-sw[data-tag="latched"]')).toHaveClass(/on/);
-  const b2 = (await page.locator('#live-tags .live-push[data-tag="latched"]').boundingBox())!;
-  await page.mouse.move(b2.x + b2.width / 2, b2.y + b2.height / 2);
+  await page.mouse.move(...(await centerOf(page, '#live-tags .live-push[data-tag="latched"]')));
   await page.mouse.down();
   await page.mouse.up();
   await expect(page.locator('#live-tags .live-sw[data-tag="latched"]')).toHaveClass(/on/);
@@ -339,3 +339,18 @@ test("live tags: This routine only follows the routine on screen", async ({ page
   await expect(names.filter({ hasText: /^line_txt$/ })).toHaveCount(1);
   await page.locator("#sim-stop").click();
 });
+
+/** An element's center on screen, after scrolling it into view: one step in the page. */
+async function centerOf(page: import("@playwright/test").Page, selector: string): Promise<[number, number]> {
+  return page.evaluate((sel) => {
+    const e = document.querySelector(sel)!;
+    // where nothing covers it (the panel's title is sticky): bottom, middle or top of the view
+    for (const block of ["end", "center", "start"] as const) {
+      e.scrollIntoView({ block });
+      const r = e.getBoundingClientRect();
+      const at: [number, number] = [r.x + r.width / 2, r.y + r.height / 2];
+      if (e.contains(document.elementFromPoint(...at))) return at;
+    }
+    throw new Error(`${sel} is covered wherever it scrolls`);
+  }, selector);
+}

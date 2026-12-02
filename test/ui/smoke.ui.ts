@@ -126,6 +126,20 @@ test("examples: each one opens, draws and has no errors", async ({ page }) => {
   }
 });
 
+test("help: a playground's input button shows its name and toggles", async ({ page }) => {
+  await menu(page, "#help-btn", /Learning/);
+  const help = page.locator("#help");
+  await help.locator(".help-pg-bar button", { hasText: "Run" }).first().click();
+  const sw = help.locator(".help-pg-sw").first();
+  await expect(sw).toBeVisible();
+  const name = (await sw.getAttribute("data-tag"))!;
+  await expect(sw).toContainText(name);
+  // the whole name fits: the button isn't the simulation panel's small icon button
+  expect(await sw.evaluate((b) => b.scrollWidth <= b.clientWidth + 1 && b.clientWidth > 30)).toBe(true);
+  await sw.click();
+  await expect(sw).toHaveClass(/\bon\b/);
+});
+
 test("help: Learning opens a lesson whose example draws; Escape closes it", async ({ page }) => {
   await menu(page, "#help-btn", /Learning/);
   const help = page.locator("#help");

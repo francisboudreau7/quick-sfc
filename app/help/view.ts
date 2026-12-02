@@ -262,7 +262,7 @@ class Playground {
     if (ins.length) parts.push(h("span", "help-pg-sim-label", "Inputs:"));
     for (const t of ins) {
       if (t.type === "BOOL") {
-        const b = button("", "live-sw help-pg-sw");
+        const b = button("", "help-pg-sw");
         b.dataset["tag"] = t.name;
         b.title = "Click to toggle, Shift+click for one scan";
         b.append(document.createTextNode(`${t.name} `), h("span", "v"));

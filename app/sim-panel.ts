@@ -192,13 +192,22 @@ function liveSwitch(e: MouseEvent | KeyboardEvent): void {
   ui.liveTags.querySelector<HTMLElement>(`.live-sw[data-tag="${CSS.escape(name)}"]`)?.focus();
 }
 
+/**
+ * The trace or the problems in the bottom section, as the Trace button says; neither while the
+ * section is collapsed (its arrow).
+ */
+export function syncTraceShown(): void {
+  const open = !ui.problems.classList.contains("collapsed");
+  ui.traceList.hidden = !open || !sim || !showTrace;
+  ui.problemList.hidden = !open || (!!sim && showTrace);
+}
+
 /** Live tags (in place of the tag table) and the trace (in place of the problems). */
 export function renderSimPanels(): void {
   ui.liveTags.hidden = !sim;
   ui.traceBtn.hidden = !sim;
   ui.traceBtn.setAttribute("aria-pressed", String(showTrace));
-  ui.traceList.hidden = !sim || !showTrace;
-  ui.problemList.hidden = !!sim && showTrace;
+  syncTraceShown();
   el("tags-title").firstChild!.textContent = sim ? "Live tags " : "Tags ";
   if (!sim) {
     ui.liveTags.replaceChildren();

@@ -357,6 +357,22 @@ test("problems: a problem's code opens its Help; the rest of the row goes to the
   await expect(help).toBeHidden();
 });
 
+test("simulation: the bottom section's arrow collapses the trace too, and opens it again", async ({ page }) => {
+  await newChart(page, SFC);
+  await page.locator("#sim-btn").click();
+  await expect(page.locator("#trace-list")).toBeVisible();
+  await page.locator("#problems-toggle").click();
+  await expect(page.locator("#trace-list")).toBeHidden();
+  // the simulation keeps running (the list is redrawn every scan): it stays collapsed
+  await page.waitForTimeout(400);
+  await expect(page.locator("#trace-list")).toBeHidden();
+  await expect(page.locator("#problem-list")).toBeHidden();
+  await page.locator("#problems-toggle").click();
+  await expect(page.locator("#trace-list")).toBeVisible();
+  await page.locator("#sim-stop").click();
+  await expect(page.locator("#problem-list")).toBeVisible();
+});
+
 /** An element's center on screen, after scrolling it into view: one step in the page. */
 async function centerOf(page: import("@playwright/test").Page, selector: string): Promise<[number, number]> {
   return page.evaluate((sel) => {

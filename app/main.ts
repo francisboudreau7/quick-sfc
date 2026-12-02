@@ -73,7 +73,7 @@ import { createHelp } from "./help/view.js";
 import { Simulator } from "../src/sim/index.js";
 import { simDraw } from "./sim.js";
 import { hideMenu, installMenuBar, menuIsOpen } from "./menubar.js";
-import { currentSim, installSimPanel, renderSim, simClick, simRevision, simRoutineShown, startSim, stopSim } from "./sim-panel.js";
+import { currentSim, installSimPanel, renderSim, simClick, simRevision, simRoutineShown, startSim, stopSim, syncTraceShown } from "./sim-panel.js";
 import { shouldApplyText, Watcher } from "./watch.js";
 import { cell, el, toast, ui } from "./dom.js";
 import { canPickOpen, canPickSave, download, fsWindow, PICKER_TYPES, writeHandle, type FileHandle } from "./files.js";
@@ -1352,8 +1352,9 @@ function renderStatus(): void {
 function setProblemsOpen(open: boolean): void {
   ui.problems.classList.toggle("collapsed", !open);
   ui.problemsToggle.setAttribute("aria-expanded", String(open));
-  ui.problemList.hidden = !open;
   ui.splitProblems.hidden = !open;
+  // the problem list, or the trace while simulating
+  syncTraceShown();
 }
 
 ui.problemsToggle.addEventListener("click", () => setView({ problemsOpen: !view.problemsOpen }));

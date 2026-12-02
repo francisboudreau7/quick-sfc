@@ -293,8 +293,8 @@ test("live tags: a BOOL input's Hold button is on while held, back off when rele
   await page.locator("#sim-btn").click();
   await expect(page.locator("#sim-bar")).toBeVisible();
   // the column names above the buttons
-  await expect(page.locator("#live-tags .live-cols")).toContainText("Toggle");
-  await expect(page.locator("#live-tags .live-cols")).toContainText("Hold");
+  await expect(page.locator("#live-tags .live-group").first()).toContainText("Toggle");
+  await expect(page.locator("#live-tags .live-group").first()).toContainText("Hold");
   const push = page.locator('#live-tags .live-push[data-tag="start_btn"]');
   const box = (await push.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);

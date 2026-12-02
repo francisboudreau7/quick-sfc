@@ -5,7 +5,8 @@
  */
 import type { CompileResult } from "../src/compile.js";
 import type { Graph } from "../src/model/graph.js";
-import { Simulator } from "../src/sim/index.js";
+import { Simulator, type SimTag } from "../src/sim/index.js";
+import { TAG_TYPES } from "../src/model/types.js";
 import { cell, el, toast, ui } from "./dom.js";
 import type { Editor } from "./editor.js";
 import { activeLines, clockText, routineLive, traceLines } from "./sim.js";
@@ -192,18 +193,27 @@ export function renderSimPanels(): void {
     h.append(cell("span", title), cell("span", note, "live-note"));
     rows.push(h);
   };
-  const ins = tags.filter((t) => t.input);
-  const outs = tags.filter((t) => !t.input);
+  // grouped by type (in the language's order: BOOL, the integers, REAL, STRING, TIMER…), then
+  // by name; a structure's members go with their own types
+  const rank = (t: SimTag): number => {
+    const i = TAG_TYPES.indexOf(t.type);
+    return i < 0 ? TAG_TYPES.length : i;
+  };
+  const byType = (a: SimTag, b: SimTag): number => rank(a) - rank(b) || (a.name.toLowerCase() < b.name.toLowerCase() ? -1 : a.name.toLowerCase() > b.name.toLowerCase() ? 1 : 0);
+  const ins = tags.filter((t) => t.input).sort(byType);
+  const outs = tags.filter((t) => !t.input).sort(byType);
+  /** A type's name before its group; over the BOOL inputs, what each column of buttons does. */
+  const group = (t: SimTag, prev: SimTag | undefined, input: boolean): void => {
+    if (prev && prev.type === t.type) return;
+    const g = cell("div", "", "live-row live-group");
+    const ctl = cell("span", "", input && t.type === "BOOL" ? "live-ctl" : "");
+    if (input && t.type === "BOOL") ctl.append(cell("span", ""), cell("span", "Toggle", "live-colname"), cell("span", "Hold", "live-colname"));
+    g.append(ctl, cell("span", t.type, "live-type"));
+    rows.push(g);
+  };
   if (ins.length) head("Inputs", "");
-  if (ins.some((t) => t.type === "BOOL")) {
-    // what each column of buttons does, above them
-    const cols = cell("div", "", "live-row live-cols");
-    const ctl = cell("span", "", "live-ctl");
-    ctl.append(cell("span", "", "live-bit"), cell("span", "Toggle", "live-colname"), cell("span", "Hold", "live-colname"));
-    cols.append(ctl);
-    rows.push(cols);
-  }
-  for (const t of ins) {
+  for (const [k, t] of ins.entries()) {
+    group(t, ins[k - 1], true);
     const row = cell("div", "", "live-row");
     if (t.type === "BOOL") {
       // the value, a switch (click: on / off, Shift+click: one scan) and a push button (on while held)
@@ -242,7 +252,8 @@ export function renderSimPanels(): void {
     rows.push(row);
   }
   if (outs.length) head("Outputs", "");
-  for (const t of outs) {
+  for (const [k, t] of outs.entries()) {
+    group(t, outs[k - 1], false);
     const row = cell("div", "", "live-row");
     if (t.type === "BOOL") row.append(cell("span", "", `live-lamp${t.value ? " on" : ""}`));
     else if (typeof t.value === "string") row.append(cell("span", "", "live-val"));

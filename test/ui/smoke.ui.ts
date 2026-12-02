@@ -373,6 +373,22 @@ test("simulation: the bottom section's arrow collapses the trace too, and opens 
   await expect(page.locator("#problem-list")).toBeVisible();
 });
 
+test("live tags: This routine only takes every click while the simulation plays", async ({ page }) => {
+  await newChart(page, SFC);
+  await page.locator("#sim-btn").click();
+  await expect(page.locator("#sim-bar")).toBeVisible();
+  const box = page.locator('#live-tags input[data-filter="routine"]');
+  for (let k = 0; k < 6; k++) {
+    // a person's click: down, about 0.15 s, up; the list is rebuilt every scan meanwhile
+    await page.mouse.move(...(await centerOf(page, '#live-tags input[data-filter="routine"]')));
+    await page.mouse.down();
+    await page.waitForTimeout(150);
+    await page.mouse.up();
+    await expect(box).toBeChecked({ checked: k % 2 === 0 });
+  }
+  await page.locator("#sim-stop").click();
+});
+
 /** An element's center on screen, after scrolling it into view: one step in the page. */
 async function centerOf(page: import("@playwright/test").Page, selector: string): Promise<[number, number]> {
   return page.evaluate((sel) => {

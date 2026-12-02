@@ -54,6 +54,19 @@ function readPref(): boolean {
   }
 }
 
+/** Live tags' "This routine only" checkbox, made once. */
+let filterEls: { label: HTMLElement; box: HTMLInputElement; name: HTMLElement } | undefined;
+function routineFilter(): { label: HTMLElement; box: HTMLInputElement; name: HTMLElement } {
+  if (filterEls) return filterEls;
+  const label = cell("label", "", "live-filter");
+  const box = document.createElement("input");
+  box.type = "checkbox";
+  box.dataset["filter"] = "routine";
+  const name = cell("span", "", "live-note");
+  label.append(box, " This routine only", name);
+  return (filterEls = { label, box, name });
+}
+
 /** The routine on screen changed: with "This routine only", the list follows it. */
 export function simRoutineShown(): void {
   if (sim && thisRoutineOnly) renderSimPanels();
@@ -239,13 +252,11 @@ export function renderSimPanels(): void {
   const routine = thisRoutineOnly ? host.activeRoutine() : undefined;
   const used = routine ? tagsOf(routine) : undefined;
   const shown = used ? tags.filter((t) => used.has(/^[A-Za-z_]\w*/.exec(t.name)![0].toLowerCase())) : tags;
-  const filter = cell("label", "", "live-filter");
-  const box = document.createElement("input");
-  box.type = "checkbox";
-  box.checked = thisRoutineOnly;
-  box.dataset["filter"] = "routine";
-  filter.append(box, " This routine only", cell("span", routine ? ` · ${routine.name}` : "", "live-note"));
-  rows.push(filter);
+  // made once and never taken out of the list (it is rebuilt every scan while playing): a click
+  // whose element leaves the page between press and release is dropped by the browser
+  const f = routineFilter();
+  f.box.checked = thisRoutineOnly;
+  f.name.textContent = routine ? ` · ${routine.name}` : "";
   const ins = shown.filter((t) => t.input).sort(byType);
   const outs = shown.filter((t) => !t.input).sort(byType);
   /** A type's name before its group; over the BOOL inputs, what each column of buttons does. */
@@ -326,7 +337,11 @@ export function renderSimPanels(): void {
     row.append(cell("span", "", `live-lamp${st.active ? " on" : ""}`), cell("span", multi ? `${st.routine} · ${st.name}` : st.name, "live-name"), cell("span", time, "live-note"));
     rows.push(row);
   }
-  if (!typing) ui.liveTags.replaceChildren(...rows);
+  if (!typing) {
+    if (ui.liveTags.firstChild !== f.label) ui.liveTags.replaceChildren(f.label);
+    while (f.label.nextSibling) f.label.nextSibling.remove();
+    ui.liveTags.append(...rows);
+  }
   ui.tagCount.textContent = String(shown.length);
   if (showTrace) {
     ui.traceList.replaceChildren(...traceLines(s.trace).map((l) => cell("li", l.text, `trace-${l.kind}`)));

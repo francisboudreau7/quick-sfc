@@ -820,6 +820,8 @@ th[aria-sort] .sort { color: var(--text); }
 .problem.error .sev { background: var(--err-soft); color: var(--err); }
 .problem.warning .sev { background: var(--warn-soft); color: var(--warn); }
 .problem .code { font-family: var(--mono); font-size: 12px; font-weight: 600; }
+.problem .code-help { text-decoration: underline dotted; text-underline-offset: 2px; cursor: help; border-radius: 3px; }
+.problem .code-help:hover { text-decoration-style: solid; background: var(--accent-soft); }
 .problem.error .code { color: var(--err); }
 .problem.warning .code { color: var(--warn); }
 .problem .text { display: flex; flex-direction: column; min-width: 0; }

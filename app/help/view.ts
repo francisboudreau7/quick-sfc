@@ -42,6 +42,8 @@ export interface LadderLive {
 
 export interface Help {
   open(tab: HelpTab, id?: string): void;
+  /** Reference → Problems at `code`: what it means, its fix, an example that gives it. */
+  openProblem(code: string): void;
   close(): void;
   readonly isOpen: boolean;
 }
@@ -590,6 +592,18 @@ export function createHelp(root: HTMLElement, deps: HelpDeps): Help {
     const showNow = (c: string): void => {
       const p = findProblem(c)!;
       current.innerHTML = `<b>${p.code}</b> ${inline(p.what)} <span class="help-muted">Fix: ${inline(p.fix)}</span>${p.exportOnly ? ' <span class="help-muted">(shown when exporting)</span>' : ""}`;
+      // the Reference entries this code belongs to
+      const entries = REFERENCE.filter((e) => e.problems.includes(p.code));
+      if (entries.length) {
+        const see = h("div", "help-also", "See: ");
+        entries.forEach((e, k) => {
+          if (k) see.append(" · ");
+          const b = button(e.title, "help-link");
+          b.addEventListener("click", () => show("reference", e.id));
+          see.append(b);
+        });
+        current.append(see);
+      }
     };
     showNow(first.code);
     pageEl.append(current, pg);
@@ -635,8 +649,25 @@ export function createHelp(root: HTMLElement, deps: HelpDeps): Help {
     deps.onClose();
   }
 
+  function openProblem(code: string): void {
+    root.hidden = false;
+    open = true;
+    document.body.classList.add("help-open");
+    tab = "reference";
+    place.reference = "problems";
+    for (const [k, b] of tabButtons) {
+      b.classList.toggle("on", k === tab);
+      b.setAttribute("aria-selected", String(k === tab));
+    }
+    root.classList.remove("help-sheet");
+    renderToc();
+    renderPage(findProblem(code) ? code : undefined);
+    (tabButtons.get(tab) ?? back).focus();
+  }
+
   return {
     open: openHelp,
+    openProblem,
     close,
     get isOpen() {
       return open;

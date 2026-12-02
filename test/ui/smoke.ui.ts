@@ -340,6 +340,23 @@ test("live tags: This routine only follows the routine on screen", async ({ page
   await page.locator("#sim-stop").click();
 });
 
+test("problems: a problem's code opens its Help; the rest of the row goes to the line", async ({ page }) => {
+  await newChart(page, ["sfc main", "init idle", "-- x := 1"]);
+  await expect.poll(() => problemCodes(page)).toContain("E406");
+  const row = page.locator("#problem-list button.problem", { hasText: "E406" });
+  await row.locator(".code").click();
+  const help = page.locator("#help");
+  await expect(help).toBeVisible();
+  await expect(help.locator(".help-crumb")).toContainText("Problems");
+  await expect(help.locator(".help-problem-now")).toContainText("E406");
+  await expect(help.locator("tr.on")).toContainText("E406");
+  await page.keyboard.press("Escape");
+  await expect(help).toBeHidden();
+  // a click elsewhere on the row still goes to the line, without Help
+  await row.locator(".msg").click();
+  await expect(help).toBeHidden();
+});
+
 /** An element's center on screen, after scrolling it into view: one step in the page. */
 async function centerOf(page: import("@playwright/test").Page, selector: string): Promise<[number, number]> {
   return page.evaluate((sel) => {

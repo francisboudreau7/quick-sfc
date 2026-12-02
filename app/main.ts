@@ -1267,7 +1267,14 @@ function renderProblems(): void {
     const sev = cell("span", d.severity === "error" ? "✕" : "!", "sev");
     sev.setAttribute("aria-hidden", "true");
     const label = cell("span", d.severity === "error" ? "Error" : "Warning", "sr-only");
-    const code = cell("span", d.code, "code");
+    // the code opens its Help (Reference → Problems); the rest of the row goes to the line
+    const code = cell("span", d.code, "code code-help");
+    code.title = `${d.code} in Help: what it means, how to fix it (or press ? on the problem)`;
+    code.addEventListener("click", (e) => {
+      e.stopPropagation();
+      selectProblem(k);
+      help.openProblem(d.code);
+    });
     const body = document.createElement("span");
     body.className = "text";
     body.append(cell("span", d.message, "msg"));
@@ -1281,6 +1288,11 @@ function renderProblems(): void {
     });
     // I1 (Phase 4d+): the text of a problem can be copied (Ctrl+C on it, or its Copy button)
     b.addEventListener("keydown", (e) => {
+      if (e.key === "?") {
+        e.preventDefault();
+        help.openProblem(d.code);
+        return;
+      }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "c") {
         e.preventDefault();
         void copyProblems([d]);

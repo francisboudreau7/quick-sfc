@@ -663,8 +663,8 @@ Decided 2026-11-30 (questions with examples):
 - Studio checks: GEMMA alone (an AOI export), and Machine.L5X re-imported (instance data, the call, the definition in the context).
 - Finish line, with 6a (ST_Inst_Machine is a user-defined type): Machine.L5X imports with 0 errors, simulates (Gma's states follow the commands), and exports back unchanged.
 
-**6c · ST in the simulation.** Today only assignments, IF and calls run; other statements are skipped with a note (SPEC §9.3), so an ST routine that uses them is only partly simulated.
-- Statements: CASE, FOR, WHILE, REPEAT, EXIT, RETURN.
+**6c · ST in the simulation.** Today assignments, IF, CASE (✅ 2026-12-02, from a user's GRAFCET drilling station: test/sim/grafcet-drill.qsfc runs its ST CASE version like its SFC version) and calls run; other statements are skipped with a note (SPEC §9.3), so an ST routine that uses them is only partly simulated.
+- Statements: ✅ CASE; FOR, WHILE, REPEAT, EXIT, RETURN.
 - Functions, as Logix ST has them: ABS, MIN, MAX, LIMIT, SEL, SQRT, LN, LOG, EXP, SIN / COS / TAN (and the A… forms), TRUNC, conversions; MOD and `**` already work.
 - Logix ST instructions used most: TONR / TOFR / RTOR, CTUD, OSRI / OSFI (Studio's ST forms of the ladder boxes).
 - Divide by zero and DINT overflow: a note in the trace (Logix raises a minor fault) instead of a silent 0.

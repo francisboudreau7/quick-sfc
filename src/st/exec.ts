@@ -13,6 +13,11 @@ export type Stmt =
    */
   | { k: "assign"; target: string; text: string; retentive: boolean; value: Expr; line: number; chain?: Array<string | Expr> }
   | { k: "if"; branches: Array<{ cond: Expr; body: Stmt[] }>; otherwise: Stmt[]; line: number }
+  /**
+   * `CASE selector OF 1: … 2, 3: … 4..9: … ELSE … END_CASE;` (Phase 6c): the first branch whose
+   * labels hold the selector's value runs, else the ELSE part. A label is a value or a range.
+   */
+  | { k: "case"; selector: Expr; branches: Array<{ labels: Array<{ lo: number; hi: number }>; body: Stmt[] }>; otherwise: Stmt[]; line: number }
   | { k: "call"; routine: string; line: number }
   /** `Name(arg, …);`: an instruction's call (an Add-On Instruction's is simulated, Phase 6b). */
   | { k: "invoke"; name: string; args: string[]; text: string; line: number }
@@ -63,11 +68,94 @@ export function parseStatements(lines: readonly string[], firstLine = 1): Stmt[]
     return out;
   };
 
+  /** A CASE label's integer: `5`, `-1`, `16#0F`. */
+  const caseInt = (): number | undefined => {
+    let sign = 1;
+    if (isP(peek(), "-")) {
+      sign = -1;
+      i++;
+    }
+    const t = peek();
+    if (!t || t.k !== "num" || t.real) return undefined;
+    i++;
+    const m = /^(2|8|16)#([0-9A-Fa-f_]+)$/.exec(t.t);
+    const v = t.val ?? (m ? parseInt(m[2]!.replace(/_/g, ""), Number(m[1])) : Number(t.t.replace(/_/g, "")));
+    return Number.isFinite(v) ? sign * v : undefined;
+  };
+  /** `1, 3..5 :` at the cursor: the labels (the cursor after the colon), or undefined (cursor unchanged). */
+  const caseLabels = (): Array<{ lo: number; hi: number }> | undefined => {
+    const start = i;
+    const labels: Array<{ lo: number; hi: number }> = [];
+    for (;;) {
+      const lo = caseInt();
+      if (lo === undefined) break;
+      let hi = lo;
+      if (isP(peek(), ".") && isP(toks[i + 1], ".")) {
+        i += 2;
+        const h = caseInt();
+        if (h === undefined) break;
+        hi = h;
+      }
+      labels.push({ lo: Math.min(lo, hi), hi: Math.max(lo, hi) });
+      if (isP(peek(), ",")) {
+        i++;
+        continue;
+      }
+      if (isP(peek(), ":")) {
+        i++;
+        return labels;
+      }
+      break;
+    }
+    i = start;
+    return undefined;
+  };
+  /** A CASE branch's statements: up to the next labels, ELSE or END_CASE. */
+  const caseBody = (): Stmt[] => {
+    const out: Stmt[] = [];
+    while (i < toks.length && !isKw(peek(), "END_CASE") && !isKw(peek(), "ELSE")) {
+      const at = i;
+      if (caseLabels() !== undefined) {
+        i = at;
+        break;
+      }
+      const s = statement();
+      if (s) out.push(s);
+    }
+    return out;
+  };
+
   const statement = (): Stmt | undefined => {
     const t = peek()!;
     if (isP(t, ";")) {
       i++;
       return undefined;
+    }
+    if (isKw(t, "CASE")) {
+      i++;
+      const selector = exprUntil((x) => isKw(x, "OF"));
+      if (isKw(peek(), "OF")) i++;
+      const branches: Array<{ labels: Array<{ lo: number; hi: number }>; body: Stmt[] }> = [];
+      let otherwise: Stmt[] = [];
+      while (i < toks.length && !isKw(peek(), "END_CASE")) {
+        if (isKw(peek(), "ELSE")) {
+          i++;
+          otherwise = caseBody();
+          continue;
+        }
+        const labels = caseLabels();
+        if (labels) {
+          branches.push({ labels, body: caseBody() });
+          continue;
+        }
+        // text before the first label: read as a statement of no branch (the tag analysis reports it)
+        const before = i;
+        statement();
+        if (i === before) i++;
+      }
+      if (isKw(peek(), "END_CASE")) i++;
+      if (isP(peek(), ";")) i++;
+      return { k: "case", selector, branches, otherwise, line: t.line };
     }
     if (isKw(t, "IF")) {
       i++;
@@ -193,7 +281,7 @@ export function parseStatements(lines: readonly string[], firstLine = 1): Stmt[]
 export function targets(stmts: readonly Stmt[], out = new Set<string>()): Set<string> {
   for (const s of stmts) {
     if (s.k === "assign") out.add(s.target);
-    if (s.k === "if") {
+    if (s.k === "if" || s.k === "case") {
       for (const b of s.branches) targets(b.body, out);
       targets(s.otherwise, out);
     }

@@ -1,0 +1,175 @@
+// Drilling station: one GRAFCET written two ways, so both can be compared.
+//   grafcet_st   GRAFCET as a CASE on an integer step number (StepNo = 10 x GRAFCET step)
+//   grafcet_sfc  the same GRAFCET as a native SFC (step sN = GRAFCET step N, trN = transition N)
+//   main         calls one or the other, chosen by use_sfc
+//
+//   0 Init ── Start AND PartPresent ── 1 Clamp ─┬─ ClampClosed AND NeedsDrill ──────── 2 Drill down
+//                                               │     ── DrillAtBottom ── 3 Drill up ── DrillAtTop ──┐
+//                                               └─ ClampClosed AND NOT NeedsDrill ─── 4 Mark 2 s     │
+//                                                     ── t/X4/2s ───────────────────────────────────┤
+//   5 Unclamp ◄─────────────────────────────────────────────────────────────────────────────────────┘
+//     ── ClampOpen ── back to 0
+program grafcet_drill "GRAFCET in ST (CASE) vs native SFC: same chart with a selection branch"
+
+// ---- Plant inputs ----------------------------------------------------------
+tag Start : BOOL "Start push button"
+tag PartPresent : BOOL "Part detected in the fixture"
+tag NeedsDrill : BOOL "Part type: 1 = drill it, 0 = mark it only"
+tag ClampClosed : BOOL "Clamp closed limit switch"
+tag ClampOpen : BOOL "Clamp open limit switch"
+tag DrillAtBottom : BOOL "Drill low limit switch"
+tag DrillAtTop : BOOL "Drill high limit switch"
+tag ResetSeq : BOOL "Forces the sequence back to its initial step (E-stop / GEMMA init)"
+
+// ---- Plant outputs (shared by both implementations) -------------------------
+tag Clamp : BOOL "Clamp solenoid (stored: set in step 1, reset in steps 5 and 0)"
+tag DrillMotor : BOOL "Drill spindle motor"
+tag DrillDown : BOOL "Drill feed down"
+tag DrillUp : BOOL "Drill feed up"
+tag Marker : BOOL "Marking head"
+
+// ---- Implementation selector --------------------------------------------------
+tag use_sfc : BOOL = 0 "0 = ST CASE (grafcet_st), 1 = native SFC (grafcet_sfc)"
+tag use_sfc_mem : BOOL "use_sfc on the previous scan"
+tag switched : BOOL "use_sfc changed this scan"
+
+// ---- ST implementation internals -------------------------------------------------
+tag StepNo : DINT "Active GRAFCET step x 10 (0, 10, 20, 30, 40, 50)"
+tag PrevStep : DINT "StepNo on the previous scan"
+tag SameStep : BOOL "StepNo didn't change since the previous scan"
+tag StepTmr : TIMER "Time in the current step, ACC in ms (preset in grafcet_timers)"
+
+
+// ==============================================================================
+// main: the program's main routine, runs every scan
+// ==============================================================================
+st main
+  // Both implementations drive the same I/O, so only one runs at a time.
+  // Change use_sfc while the machine is idle: on a change, both start over
+  // from the initial step and every output is cleared.
+  switched := use_sfc XOR use_sfc_mem;
+  use_sfc_mem := use_sfc;
+
+  IF switched THEN
+    StepNo := 0;      // ST chart back to its initial step
+    // outputs the implementation that stops may have left on
+    Clamp := 0; DrillMotor := 0; DrillDown := 0; DrillUp := 0; Marker := 0;
+  END_IF;
+
+  // Native chart: back to its initial step on a change or a reset request
+  // (the ST chart reads ResetSeq itself)
+
+  IF use_sfc THEN
+    call grafcet_sfc;
+  ELSE
+    call grafcet_st;
+  END_IF;
+
+
+// ==============================================================================
+// grafcet_st: the GRAFCET as a CASE on an integer step number
+//   StepNo = 10 x GRAFCET step number (room to insert steps later).
+//   One evolution per scan at most; actions are decoded from StepNo after the
+//   CASE, each output written in one place.
+// ==============================================================================
+st grafcet_st
+  // ---- 1. INITIALIZATION / FORCING ----
+  IF ResetSeq THEN
+    StepNo := 0;
+  END_IF;
+
+  // ---- 2. TIME IN STEP ----
+  // The timer restarts from 0 on every step change. In a hand-written Studio
+  // ST routine this would be TONR on an FBD_TIMER; here it is a one-rung
+  // ladder routine with a TON.
+  SameStep := StepNo = PrevStep;
+  PrevStep := StepNo;
+  call grafcet_timers;
+
+  // ---- 3. TRANSITIONS ----
+  CASE StepNo OF
+    0:  // Init
+        IF Start AND PartPresent THEN
+          StepNo := 10;
+        END_IF;
+
+    10: // Clamp, then OR divergence: the first true leg wins, as in the SFC
+        IF ClampClosed AND NeedsDrill THEN
+          StepNo := 20;
+        ELSIF ClampClosed AND NOT NeedsDrill THEN
+          StepNo := 40;
+        END_IF;
+
+    20: // Drill down
+        IF DrillAtBottom THEN
+          StepNo := 30;
+        END_IF;
+
+    30: // Drill up, end of leg 1 (OR convergence into 50)
+        IF DrillAtTop THEN
+          StepNo := 50;
+        END_IF;
+
+    40: // Mark only, end of leg 2 (OR convergence into 50): t/X4/2s
+        IF StepTmr.ACC >= 2000 THEN
+          StepNo := 50;
+        END_IF;
+
+    50: // Unclamp
+        IF ClampOpen THEN
+          StepNo := 0;
+        END_IF;
+
+  ELSE
+    StepNo := 0;      // unknown step number: back to the initial step
+  END_CASE;
+
+  // ---- 4. ACTIONS ----
+  // Continuous actions (N)
+  DrillMotor := (StepNo = 20) OR (StepNo = 30);
+  DrillDown := StepNo = 20;
+  DrillUp := StepNo = 30;
+  Marker := StepNo = 40;
+
+  // Stored action (S in step 1, R in steps 5 and 0)
+  IF StepNo = 10 THEN
+    Clamp := 1;
+  END_IF;
+  IF (StepNo = 50) OR (StepNo = 0) THEN
+    Clamp := 0;
+  END_IF;
+
+
+// ==============================================================================
+// grafcet_timers: time in the current step for the ST implementation
+// ==============================================================================
+ladder grafcet_timers
+rung SameStep  [TON StepTmr 1h]  "Time in step: reset on every step change"
+
+
+// ==============================================================================
+// grafcet_sfc: the same GRAFCET as a native SFC
+// ==============================================================================
+sfc grafcet_sfc
+init s0 "Init"
+  reset Clamp
+-- tr0: Start AND PartPresent
+step s1 "Clamp"
+  set Clamp
+select
+  -- tr1: ClampClosed AND NeedsDrill
+  step s2 "Drill down"
+    on DrillMotor, DrillDown
+  -- tr2: DrillAtBottom
+  step s3 "Drill up"
+    on DrillMotor, DrillUp
+  -- tr3: DrillAtTop
+|
+  -- tr4: ClampClosed AND NOT NeedsDrill
+  step s4 2s "Mark only"
+    on Marker
+  -- tr5: s4.DN
+end
+step s5 "Unclamp"
+  reset Clamp
+-- tr6: ClampOpen -> s0

@@ -572,6 +572,14 @@ export class Simulator {
           this.exec(b ? b.body : s.otherwise, r, stepId);
           break;
         }
+        case "case": {
+          // the first branch whose labels hold the selector's (whole) value, else ELSE
+          const raw = evaluate(s.selector, this.env(r, undefined));
+          const v = Math.trunc(typeof raw === "boolean" ? (raw ? 1 : 0) : Number(raw));
+          const b = s.branches.find((x) => x.labels.some((l) => v >= l.lo && v <= l.hi));
+          this.exec(b ? b.body : s.otherwise, r, stepId);
+          break;
+        }
         case "call":
           this.callRoutine(s.routine);
           break;
@@ -946,7 +954,7 @@ function shown(t: GTransition): string {
 function nonRetentive(stmts: readonly Stmt[], out: string[] = []): string[] {
   for (const s of stmts) {
     if (s.k === "assign" && !s.retentive) out.push(s.target);
-    if (s.k === "if") {
+    if (s.k === "if" || s.k === "case") {
       for (const b of s.branches) nonRetentive(b.body, out);
       nonRetentive(s.otherwise, out);
     }

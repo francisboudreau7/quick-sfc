@@ -540,7 +540,7 @@ export function createHelp(root: HTMLElement, deps: HelpDeps): Help {
 
   function renderEntry(): void {
     const e = findEntry(place.reference) ?? REFERENCE[0]!;
-    pageEl.append(h("div", "help-crumb", `Reference · ${escapeHtml(e.group)}`), h("h2", "", escapeHtml(e.title)), h("div", "", codeHtml(e.syntax)));
+    pageEl.append(h("div", "help-crumb", `Reference · ${escapeHtml(e.group)}`), h("h2", "", escapeHtml(e.title)), h("p", "help-lead", inline(e.description)), h("div", "", codeHtml(e.syntax)));
     if (e.example) pageEl.append(setPlayground(e.example, e.title));
     pageEl.append(h("h3", "", "Rules"));
     const ul = h("ul", "help-rules");

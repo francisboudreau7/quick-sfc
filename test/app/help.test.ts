@@ -38,6 +38,10 @@ describe("Help → Reference", () => {
       if (e.example) expect(problems(e.example)).toEqual([]);
       expect(e.rules.length).toBeGreaterThan(0);
       expect(e.rules.length).toBeLessThanOrEqual(5);
+      // one concise sentence under the title
+      expect(e.description).toMatch(/^[A-Z`].*\.$/);
+      expect(e.description.length).toBeLessThanOrEqual(110);
+      expect(e.description.split(/\. /)).toHaveLength(1);
       for (const c of e.problems) expect(findProblem(c), c).toBeDefined();
       for (const id of e.see) expect(findEntry(id), id).toBeDefined();
       expect(REFERENCE_GROUPS).toContain(e.group as (typeof REFERENCE_GROUPS)[number]);

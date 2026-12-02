@@ -63,7 +63,7 @@ function lessonBody(l: Lesson, n: number): string {
 }
 
 function entryBody(e: RefEntry): string {
-  const parts = [`<h2>${escapeHtml(e.title)}</h2>`, codeHtml(e.syntax)];
+  const parts = [`<h2>${escapeHtml(e.title)}</h2>`, `<p class="lead">${inline(e.description)}</p>`, codeHtml(e.syntax)];
   if (e.example) parts.push(`<div class="pair">${codeHtml(e.example)}<div class="dia">${diagramsHtml(compileExample(e.example))}</div></div>`);
   parts.push(`<ul>${e.rules.map((r) => `<li>${inline(r)}</li>`).join("")}</ul>`);
   if (e.problems.length) {

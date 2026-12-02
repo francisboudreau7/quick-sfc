@@ -37,6 +37,25 @@ let sim: Simulator | undefined;
 let simTimer: number | undefined;
 let simRev = 0;
 let showTrace = false;
+/** The input held down by its push button in the live tags, and its value before. */
+let pushed: string | undefined;
+let pushedBefore = false;
+
+/** A held push button released: the input gets its value from before the press back. */
+function releasePush(): void {
+  if (pushed === undefined) return;
+  const name = pushed;
+  pushed = undefined;
+  if (!sim) return;
+  sim.setTag(name, pushedBefore);
+  renderSim();
+}
+
+/** The live tags' button icons: a toggle switch, and a push button (a ring, its center grows when pressed). */
+const ICON_TOGGLE =
+  '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><rect x="2" y="6" width="16" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle class="knob" cx="6" cy="10" r="2.4" fill="currentColor"/></svg>';
+const ICON_PUSH =
+  '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><circle class="dot" cx="10" cy="10" r="3" fill="currentColor"/></svg>';
 
 /** The running simulation, if any. */
 export const currentSim = (): Simulator | undefined => sim;
@@ -122,6 +141,19 @@ export function renderSim(): void {
  * list is rebuilt every scan; a click (down and up on the same button) could then be lost.
  */
 function liveSwitch(e: MouseEvent | KeyboardEvent): void {
+  const p = (e.target as Element | null)?.closest?.<HTMLElement>(".live-push[data-tag]");
+  if (p && sim) {
+    // a push button: on while held; its release (anywhere) gives the value back
+    e.preventDefault();
+    const name = p.dataset["tag"]!;
+    if (pushed !== undefined) return;
+    pushedBefore = sim.valueOf(name)?.value === true;
+    pushed = name;
+    sim.setTag(name, true);
+    renderSim();
+    ui.liveTags.querySelector<HTMLElement>(`.live-push[data-tag="${CSS.escape(name)}"]`)?.focus();
+    return;
+  }
   const b = (e.target as Element | null)?.closest?.<HTMLElement>(".live-sw[data-tag]");
   if (!b || !sim) return;
   e.preventDefault();
@@ -162,15 +194,35 @@ export function renderSimPanels(): void {
   };
   const ins = tags.filter((t) => t.input);
   const outs = tags.filter((t) => !t.input);
-  if (ins.length) head("Inputs", "click to change");
+  if (ins.length) head("Inputs", "");
+  if (ins.some((t) => t.type === "BOOL")) {
+    // what each column of buttons does, above them
+    const cols = cell("div", "", "live-row live-cols");
+    const ctl = cell("span", "", "live-ctl");
+    ctl.append(cell("span", "", "live-bit"), cell("span", "Toggle", "live-colname"), cell("span", "Hold", "live-colname"));
+    cols.append(ctl);
+    rows.push(cols);
+  }
   for (const t of ins) {
     const row = cell("div", "", "live-row");
     if (t.type === "BOOL") {
-      const b = cell("button", t.value ? "1" : "0", `live-sw${t.value ? " on" : ""}`) as HTMLButtonElement;
-      b.type = "button";
-      b.title = `${t.name} = ${t.value ? 1 : 0}: click to toggle, Shift+click for one scan`;
-      b.dataset["tag"] = t.name;
-      row.append(b);
+      // the value, a switch (click: on / off, Shift+click: one scan) and a push button (on while held)
+      const ctl = cell("span", "", "live-ctl");
+      const bit = cell("span", t.value ? "1" : "0", `live-bit${t.value ? " on" : ""}`);
+      const sw = cell("button", "", `live-sw${t.value && pushed !== t.name ? " on" : ""}`) as HTMLButtonElement;
+      sw.type = "button";
+      sw.title = `${t.name} = ${t.value ? 1 : 0}: click to toggle, Shift+click for one scan`;
+      sw.setAttribute("aria-label", `Toggle ${t.name}`);
+      sw.dataset["tag"] = t.name;
+      sw.innerHTML = ICON_TOGGLE;
+      const push = cell("button", "", `live-push${pushed === t.name ? " on" : ""}`) as HTMLButtonElement;
+      push.type = "button";
+      push.title = `${t.name}: on while you hold the mouse button (or the space bar)`;
+      push.setAttribute("aria-label", `Hold ${t.name}`);
+      push.dataset["tag"] = t.name;
+      push.innerHTML = ICON_PUSH;
+      ctl.append(bit, sw, push);
+      row.append(ctl);
     } else {
       const inp = document.createElement("input");
       // a STRING input takes text (Phase 6a-2), a number input a number
@@ -259,7 +311,15 @@ export function installSimPanel(h: SimHost): void {
     if (e.button === 0) liveSwitch(e);
   });
   ui.liveTags.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") liveSwitch(e);
+    if ((e.key === "Enter" || e.key === " ") && !e.repeat) liveSwitch(e);
+  });
+  // a held push button is released wherever the mouse or the key comes up (the list is rebuilt
+  // every scan while playing, so the button under the pointer may be a new one)
+  window.addEventListener("pointerup", releasePush);
+  window.addEventListener("pointercancel", releasePush);
+  window.addEventListener("blur", releasePush);
+  ui.liveTags.addEventListener("keyup", (e) => {
+    if (e.key === "Enter" || e.key === " ") releasePush();
   });
   ui.simPlay.addEventListener("click", () => (simTimer === undefined ? playSim() : pauseSim()));
   el("sim-step").addEventListener("click", () => {

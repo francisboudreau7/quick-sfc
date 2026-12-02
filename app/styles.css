@@ -1159,12 +1159,20 @@ body.sim-on .canvas { cursor: default; }
 .live-tags { padding: 4px 0 10px; font-size: 13px; overflow: auto; }
 .live-h { display: flex; gap: 8px; align-items: baseline; padding: 8px 12px 3px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
 .live-h .live-note { text-transform: none; letter-spacing: 0; font-weight: 400; }
-.live-row { display: grid; grid-template-columns: 62px minmax(0, auto) minmax(0, 1fr); gap: 8px; align-items: center; padding: 2px 12px; }
+.live-row { display: grid; grid-template-columns: 90px minmax(0, auto) minmax(0, 1fr); gap: 8px; align-items: center; padding: 2px 12px; }
 .live-row.live-active { background: var(--sim-action-bg); }
 .live-name { font-family: var(--mono); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .live-note { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.live-sw { min-width: 30px; font: 700 12px var(--mono); border: 1px solid var(--sim-off); color: var(--sim-off); background: var(--surface); border-radius: 10px; padding: 1px 6px; cursor: pointer; }
-.live-sw.on { background: var(--sim-on); border-color: var(--sim-on); color: var(--surface); }
+.live-ctl { display: grid; grid-template-columns: 14px 36px 36px; gap: 2px; align-items: center; justify-items: center; }
+.live-bit { font: 700 12.5px var(--mono); text-align: center; color: var(--sim-off); }
+.live-bit.on { color: var(--sim-on); }
+.live-sw, .live-push { width: 26px; height: 22px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface); color: var(--muted); cursor: pointer; }
+.live-sw:hover, .live-push:hover { border-color: var(--accent); color: var(--text); }
+.live-sw.on, .live-push.on { background: var(--sim-on); border-color: var(--sim-on); color: var(--surface); }
+.live-sw.on .knob { transform: translateX(8px); }
+.live-push.on .dot { r: 4.2px; }
+.live-cols { padding-top: 0; padding-bottom: 0; }
+.live-colname { font-size: 10.5px; color: var(--muted); text-align: center; letter-spacing: 0.02em; }
 .live-num { width: 60px; font: 12.5px var(--mono); background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 1px 4px; }
 .live-val { font: 600 12.5px var(--mono); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .live-str { font: 600 12.5px var(--mono); color: var(--text); margin-right: 8px; }

@@ -287,3 +287,32 @@ test("STRING in the simulation: a text field for a STRING input, the chart compa
   await expect(page.locator("#stage svg .qsfc-step.qsfc-sim-active")).toContainText("run");
   await page.locator("#sim-stop").click();
 });
+
+test("live tags: a BOOL input's Hold button is on while held, back off when released", async ({ page }) => {
+  await newChart(page, ["tag latched : BOOL \"A latched input\"", ...SFC]);
+  await page.locator("#sim-btn").click();
+  await expect(page.locator("#sim-bar")).toBeVisible();
+  // the column names above the buttons
+  await expect(page.locator("#live-tags .live-cols")).toContainText("Toggle");
+  await expect(page.locator("#live-tags .live-cols")).toContainText("Hold");
+  const push = page.locator('#live-tags .live-push[data-tag="start_btn"]');
+  const box = (await push.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  // while playing the list is rebuilt every scan: the input stays on while the button is down
+  await page.waitForTimeout(400);
+  await expect(page.locator('#live-tags .live-push[data-tag="start_btn"]')).toHaveClass(/on/);
+  await expect(page.locator("#stage svg .qsfc-step.qsfc-sim-active")).toContainText("fill");
+  await page.mouse.up();
+  await expect(page.locator('#live-tags .live-push[data-tag="start_btn"]')).not.toHaveClass(/on/);
+  await expect(page.locator('#live-tags .live-sw[data-tag="start_btn"]')).not.toHaveClass(/on/);
+  // holding a latched input leaves it latched
+  await page.locator('#live-tags .live-sw[data-tag="latched"]').dispatchEvent("pointerdown", { button: 0 });
+  await expect(page.locator('#live-tags .live-sw[data-tag="latched"]')).toHaveClass(/on/);
+  const b2 = (await page.locator('#live-tags .live-push[data-tag="latched"]').boundingBox())!;
+  await page.mouse.move(b2.x + b2.width / 2, b2.y + b2.height / 2);
+  await page.mouse.down();
+  await page.mouse.up();
+  await expect(page.locator('#live-tags .live-sw[data-tag="latched"]')).toHaveClass(/on/);
+  await page.locator("#sim-stop").click();
+});

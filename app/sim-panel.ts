@@ -9,7 +9,7 @@ import { Simulator, type SimTag } from "../src/sim/index.js";
 import { TAG_TYPES } from "../src/model/types.js";
 import { cell, el, toast, ui } from "./dom.js";
 import type { Editor } from "./editor.js";
-import { activeLines, clockText, routineLive, traceLines } from "./sim.js";
+import { ICON_PUSH, ICON_TOGGLE, activeLines, clockText, routineLive, traceLines } from "./sim.js";
 import { simView } from "./simview.js";
 
 /** What the simulation needs from the window. */
@@ -91,11 +91,6 @@ function releasePush(): void {
   renderSim();
 }
 
-/** The live tags' button icons: a toggle switch, and a push button (a ring, its center grows when pressed). */
-const ICON_TOGGLE =
-  '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><rect x="2" y="6" width="16" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle class="knob" cx="6" cy="10" r="2.4" fill="currentColor"/></svg>';
-const ICON_PUSH =
-  '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><circle class="dot" cx="10" cy="10" r="3" fill="currentColor"/></svg>';
 
 /** The running simulation, if any. */
 export const currentSim = (): Simulator | undefined => sim;

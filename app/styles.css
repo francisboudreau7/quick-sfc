@@ -1066,8 +1066,7 @@ th[aria-sort] .sort { color: var(--text); }
 .help-pg-sim[hidden] { display: none; }
 .help-pg-sim-clock { font-family: var(--mono); color: var(--sim-on); font-weight: 600; margin-right: 4px; }
 .help-pg-sim-label, .help-pg-sim-note { color: var(--muted); }
-.help-pg-sw { min-width: 30px; font: 700 12px var(--mono); border: 1px solid var(--sim-off); color: var(--sim-off); background: var(--surface); border-radius: 10px; padding: 1px 6px; cursor: pointer; }
-.help-pg-sw.on { background: var(--sim-on); border-color: var(--sim-on); color: var(--surface); }
+.help-pg-in { display: inline-flex; gap: 5px; align-items: center; font-family: var(--mono); }
 .help-pg-num { display: inline-flex; gap: 4px; align-items: center; font-family: var(--mono); }
 .help-pg-out { display: inline-flex; gap: 5px; align-items: center; font-family: var(--mono); }
 .help-pg-val { font-weight: 600; color: var(--sim-on); }

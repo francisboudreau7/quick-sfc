@@ -10,7 +10,7 @@ import type { SimDraw } from "../../src/render/svg.js";
 import { Simulator } from "../../src/sim/index.js";
 import type { CompletionInfo } from "../complete.js";
 import type { Editor, EditorCallbacks } from "../editor.js";
-import { activeLines, clockText, simDraw } from "../sim.js";
+import { ICON_TOGGLE, activeLines, clockText, simDraw } from "../sim.js";
 import { LESSONS, REFERENCE, REFERENCE_GROUPS, findEntry, findLesson, searchReference } from "./content.js";
 import { codeHtml, compileExample, diagramsHtml, escapeHtml, inline, learningPage, referencePage } from "./page.js";
 import { PROBLEM_GROUPS, findProblem } from "./problems.js";
@@ -244,6 +244,7 @@ class Playground {
       }
       el.classList.toggle("on", t.value === true);
       el.querySelector(".live-lamp")?.classList.toggle("on", t.value === true);
+      for (const x of el.querySelectorAll(".live-sw, .live-bit")) x.classList.toggle("on", t.value === true);
       const val = el.querySelector(".v");
       if (val) val.textContent = v;
     }
@@ -262,12 +263,16 @@ class Playground {
     if (ins.length) parts.push(h("span", "help-pg-sim-label", "Inputs:"));
     for (const t of ins) {
       if (t.type === "BOOL") {
-        const b = button("", "help-pg-sw");
+        // as a row of the simulation panel's live tags: name, value, the toggle button
+        const wrap = h("span", "help-pg-in");
+        const b = button("", "live-sw");
         b.dataset["tag"] = t.name;
-        b.title = "Click to toggle, Shift+click for one scan";
-        b.append(document.createTextNode(`${t.name} `), h("span", "v"));
-        map.set(t.name, b);
-        parts.push(b);
+        b.title = `Toggle ${t.name} (Shift+click: on for one scan)`;
+        b.setAttribute("aria-label", `Toggle ${t.name}`);
+        b.innerHTML = ICON_TOGGLE;
+        wrap.append(document.createTextNode(t.name), h("span", "v live-bit"), b);
+        map.set(t.name, wrap);
+        parts.push(wrap);
       } else {
         const wrap = h("label", "help-pg-num", escapeHtml(t.name));
         const inp = document.createElement("input");

@@ -769,10 +769,10 @@ fill.qsfc:12:5: error E202: two steps in a row: 'fill' (line 10) and 'check'
 | E419 | `zz` is not a step or a named transition of this file (`sfc tags`, §7.7) |
 | E420 | `==` is not an operator in Logix ST: write `=` / `!=`: write `<>` (conditions, actions, ST, rungs; the editor's quick fix replaces it) |
 | E421 | An Add-On Instruction's logic names something that isn't its own (its parameters, local tags, EnableIn, EnableOut), or a routine that isn't its own |
+| E422 | `x := 1` doesn't end with `;`: every ST statement ends with `;` (actions, ST routines; after `END_IF`, `END_CASE`, … too; decided 2026-12-02, replacing the warning W402; the editor's quick fix adds it) |
 | E417 | `1.5` is not a DINT value / `40000` is not an INT value: a whole number from -32768 to 32767 / `Batch` is not a STRING value: write it in single quotes / a STRING holds at most 82 characters; a value needs the tag's type first; an I/O point can't have a value (§7.4) |
 | W400 | `strat_btn` is used only once; did you mean `start_btn`? |
 | W401 | `Valve` and `valve` are the same tag; the first spelling is used |
-| W402 | the action of `fill` doesn't end with `;` |
 | W403 | `valve = 1;` compares and does nothing; did you mean `:=`? |
 | W404 | tag `spare` is declared but never used |
 

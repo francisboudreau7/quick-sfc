@@ -1,7 +1,7 @@
 /**
  * Stage 2 of the tag analysis: every unit of code (an action, a condition, an ST routine, a ladder
  * rung's parts) is scanned, split into statements and read for type evidence; ST slips are
- * reported (E406, E407, E420, E601, E602, W402, W403).
+ * reported (E406, E407, E420, E422, E601, E602, W403).
  */
 import { type ActionLine, type ActionNode, type AfterTerm, type SourceText, type StepNode, type Sugar, key, walk } from "../../model/ast.js";
 import { type Diagnostic, error, warning } from "../../model/diagnostics.js";
@@ -23,14 +23,14 @@ export function readRoutines(ctx: TagContext): void {
   for (const r of ctx.program.routines) {
     if (r.kind === "st") {
       ctx.currentRoutine = r.name.text;
-      if (r.body.length) processUnit(ctx, r.body.map(toLines), false, `routine \`${r.name.text}\``);
+      if (r.body.length) processUnit(ctx, r.body.map(toLines), false);
       continue;
     }
     if (r.kind === "ladder") {
       ctx.currentRoutine = r.name.text;
       for (const g of r.rungs) {
         if (g.body) ladderUnits(ctx, g.body);
-        else if (g.neutral) processUnit(ctx, [toLines(g.neutral)], false, `routine \`${r.name.text}\``);
+        else if (g.neutral) processUnit(ctx, [toLines(g.neutral)], false, undefined, undefined, false);
       }
       continue;
     }
@@ -39,7 +39,7 @@ export function readRoutines(ctx: TagContext): void {
       if (el.kind === "step") {
         for (const a of el.actions) processAction(ctx, el, a);
       } else if (el.kind === "transition") {
-        if (el.condition.text.length && !el.else) processUnit(ctx, [toLines(el.condition)], true, undefined, undefined, el.after);
+        if (el.condition.text.length && !el.else) processUnit(ctx, [toLines(el.condition)], true, undefined, el.after);
       }
     }
   }
@@ -94,6 +94,64 @@ const segments = (toks: Tok[], initial: SegKind): Seg[] => {
     } else cur.push(t);
   }
   flush();
+  return out;
+};
+
+/** Keywords that end a statement: a `;` follows them. */
+const CLOSES = new Set(["END_IF", "END_CASE", "END_FOR", "END_WHILE", "END_REPEAT", "EXIT", "RETURN"]);
+
+/** E422: the statement from `first` to `last` doesn't end with `;`. Quick fix: add it. */
+function missingSemi(ctx: TagContext, sc: Scan, first: Tok, last: Tok): void {
+  const li = sc.lines.get(last.line);
+  const raw = li ? li.text.slice(last.col - li.col, last.end - li.col) : last.t;
+  // the statement as written, on its last line
+  const from = first.line === last.line ? first.col : (li?.col ?? last.col) + ((li?.text.length ?? 0) - (li?.text.trimStart().length ?? 0));
+  const text = li ? li.text.slice(from - li.col, last.end - li.col) : last.t;
+  ctx.diags.push({
+    ...error("E422", spanOf(last), `\`${text}\` doesn't end with \`;\``, "every ST statement ends with `;`"),
+    fix: { label: "Add ;", text: `${raw};` },
+  });
+}
+
+/** True for a token that can end an operand: a name, a number, a string, TRUE / FALSE, `)` / `]`. */
+const endsOperand = (t: Tok | undefined): boolean =>
+  !!t && (t.k === "id" || t.k === "num" || t.k === "str" || (t.k === "kw" && (t.u === "TRUE" || t.u === "FALSE")) || (t.k === "p" && (t.t === ")" || t.t === "]")));
+
+/** A CASE label starts at `k`: numbers, `,`, `..` and `-` up to a `:` that isn't an I/O address's. */
+const labelAt = (ts: Tok[], k: number): boolean => {
+  for (let j = k; j < ts.length; j++) {
+    const t = ts[j] as Tok;
+    if (t.k === "p" && t.t === ":") return j > k && !(ts[j - 1]!.end === t.col && ts[j + 1]?.col === t.end);
+    if (!(t.k === "num" || (t.k === "p" && (t.t === "," || t.t === "." || t.t === "..")) || (t.k === "op" && t.t === "-"))) return false;
+  }
+  return false;
+};
+
+/**
+ * The statements of a segment whose `;` are missing (E422): a new statement starts where a name
+ * (or a CASE label) follows an operand, e.g. `x := 1` then `y := 2` on the next line.
+ */
+const splitStatements = (ts: Tok[]): Tok[][] => {
+  const out: Tok[][] = [];
+  let start = 0;
+  let depth = 0;
+  for (let k = 0; k < ts.length; k++) {
+    const t = ts[k] as Tok;
+    if (t.k === "p" && (t.t === "(" || t.t === "[")) depth++;
+    else if (t.k === "p" && (t.t === ")" || t.t === "]")) depth = Math.max(0, depth - 1);
+    const prev = ts[k - 1];
+    // `call` is followed by its routine's name
+    if (depth || k === start || !endsOperand(prev) || (prev?.k === "id" && key(prev.t) === "call")) continue;
+    const rest = ts.slice(k);
+    const starts =
+      t.k === "id"
+        ? key(t.t) === "call" || depth0(rest, isAssign) >= 0 || (rest[1]?.t === "(" && rest[1].col === t.end) // `SFR(seq, idle)`
+        : (t.k === "num" || (t.k === "op" && t.t === "-")) && labelAt(ts, k);
+    if (!starts) continue;
+    out.push(ts.slice(start, k));
+    start = k;
+  }
+  out.push(ts.slice(start));
   return out;
 };
 
@@ -157,7 +215,6 @@ const sugarTokens = (line: number, sg: Sugar): Tok[] => {
 
 /**
  * One unit of code.
- * `label`: what the W402 message names, e.g. "the action of `fill`".
  * `sugar`: sugar lines of the unit (by line number), analyzed as their expansion.
  * `after`: the `after 5s` terms of a condition (SPEC §4.4), analyzed as a Boolean operand
  * (they become `step.T >= ms` on export and hold no tag).
@@ -166,9 +223,10 @@ function processUnit(
   ctx: TagContext,
   lines: LineIn[],
   isCond: boolean,
-  label = "the action",
   sugar: ReadonlyMap<number, Sugar> = new Map(),
   after: readonly AfterTerm[] = [],
+  /** false for a rung's neutral text (`XIC(a)OTE(b);`): ladder, not ST, no E422 */
+  st = true,
 ): void {
   const { diags } = ctx;
   const sc = unitTokens(ctx, lines, sugar, after);
@@ -184,15 +242,14 @@ function processUnit(
     }
   }
 
-  // W402: the last code token of an action must be `;`
-  if (!isCond && toks.length) {
-    const last = toks[toks.length - 1] as Tok;
-    if (!(last.k === "p" && last.t === ";")) {
-      diags.push(warning("W402", spanOf(last), `${label} doesn't end with \`;\``, "end the last statement with `;`"));
-    }
+  // E422: after END_IF, END_CASE, ..., EXIT and RETURN, a `;` (the statements' own: readStatements)
+  if (!isCond && st) {
+    toks.forEach((t, k) => {
+      if (t.k === "kw" && CLOSES.has(t.u) && !(toks[k + 1]?.k === "p" && toks[k + 1]?.t === ";")) missingSemi(ctx, sc, t, t);
+    });
   }
 
-  readStatements(ctx, sc, isCond);
+  readStatements(ctx, sc, isCond, st);
 }
 
 /**
@@ -269,13 +326,29 @@ function checkBrackets(ctx: TagContext, sc: Scan): void {
 }
 
 /** Each statement (or each part of a condition): `call`, an assignment, or an expression. */
-function readStatements(ctx: TagContext, sc: Scan, isCond: boolean): void {
+function readStatements(ctx: TagContext, sc: Scan, isCond: boolean, st = true): void {
   const { diags, calls } = ctx;
   const mkParser = (ts: Tok[]): ExprParser => new ExprParser(ctx, ts, sc);
   for (const seg of segments(sc.toks, isCond ? "bool" : "stmt")) {
-    let ts = seg.toks;
+    if (isCond || !st || seg.kind !== "stmt") {
+      statement(seg.toks, seg.kind, seg.semi);
+      continue;
+    }
+    // E422: each statement ends with `;`
+    const pieces = splitStatements(seg.toks);
+    pieces.forEach((ts, k) => {
+      const last = k === pieces.length - 1;
+      // a CASE label alone (`0:` before an IF) is not a statement
+      const onlyLabel = labelAt(ts, 0) && ts[ts.length - 1]?.t === ":";
+      if ((!last || !seg.semi) && !onlyLabel) missingSemi(ctx, sc, ts[0] as Tok, ts[ts.length - 1] as Tok);
+      statement(ts, seg.kind, last ? seg.semi : undefined);
+    });
+  }
+
+  function statement(toks: Tok[], kind: SegKind, semi: Tok | undefined): void {
+    let ts = toks;
     const ai0 = depth0(ts, isAssign);
-    if (!isCond && seg.kind === "stmt") {
+    if (!isCond && kind === "stmt") {
       // CASE label (`1, 2:` or `3..5:`): skipped
       // (not the colons of an I/O address: `Local:2:O.Data.3`, glued to what is around them)
       const ci = depth0(ts, (t) => {
@@ -287,7 +360,7 @@ function readStatements(ctx: TagContext, sc: Scan, isCond: boolean): void {
       });
       if (ci >= 0 && (ai0 < 0 || ci < ai0)) ts = ts.slice(ci + 1);
     }
-    if (!ts.length) continue;
+    if (!ts.length) return;
     // `call routine;` (SPEC §4.5)
     const c0 = ts[0] as Tok;
     if (c0.k === "id" && key(c0.t) === "call") {
@@ -301,7 +374,7 @@ function readStatements(ctx: TagContext, sc: Scan, isCond: boolean): void {
       } else {
         diags.push(error("E601", whole, "write `call routine_name;`", "one routine name after `call`, then `;`"));
       }
-      continue;
+      return;
     }
     const ai = depth0(ts, isAssign);
     if (ai >= 0) {
@@ -317,23 +390,23 @@ function readStatements(ctx: TagContext, sc: Scan, isCond: boolean): void {
       if (isCond) {
         diags.push(error("E406", spanOf(opTok), `\`${opTok.t}\` in a condition: did you mean \`=\`?`, "a condition compares with `=`; assignments belong in actions"));
         consumeArg(ctx, rhs);
-      } else if (seg.kind === "for") {
+      } else if (kind === "for") {
         if (lhs.tag) ctx.evid(lhs.tag, "DINT");
         consumeInt(ctx, rhs);
       } else assignEvidence(ctx, lhs, rhs);
-      continue;
+      return;
     }
     const p = mkParser(ts);
     const es = p.top();
     const first = es[0] ?? E_UNK();
-    if (seg.kind === "bool") consumeBool(ctx, first);
-    else if (seg.kind === "int" || seg.kind === "for") consumeInt(ctx, first);
+    if (kind === "bool") consumeBool(ctx, first);
+    else if (kind === "int" || kind === "for") consumeInt(ctx, first);
     else if (isCond) consumeBool(ctx, first);
     else consumeArg(ctx, first);
     for (const x of es.slice(1)) consumeArg(ctx, x);
-    if (!isCond && seg.kind === "stmt" && depth0(ts, (t) => t.k === "op" && t.t === "=") >= 0) {
+    if (!isCond && kind === "stmt" && depth0(ts, (t) => t.k === "op" && t.t === "=") >= 0) {
       const a = ts[0] as Tok;
-      const b = seg.semi ?? (ts[ts.length - 1] as Tok);
+      const b = semi ?? (ts[ts.length - 1] as Tok);
       diags.push(warning("W403", spanOf(a), `\`${p.sliceText(a, b)}\` compares and does nothing; did you mean \`:=\`?`, "assignment is `:=`; `=` only compares"));
     }
   }
@@ -341,16 +414,10 @@ function readStatements(ctx: TagContext, sc: Scan, isCond: boolean): void {
 
 const toLines = (st: SourceText): LineIn => ({ text: st.text, line: st.span.line, col: st.span.col });
 
-/** W402 names the qualifier when the step has several actions or a non-N one (SPEC §4.3). */
-const actionLabel = (step: StepNode, a: ActionNode): string =>
-  step.actions.length === 1 && a.qualifier === "N"
-    ? `the action of \`${step.name.text}\``
-    : `the ${a.qualifier} action of \`${step.name.text}\``;
-
 function processAction(ctx: TagContext, step: StepNode, a: ActionNode): void {
   const sugar = new Map<number, Sugar>();
   for (const l of a.lines as ActionLine[]) if (l.sugar) sugar.set(l.span.line, l.sugar);
-  processUnit(ctx, a.lines.map(toLines), false, actionLabel(step, a), sugar);
+  processUnit(ctx, a.lines.map(toLines), false, sugar);
   // sugar tags are BOOL (SPEC §4.3); a name that is not a tag (a step: E400) gets none
   for (const sg of sugar.values()) {
     for (const nm of sg.names) {

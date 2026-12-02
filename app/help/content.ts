@@ -251,7 +251,7 @@ export const LESSONS: readonly Lesson[] = [
     broken: true,
     summary: [
       ["E104", "`5` has no unit"],
-      ["W402", "the action doesn't end with `;`"],
+      ["E422", "`valve [:=] 1` doesn't end with `;`"],
       ["E303", "`idel` is not a step: did you mean `idle`?"],
     ],
     tries: [{ prompt: "Fix the three problems.", solution: L("init idle", "-- start_btn", "step fill 5s", "  valve [:=] 1;", "-- fill.done -> idle") }],
@@ -439,7 +439,7 @@ export const REFERENCE: readonly RefEntry[] = [
     syntax: L("step fill", "  valve [:=] 1;     // back to 0 when the step ends", "  count := 0;       // stays"),
     example: L("init idle", "-- start_btn", "step fill", "  valve [:=] 1;", "  IF level > 80 THEN", "    alarm [:=] 1;", "  END_IF;", "-- level_high -> idle"),
     rules: ["The lines under a step; they run every scan while it is active.", "`[:=]` is reset when the step ends; `:=` keeps its value.", "End each statement with `;`."],
-    problems: ["E209", "W402", "W403"],
+    problems: ["E209", "E422", "W403"],
     see: ["sugar", "qualifiers"],
   },
   {

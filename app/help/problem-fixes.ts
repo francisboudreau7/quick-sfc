@@ -81,10 +81,10 @@ export const PROBLEM_FIXES: Readonly<Record<string, string>> = {
   E418: L("controller", "  tag x : DINT", "end", "init idle", "  x := 1;", "-- go -> idle"),
   E421: L("aoi Lamp", "  in Run : BOOL", "  in Go : BOOL", "  ladder Logic", "  rung Run  Go  ( EnableOut )", "end", "tag go : BOOL", "init idle", "-- go -> idle"),
   E420: L("init idle", "-- start", "step fill", "-- fill.Count = 5 -> idle"),
+  E422: L("init idle", "  valve [:=] 1;", "  pump [:=] 1;", "-- go -> idle"),
   E419: L("controller", "  sfc tags idle", "end", "init idle", "-- go -> idle"),
   W400: L("init idle", "-- start_btn", "step fill", "  valve [:=] 1;", "-- NOT start_btn -> idle"),
   W401: L("init idle", "-- start AND ready -> idle"),
-  W402: L("init idle", "  valve [:=] 1;", "-- go -> idle"),
   W403: L("init idle", "  valve := 1;", "-- go -> idle"),
   W404: L("tag spare : DINT", "init idle", "  spare := 1;", "-- go -> idle"),
   // ---- routines

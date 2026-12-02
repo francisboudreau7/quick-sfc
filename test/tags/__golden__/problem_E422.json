@@ -6,10 +6,23 @@
    "declared": false,
    "uses": [
     {
-     "line": 3,
+     "line": 4,
      "col": 4,
-     "endLine": 3,
+     "endLine": 4,
      "endCol": 6
+    }
+   ]
+  },
+  {
+   "name": "pump",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 3,
+     "col": 3,
+     "endLine": 3,
+     "endCol": 7
     }
    ]
   },
@@ -29,15 +42,19 @@
  ],
  "diagnostics": [
   {
-   "code": "W402",
-   "severity": "warning",
-   "message": "the action of `idle` doesn't end with `;`",
-   "hint": "end the last statement with `;`",
+   "code": "E422",
+   "severity": "error",
+   "message": "`valve [:=] 1` doesn't end with `;`",
+   "hint": "every ST statement ends with `;`",
    "span": {
     "line": 2,
     "col": 14,
     "endLine": 2,
     "endCol": 15
+   },
+   "fix": {
+    "label": "Add ;",
+    "text": "1;"
    }
   }
  ],

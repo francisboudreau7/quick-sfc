@@ -29,15 +29,19 @@
  ],
  "diagnostics": [
   {
-   "code": "W402",
-   "severity": "warning",
-   "message": "the action of `fill` doesn't end with `;`",
-   "hint": "end the last statement with `;`",
+   "code": "E422",
+   "severity": "error",
+   "message": "`valve [:=] 1` doesn't end with `;`",
+   "hint": "every ST statement ends with `;`",
    "span": {
     "line": 4,
     "col": 14,
     "endLine": 4,
     "endCol": 15
+   },
+   "fix": {
+    "label": "Add ;",
+    "text": "1;"
    }
   },
   {

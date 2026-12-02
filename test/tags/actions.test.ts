@@ -42,9 +42,9 @@ describe("tags: output sugar", () => {
     expect(d[0]!.span).toMatchObject({ line: 3, col: 7 });
   });
 
-  it("a sugar line never needs a `;` (no W402)", () => {
-    expect(diags(src("init a", "  on valve", "-- TRUE -> a"), "W402")).toEqual([]);
-    expect(diags(src("init a", "  x := 1;", "  set y // latch", "-- TRUE -> a"), "W402")).toEqual([]);
+  it("a sugar line never needs a `;` (no E422)", () => {
+    expect(diags(src("init a", "  on valve", "-- TRUE -> a"), "E422")).toEqual([]);
+    expect(diags(src("init a", "  x := 1;", "  set y // latch", "-- TRUE -> a"), "E422")).toEqual([]);
   });
 
   it("`set fill` on a step name is E400, and makes no tag", () => {
@@ -59,23 +59,16 @@ describe("tags: output sugar", () => {
   });
 });
 
-describe("tags: W402 per action", () => {
-  it("names the qualifier of the action that lacks the `;`", () => {
-    const d = diags(src("init fill", "  x [:=] 1", "  S", "    y := 1;", "  L 5s", "    z [:=] 1", "-- TRUE -> fill"), "W402");
+describe("tags: E422 per action", () => {
+  it("each action's statements end with `;`", () => {
+    const d = diags(src("init fill", "  x [:=] 1", "  S", "    y := 1;", "  L 5s", "    z [:=] 1", "-- TRUE -> fill"), "E422");
     expect(d.map((x) => [x.span.line, x.message])).toEqual([
-      [2, "the N action of `fill` doesn't end with `;`"],
-      [6, "the L action of `fill` doesn't end with `;`"],
+      [2, "`x [:=] 1` doesn't end with `;`"],
+      [6, "`z [:=] 1` doesn't end with `;`"],
     ]);
   });
 
-  it("keeps the old message for a step with one N action", () => {
-    expect(diags(src("init fill", "  x [:=] 1", "-- TRUE -> fill"), "W402")[0]!.message).toBe("the action of `fill` doesn't end with `;`");
-    expect(diags(src("init fill", "  S", "    x := 1", "-- TRUE -> fill"), "W402")[0]!.message).toBe(
-      "the S action of `fill` doesn't end with `;`",
-    );
-  });
-
   it("each action is its own unit: a `;` in the next action doesn't end this one", () => {
-    expect(diags(src("init fill", "  x := 1", "  P", "    ;", "-- TRUE -> fill"), "W402")).toHaveLength(1);
+    expect(diags(src("init fill", "  x := 1", "  P", "    ;", "-- TRUE -> fill"), "E422")).toHaveLength(1);
   });
 });

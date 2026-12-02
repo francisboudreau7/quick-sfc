@@ -336,7 +336,7 @@ describe("E405 / E410 reserved names and namespace", () => {
   });
 });
 
-describe("ST slips: E406 / E407 / W402 / W403", () => {
+describe("ST slips: E406 / E407 / E422 / W403", () => {
   it("E406: := in a condition (also [:=])", () => {
     const r = cond("a := 1", "b [:=] 1");
     const d = byCode(r, "E406");
@@ -372,18 +372,20 @@ describe("ST slips: E406 / E407 / W402 / W403", () => {
   it("brackets inside strings and comments do not count", () => {
     expect(byCode(act(["x := ')' ; // (", "(* ( *) y := 1;"]), "E407")).toHaveLength(0);
   });
-  it("W402: last code line without ;", () => {
+  it("E422: last code line without ;", () => {
     const r = run({ body: [{ step: "fill", init: true, action: ["valve [:=] 1;", "pump [:=] 1  // no semicolon", "", "// final comment", "(* and block *)"] }] });
-    const d = byCode(r, "W402");
+    const d = byCode(r, "E422");
     expect(d).toHaveLength(1);
-    expect(d[0]!.message).toBe("the action of `fill` doesn't end with `;`");
+    expect(d[0]!.severity).toBe("error");
+    expect(d[0]!.message).toBe("`pump [:=] 1` doesn't end with `;`");
     expect(d[0]!.span.line).toBe(3);
+    expect(d[0]!.fix?.text).toBe("1;");
   });
-  it("W402 is not reported when the last statement ends with ; (even with a comment)", () => {
-    expect(codes(act(["x := 1; // done", "// more"]))).not.toContain("W402");
-    expect(codes(act(["IF a THEN", "  x := 1;", "END_IF;"]))).not.toContain("W402");
-    expect(codes(act(["IF a THEN", "  x := 1;", "END_IF"]))).toContain("W402");
-    expect(codes(act(["// only a comment"]))).not.toContain("W402");
+  it("E422 is not reported when each statement ends with ; (even with a comment)", () => {
+    expect(codes(act(["x := 1; // done", "// more"]))).not.toContain("E422");
+    expect(codes(act(["IF a THEN", "  x := 1;", "END_IF;"]))).not.toContain("E422");
+    expect(codes(act(["IF a THEN", "  x := 1;", "END_IF"]))).toContain("E422");
+    expect(codes(act(["// only a comment"]))).not.toContain("E422");
   });
   it("W403: x = value; as a statement", () => {
     const r = act(["valve = 1;", "IF level = 3 THEN", "  q := 1;", "END_IF;", "w := (a = b);"]);

@@ -1172,6 +1172,8 @@ body.sim-on .canvas { cursor: default; }
 .live-sw.on .knob { transform: translateX(8px); }
 .live-push.on .dot { r: 4.2px; }
 .live-group { padding-top: 5px; padding-bottom: 0; }
+.live-filter { display: flex; align-items: center; gap: 6px; padding: 4px 12px 2px; font-size: 12.5px; cursor: pointer; }
+.live-filter input { margin: 0; }
 .live-type { font: 600 10.5px var(--mono); color: var(--muted); letter-spacing: 0.03em; }
 .live-colname { font-size: 10.5px; color: var(--muted); text-align: center; letter-spacing: 0.02em; }
 .live-num { width: 60px; font: 12.5px var(--mono); background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 1px 4px; }

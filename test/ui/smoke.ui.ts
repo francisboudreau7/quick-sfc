@@ -316,3 +316,26 @@ test("live tags: a BOOL input's Hold button is on while held, back off when rele
   await expect(page.locator('#live-tags .live-sw[data-tag="latched"]')).toHaveClass(/on/);
   await page.locator("#sim-stop").click();
 });
+
+test("live tags: This routine only follows the routine on screen", async ({ page }) => {
+  await page.locator("#examples-btn").click();
+  await page.locator("#example-items [role=menuitem]", { hasText: "A whole plant" }).click();
+  await page.locator("#sim-btn").click();
+  await expect(page.locator("#sim-bar")).toBeVisible();
+  await page.locator("#sim-play").click(); // pause: the list changes only when asked
+  const names = page.locator("#live-tags .live-name");
+  await expect(names.filter({ hasText: /^kitchen_txt$/ })).toHaveCount(1);
+  await page.locator('#live-tags input[data-filter="routine"]').check();
+  const tabs = page.locator("#routine-tabs");
+  await tabs.getByText("bottling", { exact: true }).click();
+  await expect(page.locator("#live-tags .live-filter")).toContainText("bottling");
+  await expect(names.filter({ hasText: /^line_txt$/ })).toHaveCount(1);
+  await expect(names.filter({ hasText: /^kitchen_txt$/ })).toHaveCount(0);
+  await expect(names.filter({ hasText: /^index$/ })).toHaveCount(1); // a bottling step
+  await expect(names.filter({ hasText: /^mix$/ })).toHaveCount(0); // a kitchen step
+  await tabs.getByText("kitchen", { exact: true }).click();
+  await expect(names.filter({ hasText: /^kitchen_txt$/ })).toHaveCount(1);
+  await page.locator('#live-tags input[data-filter="routine"]').uncheck();
+  await expect(names.filter({ hasText: /^line_txt$/ })).toHaveCount(1);
+  await page.locator("#sim-stop").click();
+});

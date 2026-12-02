@@ -3,7 +3,7 @@
  * scan. The bar (play, step, reset, speed, scan time), the live tags and the trace, and clicks on
  * the diagram (an input toggles, a transition fires). The pure part is app/sim.ts.
  */
-import type { CompileResult } from "../src/compile.js";
+import type { CompiledRoutine, CompileResult } from "../src/compile.js";
 import type { Graph } from "../src/model/graph.js";
 import { Simulator, type SimTag } from "../src/sim/index.js";
 import { TAG_TYPES } from "../src/model/types.js";
@@ -31,6 +31,8 @@ export interface SimHost {
   afterStop(): void;
   /** The tag table (shown again when the simulation stops). */
   renderTags(): void;
+  /** The routine on screen (its tab), for Live tags' "This routine only". */
+  activeRoutine(): CompiledRoutine | undefined;
 }
 
 let host: SimHost;
@@ -41,6 +43,30 @@ let showTrace = false;
 /** The input held down by its push button in the live tags, and its value before. */
 let pushed: string | undefined;
 let pushedBefore = false;
+/** Live tags: only the tags of the routine on screen (remembered in this browser). */
+let thisRoutineOnly = readPref();
+
+function readPref(): boolean {
+  try {
+    return localStorage.getItem("qsfc.sim.thisRoutineOnly") === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** The routine on screen changed: with "This routine only", the list follows it. */
+export function simRoutineShown(): void {
+  if (sim && thisRoutineOnly) renderSimPanels();
+}
+
+/** The tags `r` reads or writes (lower case): those used on its lines. */
+function tagsOf(r: CompiledRoutine): Set<string> {
+  const out = new Set<string>();
+  for (const t of host.chart()?.result?.tags ?? []) {
+    if (t.uses.some((u) => u.line >= r.lines.from && u.line <= r.lines.to)) out.add(t.name.toLowerCase());
+  }
+  return out;
+}
 
 /** A held push button released: the input gets its value from before the press back. */
 function releasePush(): void {
@@ -185,7 +211,7 @@ export function renderSimPanels(): void {
   const s = sim;
   // While a value is being typed in the list, it isn't rebuilt (it is, every scan, while
   // playing): a new field would lose what is typed and its change. It catches up on leaving it.
-  const typing = document.activeElement instanceof HTMLInputElement && ui.liveTags.contains(document.activeElement);
+  const typing = document.activeElement instanceof HTMLInputElement && document.activeElement.type !== "checkbox" && ui.liveTags.contains(document.activeElement);
   const tags = s.tagList();
   const rows: HTMLElement[] = [];
   const head = (title: string, note: string): void => {
@@ -200,8 +226,19 @@ export function renderSimPanels(): void {
     return i < 0 ? TAG_TYPES.length : i;
   };
   const byType = (a: SimTag, b: SimTag): number => rank(a) - rank(b) || (a.name.toLowerCase() < b.name.toLowerCase() ? -1 : a.name.toLowerCase() > b.name.toLowerCase() ? 1 : 0);
-  const ins = tags.filter((t) => t.input).sort(byType);
-  const outs = tags.filter((t) => !t.input).sort(byType);
+  // "This routine only": the tags the routine on screen uses (a member goes with its tag)
+  const routine = thisRoutineOnly ? host.activeRoutine() : undefined;
+  const used = routine ? tagsOf(routine) : undefined;
+  const shown = used ? tags.filter((t) => used.has(/^[A-Za-z_]\w*/.exec(t.name)![0].toLowerCase())) : tags;
+  const filter = cell("label", "", "live-filter");
+  const box = document.createElement("input");
+  box.type = "checkbox";
+  box.checked = thisRoutineOnly;
+  box.dataset["filter"] = "routine";
+  filter.append(box, " This routine only", cell("span", routine ? ` · ${routine.name}` : "", "live-note"));
+  rows.push(filter);
+  const ins = shown.filter((t) => t.input).sort(byType);
+  const outs = shown.filter((t) => !t.input).sort(byType);
   /** A type's name before its group; over the BOOL inputs, what each column of buttons does. */
   const group = (t: SimTag, prev: SimTag | undefined, input: boolean): void => {
     if (prev && prev.type === t.type) return;
@@ -271,7 +308,7 @@ export function renderSimPanels(): void {
     row.append(cell("span", t.name, "live-name"), note);
     rows.push(row);
   }
-  const steps = s.stepList();
+  const steps = s.stepList().filter((x) => !routine || x.routine.toLowerCase() === routine.name.toLowerCase());
   if (steps.length) head("Steps", "");
   const multi = new Set(steps.map((x) => x.routine)).size > 1;
   for (const st of steps) {
@@ -281,7 +318,7 @@ export function renderSimPanels(): void {
     rows.push(row);
   }
   if (!typing) ui.liveTags.replaceChildren(...rows);
-  ui.tagCount.textContent = String(tags.length);
+  ui.tagCount.textContent = String(shown.length);
   if (showTrace) {
     ui.traceList.replaceChildren(...traceLines(s.trace).map((l) => cell("li", l.text, `trace-${l.kind}`)));
   }
@@ -320,6 +357,17 @@ export function installSimPanel(h: SimHost): void {
   host = h;
   ui.liveTags.addEventListener("pointerdown", (e) => {
     if (e.button === 0) liveSwitch(e);
+  });
+  ui.liveTags.addEventListener("change", (e) => {
+    const box = e.target as HTMLInputElement;
+    if (box.dataset["filter"] !== "routine") return;
+    thisRoutineOnly = box.checked;
+    try {
+      localStorage.setItem("qsfc.sim.thisRoutineOnly", thisRoutineOnly ? "1" : "0");
+    } catch {
+      // private mode: the choice lasts until the page is closed
+    }
+    renderSimPanels();
   });
   ui.liveTags.addEventListener("keydown", (e) => {
     if ((e.key === "Enter" || e.key === " ") && !e.repeat) liveSwitch(e);

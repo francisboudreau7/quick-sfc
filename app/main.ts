@@ -73,7 +73,7 @@ import { createHelp } from "./help/view.js";
 import { Simulator } from "../src/sim/index.js";
 import { simDraw } from "./sim.js";
 import { hideMenu, installMenuBar, menuIsOpen } from "./menubar.js";
-import { currentSim, installSimPanel, renderSim, simClick, simRevision, startSim, stopSim } from "./sim-panel.js";
+import { currentSim, installSimPanel, renderSim, simClick, simRevision, simRoutineShown, startSim, stopSim } from "./sim-panel.js";
 import { shouldApplyText, Watcher } from "./watch.js";
 import { cell, el, toast, ui } from "./dom.js";
 import { canPickOpen, canPickSave, download, fsWindow, PICKER_TYPES, writeHandle, type FileHandle } from "./files.js";
@@ -716,6 +716,7 @@ installSimPanel({
     renderTabs(result?.routines ?? [], activeIndex());
   },
   renderTags: () => renderTags(),
+  activeRoutine: () => activeRoutine(),
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -965,7 +966,9 @@ function renderDiagram(fit: boolean): void {
   const st = v.active?.kind === "st";
   const ladder = v.active?.kind === "ladder" ? v.active : undefined;
   renderTabs(result?.routines ?? [], v.index);
+  const routineChanged = shownIndex !== v.index;
   shownIndex = v.index;
+  if (routineChanged) simRoutineShown();
   // Position of the routine in the pane (an empty text keeps the first routine's last diagram).
   const pos = Math.max(0, v.index);
   ui.stView.hidden = !doc || !st;

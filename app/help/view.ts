@@ -14,6 +14,7 @@ import { activeLines, clockText, simDraw } from "../sim.js";
 import { LESSONS, REFERENCE, REFERENCE_GROUPS, findEntry, findLesson, searchReference } from "./content.js";
 import { codeHtml, compileExample, diagramsHtml, escapeHtml, inline, learningPage, referencePage } from "./page.js";
 import { PROBLEM_GROUPS, findProblem } from "./problems.js";
+import { PROBLEM_FIXES } from "./problem-fixes.js";
 
 export type HelpTab = "learning" | "reference" | "cheatsheet";
 
@@ -585,10 +586,11 @@ export function createHelp(root: HTMLElement, deps: HelpDeps): Help {
     pageEl.append(
       h("div", "help-crumb", "Reference · Problems"),
       h("h2", "", "Every message, by code"),
-      h("p", "help-lead", "Click <b>Try it</b> to load a chart that gives the message, then fix it."),
+      h("p", "help-lead", "Click <b>Show</b> to see a chart that gives the message, and the same chart corrected."),
     );
     const current = h("div", "help-problem-now");
-    const pg = setPlayground(first.example, first.code);
+    const pair = h("div", "help-fixpair");
+    /** A problem shown: what it means, its fix, its entries; its example beside the example corrected. */
     const showNow = (c: string): void => {
       const p = findProblem(c)!;
       current.innerHTML = `<b>${p.code}</b> ${inline(p.what)} <span class="help-muted">Fix: ${inline(p.fix)}</span>${p.exportOnly ? ' <span class="help-muted">(shown when exporting)</span>' : ""}`;
@@ -604,24 +606,40 @@ export function createHelp(root: HTMLElement, deps: HelpDeps): Help {
         });
         current.append(see);
       }
+      const ds = compileExample(p.example).diagnostics.filter((d) => d.code === p.code);
+      const bad = new Set(ds.flatMap((d) => lineRange(d.span.line, d.span.endLine ?? d.span.line)));
+      const left = h("div", "help-fixpane help-fixpane-bad");
+      left.append(h("div", "help-fixpane-title", "With the problem"));
+      left.insertAdjacentHTML("beforeend", markedCode(p.example, bad, "ln-bad"));
+      for (const d of ds) left.append(h("div", "help-fixpane-msg", `<b>${p.code}</b> line ${d.span.line}: ${inline(d.message)}`));
+      if (!ds.length && p.exportOnly) left.append(h("div", "help-fixpane-msg", "Shown when exporting, not while editing."));
+      const right = h("div", "help-fixpane help-fixpane-good");
+      right.append(h("div", "help-fixpane-title", "Corrected"));
+      const fixed = PROBLEM_FIXES[p.code];
+      if (fixed !== undefined) {
+        right.insertAdjacentHTML("beforeend", markedCode(fixed, changedLines(p.example, fixed), "ln-good"));
+        const open = button("Open in the editor", "help-link");
+        open.addEventListener("click", () => deps.openInEditor(fixed, `${p.code} corrected`));
+        right.append(open);
+      } else right.append(h("div", "help-fixpane-msg", inline(p.fix)));
+      pair.replaceChildren(left, right);
     };
     showNow(first.code);
-    pageEl.append(current, pg);
+    pageEl.append(current, pair);
     for (const g of PROBLEM_GROUPS) {
       pageEl.append(h("h3", "", escapeHtml(g.title)));
       const table = h("table", "help-codes");
       for (const p of g.items) {
         const tr = h("tr", p.code === first.code ? "on" : "");
         tr.dataset["code"] = p.code;
-        const tryIt = button("Try it", "help-link");
-        tryIt.addEventListener("click", () => {
-          playground?.load(p.example);
+        const showIt = button("Show", "help-link");
+        showIt.addEventListener("click", () => {
           showNow(p.code);
           for (const row of pageEl.querySelectorAll<HTMLElement>("tr[data-code]")) row.classList.toggle("on", row.dataset["code"] === p.code);
-          current.scrollIntoView({ block: "start", behavior: "smooth" });
+          pageEl.firstElementChild?.scrollIntoView({ block: "start", behavior: "smooth" });
         });
         tr.append(h("td", "", `<b>${p.code}</b>`), h("td", "", inline(p.what)), h("td", "help-muted", inline(p.fix)), h("td"));
-        tr.lastElementChild!.append(tryIt);
+        tr.lastElementChild!.append(showIt);
         table.append(tr);
       }
       pageEl.append(table);
@@ -678,4 +696,31 @@ export function createHelp(root: HTMLElement, deps: HelpDeps): Help {
 /** A number as the strip shows it: whole numbers as is, others with two decimals. */
 function fmtValue(v: number): string {
   return Number.isInteger(v) ? String(v) : v.toFixed(2);
+}
+
+const lineRange = (from: number, to: number): number[] => Array.from({ length: Math.max(1, to - from + 1) }, (_, k) => from + k);
+
+/** A chart's code as Help shows it, its `marked` lines (1-based) with class `cls`. */
+function markedCode(source: string, marked: ReadonlySet<number>, cls: string): string {
+  const lines = codeHtml(source).replace(/^<pre class="help-code">|<\/pre>$/g, "").split("\n");
+  return `<pre class="help-code help-lines">${lines.map((l, k) => `<span class="ln${marked.has(k + 1) ? ` ${cls}` : ""}">${l || " "}</span>`).join("")}</pre>`;
+}
+
+/** The lines of `after` (1-based) that aren't in `before`: what the correction changed. */
+function changedLines(before: string, after: string): Set<number> {
+  const a = before.replace(/\n$/, "").split("\n");
+  const b = after.replace(/\n$/, "").split("\n");
+  // longest common subsequence of lines: the lines of `after` outside it changed
+  const dp = Array.from({ length: a.length + 1 }, () => new Array<number>(b.length + 1).fill(0));
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) dp[i]![j] = a[i] === b[j] ? dp[i + 1]![j + 1]! + 1 : Math.max(dp[i + 1]![j]!, dp[i]![j + 1]!);
+  const kept = new Set<number>();
+  for (let i = 0, j = 0; i < a.length && j < b.length; ) {
+    if (a[i] === b[j]) {
+      kept.add(j + 1);
+      i++;
+      j++;
+    } else if (dp[i + 1]![j]! >= dp[i]![j + 1]!) i++;
+    else j++;
+  }
+  return new Set(b.map((_, k) => k + 1).filter((n) => !kept.has(n)));
 }

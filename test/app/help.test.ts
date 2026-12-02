@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { compile, exportL5X } from "../../src/compile.js";
 import { LESSONS, REFERENCE, REFERENCE_GROUPS, findEntry, searchReference } from "../../app/help/content.js";
 import { PROBLEM_GROUPS, findProblem } from "../../app/help/problems.js";
+import { PROBLEM_FIXES } from "../../app/help/problem-fixes.js";
 import { findExample } from "../../app/examples.js";
 import { EXAMPLE_FILE, inline, learningPage, referencePage } from "../../app/help/page.js";
 
@@ -71,6 +72,16 @@ describe("Help → Problems: every code, with an example that gives it", () => {
       });
     }
   }
+  it("every code but E501 has a corrected example: no error, and not the code", () => {
+    const codes = PROBLEM_GROUPS.flatMap((g) => g.items);
+    expect(Object.keys(PROBLEM_FIXES).sort()).toEqual(codes.map((p) => p.code).filter((c) => c !== "E501").sort());
+    for (const p of codes) {
+      const fixed = PROBLEM_FIXES[p.code];
+      if (fixed === undefined) continue;
+      const d = p.exportOnly ? exportL5X(fixed, { fileName: EXAMPLE_FILE }).diagnostics : compile(fixed, { fileName: EXAMPLE_FILE }).diagnostics;
+      expect(d.filter((x) => x.severity === "error" || x.code === p.code).map((x) => `${p.code}: ${x.code} ${x.message}`)).toEqual([]);
+    }
+  });
 });
 
 describe("Help pages", () => {

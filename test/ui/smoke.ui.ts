@@ -350,6 +350,18 @@ test("problems: a problem's code opens its Help; the rest of the row goes to the
   await expect(help.locator(".help-crumb")).toContainText("Problems");
   await expect(help.locator(".help-problem-now")).toContainText("E406");
   await expect(help.locator("tr.on")).toContainText("E406");
+  // the example with its problem line marked, beside the example corrected
+  await expect(help.locator(".help-fixpane-bad .ln-bad")).not.toHaveCount(0);
+  await expect(help.locator(".help-fixpane-bad .help-fixpane-msg")).toContainText("E406");
+  await expect(help.locator(".help-fixpane-good .ln-good")).not.toHaveCount(0);
+  if (process.env["QSFC_SHOTS"]) await page.screenshot({ path: `${process.env["QSFC_SHOTS"]}/problems-E406.png` });
+  // Show: another code in the panes
+  await help.locator("tr[data-code='E206'] button", { hasText: "Show" }).click();
+  await expect(help.locator(".help-problem-now")).toContainText("E206");
+  await expect(help.locator("tr.on")).toContainText("E206");
+  await expect(help.locator(".help-fixpane-good pre")).toContainText("NOT a");
+  await expect(help.locator(".help-fixpair")).toBeInViewport({ ratio: 1 });
+  if (process.env["QSFC_SHOTS"]) await page.screenshot({ path: `${process.env["QSFC_SHOTS"]}/problems-E206.png` });
   await page.keyboard.press("Escape");
   await expect(help).toBeHidden();
   // a click elsewhere on the row still goes to the line, without Help

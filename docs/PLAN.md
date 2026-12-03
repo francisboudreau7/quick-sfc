@@ -670,6 +670,13 @@ Decided 2026-11-30 (questions with examples):
 - Divide by zero and DINT overflow: a note in the trace (Logix raises a minor fault) instead of a silent 0.
 - Checks: the same ST still exports unchanged; the logic checks (W700–W704) keep treating function calls as undecidable.
 
+**6d · I/O modules that survive a round trip** (asked 2026-12-03). Today the cards (1769-IQ16, 1769-OW16…) are lost: a whole-controller import reads the programs, tags, types and AOIs but drops `<Modules>`, and the export is a Program export, which lists modules by name only (`<Module Use="Reference" Name="Local"/>`, as Studio's own Program exports do). The `io` block names points, not cards. Workaround until then: import qSFC's export into the project that already has the cards (the aliases find them).
+- A `module` line (or `modules … end` block), e.g. `module Discrete_IO  1769-IQ16  slot 1  "Entrées bouton-poussoirs"`: name, catalog number, slot (parent and port for remote racks), description; the `io` points' addresses checked against them (an unknown module, a bit past the card's points).
+- Import: a controller L5X's `<Modules>` become `module` lines (the local controller's own entry left out); their configuration (connections, RPI, config data) kept as written so it exports back unchanged.
+- Export: the module references by the project's name (`Discrete_IO`, not the address prefix `Local`: fixes the SPEC §7.6 **[Verify]**). Full module definitions need a Controller export (`TargetType="Controller"`): to decide whether qSFC offers one (File → Export ▸ Whole project) or keeps Program exports and lists the cards to create by hand.
+- Studio checks: a controller export with a 1769 rack re-imported; the alias tags find their cards; a new project created from the export has the cards.
+- With it: the deferred E413 decision (an I/O address written in the code: named in an `io` block, or allowed when the module is declared).
+
 **Not planned:** FBD routines (a graphical language with its own editor and layout; rare in Logix machine code): they stay on the `uses` line; reading them in (view only) could come much later.
 
 ### Phase 7: PLCopen XML (planned, not started)

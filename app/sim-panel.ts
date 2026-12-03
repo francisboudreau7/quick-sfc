@@ -178,13 +178,14 @@ export function renderSim(): void {
 function liveSwitch(e: MouseEvent | KeyboardEvent): void {
   const p = (e.target as Element | null)?.closest?.<HTMLElement>(".live-push[data-tag]");
   if (p && sim) {
-    // a push button: on while held; its release (anywhere) gives the value back
+    // a push button: the opposite of the input's value while held (an input that is on goes to 0,
+    // as a normally closed button); its release (anywhere) gives the value back
     e.preventDefault();
     const name = p.dataset["tag"]!;
     if (pushed !== undefined) return;
     pushedBefore = sim.valueOf(name)?.value === true;
     pushed = name;
-    sim.setTag(name, true);
+    sim.setTag(name, !pushedBefore);
     renderSim();
     ui.liveTags.querySelector<HTMLElement>(`.live-push[data-tag="${CSS.escape(name)}"]`)?.focus();
     return;
@@ -268,10 +269,12 @@ export function renderSimPanels(): void {
     group(t, ins[k - 1], true);
     const row = cell("div", "", "live-row");
     if (t.type === "BOOL") {
-      // the value, a switch (click: on / off, Shift+click: one scan) and a push button (on while held)
+      // the value, a switch (click: on / off, Shift+click: one scan) and a push button (the
+      // opposite while held); while held, the switch keeps showing the value the input goes back to
+      const latched = pushed === t.name ? pushedBefore : t.value === true;
       const ctl = cell("span", "", "live-ctl");
       const bit = cell("span", t.value ? "1" : "0", `live-bit${t.value ? " on" : ""}`);
-      const sw = cell("button", "", `live-sw${t.value && pushed !== t.name ? " on" : ""}`) as HTMLButtonElement;
+      const sw = cell("button", "", `live-sw${latched ? " on" : ""}`) as HTMLButtonElement;
       sw.type = "button";
       sw.title = `${t.name} = ${t.value ? 1 : 0}: click to toggle, Shift+click for one scan`;
       sw.setAttribute("aria-label", `Toggle ${t.name}`);
@@ -279,7 +282,7 @@ export function renderSimPanels(): void {
       sw.innerHTML = ICON_TOGGLE;
       const push = cell("button", "", `live-push${pushed === t.name ? " on" : ""}`) as HTMLButtonElement;
       push.type = "button";
-      push.title = `${t.name}: on while you hold the mouse button (or the space bar)`;
+      push.title = `${t.name}: ${latched ? 0 : 1} while you hold the mouse button (or the space bar)`;
       push.setAttribute("aria-label", `Hold ${t.name}`);
       push.dataset["tag"] = t.name;
       push.innerHTML = ICON_PUSH;

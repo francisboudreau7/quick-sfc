@@ -303,7 +303,7 @@ test("STRING in the simulation: a text field for a STRING input, the chart compa
   await page.locator("#sim-stop").click();
 });
 
-test("live tags: a BOOL input's Hold button is on while held, back off when released", async ({ page }) => {
+test("live tags: a BOOL input's Hold button gives the opposite value while held, then the value back", async ({ page }) => {
   await newChart(page, ["tag latched : BOOL \"A latched input\"", ...SFC]);
   await page.locator("#sim-btn").click();
   await expect(page.locator("#sim-bar")).toBeVisible();
@@ -322,12 +322,19 @@ test("live tags: a BOOL input's Hold button is on while held, back off when rele
   await page.mouse.up();
   await expect(page.locator('#live-tags .live-push[data-tag="start_btn"]')).not.toHaveClass(/on/);
   await expect(page.locator('#live-tags .live-sw[data-tag="start_btn"]')).not.toHaveClass(/on/);
-  // holding a latched input leaves it latched
+  // a latched input held: 0 while held (its switch still shows it latched), 1 again when released
   await page.locator('#live-tags .live-sw[data-tag="latched"]').dispatchEvent("pointerdown", { button: 0 });
   await expect(page.locator('#live-tags .live-sw[data-tag="latched"]')).toHaveClass(/on/);
+  const bit = page.locator('#live-tags .live-row:has(.live-sw[data-tag="latched"]) .live-bit');
+  await expect(bit).toHaveText("1");
   await page.mouse.move(...(await centerOf(page, '#live-tags .live-push[data-tag="latched"]')));
   await page.mouse.down();
+  await expect(bit).toHaveText("0");
+  await expect(page.locator('#live-tags .live-sw[data-tag="latched"]')).toHaveClass(/on/);
+  await page.waitForTimeout(300);
+  await expect(bit).toHaveText("0");
   await page.mouse.up();
+  await expect(bit).toHaveText("1");
   await expect(page.locator('#live-tags .live-sw[data-tag="latched"]')).toHaveClass(/on/);
   await page.locator("#sim-stop").click();
 });

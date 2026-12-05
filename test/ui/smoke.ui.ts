@@ -437,3 +437,25 @@ async function centerOf(page: import("@playwright/test").Page, selector: string)
     throw new Error(`${sel} is covered wherever it scrolls`);
   }, selector);
 }
+
+test("simulation: a program with only ST routines simulates (a CASE state machine)", async ({ page }) => {
+  await newChart(page, [
+    "st main",
+    "Extend_Cylinder := (Step = 10);",
+    "CASE Step OF",
+    "  0:",
+    "    IF Start_PB THEN",
+    "      Step := 10;",
+    "    END_IF;",
+    "END_CASE;",
+  ]);
+  await expect.poll(() => problemCodes(page)).toEqual([]);
+  await page.locator("#sim-btn").click();
+  await expect(page.locator("#sim-bar")).toBeVisible();
+  const ext = page.locator('#live-tags .live-row:has-text("Extend_Cylinder") .live-lamp');
+  await expect(ext).not.toHaveClass(/\bon\b/);
+  await page.locator('#live-tags .live-sw[data-tag="Start_PB"]').dispatchEvent("pointerdown", { button: 0 });
+  await expect(ext).toHaveClass(/\bon\b/);
+  if (process.env["QSFC_SHOTS"]) await page.screenshot({ path: `${process.env["QSFC_SHOTS"]}/st-only-sim.png` });
+  await page.locator("#sim-stop").click();
+});

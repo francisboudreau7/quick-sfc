@@ -101,7 +101,7 @@ export function startSim(): void {
   if (sim) return;
   const chart = host.chart();
   const result = chart?.result;
-  if (!chart || !result || chart.errors > 0 || !result.routines.some((r) => r.graph || r.node.kind === "ladder")) {
+  if (!chart || !result || chart.errors > 0 || !result.routines.length) {
     toast(chart ? "Fix the errors in the Problems panel before simulating" : "Open a chart to simulate it", "error");
     return;
   }

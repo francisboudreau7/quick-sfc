@@ -376,6 +376,8 @@ My recommendation is **A**: the single HTML file is the most portable thing poss
 
 Each phase ends with something usable, and with an **import test pack** sized so that you only need one short session in Studio 5000.
 
+**Versions** (decided 2026-12-07). `package.json`'s version, `2.0.0-alpha.N`: N goes up by one at each finished phase or sub-phase (6c, 6d…) or notable release, in the commit that finishes it; `beta` once the Phase 6 Studio checks pass; `2.0.0` when it is ready for others. Every build also shows its commit, with a `+` when built with uncommitted changes, and its build time: in the status bar (`qSFC 2.0.0-alpha.1 · 8154ca5`, the time in its tooltip) and in Help → About. To know which build is being tested, compare that commit with `git log -1`. alpha.1 (2026-12-07): the first numbered build, everything up to 6b, CASE and E422.
+
 ### Phase 0: Planning (now)
 - Answer the open questions; freeze the language choice.
 - Write `SPEC.md`: the grammar, every rule with an example, and the error messages.

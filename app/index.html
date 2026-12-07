@@ -216,7 +216,7 @@
     <span id="status-problems"></span>
     <span id="status-cursor"></span>
     <span id="status-routine" hidden></span>
-    <span class="right">qSFC __VERSION__</span>
+    <span class="right" title="Built __BUILT__. A + after the commit: built with changes not yet committed.">qSFC __VERSION__</span>
   </footer>
 </div>
 
@@ -240,6 +240,7 @@
 <dialog class="confirm about" id="about" aria-labelledby="about-title">
   <form method="dialog">
     <h2 id="about-title">QuickSFC <span id="about-version"></span></h2>
+    <p class="about-build" id="about-build"></p>
     <p>A drafting language for IEC 61131-3 Sequential Function Charts, with live diagrams and Studio 5000 L5X export. This single file works offline; nothing you type leaves your computer.</p>
     <p class="about-keys">F1 cheat sheet · Ctrl+S save · Ctrl+Space complete · F12 or Ctrl+click go to definition · Ctrl+E export L5X · Ctrl+F in the diagram: find · Ctrl+P print</p>
     <p class="about-note"><strong>Check before use.</strong> The L5X export, import and tidy, and the simulation, may contain errors: a file QuickSFC makes is not guaranteed to be correct or to give a safe project. Review, verify and test the logic in Studio 5000 before using it on any machine.</p>

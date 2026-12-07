@@ -83,6 +83,7 @@ import { acceptImport, chooseImportProgram, importCmd, importDebugState, install
 /** Inlined at build time (scripts/build-app.ts): docs/cheatsheet.html and the package version. */
 declare const QSFC_CHEATSHEET: string;
 declare const QSFC_VERSION: string;
+declare const QSFC_BUILT: string;
 
 // ---------------------------------------------------------------------------------------------
 // State
@@ -1888,6 +1889,7 @@ async function downloadApp(): Promise<void> {
 function showAbout(): void {
   const about = el<HTMLDialogElement>("about");
   el("about-version").textContent = QSFC_VERSION;
+  el("about-build").textContent = `Built ${QSFC_BUILT}${QSFC_VERSION.endsWith("+") ? ", with changes not yet committed" : ""}.`;
   about.showModal();
 }
 

@@ -1,6 +1,6 @@
 {
   "name": "quick-sfc",
-  "version": "2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
   "description": "qSFC: a drafting language for Sequential Function Charts, with L5X export",
   "type": "module",
   "private": true,

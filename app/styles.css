@@ -996,6 +996,7 @@ th[aria-sort] .sort { color: var(--text); }
 
 .about .about-keys { font-size: 12.5px; }
 .about .about-note { font-size: 12px; color: var(--muted); }
+.about .about-build { font-size: 12px; color: var(--muted); margin-top: -6px; font-family: var(--mono); }
 
 /* ---------------------------------------------------------------- print (Phase 4c) */
 .print-parts { border: 0; margin: 0 0 16px; padding: 0; display: flex; gap: 18px; flex-wrap: wrap; }

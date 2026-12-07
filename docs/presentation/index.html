@@ -63,17 +63,23 @@ a { color: var(--accent); }
     <a class="btn ghost" href="https://github.com/francisboudreau7/quick-sfc">Code source sur GitHub</a>
   </div>
   <p class="who">Projet personnel de <b>Francis Boudreau</b>, étudiant en automatisation et contrôle.</p>
-  <div class="stats">
-    <div class="stat"><b>3 langages</b><span>SFC (grafcet), texte structuré, ladder</span></div>
-    <div class="stat"><b>__TESTS__</b><span>tests automatisés à chaque modification</span></div>
-    <div class="stat"><b>__CODES__</b><span>messages d'erreur, chacun expliqué avec un exemple</span></div>
-    <div class="stat"><b>1 fichier</b><span>fonctionne hors ligne, rien à installer</span></div>
-  </div>
 </header>
 
 <section>
-  <h2>Le problème</h2>
-  <p class="lead">Dans Studio&nbsp;5000, un SFC se dessine à la souris : étape par étape, lien par lien. C'est lent à écrire et difficile à relire ou à modifier. QuickSFC inverse l'approche : on écrit la séquence en quelques lignes, et le diagramme suit.</p>
+  <h2>Ce que fait le logiciel</h2>
+  <div class="cards">
+    <div class="card"><h3>Écrire au lieu de dessiner</h3><p>On décrit la séquence de la machine en quelques lignes de texte. Le grafcet se dessine tout seul, à chaque frappe.</p></div>
+    <div class="card"><h3>Tester sans automate</h3><p>On lance la simulation, on actionne les capteurs d'un clic et on voit les étapes s'enchaîner, minuteries comprises.</p></div>
+    <div class="card"><h3>Envoyer vers Studio&nbsp;5000</h3><p>Un clic produit un fichier que Studio importe directement, prêt à être téléchargé dans l'automate.</p></div>
+    <div class="card"><h3>Reprendre un programme existant</h3><p>Un programme venant de Studio s'ouvre en texte, se modifie facilement, puis retourne dans Studio.</p></div>
+    <div class="card"><h3>Repérer les erreurs tôt</h3><p>Les oublis et incohérences sont signalés pendant qu'on écrit, souvent avec la correction en un clic.</p></div>
+    <div class="card"><h3>Apprendre en l'utilisant</h3><p>Des leçons courtes et un exemple corrigé pour chaque erreur, directement dans l'application.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Un exemple</h2>
+  <p class="lead">Dans Studio&nbsp;5000, un SFC se dessine à la souris : étape par étape, lien par lien. C'est lent à écrire et difficile à relire ou à modifier. Avec QuickSFC, on écrit la séquence et le diagramme suit.</p>
   <a class="pair" href="__OPEN__" title="Ouvrir cet exemple dans l'éditeur">
     <div><div class="code">__CODE__</div><p class="cap">Ce qu'on écrit : un poste de perçage.</p></div>
     <div><div class="dia qsfc-light">__DIAGRAM__</div><p class="cap">Ce que QuickSFC dessine, sans retouche.</p></div>
@@ -82,21 +88,19 @@ a { color: var(--accent); }
 </section>
 
 <section>
-  <h2>Ce que fait le logiciel</h2>
-  <div class="cards">
-    <div class="card"><h3>Diagramme en direct</h3><p>Chaque frappe redessine le grafcet : divergences en OU et en ET, sauts, actions et leurs qualificatifs.</p></div>
-    <div class="card"><h3>Export vers Studio&nbsp;5000</h3><p>Un fichier L5X que Studio importe : routines SFC, ST et ladder, étiquettes, types, Add-On Instructions.</p></div>
-    <div class="card"><h3>Import et aller-retour</h3><p>Un programme existant de Studio revient en texte, puis repart vers Studio sans perte.</p></div>
-    <div class="card"><h3>Simulation</h3><p>Balayage comme l'automate : entrées à basculer, minuteries, étapes actives, trace de chaque transition.</p></div>
-    <div class="card"><h3>Vérifications</h3><p>Erreurs de structure, de types et de logique signalées pendant qu'on tape, avec une correction proposée.</p></div>
-    <div class="card"><h3>Aide intégrée</h3><p>15 leçons, une référence complète et un exemple corrigé pour chaque message d'erreur.</p></div>
-  </div>
+  <h2>En simulation</h2>
+  <p class="lead">Le même poste de perçage en simulation : l'étape active en vert avec sa minuterie, les entrées à basculer à droite, la trace des transitions en bas.</p>
+  <a href="__OPEN__" title="Ouvrir cet exemple dans l'éditeur"><img class="shot" src="app.jpg" alt="QuickSFC en simulation : le code, le grafcet avec l'étape active et la liste des étiquettes" width="1200" height="720" loading="lazy"></a>
 </section>
 
 <section>
-  <h2>L'application</h2>
-  <p class="lead">Le même poste de perçage en simulation : l'étape active en vert avec sa minuterie, les entrées à basculer à droite, la trace des transitions en bas.</p>
-  <a href="__OPEN__" title="Ouvrir cet exemple dans l'éditeur"><img class="shot" src="app.jpg" alt="QuickSFC en simulation : le code, le grafcet avec l'étape active et la liste des étiquettes" width="1200" height="720" loading="lazy"></a>
+  <h2>Sous le capot</h2>
+  <div class="stats">
+    <div class="stat"><b>3 langages</b><span>SFC (grafcet), texte structuré, ladder</span></div>
+    <div class="stat"><b>__TESTS__</b><span>tests automatisés à chaque modification</span></div>
+    <div class="stat"><b>__CODES__</b><span>messages d'erreur, chacun expliqué avec un exemple</span></div>
+    <div class="stat"><b>1 fichier</b><span>fonctionne hors ligne, rien à installer</span></div>
+  </div>
 </section>
 
 <section>

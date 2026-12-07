@@ -24,11 +24,22 @@ const rootEnd = css.indexOf("}", rootStart);
 const vars = css.slice(rootStart, rootEnd).split("\n").filter((l) => /^\s*--syn-/.test(l)).join("\n");
 const rules = css.split("\n").filter((l) => l.startsWith(".ip-")).join("\n");
 
+// the page's animation types the code line by line (one span.ln per line) and fits a linear chart:
+// as many steps and transitions as `init`/`step` and `--` lines, no branches
+const diagram = diagramsHtml(r);
+const src = SHOWCASE_CHART.replace(/\n+$/, "").split("\n").map((l) => l.trim());
+const count = (re: RegExp) => (diagram.match(re) ?? []).length;
+if (count(/data-id="s\d+"/g) !== src.filter((l) => /^(init|step)\b/.test(l)).length
+  || count(/data-id="t\d+"/g) !== src.filter((l) => l.startsWith("--")).length
+  || !diagram.includes('<g class="qsfc-branches"></g>')) throw new Error("the showcase chart must stay a linear sequence (the page's animation)");
+const code = codeHtml(SHOWCASE_CHART).replace(/(<pre[^>]*>)([\s\S]*?)(<\/pre>)/, (_, open: string, body: string, close: string) =>
+  open + body.replace(/\n+$/, "").split("\n").map((l) => `<span class="ln">${l}</span>`).join("") + close);
+
 const codes = PROBLEM_GROUPS.reduce((n, g) => n + g.items.length, 0);
 const html = readFileSync("docs/presentation/index.html", "utf8")
   .replace("/*__SYNTAX__*/", () => `:root {\n${vars}\n}\n${rules}`)
-  .replace("__CODE__", () => codeHtml(SHOWCASE_CHART))
-  .replace("__DIAGRAM__", () => diagramsHtml(r))
+  .replace("__CODE__", () => code)
+  .replace("__DIAGRAM__", () => diagram)
   // the example opens in the app (at the site's root) from its address: app/share.ts
   .replace(/__OPEN__/g, `../#${chartLink(SHOWCASE_CHART, "perceuse")}`)
   .replace("__CODES__", String(codes))

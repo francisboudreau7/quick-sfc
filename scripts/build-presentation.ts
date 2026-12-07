@@ -9,27 +9,7 @@
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { codeHtml, compileExample, diagramsHtml } from "../app/help/page.js";
 import { PROBLEM_GROUPS } from "../app/help/problems.js";
-
-/** The page's chart: a drilling station, short enough to read at a glance. */
-export const SHOWCASE_CHART = [
-  'program perceuse "Poste de perçage"',
-  "",
-  "sfc cycle",
-  'init attente "Attente d\'une pièce"',
-  "-- piece_presente AND depart",
-  'step serrage "Serrer la pièce"',
-  "  on pince",
-  "-- pince_fermee",
-  'step percage 4s "Percer"',
-  "  on moteur, descente",
-  "-- bas_atteint OR percage.done",
-  'step remontee "Remonter le foret"',
-  "  on moteur, montee",
-  "-- haut_atteint",
-  'step desserrage "Libérer la pièce"',
-  "-- after 1s -> attente",
-  "",
-].join("\n");
+import { SHOWCASE_CHART } from "./showcase-chart.js";
 
 const pkg = JSON.parse(readFileSync("package.json", "utf8")) as { version: string };
 const r = compileExample(SHOWCASE_CHART);

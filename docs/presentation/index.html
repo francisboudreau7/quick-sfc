@@ -30,6 +30,10 @@ h2 { font-size: 24px; margin: 0 0 6px; }
 .pair .code, .pair .dia { border: 1px solid var(--line); border-radius: 10px; background: var(--soft); padding: 12px 14px; overflow: auto; }
 .pair .dia { background: #fff; text-align: center; }
 .pair .dia svg { max-width: 100%; height: auto; }
+a.pair { color: inherit; text-decoration: none; }
+a.pair:hover .code, a.pair:hover .dia { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.open { margin: 14px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.open span { color: var(--muted); font-size: 14px; }
 .cap { font-size: 13px; color: var(--muted); margin: 6px 2px 0; }
 pre.help-code { margin: 0; font: 13.5px/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; white-space: pre; font-variant-ligatures: none; }
 .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
@@ -70,10 +74,11 @@ a { color: var(--accent); }
 <section>
   <h2>Le problème</h2>
   <p class="lead">Dans Studio&nbsp;5000, un SFC se dessine à la souris : étape par étape, lien par lien. C'est lent à écrire et difficile à relire ou à modifier. QuickSFC inverse l'approche : on écrit la séquence en quelques lignes, et le diagramme suit.</p>
-  <div class="pair">
+  <a class="pair" href="__OPEN__" title="Ouvrir cet exemple dans l'éditeur">
     <div><div class="code">__CODE__</div><p class="cap">Ce qu'on écrit : un poste de perçage.</p></div>
     <div><div class="dia qsfc-light">__DIAGRAM__</div><p class="cap">Ce que QuickSFC dessine, sans retouche.</p></div>
-  </div>
+  </a>
+  <p class="open"><a class="btn ghost" href="__OPEN__">Ouvrir cet exemple dans l'éditeur</a> <span>puis le modifier ou le simuler (F5).</span></p>
 </section>
 
 <section>
@@ -91,7 +96,7 @@ a { color: var(--accent); }
 <section>
   <h2>L'application</h2>
   <p class="lead">Le même poste de perçage en simulation : l'étape active en vert avec sa minuterie, les entrées à basculer à droite, la trace des transitions en bas.</p>
-  <a href="../"><img class="shot" src="app.jpg" alt="QuickSFC en simulation : le code, le grafcet avec l'étape active et la liste des étiquettes" width="1200" height="720" loading="lazy"></a>
+  <a href="__OPEN__" title="Ouvrir cet exemple dans l'éditeur"><img class="shot" src="app.jpg" alt="QuickSFC en simulation : le code, le grafcet avec l'étape active et la liste des étiquettes" width="1200" height="720" loading="lazy"></a>
 </section>
 
 <section>

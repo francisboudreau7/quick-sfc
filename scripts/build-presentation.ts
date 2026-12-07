@@ -9,6 +9,7 @@
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { codeHtml, compileExample, diagramsHtml } from "../app/help/page.js";
 import { PROBLEM_GROUPS } from "../app/help/problems.js";
+import { chartLink } from "../app/share.js";
 import { SHOWCASE_CHART } from "./showcase-chart.js";
 
 const pkg = JSON.parse(readFileSync("package.json", "utf8")) as { version: string };
@@ -28,6 +29,8 @@ const html = readFileSync("docs/presentation/index.html", "utf8")
   .replace("/*__SYNTAX__*/", () => `:root {\n${vars}\n}\n${rules}`)
   .replace("__CODE__", () => codeHtml(SHOWCASE_CHART))
   .replace("__DIAGRAM__", () => diagramsHtml(r))
+  // the example opens in the app (at the site's root) from its address: app/share.ts
+  .replace(/__OPEN__/g, `../#${chartLink(SHOWCASE_CHART, "perceuse")}`)
   .replace("__CODES__", String(codes))
   .replace("__TESTS__", "3 200+")
   .replace("__VERSION__", pkg.version);

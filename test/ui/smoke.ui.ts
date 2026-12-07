@@ -4,7 +4,9 @@
  */
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { SFC, menu, newChart, openApp, problemCodes, setText } from "./app.js";
+import { APP_URL, SFC, menu, newChart, openApp, problemCodes, setText } from "./app.js";
+import { chartLink } from "../../app/share.js";
+import { SHOWCASE_CHART } from "../../scripts/showcase-chart.js";
 
 let errors: string[] = [];
 test.beforeEach(async ({ page }) => {
@@ -458,4 +460,15 @@ test("simulation: a program with only ST routines simulates (a CASE state machin
   await expect(ext).toHaveClass(/\bon\b/);
   if (process.env["QSFC_SHOTS"]) await page.screenshot({ path: `${process.env["QSFC_SHOTS"]}/st-only-sim.png` });
   await page.locator("#sim-stop").click();
+});
+
+test("a chart in the address opens as a new file, then the address is cleared", async ({ page }) => {
+  // the showcase page's link (scripts/build-presentation.ts): <app>/#name=perceuse&code=…
+  await page.goto(`${APP_URL}#${chartLink(SHOWCASE_CHART, "perceuse")}`);
+  await expect(page.locator("#welcome")).toBeHidden();
+  await expect(page.locator(".cm-content")).toContainText("Poste de perçage");
+  await expect(page.locator("#stage svg .qsfc-step").first()).toBeVisible();
+  await expect.poll(() => problemCodes(page)).toEqual([]);
+  await expect(page.locator("#file-name")).toHaveText("perceuse.qsfc");
+  expect(new URL(page.url()).hash).toBe("");
 });

@@ -66,6 +66,7 @@ import { currentZoom, installCanvasView, placed, scheduleOverview, setOverviewSv
 import { DEFAULT_PRINT, type PrintOptions } from "./print.js";
 import { buildPrintView, clearPrintView, installPrint, printCmd } from "./print-dialog.js";
 import { cycleIndex, matchLabel, searchDiagram, type DiagramMatch } from "./search.js";
+import { chartFromLink } from "./share.js";
 import { nextUse, routinesUsing, splitOnName, tagElements, useIndex } from "./taguse.js";
 import { looksLikeL5X } from "./tidy.js";
 import { EXAMPLES, findExample } from "./examples.js";
@@ -1867,6 +1868,21 @@ async function openHelpExample(source: string, label: string): Promise<void> {
   toast(`Opened ${label} in the editor`);
 }
 
+/**
+ * A chart in the address (`#name=…&code=…`, app/share.ts): opened as a new, unsaved file (asking
+ * first about unsaved changes); the address is then cleared, so a reload doesn't open it again.
+ */
+async function openFromLink(): Promise<void> {
+  const shared = chartFromLink(location.hash);
+  if (!shared) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  if (!(await confirmDiscard(`open ${shared.fileName}`))) return;
+  stopWatch(false);
+  setDoc(newFileState(shared.fileName), shared.source, undefined, shared.source);
+  editor.goTo(1, 1, true);
+  toast(`Opened ${shared.fileName} from the link`);
+}
+
 /** Served from the web (GitHub Pages): File offers the app itself as one HTML file. Opened from disk, it already is one. */
 function offerOfflineCopy(): void {
   const web = location.protocol === "http:" || location.protocol === "https:";
@@ -1960,3 +1976,5 @@ setProblemsOpen(view.problemsOpen);
 applyLayout(false);
 renderAll();
 renderDiagram(false);
+void openFromLink();
+window.addEventListener("hashchange", () => void openFromLink());

@@ -472,3 +472,20 @@ test("a chart in the address opens as a new file, then the address is cleared", 
   await expect(page.locator("#file-name")).toHaveText("perceuse.qsfc");
   expect(new URL(page.url()).hash).toBe("");
 });
+
+test("File → Copy link to this chart: a link that opens the same chart", async ({ page }) => {
+  // the clipboard, caught (the app is already open: beforeEach)
+  await page.evaluate(() => {
+    const w = window as unknown as { copied?: string };
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (t: string) => void (w.copied = t) } });
+  });
+  await newChart(page, ["sfc tri", 'init attente "Pièce attendue"', "-- go -> attente"]);
+  await menu(page, "#file-btn", /Copy link to this chart/);
+  await expect(page.locator("#toast")).toContainText("Link copied");
+  const link = await page.evaluate(() => (window as unknown as { copied?: string }).copied ?? "");
+  // from a copy on disk, the link points to the published app
+  expect(link.startsWith("https://francisboudreau7.github.io/quick-sfc/#name=untitled&code=")).toBe(true);
+  await page.goto(`${APP_URL}${link.slice(link.indexOf("#"))}`);
+  await expect(page.locator(".cm-content")).toContainText("Pièce attendue");
+  await expect(page.locator("#file-name")).toHaveText("untitled.qsfc");
+});

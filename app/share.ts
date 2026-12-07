@@ -1,9 +1,15 @@
 /**
  * A chart carried in the app's address (decided 2026-12-07, for the showcase page's example):
- * `#name=perceuse&code=<base64url of the UTF-8 text>`. The part after `#` never reaches the
- * server. The app opens it as a new, unsaved file, then clears the address. Pure; unit-tested in
- * test/app/share.test.ts.
+ * `#name=perceuse&code=<base64url of the UTF-8 text>`. File → Copy link to this chart makes one
+ * (2026-12-07). The part after `#` never reaches the server. The app opens it as a new, unsaved
+ * file, then clears the address. Pure; unit-tested in test/app/share.test.ts.
  */
+
+/** Where the app is published: a link copied from a copy on disk (file://) points there. */
+export const PUBLISHED_APP = "https://francisboudreau7.github.io/quick-sfc/";
+
+/** Past this length a link may be cut by some mail and chat apps (the app warns). */
+export const LONG_LINK = 8000;
 
 /** The address fragment (without `#`) that opens `source`, named `name` (`perceuse` → perceuse.qsfc). */
 export function chartLink(source: string, name?: string): string {

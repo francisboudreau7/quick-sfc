@@ -66,7 +66,7 @@ import { currentZoom, installCanvasView, placed, scheduleOverview, setOverviewSv
 import { DEFAULT_PRINT, type PrintOptions } from "./print.js";
 import { buildPrintView, clearPrintView, installPrint, printCmd } from "./print-dialog.js";
 import { cycleIndex, matchLabel, searchDiagram, type DiagramMatch } from "./search.js";
-import { chartFromLink } from "./share.js";
+import { LONG_LINK, PUBLISHED_APP, chartFromLink, chartLink } from "./share.js";
 import { nextUse, routinesUsing, splitOnName, tagElements, useIndex } from "./taguse.js";
 import { looksLikeL5X } from "./tidy.js";
 import { EXAMPLES, findExample } from "./examples.js";
@@ -1366,13 +1366,17 @@ ui.problemsCopy.addEventListener("click", () => void copyProblems(orderProblems(
 async function copyProblems(diags: readonly Diagnostic[]): Promise<void> {
   if (!diags.length) return;
   const text = problemsText(diags, doc?.file.name ?? "chart.qsfc");
-  const done = () => toast(diags.length === 1 ? `Copied ${diags[0]!.code}` : `Copied ${plural(diags.length, "problem")}`);
+  if (await copyText(text)) toast(diags.length === 1 ? `Copied ${diags[0]!.code}` : `Copied ${plural(diags.length, "problem")}`);
+  else toast("Could not copy: the browser blocked the clipboard", "error");
+}
+
+/** Text to the clipboard: the async clipboard, else a selection-based copy (some file:// pages, older browsers). */
+async function copyText(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
-    done();
-    return;
+    return true;
   } catch {
-    // no async clipboard (some file:// pages, older browsers): the selection-based copy below
+    // the selection-based copy below
   }
   const area = document.createElement("textarea");
   area.value = text;
@@ -1384,8 +1388,27 @@ async function copyProblems(diags: readonly Diagnostic[]): Promise<void> {
   const ok = document.execCommand("copy");
   area.remove();
   back?.focus();
-  if (ok) done();
-  else toast("Could not copy: the browser blocked the clipboard", "error");
+  return ok;
+}
+
+/**
+ * File → Copy link to this chart: the app's address with the chart in it (app/share.ts). From a
+ * copy on disk (file://) the link points to the published app, so others can open it.
+ */
+async function copyChartLink(): Promise<void> {
+  if (!doc) {
+    toast("Open a chart to share it", "error");
+    return;
+  }
+  const web = location.protocol === "http:" || location.protocol === "https:";
+  const base = web ? location.href.split("#")[0]! : PUBLISHED_APP;
+  const link = `${base}#${chartLink(editor.getText(), doc.file.name.replace(/\.qsfc$/i, ""))}`;
+  if (!(await copyText(link))) {
+    toast("Could not copy: the browser blocked the clipboard", "error");
+    return;
+  }
+  // a very long link may be cut by some mail and chat apps
+  toast(link.length > LONG_LINK ? `Link copied (${Math.round(link.length / 1000)} k characters: some apps cut long links; send the .qsfc file instead)` : "Link copied: whoever opens it gets this chart as a new file");
 }
 
 function selectProblem(k: string | undefined): void {
@@ -1721,6 +1744,9 @@ function runCommand(item: HTMLElement): void {
       break;
     case "save-as":
       void save(true);
+      break;
+    case "share-link":
+      void copyChartLink();
       break;
     case "watch":
       void watchFile();

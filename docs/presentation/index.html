@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QuickSFC · Francis Boudreau</title>
-<meta name="description" content="QuickSFC : écrire un programme d'automate en texte, voir le grafcet se dessiner, le simuler et l'exporter vers Studio 5000.">
+<meta name="description" content="QuickSFC : un outil pour apprendre et s'exercer à programmer des automates, à la maison, avec un simulateur intégré.">
 <style>
 :root { --text: #1f2328; --muted: #59636e; --line: #d8dee4; --soft: #f6f8fa; --accent: #0b5cad; --accent-soft: #e7f0fb; --ok: #1a7f37; }
 * { box-sizing: border-box; }
@@ -67,29 +67,29 @@ pre.help-code .ln.fire { background: #fef3c7; box-shadow: -5px 0 0 #fef3c7, -8px
 <main>
 <header class="hero">
   <h1>Quick<span>SFC</span></h1>
-  <p class="pitch">Écrire un programme d'automate en texte, voir le grafcet se dessiner pendant qu'on tape, le simuler, puis l'exporter vers Studio&nbsp;5000.</p>
+  <p class="pitch">Un outil pour apprendre et s'exercer à programmer des automates, à la maison, sans automate&nbsp;: on écrit le programme, le grafcet se dessine, et le simulateur intégré l'exécute comme un vrai contrôleur.</p>
   <div class="btns">
     <a class="btn primary" href="../">Essayer l'application</a>
     <a class="btn ghost" href="https://github.com/francisboudreau7/quick-sfc">Code source sur GitHub</a>
   </div>
-  <p class="who">Projet personnel de <b>Francis Boudreau</b>, étudiant en automatisation et contrôle.</p>
+  <p class="who">Projet personnel de <b>Francis Boudreau</b>, étudiant en automatisation et contrôle, créé d'abord pour pratiquer en dehors des laboratoires.</p>
 </header>
 
 <section>
-  <h2>Ce que fait le logiciel</h2>
+  <h2>À quoi il sert</h2>
   <div class="cards">
-    <div class="card"><h3>Écrire au lieu de dessiner</h3><p>On décrit la séquence de la machine en quelques lignes de texte. Le grafcet se dessine tout seul, à chaque frappe.</p></div>
-    <div class="card"><h3>Tester sans automate</h3><p>On lance la simulation, on actionne les capteurs d'un clic et on voit les étapes s'enchaîner, minuteries comprises.</p></div>
-    <div class="card"><h3>Envoyer vers Studio&nbsp;5000</h3><p>Un clic produit un fichier que Studio importe directement, prêt à être téléchargé dans l'automate.</p></div>
-    <div class="card"><h3>Reprendre un programme existant</h3><p>Un programme venant de Studio s'ouvre en texte, se modifie facilement, puis retourne dans Studio.</p></div>
-    <div class="card"><h3>Repérer les erreurs tôt</h3><p>Les oublis et incohérences sont signalés pendant qu'on écrit, souvent avec la correction en un clic.</p></div>
-    <div class="card"><h3>Apprendre en l'utilisant</h3><p>Des leçons courtes et un exemple corrigé pour chaque erreur, directement dans l'application.</p></div>
+    <div class="card"><h3>S'exercer sans automate</h3><p>Le simulateur exécute le programme comme le contrôleur : on actionne les capteurs d'un clic et on voit les étapes s'enchaîner, minuteries comprises.</p></div>
+    <div class="card"><h3>Apprendre en pratiquant</h3><p>Des leçons courtes, des exemples à ouvrir et modifier, et un exemple corrigé pour chaque erreur.</p></div>
+    <div class="card"><h3>Comprendre ses erreurs</h3><p>Les oublis et incohérences sont signalés pendant qu'on écrit, avec une explication et souvent la correction.</p></div>
+    <div class="card"><h3>Voir le grafcet se dessiner</h3><p>On décrit la séquence en quelques lignes de texte ; le grafcet se dessine à chaque frappe, sans placer de boîtes à la souris.</p></div>
+    <div class="card"><h3>Étudier un vrai programme</h3><p>Un programme venant de Studio&nbsp;5000 s'ouvre en texte, pour le lire, le simuler et le modifier.</p></div>
+    <div class="card"><h3>Passer à Studio&nbsp;5000</h3><p>Quand le programme est au point, il s'exporte en un fichier que Studio importe, pour l'essayer sur un vrai automate.</p></div>
   </div>
 </section>
 
 <section>
-  <h2>Un exemple</h2>
-  <p class="lead">Dans Studio&nbsp;5000, un SFC se dessine à la souris : étape par étape, lien par lien. C'est lent à écrire et difficile à relire ou à modifier. Avec QuickSFC, on écrit la séquence et le diagramme suit.</p>
+  <h2>Un exercice type</h2>
+  <p class="lead">Un poste de perçage : serrer la pièce, percer, remonter, libérer. On écrit la séquence, le grafcet suit, puis on la teste dans le simulateur, comme on le ferait en laboratoire.</p>
   <p class="phase" id="phase" hidden></p>
   <a class="pair" id="example" href="__OPEN__" title="Ouvrir cet exemple dans l'éditeur">
     <div><div class="code">__CODE__</div><p class="cap">Ce qu'on écrit : un poste de perçage.</p></div>
@@ -100,7 +100,7 @@ pre.help-code .ln.fire { background: #fef3c7; box-shadow: -5px 0 0 #fef3c7, -8px
 
 <section>
   <h2>En simulation</h2>
-  <p class="lead">Le même poste de perçage en simulation : l'étape active en vert avec sa minuterie, les entrées à basculer à droite, la trace des transitions en bas.</p>
+  <p class="lead">Le même exercice dans le simulateur : l'étape active en vert avec sa minuterie, les entrées à basculer à droite, la trace des transitions en bas pour comprendre ce qui s'est passé.</p>
   <a href="__OPEN__" title="Ouvrir cet exemple dans l'éditeur"><img class="shot" src="app.jpg" alt="QuickSFC en simulation : le code, le grafcet avec l'étape active et la liste des étiquettes" width="1200" height="720" loading="lazy"></a>
 </section>
 

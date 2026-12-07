@@ -15,6 +15,7 @@
     "typecheck": "tsc --noEmit",
     "qsfc": "tsx src/cli/main.ts",
     "build:app": "tsx scripts/build-app.ts",
+    "build:presentation": "tsx scripts/build-presentation.ts",
     "build:app:dev": "tsx scripts/build-app.ts --dev"
   },
   "engines": {

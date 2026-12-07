@@ -2,6 +2,7 @@
 #   https://<owner>.github.io/<repo>/                 -> the app
 #   https://<owner>.github.io/<repo>/QuickSFC.html    -> same file, for "Save as" / offline use
 #   https://<owner>.github.io/<repo>/cheatsheet.html  -> qSFC cheat sheet
+#   https://<owner>.github.io/<repo>/presentation/    -> French showcase page (for a résumé link)
 name: Deploy v2 app to GitHub Pages
 
 on:
@@ -40,6 +41,9 @@ jobs:
       - name: Build single-file app
         run: npm run build:app
 
+      - name: Build the French showcase page
+        run: npm run build:presentation
+
       - name: UI smoke tests (the built app in Chromium)
         run: |
           npx playwright install --with-deps chromium
@@ -59,6 +63,7 @@ jobs:
           cp dist/QuickSFC.html _site/index.html
           cp dist/QuickSFC.html _site/QuickSFC.html
           cp docs/cheatsheet.html _site/cheatsheet.html
+          cp -r dist/presentation _site/presentation
           touch _site/.nojekyll
 
       - uses: actions/configure-pages@v5

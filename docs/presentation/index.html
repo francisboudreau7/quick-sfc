@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr" style="color-scheme: light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuickSFC · Francis Boudreau</title>
+<meta name="description" content="QuickSFC : écrire un programme d'automate en texte, voir le grafcet se dessiner, le simuler et l'exporter vers Studio 5000.">
+<style>
+:root { --text: #1f2328; --muted: #59636e; --line: #d8dee4; --soft: #f6f8fa; --accent: #0b5cad; --accent-soft: #e7f0fb; --ok: #1a7f37; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); background: #fff; }
+main { max-width: 980px; margin: 0 auto; padding: 0 20px 40px; }
+header.hero { padding: 48px 0 28px; border-bottom: 1px solid var(--line); }
+.hero h1 { font-size: 40px; line-height: 1.1; margin: 0 0 12px; letter-spacing: -0.02em; }
+.hero h1 span { color: var(--accent); }
+.hero .pitch { font-size: 20px; margin: 0 0 20px; max-width: 760px; }
+.hero .who { color: var(--muted); margin: 16px 0 0; font-size: 15px; }
+.btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { display: inline-block; padding: 10px 18px; border-radius: 8px; font-weight: 600; text-decoration: none; border: 1px solid var(--accent); }
+.btn.primary { background: var(--accent); color: #fff; }
+.btn.ghost { color: var(--accent); background: #fff; }
+section { padding: 30px 0 6px; }
+h2 { font-size: 24px; margin: 0 0 6px; }
+.lead { color: var(--muted); margin: 0 0 18px; max-width: 760px; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 24px 0 0; }
+.stat { background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.stat b { display: block; font-size: 24px; color: var(--accent); }
+.stat span { font-size: 14px; color: var(--muted); }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.pair .code, .pair .dia { border: 1px solid var(--line); border-radius: 10px; background: var(--soft); padding: 12px 14px; overflow: auto; }
+.pair .dia { background: #fff; text-align: center; }
+.pair .dia svg { max-width: 100%; height: auto; }
+.cap { font-size: 13px; color: var(--muted); margin: 6px 2px 0; }
+pre.help-code { margin: 0; font: 13.5px/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; white-space: pre; font-variant-ligatures: none; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.card { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.card h3 { margin: 0 0 4px; font-size: 16px; }
+.card p { margin: 0; font-size: 14.5px; color: var(--muted); }
+.shot { display: block; width: 100%; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.08); }
+ul.skills { margin: 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+ul.skills li { margin: 0 0 8px; break-inside: avoid; }
+.note { font-size: 14px; color: var(--muted); border-left: 3px solid var(--line); padding: 2px 12px; margin: 18px 0 0; }
+footer { border-top: 1px solid var(--line); margin-top: 32px; padding-top: 16px; font-size: 14px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+a { color: var(--accent); }
+@media (max-width: 760px) {
+  .hero h1 { font-size: 32px; } .hero .pitch { font-size: 18px; }
+  .stats { grid-template-columns: repeat(2, 1fr); } .pair, .cards { grid-template-columns: minmax(0, 1fr); } ul.skills { columns: 1; }
+}
+/*__SYNTAX__*/
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+  <h1>Quick<span>SFC</span></h1>
+  <p class="pitch">Écrire un programme d'automate en texte, voir le grafcet se dessiner pendant qu'on tape, le simuler, puis l'exporter vers Studio&nbsp;5000.</p>
+  <div class="btns">
+    <a class="btn primary" href="../">Essayer l'application</a>
+    <a class="btn ghost" href="https://github.com/francisboudreau7/quick-sfc">Code source sur GitHub</a>
+  </div>
+  <p class="who">Projet personnel de <b>Francis Boudreau</b>, étudiant en automatisation et contrôle.</p>
+  <div class="stats">
+    <div class="stat"><b>3 langages</b><span>SFC (grafcet), texte structuré, ladder</span></div>
+    <div class="stat"><b>__TESTS__</b><span>tests automatisés à chaque modification</span></div>
+    <div class="stat"><b>__CODES__</b><span>messages d'erreur, chacun expliqué avec un exemple</span></div>
+    <div class="stat"><b>1 fichier</b><span>fonctionne hors ligne, rien à installer</span></div>
+  </div>
+</header>
+
+<section>
+  <h2>Le problème</h2>
+  <p class="lead">Dans Studio&nbsp;5000, un SFC se dessine à la souris : étape par étape, lien par lien. C'est lent à écrire et difficile à relire ou à modifier. QuickSFC inverse l'approche : on écrit la séquence en quelques lignes, et le diagramme suit.</p>
+  <div class="pair">
+    <div><div class="code">__CODE__</div><p class="cap">Ce qu'on écrit : un poste de perçage.</p></div>
+    <div><div class="dia qsfc-light">__DIAGRAM__</div><p class="cap">Ce que QuickSFC dessine, sans retouche.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Ce que fait le logiciel</h2>
+  <div class="cards">
+    <div class="card"><h3>Diagramme en direct</h3><p>Chaque frappe redessine le grafcet : divergences en OU et en ET, sauts, actions et leurs qualificatifs.</p></div>
+    <div class="card"><h3>Export vers Studio&nbsp;5000</h3><p>Un fichier L5X que Studio importe : routines SFC, ST et ladder, étiquettes, types, Add-On Instructions.</p></div>
+    <div class="card"><h3>Import et aller-retour</h3><p>Un programme existant de Studio revient en texte, puis repart vers Studio sans perte.</p></div>
+    <div class="card"><h3>Simulation</h3><p>Balayage comme l'automate : entrées à basculer, minuteries, étapes actives, trace de chaque transition.</p></div>
+    <div class="card"><h3>Vérifications</h3><p>Erreurs de structure, de types et de logique signalées pendant qu'on tape, avec une correction proposée.</p></div>
+    <div class="card"><h3>Aide intégrée</h3><p>15 leçons, une référence complète et un exemple corrigé pour chaque message d'erreur.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>L'application</h2>
+  <p class="lead">L'éditeur à gauche, le diagramme au centre, les étiquettes en direct à droite, pendant une simulation.</p>
+  <a href="../"><img class="shot" src="app.jpg" alt="QuickSFC en simulation : le code, le grafcet avec l'étape active et la liste des étiquettes" width="1400" height="900" loading="lazy"></a>
+</section>
+
+<section>
+  <h2>Ce que ce projet m'a amené à maîtriser</h2>
+  <ul class="skills">
+    <li><b>CEI 61131-3</b> : SFC (grafcet), texte structuré, ladder, qualificatifs d'actions</li>
+    <li><b>Studio&nbsp;5000 / Logix</b> : format L5X, étiquettes, alias d'E/S, Add-On Instructions</li>
+    <li><b>Exécution d'un automate</b> : cycle de balayage, minuteries, compteurs, actions mémorisées</li>
+    <li><b>Analyse de code</b> : lecture d'un langage, inférence de types, messages d'erreur utiles</li>
+    <li><b>Validation</b> : chaque export vérifié dans Studio à l'aide de paquets de tests</li>
+    <li><b>Méthode</b> : spécification écrite, plan par phases, tests automatisés, intégration continue</li>
+  </ul>
+  <p class="note">En développement (version alpha) : les fichiers produits doivent être vérifiés dans Studio&nbsp;5000 avant toute utilisation sur une machine.</p>
+</section>
+
+<footer>
+  <span>Francis Boudreau · <a href="https://github.com/francisboudreau7">github.com/francisboudreau7</a></span>
+  <span>QuickSFC __VERSION__</span>
+</footer>
+</main>
+</body>
+</html>

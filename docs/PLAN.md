@@ -677,6 +677,14 @@ Decided 2026-11-30 (questions with examples):
 - Studio checks: a controller export with a 1769 rack re-imported; the alias tags find their cards; a new project created from the export has the cards.
 - With it: the deferred E413 decision (an I/O address written in the code: named in an `io` block, or allowed when the module is declared).
 
+**6e · Cross reference** (asked 2026-12-07; independent of 6c and 6d). Today the Tags panel shows where one picked tag is used (its steps and transitions outlined, the tabs of the other routines using it marked: app/taguse.ts, 4c); there is no view of every tag at a glance. As Studio's Cross Reference:
+- A **Cross reference** view (a second tab of the Tags panel, or View → Cross reference): one row per tag, its type, where it is **declared** (`tag` line, `io` block, `type` member, AOI parameter or local tag, or created from use), and the **routines** using it with a count (`main (3) · fill_seq (1)`).
+- **Read / write** for each use: written (left of `:=`, a coil, `set` / `reset`, a timer or counter instance, an SFR target), read otherwise. The analyzer already knows which side of `:=` a name is on: it keeps it in the tag's uses. Exact for loops and function arguments once 6c parses ST.
+- A tag expanded lists each use: routine, line, kind (read / write / declared), the line's text; a click goes there (the editor line, the diagram element).
+- Filters: this routine only (as the live tags), written in more than one routine, never written (an input, or a forgotten assignment), never read.
+- Print and CSV of the table, for documentation.
+- Tests: the uses and their kinds on the examples and on tp files (unit), the view and its filters (UI).
+
 **Not planned:** FBD routines (a graphical language with its own editor and layout; rare in Logix machine code): they stay on the `uses` line; reading them in (view only) could come much later.
 
 ### Phase 7: PLCopen XML (planned, not started)

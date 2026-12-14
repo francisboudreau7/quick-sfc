@@ -367,7 +367,12 @@ export interface Env {
   after?(ms: number): boolean;
   /** Whether a path holds a whole number (DINT, BOOL, a timer's ACC…): `/` between two of them drops the fraction. */
   isInt?(path: string): boolean;
+  /** A division or a MOD by zero (6c): the controller's minor fault (type 4, code 4); `divisor` as written ("" when not a tag). */
+  divideByZero?(op: "/" | "MOD", divisor: string): void;
 }
+
+/** A divisor as written, for a note: a tag's path, a call; "" for a constant or an expression. */
+const shown = (e: Expr): string => (e.k === "var" || e.k === "elem" || e.k === "fn" ? e.text : "");
 
 /** Whether an expression is a whole number in Logix / IEC typing: DINT / DINT is a DINT (7 / 2 = 3). */
 export function isIntExpr(e: Expr, env: Env): boolean {
@@ -457,11 +462,22 @@ export function evaluate(e: Expr, env: Env): Value {
           return a - b;
         case "*":
           return a * b;
-        case "/":
-          if (b === 0) return 0;
-          return isIntExpr(e.a, env) && isIntExpr(e.b, env) ? Math.trunc(a / b) : a / b;
+        case "/": {
+          const whole = isIntExpr(e.a, env) && isIntExpr(e.b, env);
+          if (b === 0) {
+            // Logix (DIV): the dividend for an integer divide, infinity for a REAL one; a minor fault
+            env.divideByZero?.("/", shown(e.b));
+            return whole ? a : a === 0 ? NaN : a > 0 ? Infinity : -Infinity;
+          }
+          return whole ? Math.trunc(a / b) : a / b;
+        }
         case "MOD":
-          return b === 0 ? 0 : a % b;
+          if (b === 0) {
+            // Logix (MOD): 0, and a minor fault
+            env.divideByZero?.("MOD", shown(e.b));
+            return 0;
+          }
+          return a % b;
         default:
           return a ** b;
       }

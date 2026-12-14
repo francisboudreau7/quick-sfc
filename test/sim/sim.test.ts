@@ -227,6 +227,19 @@ describe("simulation: one step forward per scan, like the PLC", () => {
     });
   });
 
+  it("a division by zero gives Logix's result and a note, once (a minor fault, type 4 code 4)", () => {
+    const s = sim(["tag d : DINT = 7", "tag z : DINT", "tag r : REAL", "st main", "  q := d / z;", "  r := 1.5 / 0.0;", "  m := d MOD z;", "", "sfc seq", "init idle", "-- go", "step b", "-- stop -> idle", ""].join("\n"));
+    s.scan();
+    s.scan();
+    expect([tag(s, "q"), tag(s, "r"), tag(s, "m")]).toEqual([7, Infinity, 0]);
+    const notes = s.trace.filter((e) => /by zero/.test(e.text)).map((e) => e.text);
+    expect(notes).toEqual([
+      "a division by zero (z = 0): the controller raises a minor fault (type 4, code 4) and keeps running; the result is the dividend (integers) or infinity (REAL)",
+      "a division by zero: the controller raises a minor fault (type 4, code 4) and keeps running; the result is the dividend (integers) or infinity (REAL)",
+      "a MOD by zero (z = 0): the controller raises a minor fault (type 4, code 4) and keeps running; the result is 0",
+    ]);
+  });
+
   it("a loop that never ends is cut, with a note (the controller's watchdog)", () => {
     const s = sim("st main\n  x := 0;\n  WHILE TRUE DO x := x + 1; END_WHILE;\n  y := 1;\n\nsfc seq\ninit idle\n-- go\nstep b\n-- stop -> idle\n");
     s.scan();

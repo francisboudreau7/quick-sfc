@@ -1042,6 +1042,11 @@ export class Simulator {
         // members of timers, counters and steps: ACC, PRE, T, count… and bits
         return path.includes(".");
       },
+      divideByZero: (op, divisor) =>
+        this.note(
+          `div0:${op}:${divisor.toLowerCase()}`,
+          `${op === "/" ? "a division" : "a MOD"} by zero${divisor ? ` (${divisor} = 0)` : ""}: the controller raises a minor fault (type 4, code 4) and keeps running; the result is ${op === "/" ? "the dividend (integers) or infinity (REAL)" : "0"}`,
+        ),
       after: (ms) => {
         const s = afterStep ? this.stepByName.get(afterStep.toLowerCase()) : undefined;
         const st = s?.r.steps.get(s.id);

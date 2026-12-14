@@ -9,6 +9,10 @@ import type { Scan, Tok } from "../lexer.js";
 import type { TagContext } from "./context.js";
 import { resolvePath } from "../../model/structs.js";
 import { isFloat, isInteger } from "../../model/types.js";
+import { LADDER_FUNCTIONS, LOGIX_FUNCTIONS } from "../../st/expr.js";
+
+/** Functions whose argument is a REAL by nature (an angle, a logarithm's argument): evidence for an untyped tag. */
+const REAL_ARGUMENT = new Set(["ACOS", "ASIN", "ATAN", "COS", "SIN", "TAN", "LN", "LOG"]);
 import { ACTION_MEMBERS, type CallRef, type EvType, MEMBER_BY_KEY, READABLE, type Ref, STEP_MEMBERS, closest, spanOf } from "./shared.js";
 
 type Cls = "tag" | "arith" | "bool" | "lit" | "call" | "unk";
@@ -345,6 +349,9 @@ export class ExprParser {
     const fn = key(idTok.t);
     const aoi = this.ctx.aois.get(fn);
     if (aoi) return this.aoiCall(idTok, aoi);
+    const up = idTok.t.toUpperCase();
+    const math = LOGIX_FUNCTIONS[up] ? up : LADDER_FUNCTIONS[up];
+    if (math) return this.mathCall(math);
     if ((fn === "sfr" || fn === "sfp") && target && target.k === "id" && this.isP(this.toks[this.pos + 1], ",")) {
       const ref: CallRef = { name: target.t, span: spanOf(target), via: fn, from: this.ctx.currentRoutine };
       this.pos += 2;
@@ -378,6 +385,24 @@ export class ExprParser {
     }
     this.args();
     return { cls: "call", tags: [], real: false };
+  }
+
+  /**
+   * `ABS(x)`, `SIN(a)`… (Phase 6c, after the `(`): one numeric value. ABS keeps its argument's type
+   * (`x := ABS(y)` ties x to y), TRUNC gives a whole number, the others a REAL; an angle or a
+   * logarithm's argument is REAL evidence. Extra arguments are read too (E426 reports them).
+   */
+  private mathCall(name: string): E {
+    const arg = this.isP(this.peek(), ")") ? E_UNK() : this.or();
+    while (this.isP(this.peek(), ",")) {
+      this.pos++;
+      consumeArg(this.ctx, this.or());
+    }
+    if (this.isP(this.peek(), ")")) this.pos++;
+    // ABS(x) is whatever x is: a tag's type follows it through (`m := ABS(s)` with s a REAL)
+    if (name === "ABS") return arg.cls === "tag" || arg.cls === "arith" ? arg : { cls: "arith", tags: [], real: arg.real };
+    emitNumeric(this.ctx, arg, REAL_ARGUMENT.has(name) || arg.real);
+    return { cls: "arith", tags: [], real: name !== "TRUNC" };
   }
 
   /**

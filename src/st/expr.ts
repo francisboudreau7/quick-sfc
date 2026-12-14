@@ -27,13 +27,70 @@ export type Expr =
   | { k: "bin"; op: "AND" | "OR" | "XOR" | "+" | "-" | "*" | "/" | "MOD" | "**"; a: Expr; b: Expr }
   | { k: "cmp"; op: "=" | "<>" | "<" | ">" | "<=" | ">="; a: Expr; b: Expr; from: number; to: number }
   /**
-   * A function's call, `ABS(x - 5)` (6c: read, so its arguments are checked; not evaluated yet:
-   * the simulation gives 0 / FALSE and the logic checks treat it as undecidable, as before).
+   * A function's call, `ABS(x - 5)` (6c): evaluated by the simulation (LOGIX_FUNCTIONS, and the
+   * ladder CPT names in LADDER_FUNCTIONS); undecidable for the logic checks.
    */
   | { k: "fn"; name: string; args: Expr[]; text: string; from: number; to: number }
   | { k: "unknown"; text: string };
 
 const DUR = /^(\d+(?:\.\d+)?)(ms|s|m|h)$/i;
+
+/**
+ * Logix ST's functions (Studio 5000 Logix Designer help, "Use arithmetic operators and functions",
+ * read 2026-12-14): one numeric argument each. "same": the argument's type (DINT stays DINT);
+ * "real": a REAL. MIN, MAX, LIMIT, SEL, EXP are not among them (Studio refuses them).
+ */
+export const LOGIX_FUNCTIONS: Readonly<Record<string, "same" | "real">> = {
+  ABS: "same", ACOS: "real", ASIN: "real", ATAN: "real", COS: "real", DEG: "real", LN: "real",
+  LOG: "real", RAD: "real", SIN: "real", SQRT: "real", TAN: "real", TRUNC: "same",
+};
+/** A ladder CPT / CMP expression's names for the same functions (the instructions' mnemonics). */
+export const LADDER_FUNCTIONS: Readonly<Record<string, string>> = { ACS: "ACOS", ASN: "ASIN", ATN: "ATAN", SQR: "SQRT", TRN: "TRUNC" };
+/** A function call's name as Logix ST writes it (`SQR` → `SQRT`), or undefined for none. */
+const fnName = (name: string): string | undefined => {
+  const u = name.toUpperCase();
+  return LOGIX_FUNCTIONS[u] ? u : LADDER_FUNCTIONS[u];
+};
+
+/** The token of a function call's name (for the syntax check's messages; kept off the tree). */
+export const fnToken = new WeakMap<Expr, Tok>();
+
+/**
+ * Why a call isn't a Logix ST function call (6c, E426): an unknown name, or not one argument.
+ * `ladder`: the ladder names (SQR, TRN…) are allowed too.
+ */
+export function functionProblem(e: Extract<Expr, { k: "fn" }>, ladder = false): string | undefined {
+  const u = e.name.toUpperCase();
+  if (!LOGIX_FUNCTIONS[u] && !(ladder && LADDER_FUNCTIONS[u])) {
+    const hint = { MIN: "an IF", MAX: "an IF", LIMIT: "an IF (or the LIM instruction in ladder)", SEL: "an IF", EXP: "`**`" }[u];
+    return `\`${e.name}\` is not a function of Logix ST${hint ? `: write it with ${hint}` : ""} (functions: ${Object.keys(LOGIX_FUNCTIONS).join(", ")})`;
+  }
+  if (e.args.length !== 1) return `\`${e.name}\` takes one value, not ${e.args.length}`;
+  return undefined;
+}
+
+/** Every function call in an expression. */
+export function functionCalls(e: Expr, out: Array<Extract<Expr, { k: "fn" }>> = []): Array<Extract<Expr, { k: "fn" }>> {
+  switch (e.k) {
+    case "fn":
+      out.push(e);
+      e.args.forEach((a) => functionCalls(a, out));
+      break;
+    case "not":
+    case "neg":
+      functionCalls(e.a, out);
+      break;
+    case "bin":
+    case "cmp":
+      functionCalls(e.a, out);
+      functionCalls(e.b, out);
+      break;
+    case "elem":
+      e.parts.forEach((p) => typeof p !== "string" && functionCalls(p, out));
+      break;
+  }
+  return out;
+}
 const UNIT: Record<string, number> = { ms: 1, s: 1000, m: 60000, h: 3600000 };
 
 /** Parses an expression; `from` / `to` of vars and comparisons are offsets in `text`. */
@@ -224,7 +281,9 @@ export function readExpr(toks: readonly Tok[], from: number, to: number, src: st
         }
         const close = peek()!;
         i++;
-        return { k: "fn", name: t.t, args, text: src.slice(off(t), endOf(close)), from: off(t), to: endOf(close) };
+        const call: Expr = { k: "fn", name: t.t, args, text: src.slice(off(t), endOf(close)), from: off(t), to: endOf(close) };
+        fnToken.set(call, t);
+        return call;
       }
       // an I/O address written in the code, `Local:1:I.Data.0` (its parts glued together): an operand
       if (isOp(peek(), ":") && peek()!.col === t.end && i + 1 < to && toks[i + 1]!.col === peek()!.end) {
@@ -285,8 +344,9 @@ export function readExpr(toks: readonly Tok[], from: number, to: number, src: st
 export function hasUnknown(e: Expr): boolean {
   switch (e.k) {
     case "unknown":
-    case "fn":
       return true;
+    case "fn":
+      return e.args.some(hasUnknown);
     case "not":
     case "neg":
       return hasUnknown(e.a);
@@ -324,6 +384,10 @@ export function isIntExpr(e: Expr, env: Env): boolean {
       return env.isInt?.(e.parts.map((p) => (typeof p === "string" ? p : "[0]")).join("")) ?? false;
     case "neg":
       return isIntExpr(e.a, env);
+    case "fn": {
+      const f = fnName(e.name);
+      return !!f && LOGIX_FUNCTIONS[f] === "same" && e.args.length === 1 && isIntExpr(e.args[0]!, env);
+    }
     case "bin":
       if (e.op === "**") return false;
       return isIntExpr(e.a, env) && isIntExpr(e.b, env);
@@ -348,6 +412,8 @@ export function evaluate(e: Expr, env: Env): Value {
       return env.get(elementPath(e, env));
     case "after":
       return env.after ? env.after(e.ms) : false;
+    case "fn":
+      return callFunction(e, env);
     case "not": {
       // NOT of an integer is bitwise (Logix): NOT 5 = -6
       const v = evaluate(e.a, env);
@@ -406,6 +472,46 @@ export function evaluate(e: Expr, env: Env): Value {
 }
 
 export const truthy = bool;
+
+/**
+ * A function's value (6c). Logix computes in REAL; a DINT argument of ABS / TRUNC stays whole.
+ * SQRT of a negative value takes the root of its absolute value (Logix's SQR) **[Verify]**; LN / LOG
+ * of 0 or less, ASIN / ACOS outside -1..1 give NaN (a math overflow in the controller). An unknown
+ * function or a call that isn't one value gives 0 (the syntax check reports it, E426).
+ */
+function callFunction(e: Extract<Expr, { k: "fn" }>, env: Env): Value {
+  const f = fnName(e.name);
+  if (!f || e.args.length !== 1) return 0;
+  const x = num(evaluate(e.args[0]!, env));
+  switch (f) {
+    case "ABS":
+      return Math.abs(x);
+    case "TRUNC":
+      return Math.trunc(x);
+    case "SQRT":
+      return Math.sqrt(Math.abs(x));
+    case "ACOS":
+      return Math.acos(x);
+    case "ASIN":
+      return Math.asin(x);
+    case "ATAN":
+      return Math.atan(x);
+    case "COS":
+      return Math.cos(x);
+    case "SIN":
+      return Math.sin(x);
+    case "TAN":
+      return Math.tan(x);
+    case "DEG":
+      return (x * 180) / Math.PI;
+    case "RAD":
+      return (x * Math.PI) / 180;
+    case "LN":
+      return x > 0 ? Math.log(x) : NaN;
+    default:
+      return x > 0 ? Math.log10(x) : NaN;
+  }
+}
 
 /** The path of an array element at the index's value now: `levels[3]`, `timers[1].dn`. */
 export function elementPath(e: Extract<Expr, { k: "elem" }>, env: Env): string {

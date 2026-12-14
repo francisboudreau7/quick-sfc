@@ -8,7 +8,7 @@ import { compile } from "../../src/compile.js";
 
 const syntax = (...lines: string[]) =>
   compile([...lines, ""].join("\n"), { fileName: "t.qsfc" })
-    .diagnostics.filter((d) => /^E42[345]$/.test(d.code))
+    .diagnostics.filter((d) => /^E42[3-6]$/.test(d.code))
     .map((d) => `${d.span.line}:${d.span.col} ${d.code} ${d.message}`);
 const st = (...body: string[]) => syntax("tag x : DINT", "tag y : DINT", "tag n : DINT", "st main", ...body.map((l) => `  ${l}`));
 
@@ -65,6 +65,28 @@ describe("E425: expressions", () => {
   });
 });
 
+describe("E426: functions", () => {
+  it("a function Logix ST doesn't have, with what to write instead", () => {
+    expect(st("x := MAX(x, y);")).toEqual([
+      "5:8 E426 `MAX` is not a function of Logix ST: write it with an IF (functions: ABS, ACOS, ASIN, ATAN, COS, DEG, LN, LOG, RAD, SIN, SQRT, TAN, TRUNC)",
+    ]);
+    expect(st("x := FOO(y);")[0]).toMatch(/^5:8 E426 `FOO` is not a function of Logix ST \(functions: ABS/);
+  });
+
+  it("one value, nested calls, in a condition, in an index", () => {
+    expect(st("x := ABS(x, y);")).toEqual(["5:8 E426 `ABS` takes one value, not 2"]);
+    expect(st("x := ABS(SQRT());")).toEqual(["5:12 E426 `SQRT` takes one value, not 0"]);
+    expect(syntax("tag a : REAL", "init idle", "-- EXP(a) > 1 -> idle")).toEqual([
+      "3:4 E426 `EXP` is not a function of Logix ST: write it with `**` (functions: ABS, ACOS, ASIN, ATAN, COS, DEG, LN, LOG, RAD, SIN, SQRT, TAN, TRUNC)",
+    ]);
+  });
+
+  it("a ladder box may use the CPT names (SQR, TRN…); ST may not", () => {
+    expect(syntax("tag r : REAL", "ladder main", "rung | go | [r := SQR(r) + TRN(r)]")).toEqual([]);
+    expect(st("x := TRN(x);")[0]).toMatch(/^5:8 E426 `TRN` is not a function of Logix ST/);
+  });
+});
+
 describe("no syntax error on valid ST", () => {
   it("functions, I/O addresses, bits by number, CASE labels, loops, instructions, sugar", () => {
     expect(
@@ -74,7 +96,7 @@ describe("no syntax error on valid ST", () => {
         "tag w : DINT",
         "tag t1 : TIMER",
         "st main",
-        "  r := ABS(r - 5.0) + LIMIT(0.0, r, 10.0);",
+        "  r := ABS(r - 5.0) + SQRT(r) * SIN(RAD(45.0));",
         "  Local:2:O.Data.3 := Local:1:I.Data.0 AND NOT w.4;",
         "  w.0 := 1;",
         "  CASE x OF 1, 2: x := 3; 4..9: x := 0; ELSE x := 1; END_CASE;",
@@ -98,5 +120,13 @@ describe("no syntax error on valid ST", () => {
   it("nothing more when a token check already reported the unit", () => {
     expect(st("x := (y + 1;")).toEqual([]);
     expect(st("IF x == 1 THEN y := 1; END_IF;")).toEqual([]);
+  });
+});
+
+describe("a function's result type (tag analysis)", () => {
+  it("SIN gives a REAL and makes its angle a REAL; ABS keeps the type; TRUNC gives a whole number", () => {
+    const tags = compile(["tag d : DINT", "st main", "  s := SIN(angle);", "  n := ABS(d);", "  k := TRUNC(s);", "  m := ABS(s);", ""].join("\n"), { fileName: "t.qsfc" }).tags;
+    const type = (n: string) => tags.find((t) => t.name === n)?.type;
+    expect([type("s"), type("angle"), type("n"), type("k"), type("m")]).toEqual(["REAL", "REAL", "DINT", "DINT", "REAL"]);
   });
 });

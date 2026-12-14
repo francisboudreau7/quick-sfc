@@ -85,6 +85,7 @@ export const PROBLEM_FIXES: Readonly<Record<string, string>> = {
   E423: L("st main", "  IF level > 80 THEN", "    pump := 0;", "  END_IF;", "", "sfc seq", "init idle", "-- go -> idle"),
   E424: L("st main", "  IF level > 80 THEN", "    pump := 0;", "  END_IF;", "", "sfc seq", "init idle", "-- go -> idle"),
   E425: L("init idle", "  count := count + 1;", "-- start_btn AND NOT stop_btn -> idle"),
+  E426: L("init idle", "  IF a > b THEN big := a; ELSE big := b; END_IF;", "-- go -> idle"),
   E419: L("controller", "  sfc tags idle", "end", "init idle", "-- go -> idle"),
   W400: L("init idle", "-- start_btn", "step fill", "  valve [:=] 1;", "-- NOT start_btn -> idle"),
   W401: L("init idle", "-- start AND ready -> idle"),

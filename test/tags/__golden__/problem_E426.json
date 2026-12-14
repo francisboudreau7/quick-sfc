@@ -1,0 +1,71 @@
+{
+ "tags": [
+  {
+   "name": "a",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 14,
+     "endLine": 2,
+     "endCol": 15
+    }
+   ]
+  },
+  {
+   "name": "b",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 17,
+     "endLine": 2,
+     "endCol": 18
+    }
+   ]
+  },
+  {
+   "name": "big",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 3,
+     "endLine": 2,
+     "endCol": 6
+    }
+   ]
+  },
+  {
+   "name": "go",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 3,
+     "col": 4,
+     "endLine": 3,
+     "endCol": 6
+    }
+   ]
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "E426",
+   "severity": "error",
+   "message": "`MAX` is not a function of Logix ST: write it with an IF (functions: ABS, ACOS, ASIN, ATAN, COS, DEG, LN, LOG, RAD, SIN, SQRT, TAN, TRUNC)",
+   "span": {
+    "line": 2,
+    "col": 10,
+    "endLine": 2,
+    "endCol": 13
+   }
+  }
+ ],
+ "calls": [],
+ "outside": []
+}

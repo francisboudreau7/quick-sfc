@@ -7,14 +7,15 @@
  * The source text stays the export's truth: nothing is written back from this tree. Pure.
  */
 import { scan, type LineIn, type Tok } from "../tags/lexer.js";
-import { readExpr, type Expr } from "./expr.js";
+import { fnToken, functionCalls, functionProblem, readExpr, type Expr } from "./expr.js";
 
 /**
  * A syntax error (6c, the ST syntax check): E423 a block never closed or a closer with nothing to
- * close, E424 a construct missing a keyword, E425 an expression that can't be read. `tok`: where.
+ * close, E424 a construct missing a keyword, E425 an expression that can't be read, E426 a function
+ * Logix ST doesn't have or not given one value. `tok`: where.
  */
 export interface STSyntaxError {
-  code: "E423" | "E424" | "E425";
+  code: "E423" | "E424" | "E425" | "E426";
   tok: Tok;
   message: string;
   help?: string;
@@ -64,7 +65,7 @@ export function parseST(lines: readonly string[], firstLine = 1): Stmt[] {
  * expanded), and the syntax errors met on the way. After a block error (E423, E424) the reading
  * goes on as best it can, so later errors may follow from the first.
  */
-export function readST(toks: readonly Tok[], lines: readonly LineIn[]): { stmts: Stmt[]; errors: STSyntaxError[] } {
+export function readST(toks: readonly Tok[], lines: readonly LineIn[], opts: { ladder?: boolean } = {}): { stmts: Stmt[]; errors: STSyntaxError[] } {
   const byLine = new Map(lines.map((l) => [l.line, l]));
   // offsets in the lines joined with "\n", for the expressions' spans
   const text = lines.map((l) => l.text).join("\n");
@@ -79,6 +80,13 @@ export function readST(toks: readonly Tok[], lines: readonly LineIn[]): { stmts:
   const errors: STSyntaxError[] = [];
   const fail = (code: STSyntaxError["code"], tok: Tok, message: string, help?: string): void => {
     errors.push(help ? { code, tok, message, help } : { code, tok, message });
+  };
+  /** E426 for each call in `e` that isn't a Logix function given one value. */
+  const checkCalls = (e: Expr, at: Tok): void => {
+    for (const c of functionCalls(e)) {
+      const why = functionProblem(c, opts.ladder);
+      if (why) fail("E426", fnToken.get(c) ?? at, why);
+    }
   };
   /** The words that end the constructs around the cursor: a body stops at any of them. */
   const open: string[][] = [];
@@ -107,7 +115,8 @@ export function readST(toks: readonly Tok[], lines: readonly LineIn[]): { stmts:
     }
     const r = readExpr(toks, start, i, text, off);
     if (r.err) fail("E425", r.err.tok ?? toks[start]!, r.err.message);
-    else if (r.next < i) {
+    else if (r.next === i) checkCalls(r.e, toks[start]!);
+    else {
       const t = toks[r.next]!;
       const prev = toks[r.next - 1]!;
       const operand = (x: Tok) => x.k === "id" || x.k === "num" || x.k === "str" || (x.k === "kw" && (x.u === "TRUE" || x.u === "FALSE" || x.u === "NOT")) || isP(x, "(");
@@ -248,6 +257,7 @@ export function readST(toks: readonly Tok[], lines: readonly LineIn[]): { stmts:
         const r = readExpr(toks, j + 1, k, text, off);
         if (r.err) fail("E425", r.err.tok ?? toks[j + 1]!, r.err.message);
         else if (r.next < k) fail("E425", toks[r.next]!, `unexpected \`${toks[r.next]!.t}\` in an index`);
+        else checkCalls(r.e, toks[j + 1]!);
         chain.push(r.bad || r.next < k ? { k: "unknown", text: src(toks[j + 1]!, toks[k - 1]!) } : r.e);
         indexed = true;
         j = k + 1;

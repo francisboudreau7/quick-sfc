@@ -10,7 +10,7 @@ import { COUNTER_BOXES, TIMER_BOXES, parts, type LNode } from "../../ladder/mode
 import { type LineIn, type Scan, type Tok, scan } from "../lexer.js";
 import type { TagContext } from "./context.js";
 import { type E, E_UNK, ExprParser, consumeArg, consumeBool, consumeInt, emitNumeric } from "./expr.js";
-import { readExpr } from "../../st/expr.js";
+import { fnToken, functionCalls, functionProblem, readExpr } from "../../st/expr.js";
 import { readST } from "../../st/parse.js";
 import { spanOf } from "./shared.js";
 
@@ -230,6 +230,8 @@ function processUnit(
   after: readonly AfterTerm[] = [],
   /** false for a rung's neutral text (`XIC(a)OTE(b);`): ladder, not ST, no E422 */
   st = true,
+  /** a ladder part (contact, comparison, box): its expressions may use the CPT names (SQR, TRN…) */
+  ladder = false,
 ): void {
   const { diags } = ctx;
   const before = diags.length;
@@ -257,7 +259,7 @@ function processUnit(
 
   // the syntax, read by the ST parser: only where the token checks are clean (they work on the
   // most broken code; the parser's messages would only repeat them)
-  if (st && !diags.slice(before).some((d) => ["E406", "E407", "E420", "E422"].includes(d.code))) syntax(ctx, sc, isCond);
+  if (st && !diags.slice(before).some((d) => ["E406", "E407", "E420", "E422"].includes(d.code))) syntax(ctx, sc, isCond, ladder);
 }
 
 /**
@@ -265,7 +267,7 @@ function processUnit(
  * ST parser. Its expression errors are reported up to its first block error (E423, E424), then
  * that one: what follows may only come from it.
  */
-function syntax(ctx: TagContext, sc: Scan, isCond: boolean): void {
+function syntax(ctx: TagContext, sc: Scan, isCond: boolean, ladder: boolean): void {
   const toks = sc.toks;
   if (!toks.length) return;
   const lines = [...sc.lines.values()];
@@ -279,12 +281,17 @@ function syntax(ctx: TagContext, sc: Scan, isCond: boolean): void {
       const prev = r.next > 0 ? toks[r.next - 1] : undefined;
       const gap = !r.err && prev && /^(id|num|str)$/.test(prev.k) && /^(id|num|str)$/.test(bad.tok.k);
       ctx.diags.push(error("E425", spanOf(bad.tok), gap ? `\`${prev!.t} ${bad.tok.t}\`: an operator is missing between \`${prev!.t}\` and \`${bad.tok.t}\`` : bad.message, gap ? "join them with an operator: `AND`, `OR`, `=`…" : undefined));
+    } else {
+      for (const c of functionCalls(r.e)) {
+        const why = functionProblem(c, ladder);
+        if (why) ctx.diags.push(error("E426", spanOf(fnToken.get(c) ?? toks[0]!), why));
+      }
     }
     return;
   }
-  for (const e of readST(toks, lines).errors) {
+  for (const e of readST(toks, lines, { ladder }).errors) {
     ctx.diags.push(error(e.code, spanOf(e.tok), e.message, e.help));
-    if (e.code !== "E425") break;
+    if (e.code === "E423" || e.code === "E424") break;
   }
 }
 
@@ -480,13 +487,13 @@ function ladderUnits(ctx: TagContext, body: LNode): void {
       case "no":
       case "nc":
       case "coil":
-        processUnit(ctx, [toLines(p.tag)], true);
+        processUnit(ctx, [toLines(p.tag)], true, undefined, undefined, true, true);
         break;
       case "cmp":
-        processUnit(ctx, [toLines(p.text)], true);
+        processUnit(ctx, [toLines(p.text)], true, undefined, undefined, true, true);
         break;
       case "rising": {
-        processUnit(ctx, [toLines(p.tag)], true);
+        processUnit(ctx, [toLines(p.tag)], true, undefined, undefined, true, true);
         const ref = { key: key(p.storage), name: p.storage, span: p.tag.span };
         ctx.getRec(ref.key).uses.push({ name: p.storage, span: p.tag.span });
         ctx.evid(ref, "BOOL");
@@ -494,7 +501,7 @@ function ladderUnits(ctx: TagContext, body: LNode): void {
       }
       case "box": {
         if (p.stmt) {
-          processUnit(ctx, [{ text: `${p.stmt.text};`, line: p.stmt.span.line, col: p.stmt.span.col }], false);
+          processUnit(ctx, [{ text: `${p.stmt.text};`, line: p.stmt.span.line, col: p.stmt.span.col }], false, undefined, undefined, true, true);
           break;
         }
         if (ctx.aois.has(key(p.name))) {

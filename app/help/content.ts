@@ -438,8 +438,13 @@ export const REFERENCE: readonly RefEntry[] = [
     description: "What a step does: ST lines that run every scan while it is active.",
     syntax: L("step fill", "  valve [:=] 1;     // back to 0 when the step ends", "  count := 0;       // stays"),
     example: L("init idle", "-- start_btn", "step fill", "  valve [:=] 1;", "  IF level > 80 THEN", "    alarm [:=] 1;", "  END_IF;", "-- level_high -> idle"),
-    rules: ["The lines under a step; they run every scan while it is active.", "`[:=]` is reset when the step ends; `:=` keeps its value.", "End each statement with `;`."],
-    problems: ["E209", "E422", "W403"],
+    rules: [
+      "The lines under a step; they run every scan while it is active.",
+      "`[:=]` is reset when the step ends; `:=` keeps its value.",
+      "End each statement with `;`. Blocks: `IF … END_IF;`, `CASE … END_CASE;`, `FOR … END_FOR;`, `WHILE … END_WHILE;`, `REPEAT … UNTIL … END_REPEAT;`.",
+      "Functions, one value each: ABS, SQRT, TRUNC, SIN, COS, TAN, ASIN, ACOS, ATAN (radians), DEG, RAD, LN, LOG; operators `+ - * / MOD **`.",
+    ],
+    problems: ["E209", "E422", "E423", "E424", "E425", "E426", "W403"],
     see: ["sugar", "qualifiers"],
   },
   {

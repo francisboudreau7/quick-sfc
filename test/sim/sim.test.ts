@@ -132,6 +132,38 @@ describe("simulation: one step forward per scan, like the PLC", () => {
     expect(s.trace.filter((e) => e.kind === "note")).toEqual([]);
   });
 
+  it("Logix ST's functions (Phase 6c): ABS keeps a DINT whole, the others compute in REAL", () => {
+    const s = sim(
+      [
+        "tag d : DINT = -7",
+        "tag r : REAL = 2.5",
+        "st main",
+        "  a := ABS(d);",
+        "  t := TRUNC(-r) + ABS(-1.5);",
+        "  q := SQRT(16.0) + SQRT(-9.0);",
+        "  g := DEG(RAD(90.0));",
+        "  s := SIN(RAD(30.0)) + COS(0.0) + TAN(0.0) + ATAN(1.0) * 4.0;",
+        "  l := LOG(1000.0) + LN(1.0);",
+        "  half := ABS(d) / 2;",
+        "",
+        "sfc seq",
+        "init idle",
+        "-- go",
+        "step b",
+        "-- stop -> idle",
+        "",
+      ].join("\n"),
+    );
+    s.scan();
+    expect(tag(s, "a")).toBe(7);
+    expect(tag(s, "t")).toBeCloseTo(-0.5);
+    expect(tag(s, "q")).toBe(7);
+    expect(tag(s, "g")).toBeCloseTo(90);
+    expect(tag(s, "s")).toBeCloseTo(0.5 + 1 + 0 + Math.PI);
+    expect(tag(s, "l")).toBeCloseTo(3);
+    expect(tag(s, "half")).toBe(3);
+  });
+
   it("a loop that never ends is cut, with a note (the controller's watchdog)", () => {
     const s = sim("st main\n  x := 0;\n  WHILE TRUE DO x := x + 1; END_WHILE;\n  y := 1;\n\nsfc seq\ninit idle\n-- go\nstep b\n-- stop -> idle\n");
     s.scan();

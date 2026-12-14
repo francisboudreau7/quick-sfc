@@ -64,8 +64,8 @@ export function dataTypeLines(table: TypeTable, names: Iterable<string>): string
     all.add(key(n));
     for (const u of usedTypes(table, n)) all.add(u);
   }
-  // an Add-On Instruction is written apart (src/l5x/aoi.ts)
-  for (const k of [...all]) if (table.get(k)!.aoi) all.delete(k);
+  // an Add-On Instruction is written apart (src/l5x/aoi.ts); Logix defines the FBD structures itself
+  for (const k of [...all]) if (table.get(k)!.aoi || table.get(k)!.builtin) all.delete(k);
   const sorted = [...all].map((k) => table.get(k)!).sort((a, b) => (key(a.name.text) < key(b.name.text) ? -1 : 1));
   return sorted.flatMap((t) => {
     if (t.stringLen !== undefined) {
@@ -94,7 +94,8 @@ export function dataTypeLines(table: TypeTable, names: Iterable<string>): string
       }
       return memberLines(p.member, `DataType="${typeName(s)}" Dimension="${s.dims ?? 0}" Radix="${radixOf(s)}" Hidden="false"`);
     });
-    const deps = [...new Set(t.members.filter((m) => (m.type === "STRUCT" || m.type === "STRING") && m.udt).map((m) => m.udt!))];
+    // Logix's own FBD structures aren't dependencies (LogixLibraries' ST_MBTCP_Diag lists none)
+    const deps = [...new Set(t.members.filter((m) => (m.type === "STRUCT" || m.type === "STRING") && m.udt && !table.get(key(m.udt))?.builtin).map((m) => m.udt!))];
     return [
       `<DataType Name="${t.name.text}" Family="NoFamily" Class="User">`,
       ...description(t.description),
@@ -124,8 +125,31 @@ const text = (values: Values, path: string): string => {
 };
 const element = (s: Shape): Shape => (s.udt !== undefined ? { type: s.type, udt: s.udt } : { type: s.type });
 
-/** The L5K data of what `path` holds. */
-export function l5kOf(table: TypeTable, s: Shape, values: Values, path: string): string {
+/** A list's L5K, or undefined when one of its parts has none. */
+const list = (parts: Array<string | undefined>): string | undefined => (parts.some((p) => p === undefined) ? undefined : `[${parts.join(",")}]`);
+
+/**
+ * An FBD_TIMER's L5K at rest (6c): input bits (EnableIn 1, TimerEnable 2, Reset 4 **[Verify]**),
+ * output bits (EnableOut 1, EN 2, TT 4, DN 8), PRE, ACC, then Studio's own words as LogixLibraries'
+ * exports show them (`[1,0,0,0,0,0,0,0,0,4,0,0]`, `[3,11,460,460,…]`). FBD_COUNTER and
+ * FBD_ONESHOT: no L5K known (undefined: the tag goes out in Decorated data only **[Verify]**).
+ */
+function fbdL5K(type: string, values: Values, path: string): string | undefined {
+  if (type !== "FBD_TIMER") return undefined;
+  const bits = (names: string[]): number => names.reduce((acc, n, i) => (num(values, child(path, n)) ? acc | (1 << i) : acc), 0);
+  const inputs = bits(["EnableIn", "TimerEnable", "Reset"]);
+  const outputs = bits(["EnableOut", "EN", "TT", "DN"]);
+  return `[${inputs},${outputs},${num(values, child(path, "PRE"))},${num(values, child(path, "ACC"))},0,0,0,0,0,4,0,0]`;
+}
+
+/** An FBD structure's values with EnableIn set where none is given (Logix's default). */
+function fbdDefaults(values: Values, path: string): Values {
+  const k = child(path, "EnableIn").toLowerCase();
+  return values.has(k) ? values : new Map([...values, [k, 1]]);
+}
+
+/** The L5K data of what `path` holds; undefined when Logix's layout isn't known (an FBD_COUNTER inside). */
+export function l5kOf(table: TypeTable, s: Shape, values: Values, path: string): string | undefined {
   if (s.dims !== undefined) {
     const el = element(s);
     if (s.type === "BOOL") {
@@ -133,18 +157,19 @@ export function l5kOf(table: TypeTable, s: Shape, values: Values, path: string):
       // BOOL[1024] is 1024 values `2#1,2#0,…`)
       return `[${[...Array(s.dims).keys()].map((i) => (num(values, `${path}[${i}]`) ? "2#1" : "2#0")).join(",")}]`;
     }
-    return `[${[...Array(s.dims).keys()].map((i) => l5kOf(table, el, values, `${path}[${i}]`)).join(",")}]`;
+    return list([...Array(s.dims).keys()].map((i) => l5kOf(table, el, values, `${path}[${i}]`)));
   }
   switch (s.type) {
     case "STRUCT": {
       const t = table.get(key(s.udt!));
       if (!t) return "[]";
       if (t.aoi) return aoiL5K(table, t.aoi, withDefaults(t.aoi, values, path), path);
+      if (t.builtin) return fbdL5K(t.name.text, fbdDefaults(values, path), path);
       const parts = physical(t).filter((p) => !("member" in p && p.member.alias !== undefined)).map((p) => {
         if ("host" in p) return String(p.bits.reduce((acc, b, i) => (num(values, child(path, b.name.text)) ? acc | (1 << i) : acc), 0));
         return l5kOf(table, p.shape, values, child(path, p.member.name.text));
       });
-      return `[${parts.join(",")}]`;
+      return list(parts);
     }
     case "STRING":
       return stringL5K(text(values, path), stringLength(table, s.udt));
@@ -189,8 +214,14 @@ const shown = (type: TagType, v: number): string => (isFloat(type) ? realShown(v
 function structureBody(table: TypeTable, udt: string, values: Values, path: string): string[] {
   const t = table.get(key(udt));
   if (t?.aoi) values = withDefaults(t.aoi, values, path);
+  if (t?.builtin) values = fbdDefaults(values, path);
   return (t?.members ?? []).flatMap((m) => {
     const s = shapeOf(m);
+    if (t?.builtin && m.name.text === "Status") {
+      // as Studio shows it (LogixLibraries): in hex
+      const v = (num(values, child(path, "Status")) >>> 0).toString(16).toUpperCase().padStart(8, "0");
+      return [`<DataValueMember Name="Status" DataType="DINT" Radix="Hex" Value="16#${v.slice(0, 4)}_${v.slice(4)}"/>`];
+    }
     if (s && m.alias !== undefined && !t?.aoi) {
       // a bit of another member shows that bit
       const [target, bit] = m.alias.split(".");
@@ -298,7 +329,7 @@ function withDefaults(aoi: AoiDecl, values: Values, path: string): Values {
  * GEMMA `[20972843]` (testpack/tp17), RTC_PulseGen `[63,1000,…]` (LogixLibraries). More than 32
  * BOOLs (a second DINT): UNVERIFIED.
  */
-function aoiL5K(table: TypeTable, aoi: AoiDecl, values: Values, path: string): string {
+function aoiL5K(table: TypeTable, aoi: AoiDecl, values: Values, path: string): string | undefined {
   // an InOut parameter is a reference and an alias stands for another member: neither is stored
   const stored = aoi.params.filter((p) => p.usage !== "inout" && p.alias === undefined);
   const ordered = [...stored.filter((p) => p.usage !== "local"), ...stored.filter((p) => p.usage === "local")];
@@ -313,5 +344,5 @@ function aoiL5K(table: TypeTable, aoi: AoiDecl, values: Values, path: string): s
     const s = shapeOf(p);
     return s ? [l5kOf(table, s, values, child(path, p.name.text))] : [];
   });
-  return `[${[...words.map((w) => String(w | 0)), ...rest].join(",")}]`;
+  return list([...words.map((w) => String(w | 0)), ...rest]);
 }

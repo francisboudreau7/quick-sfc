@@ -135,8 +135,9 @@ const esc = escapeXml;
 
 type Member = [name: string, type: string, value: string | number, radix: string | null];
 
-function data(l5k: string, decorated: string[]): string[] {
-  return ['<Data Format="L5K">', cdata(l5k), "</Data>", '<Data Format="Decorated">', ...decorated, "</Data>"];
+/** A tag's data; without L5K when Logix's layout isn't known (an FBD_COUNTER, 6c **[Verify]**). */
+function data(l5k: string | undefined, decorated: string[]): string[] {
+  return [...(l5k !== undefined ? ['<Data Format="L5K">', cdata(l5k), "</Data>"] : []), '<Data Format="Decorated">', ...decorated, "</Data>"];
 }
 
 function structure(type: string, members: Member[]): string[] {

@@ -26,10 +26,9 @@ const typeAttrs = (s: Shape): string => `DataType="${s.udt ?? s.type}"${s.dims !
 function defaultData(table: TypeTable, p: AoiParam, s: Shape): string[] {
   const v = p.initialText ?? p.initial;
   const values = new Map(v !== undefined ? [["", v]] : []);
+  const l5k = l5kOf(table, s, values, "");
   return [
-    '<DefaultData Format="L5K">',
-    cdata(l5kOf(table, s, values, "").replace(/]]>/g, "]]$3E")),
-    "</DefaultData>",
+    ...(l5k !== undefined ? ['<DefaultData Format="L5K">', cdata(l5k.replace(/]]>/g, "]]$3E")), "</DefaultData>"] : []),
     '<DefaultData Format="Decorated">',
     ...decoratedOf(table, s, values),
     "</DefaultData>",

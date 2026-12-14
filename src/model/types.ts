@@ -9,7 +9,7 @@ import type { TagType } from "./ast.js";
 export const TAG_TYPES: readonly TagType[] = ["BOOL", "SINT", "INT", "DINT", "LINT", "USINT", "UINT", "UDINT", "ULINT", "REAL", "LREAL", "STRING", "TIMER", "COUNTER", "MESSAGE", "MODULE", "SFC_STEP", "SFC_ACTION"];
 
 /** The types a user writes (SFC_STEP and SFC_ACTION are for other routines' elements). */
-export const USER_TYPES = "BOOL, SINT, INT, DINT, LINT, USINT, UINT, UDINT, ULINT, REAL, LREAL, STRING, TIMER, COUNTER, MESSAGE";
+export const USER_TYPES = "BOOL, SINT, INT, DINT, LINT, USINT, UINT, UDINT, ULINT, REAL, LREAL, STRING, TIMER, COUNTER, MESSAGE, FBD_TIMER, FBD_COUNTER, FBD_ONESHOT";
 
 /** The types of a single number or bit: what an Add-On Instruction's `in` / `out` parameter may be. */
 export const ATOMIC_TYPES: readonly string[] = ["BOOL", "SINT", "INT", "DINT", "LINT", "USINT", "UINT", "UDINT", "ULINT", "REAL", "LREAL"];

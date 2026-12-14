@@ -164,6 +164,69 @@ describe("simulation: one step forward per scan, like the PLC", () => {
     expect(tag(s, "half")).toBe(3);
   });
 
+  describe("Logix's ST timers, counter and one-shots (Phase 6c)", () => {
+    const chart = ["", "sfc seq", "init idle", "-- go", "step b", "-- stop -> idle", ""];
+    it("TONR: times while TimerEnable is set, DN at PRE, Reset clears; the preset from the tag line", () => {
+      const s = sim(["tag t : FBD_TIMER 300ms", "tag run : BOOL", "tag rst : BOOL", "st main", "  t.TimerEnable := run;", "  t.Reset := rst;", "  TONR(t);", "  lamp := t.DN;", ...chart].join("\n"));
+      s.setTag("run", true);
+      s.scan(); // takes the time
+      s.scan();
+      s.scan();
+      expect([tag(s, "t.ACC"), tag(s, "lamp")]).toEqual([200, false]);
+      s.scan();
+      expect([tag(s, "t.ACC"), tag(s, "t.DN"), tag(s, "lamp")]).toEqual([300, true, true]);
+      s.setTag("rst", true);
+      s.scan();
+      expect([tag(s, "t.ACC"), tag(s, "t.DN")]).toEqual([0, false]);
+      s.setTag("rst", false);
+      s.setTag("run", false);
+      s.scan();
+      expect(tag(s, "t.EN")).toBe(false);
+    });
+
+    it("TOFR keeps DN for PRE after TimerEnable falls; RTOR keeps its time", () => {
+      const s = sim(["tag f : FBD_TIMER", "tag r : FBD_TIMER", "tag run : BOOL", "st main", "  f.PRE := 200;", "  r.PRE := 300;", "  f.TimerEnable := run;", "  r.TimerEnable := run;", "  TOFR(f);", "  RTOR(r);", ...chart].join("\n"));
+      s.setTag("run", true);
+      s.scan();
+      s.scan();
+      expect([tag(s, "f.DN"), tag(s, "r.ACC")]).toEqual([true, 100]);
+      s.setTag("run", false);
+      s.scan();
+      s.scan();
+      expect([tag(s, "f.DN"), tag(s, "r.ACC")]).toEqual([true, 100]);
+      s.scan();
+      expect(tag(s, "f.DN")).toBe(false);
+      s.setTag("run", true);
+      s.scan();
+      s.scan();
+      s.scan();
+      expect([tag(s, "r.ACC"), tag(s, "r.DN")]).toEqual([300, true]);
+    });
+
+    it("CTUD counts rising edges up and down; OSRI / OSFI give one scan on an edge", () => {
+      const s = sim(["tag c : FBD_COUNTER = 2", "tag up : BOOL", "tag down : BOOL", "tag o : FBD_ONESHOT", "tag f : FBD_ONESHOT", "st main", "  c.CUEnable := up;", "  c.CDEnable := down;", "  CTUD(c);", "  o.InputBit := up;", "  OSRI(o);", "  f.InputBit := up;", "  OSFI(f);", ...chart].join("\n"));
+      const pulse = () => {
+        s.setTag("up", true);
+        s.scan();
+        const rising = tag(s, "o.OutputBit");
+        s.scan();
+        const held = tag(s, "o.OutputBit");
+        s.setTag("up", false);
+        s.scan();
+        return [rising, held, tag(s, "f.OutputBit")];
+      };
+      // the first scan sees FALSE (a TRUE input at the controller's first scan is no edge)
+      s.scan();
+      expect(pulse()).toEqual([true, false, true]);
+      pulse();
+      expect([tag(s, "c.ACC"), tag(s, "c.DN")]).toEqual([2, true]);
+      s.setTag("down", true);
+      s.scan();
+      s.scan();
+      expect([tag(s, "c.ACC"), tag(s, "c.DN")]).toEqual([1, false]);
+    });
+  });
+
   it("a loop that never ends is cut, with a note (the controller's watchdog)", () => {
     const s = sim("st main\n  x := 0;\n  WHILE TRUE DO x := x + 1; END_WHILE;\n  y := 1;\n\nsfc seq\ninit idle\n-- go\nstep b\n-- stop -> idle\n");
     s.scan();

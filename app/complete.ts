@@ -117,6 +117,9 @@ export const TAG_TYPES: ReadonlyArray<{ name: string; detail: string }> = [
   { name: "STRING", detail: "text, 82 characters (.LEN)" },
   { name: "TIMER", detail: "timer (.DN, .ACC, .PRE)" },
   { name: "COUNTER", detail: "counter (.DN, .ACC, .PRE)" },
+  { name: "FBD_TIMER", detail: "ST timer: TONR / TOFR / RTOR (.TimerEnable, .PRE, .DN)" },
+  { name: "FBD_COUNTER", detail: "ST counter: CTUD (.CUEnable, .CDEnable, .PRE, .DN)" },
+  { name: "FBD_ONESHOT", detail: "ST one-shot: OSRI / OSFI (.InputBit, .OutputBit)" },
 ];
 
 /** Keywords offered at the start of a line, with what they insert. */

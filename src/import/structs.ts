@@ -6,7 +6,7 @@
  * hidden SINT (dropped here: the export packs them again), arrays have `Dimension`.
  */
 import { key, type TagType, type TypeDecl, type TypeMember } from "../model/ast.js";
-import { resolvePath, typeTable, type Shape, type TypeTable } from "../model/structs.js";
+import { FBD_TYPES, fbdType, resolvePath, typeTable, type Shape, type TypeTable } from "../model/structs.js";
 import { decodeRadix, readStringLiteral, SCALAR_TYPES, stringLiteral } from "../model/types.js";
 import { formatDuration } from "../render/ascii.js";
 import { attr, type ScanElement } from "../tidy/scan.js";
@@ -68,7 +68,11 @@ export function readDataTypes(dataTypes: ScanElement | undefined): ImportedTypes
         if (target !== undefined && !hidden.has(target)) member.alias = `${target}.${attr(m, "BitNumber") ?? "0"}`;
       }
       else if (SCALARS.has(mt)) member.type = mt as TagType;
-      else if (names.has(key(mt))) {
+      else if (fbdType(mt) && !names.has(key(mt))) {
+        // Logix's own FBD_TIMER, FBD_COUNTER, FBD_ONESHOT (6c)
+        member.type = "STRUCT";
+        member.udt = fbdType(mt)!;
+      } else if (names.has(key(mt))) {
         member.type = families.has(key(mt)) ? "STRING" : "STRUCT";
         member.udt = names.get(key(mt))!;
       } else {
@@ -85,7 +89,7 @@ export function readDataTypes(dataTypes: ScanElement | undefined): ImportedTypes
   for (let changed = true; changed; ) {
     changed = false;
     for (const [k, d] of decls) {
-      const bad = d.members.find((m) => m.udt !== undefined && !decls.has(key(m.udt)));
+      const bad = d.members.find((m) => m.udt !== undefined && !decls.has(key(m.udt)) && !fbdType(m.udt));
       if (bad) {
         skipped.set(k, `${d.name.text} uses ${bad.udt}, which is left out`);
         decls.delete(k);
@@ -94,7 +98,8 @@ export function readDataTypes(dataTypes: ScanElement | undefined): ImportedTypes
     }
   }
   const list = [...decls.values()];
-  return { table: typeTable(list), decls: list, skipped };
+  // the FBD structures are Logix's: known, never written as `type` blocks
+  return { table: typeTable([...list, ...FBD_TYPES]), decls: list, skipped };
 }
 
 /** The `type` blocks for the given types (and those they use), in the order of the file. */
@@ -171,6 +176,17 @@ function aliasAt(table: TypeTable, shape: Shape, path: string): boolean {
   return table.get(key(owner.udt))?.members.find((x) => key(x.name.text) === key(m[2]!))?.alias !== undefined;
 }
 
+/** An FBD structure's members whose value isn't the program's (6c): what the instruction sets, and EnableIn (set by default). */
+const FBD_STATE = new Set(["enablein", "enableout", "acc", "en", "tt", "dn", "status", "cu", "cd", "ov", "un", "outputbit"]);
+
+/** `t.ACC`, `[1].DN` of an FBD structure: a snapshot of the controller's state, not kept. */
+function fbdState(table: TypeTable, shape: Shape, path: string): boolean {
+  const m = /^(.*?)\.?([A-Za-z_]\w*)$/.exec(path);
+  if (!m || !FBD_STATE.has(m[2]!.toLowerCase())) return false;
+  const owner = m[1] ? resolvePath(table, shape, m[1]).shape : shape;
+  return !!owner && owner.dims === undefined && table.get(key(owner.udt ?? ""))?.builtin === true;
+}
+
 /** The value lines of a tag of a structure type (or an array of them), from its Decorated data. */
 export function valueLines(types: ImportedTypes, shape: Shape, decorated: ScanElement | undefined): string[] {
   if (!decorated) return [];
@@ -182,7 +198,7 @@ export function valueLines(types: ImportedTypes, shape: Shape, decorated: ScanEl
     const r = resolvePath(types.table, shape, path);
     if (!r.shape) continue;
     // an alias member's value is its target's bit: not written again
-    if (aliasAt(types.table, shape, path)) continue;
+    if (aliasAt(types.table, shape, path) || fbdState(types.table, shape, path)) continue;
     const t = r.shape.type;
     let v: string | undefined;
     if (t === "STRING") {

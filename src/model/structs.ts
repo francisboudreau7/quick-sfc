@@ -33,10 +33,38 @@ export function aoiType(aoi: AoiDecl): TypeDecl {
   };
 }
 
-/** A file's types for instances and members: its `type` blocks and its Add-On Instructions. */
+/**
+ * The structures of Logix's ST timers, counter and one-shots (Phase 6c, Studio 5000's help, read
+ * 2026-12-14): TONR / TOFR / RTOR take an FBD_TIMER, CTUD an FBD_COUNTER, OSRI / OSFI an
+ * FBD_ONESHOT. Members in Studio's order (FBD_TIMER as LogixLibraries' exports show it; the
+ * other two in the help's order **[Verify]**); an alias member is a bit of Status.
+ */
+const FBD: Record<string, Array<[string, TagType, string?]>> = {
+  FBD_TIMER: [
+    ["EnableIn", "BOOL"], ["TimerEnable", "BOOL"], ["PRE", "DINT"], ["Reset", "BOOL"], ["EnableOut", "BOOL"], ["ACC", "DINT"],
+    ["EN", "BOOL"], ["TT", "BOOL"], ["DN", "BOOL"], ["Status", "DINT"], ["InstructFault", "BOOL", "Status.0"], ["PresetInv", "BOOL", "Status.1"],
+  ],
+  FBD_COUNTER: [
+    ["EnableIn", "BOOL"], ["CUEnable", "BOOL"], ["CDEnable", "BOOL"], ["PRE", "DINT"], ["Reset", "BOOL"], ["EnableOut", "BOOL"],
+    ["ACC", "DINT"], ["CU", "BOOL"], ["CD", "BOOL"], ["DN", "BOOL"], ["OV", "BOOL"], ["UN", "BOOL"],
+  ],
+  FBD_ONESHOT: [["EnableIn", "BOOL"], ["InputBit", "BOOL"], ["EnableOut", "BOOL"], ["OutputBit", "BOOL"]],
+};
+const NOWHERE = { line: 0, col: 0 };
+export const FBD_TYPES: readonly TypeDecl[] = Object.entries(FBD).map(([name, members]) => ({
+  name: { text: name, span: NOWHERE },
+  members: members.map(([n, type, alias]) => ({ name: { text: n, span: NOWHERE }, type, ...(alias ? { alias } : {}), span: NOWHERE })),
+  span: NOWHERE,
+  builtin: true,
+}));
+/** An FBD structure's name in upper case (`FBD_TIMER`), or undefined. */
+export const fbdType = (udt: string | undefined): string | undefined => (udt !== undefined && FBD[udt.toUpperCase()] ? udt.toUpperCase() : undefined);
+
+/** A file's types for instances and members: its `type` blocks, its Add-On Instructions, Logix's FBD structures. */
 export const programTypes = (program: { types?: readonly TypeDecl[]; aois?: readonly AoiDecl[] }): TypeDecl[] => [
   ...(program.types ?? []),
   ...(program.aois ?? []).map(aoiType),
+  ...FBD_TYPES,
 ];
 
 /** The file's types by name (case-insensitive). */
@@ -117,7 +145,7 @@ const isLeaf = (s: Shape): boolean => s.dims === undefined && s.type !== "STRUCT
  * Every leaf of `shape`, with its path from the tag (`speed`, `steps[0]`, `[1].name`), in
  * member order. Structures nest; types used inside themselves stop the walk (`seen`).
  */
-export function leaves(table: TypeTable, shape: Shape, prefix = "", seen: ReadonlySet<string> = new Set()): Array<{ path: string; type: TagType }> {
+export function leaves(table: TypeTable, shape: Shape, prefix = "", seen: ReadonlySet<string> = new Set()): Array<{ path: string; type: TagType; owner?: TypeDecl }> {
   if (isLeaf(shape)) return [{ path: prefix, type: shape.type }];
   if (shape.dims !== undefined) {
     const el: Shape = shape.udt !== undefined ? { type: shape.type, udt: shape.udt } : { type: shape.type };
@@ -129,7 +157,10 @@ export function leaves(table: TypeTable, shape: Shape, prefix = "", seen: Readon
   // an alias member holds no data of its own: not a leaf
   return t.members.filter((m) => m.alias === undefined).flatMap((m) => {
     const s = shapeOf(m);
-    return s ? leaves(table, s, prefix ? `${prefix}.${m.name.text}` : m.name.text, inner) : [];
+    if (!s) return [];
+    const path = prefix ? `${prefix}.${m.name.text}` : m.name.text;
+    // a member's own value: which type holds it (an FBD structure's EnableIn starts at 1)
+    return isLeaf(s) ? [{ path, type: s.type, owner: t }] : leaves(table, s, path, inner);
   });
 }
 

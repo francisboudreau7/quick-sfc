@@ -11,6 +11,11 @@ import { resolvePath } from "../../model/structs.js";
 import { isFloat, isInteger } from "../../model/types.js";
 import { LADDER_FUNCTIONS, LOGIX_FUNCTIONS } from "../../st/expr.js";
 
+/** Logix's ST instructions on an FBD structure (6c): the structure each one takes. */
+const FBD_CALLS: Readonly<Record<string, string>> = {
+  tonr: "FBD_TIMER", tofr: "FBD_TIMER", rtor: "FBD_TIMER", ctud: "FBD_COUNTER", osri: "FBD_ONESHOT", osfi: "FBD_ONESHOT",
+};
+
 /** Functions whose argument is a REAL by nature (an angle, a logarithm's argument): evidence for an untyped tag. */
 const REAL_ARGUMENT = new Set(["ACOS", "ASIN", "ATAN", "COS", "SIN", "TAN", "LN", "LOG"]);
 import { ACTION_MEMBERS, type CallRef, type EvType, MEMBER_BY_KEY, READABLE, type Ref, STEP_MEMBERS, closest, spanOf } from "./shared.js";
@@ -349,6 +354,7 @@ export class ExprParser {
     const fn = key(idTok.t);
     const aoi = this.ctx.aois.get(fn);
     if (aoi) return this.aoiCall(idTok, aoi);
+    if (FBD_CALLS[fn]) return this.fbdCall(idTok, FBD_CALLS[fn]!);
     const up = idTok.t.toUpperCase();
     const math = LOGIX_FUNCTIONS[up] ? up : LADDER_FUNCTIONS[up];
     if (math) return this.mathCall(math);
@@ -403,6 +409,55 @@ export class ExprParser {
     if (name === "ABS") return arg.cls === "tag" || arg.cls === "arith" ? arg : { cls: "arith", tags: [], real: arg.real };
     emitNumeric(this.ctx, arg, REAL_ARGUMENT.has(name) || arg.real);
     return { cls: "arith", tags: [], real: name !== "TRUNC" };
+  }
+
+  /**
+   * `TONR(t)`, `CTUD(pumps[i].count)`… (6c, after the `(`): one argument, a tag (or a member, an
+   * element) of the instruction's FBD structure, used whole. E403 otherwise.
+   */
+  private fbdCall(idTok: Tok, want: string): E {
+    const diags = this.ctx.diags;
+    const name = idTok.t.toUpperCase();
+    const open = this.toks[this.pos - 1] as Tok;
+    const first = this.peek();
+    let count = 0;
+    if (first && first.k === "id" && !this.isP(this.toks[this.pos + 1], "(")) {
+      this.pos++;
+      const post = this.postfix();
+      const last = post[post.length - 1];
+      const end = last ? (last.kind === "index" ? (last.close ?? last.open) : last.tok) : first;
+      const span: Span = { line: first.line, col: first.col, endLine: end.line, endCol: end.end };
+      const text = this.sliceText(first, end);
+      const decl = this.ctx.structDecl.get(key(first.t));
+      // the indexes' values don't matter for the type: any element
+      const rest = text.slice(first.t.length).replace(/\[[^\]]*\]/g, "[0]");
+      const shape = decl ? (rest ? resolvePath(this.ctx.types, decl, rest.replace(/^\./, "")).shape : decl) : undefined;
+      if (shape && shape.dims === undefined && key(shape.udt ?? "") === key(want)) this.ctx.use(first);
+      else {
+        const what = shape ? (shape.dims !== undefined ? "an array" : `of type ${shape.udt ?? shape.type}`) : undefined;
+        diags.push(error("E403", span, `\`${name}\` works on an ${want}: \`${text}\` is ${what ?? "not declared as one"}${decl ? "" : `; declare \`tag ${first.t} : ${want}\``}`,
+          decl ? undefined : `tag ${first.t} : ${want}`));
+      }
+      count++;
+    }
+    while (this.pos < this.toks.length && !this.isP(this.peek(), ")")) {
+      const before = this.pos;
+      if (this.isP(this.peek(), ",")) {
+        this.pos++;
+        if (count === 0) count++; // `(, x)`: an empty first argument
+        continue;
+      }
+      consumeArg(this.ctx, this.or());
+      if (this.pos === before) this.pos++;
+      count++;
+    }
+    const close = this.isP(this.peek(), ")") ? this.toks[this.pos++]! : open;
+    if (count !== 1) {
+      const input = { FBD_TIMER: "t.PRE := 2000;", FBD_COUNTER: "c.CUEnable := up;", FBD_ONESHOT: "o.InputBit := x;" }[want];
+      diags.push(error("E403", { line: idTok.line, col: idTok.col, endLine: close.line, endCol: close.end },
+        `\`${name}\` takes one argument, its ${want} tag (its inputs are set before the call: \`${input}\`); this call gives ${count}`));
+    }
+    return { cls: "call", tags: [], real: false };
   }
 
   /**

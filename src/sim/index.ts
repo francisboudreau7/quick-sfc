@@ -13,7 +13,17 @@ import type { GAction, Graph, GraphId, GTransition } from "../model/graph.js";
 import { chainPath, evaluate, parseExpr, truthy, type Env, type Expr, type Value } from "../st/expr.js";
 import { bodies, parseST, targets, type Stmt } from "../st/parse.js";
 import { parts, type LNode } from "../ladder/model.js";
-import { ladderTargets, newStruct, rungTree, runRung, structMember, type LadderHost, type PartState, type Struct } from "./ladder.js";
+import { ladderTargets, newStruct, rungTree, runRung, structMember, timer, type LadderHost, type PartState, type Struct } from "./ladder.js";
+
+/** Logix's ST instructions on an FBD structure (6c): each one's structure. */
+const FBD_INSTRUCTIONS: Readonly<Record<string, string>> = {
+  TONR: "FBD_TIMER", TOFR: "FBD_TIMER", RTOR: "FBD_TIMER", CTUD: "FBD_COUNTER", OSRI: "FBD_ONESHOT", OSFI: "FBD_ONESHOT",
+};
+/** An FBD structure's members (lower case): set by the instruction, or the system's (hidden). */
+const FBD_ROLE: Readonly<Record<string, "output" | "system">> = {
+  enablein: "system", enableout: "system", status: "system",
+  acc: "output", en: "output", tt: "output", dn: "output", cu: "output", cd: "output", ov: "output", un: "output", outputbit: "output",
+};
 
 export type { PartState } from "./ladder.js";
 
@@ -100,6 +110,10 @@ export class Simulator {
   private tags = new Map<string, SimTag>();
   /** Timers and counters (lower-case name): their members. */
   private structs = new Map<string, Struct>();
+  /** An OSRI / OSFI's InputBit at its last call (6c), by instance path. */
+  private fbdHistory = new Map<string, boolean>();
+  /** A CTUD's CUEnable and CDEnable at its last call (6c), by instance path. */
+  private fbdCounts = new Map<string, { up: boolean; down: boolean }>();
   /** Arrays (Phase 6a-3): their number of elements, by name (lower case). */
   private dims = new Map<string, number>();
   private routines: Routine[] = [];
@@ -185,6 +199,8 @@ export class Simulator {
     }
     this.tags.clear();
     this.structs.clear();
+    this.fbdHistory.clear();
+    this.fbdCounts.clear();
     this.dims.clear();
     const types = typeTable(programTypes(this.result.program));
     for (const t of this.result.tags) {
@@ -215,12 +231,17 @@ export class Simulator {
         this.structAliases(t.name, shape, types);
         for (const leaf of leaves(types, shape)) {
           const name = leaf.path.startsWith("[") ? `${t.name}${leaf.path}` : `${t.name}.${leaf.path}`;
-          const e = given.get(leaf.path.toLowerCase());
+          const member = /\w+$/.exec(leaf.path)?.[0].toLowerCase() ?? "";
+          const fbd = leaf.owner?.builtin ? FBD_ROLE[member] : undefined;
+          // an FBD structure (6c): EnableIn starts set (Logix's default)
+          const e = given.get(leaf.path.toLowerCase()) ?? (fbd === "system" && member === "enablein" ? 1 : undefined);
           const timerLike = leaf.type === "TIMER" || leaf.type === "COUNTER";
           if (timerLike) this.structs.set(name.toLowerCase(), newStruct(leaf.type as "TIMER" | "COUNTER", typeof e === "number" ? e : 0));
           const v: Value = leaf.type === "BOOL" ? !!e : leaf.type === "STRING" ? (typeof e === "string" ? e : "") : typeof e === "number" ? e : 0;
-          const input = !timerLike && !written.has(base) && !written.has(name.toLowerCase());
+          // an FBD structure's outputs are the instruction's; its system members are hidden
+          const input = !timerLike && fbd !== "output" && fbd !== "system" && !written.has(base) && !written.has(name.toLowerCase());
           const tag: SimTag = { name, type: leaf.type, input, value: v };
+          if (fbd === "system") tag.hidden = true;
           if (t.description) tag.description = t.description;
           this.tags.set(name.toLowerCase(), tag);
         }
@@ -769,6 +790,7 @@ export class Simulator {
    * EnableInFalse routine). Gives EnableOut, or undefined when `name` isn't an instruction.
    */
   private invoke(name: string, args: readonly string[], pin: boolean, env: Env): boolean | undefined {
+    if (FBD_INSTRUCTIONS[name.toUpperCase()]) return this.fbdCall(name.toUpperCase(), args, env);
     const a = this.aois.get(name.toLowerCase());
     if (!a) return undefined;
     const path = (text: string): string => this.resolve(indexed(text, env));
@@ -819,6 +841,82 @@ export class Simulator {
       this.scope = saved;
     }
     return truthy(this.tags.get(`${inst}.enableout`)?.value ?? false);
+  }
+
+  /**
+   * Logix's ST timers, counter and one-shots (6c): `TONR(t);` runs on the FBD_TIMER t, with
+   * the inputs set before (`t.TimerEnable := go;`) and the outputs read after (`t.DN`). As
+   * Studio's help describes them: TONR / TOFR / RTOR as the ladder's TON / TOF / RTO, with Reset;
+   * CTUD counts CUEnable's and CDEnable's rising edges; OSRI / OSFI set OutputBit for one scan on
+   * InputBit's rising / falling edge. The first scan needs a fresh edge (the help's "first scan").
+   */
+  private fbdCall(name: string, args: readonly string[], env: Env): boolean {
+    const want = FBD_INSTRUCTIONS[name]!;
+    const inst = args[0] !== undefined ? this.resolve(indexed(args[0], env)) : "";
+    const probe = { FBD_TIMER: "timerenable", FBD_COUNTER: "cuenable", FBD_ONESHOT: "inputbit" }[want]!;
+    if (!this.tags.has(`${inst}.${probe}`)) {
+      this.note(`fbd ${name}:${inst}`, `\`${name}\`: \`${args[0] ?? ""}\` isn't an ${want}; the call is skipped`);
+      return false;
+    }
+    const get = (m: string): Value => this.tags.get(`${inst}.${m}`)!.value;
+    const on = (m: string): boolean => truthy(get(m));
+    const n = (m: string): number => Math.trunc(Number(get(m)));
+    const set = (m: string, v: Value): void => void (this.tags.get(`${inst}.${m}`)!.value = v);
+    set("enablein", true);
+    set("enableout", true);
+    const prev = this.fbdHistory.get(inst);
+    if (want === "FBD_ONESHOT") {
+      const input = on("inputbit");
+      // the first scan wants a fresh edge: a rising one from FALSE, a falling one from TRUE
+      const was = prev ?? (name === "OSRI");
+      set("outputbit", name === "OSRI" ? input && !was : !input && was);
+      this.fbdHistory.set(inst, input);
+      return true;
+    }
+    if (want === "FBD_COUNTER") {
+      const up = on("cuenable");
+      const down = on("cdenable");
+      const hist = this.fbdCounts.get(inst) ?? { up: true, down: true };
+      if (on("reset")) {
+        for (const m of ["cu", "cd", "dn", "ov", "un"]) set(m, false);
+        set("acc", 0);
+        this.fbdCounts.set(inst, { up: true, down: true });
+        return true;
+      }
+      let acc = n("acc");
+      if (up && !hist.up) {
+        if (acc === 2147483647) (acc = -2147483648), set("ov", true);
+        else acc++;
+      }
+      if (down && !hist.down) {
+        if (acc === -2147483648) (acc = 2147483647), set("un", true);
+        else acc--;
+      }
+      set("acc", acc);
+      set("cu", up);
+      set("cd", down);
+      set("dn", acc >= n("pre"));
+      this.fbdCounts.set(inst, { up, down });
+      return true;
+    }
+    // a timer: PRE below 0 is invalid (Status bits 0 and 1), the timer doesn't run
+    if (n("pre") < 0) {
+      set("status", n("status") | 3);
+      return true;
+    }
+    set("status", n("status") & ~3);
+    if (on("reset")) {
+      for (const m of ["en", "tt", "dn"]) set(m, false);
+      set("acc", 0);
+      return true;
+    }
+    const s: Struct = { ...newStruct("TIMER", n("pre")), acc: n("acc"), en: on("en"), tt: on("tt"), dn: on("dn") };
+    timer(s, name === "TONR" ? "TON" : name === "TOFR" ? "TOF" : "RTO", on("timerenable"), this.scanMs);
+    set("acc", s.acc);
+    set("en", s.en);
+    set("tt", s.tt);
+    set("dn", s.dn);
+    return true;
   }
 
   /** Inside an Add-On Instruction: a name of the instruction as the path it stands for. */

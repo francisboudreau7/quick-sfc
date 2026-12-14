@@ -18,7 +18,7 @@
  */
 import { readDataTypes, typeBlocks, valueLines, type ImportedTypes } from "./structs.js";
 import { quote, rllRungs, rungLines, stLines } from "./routines.js";
-import { programTypes, typeTable, type Shape } from "../model/structs.js";
+import { fbdType, programTypes, typeTable, type Shape } from "../model/structs.js";
 import { aoiBlocks, aoiValueLines, readAois, type ImportedAoi } from "./aoi.js";
 import { decodeRadix, readStringLiteral, SCALAR_TYPES, stringLiteral } from "../model/types.js";
 import { compile, exportedTexts } from "../compile.js";
@@ -594,8 +594,17 @@ function importProgram(
       const udt = types.table.get(key(type))!.name.text;
       usedTypes.add(udt);
       const shape: Shape = t.dims !== undefined ? { type: "STRUCT", udt, dims: t.dims } : { type: "STRUCT", udt };
-      tagLines.push(`tag ${t.name} : ${t.dims !== undefined ? `ARRAY[0..${t.dims - 1}] OF ${udt}` : udt}${t.description ? ` ${quote(t.description)}` : ""}`);
-      tagLines.push(...valueLines(types, shape, t.decorated));
+      const values = valueLines(types, shape, t.decorated);
+      // an FBD_TIMER's or FBD_COUNTER's preset on its tag line (6c): `tag t : FBD_TIMER 2s`
+      const fbd = t.dims === undefined ? fbdType(udt) : undefined;
+      const pre = fbd === "FBD_TIMER" || fbd === "FBD_COUNTER" ? values.findIndex((l) => /^ {2}PRE = /.test(l)) : -1;
+      let preset = "";
+      if (pre >= 0) {
+        const v = values.splice(pre, 1)[0]!.slice("  PRE = ".length);
+        preset = fbd === "FBD_TIMER" && Number(v) > 0 ? ` ${formatDuration(Number(v))}` : ` = ${v}`;
+      }
+      tagLines.push(`tag ${t.name} : ${t.dims !== undefined ? `ARRAY[0..${t.dims - 1}] OF ${udt}` : udt}${preset}${t.description ? ` ${quote(t.description)}` : ""}`);
+      tagLines.push(...values);
       continue;
     }
     if (types.skipped.has(key(type))) {

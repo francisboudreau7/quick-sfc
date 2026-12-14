@@ -192,6 +192,8 @@ export interface TypeDecl {
   span: Span;
   /** The Add-On Instruction this type is the public face of (Phase 6b): its instances' type. */
   aoi?: AoiDecl;
+  /** A structure Logix defines itself (Phase 6c): the ST instructions' FBD_TIMER, FBD_COUNTER, FBD_ONESHOT. */
+  builtin?: true;
 }
 
 /** A parameter or local tag of an Add-On Instruction (Phase 6b): `in speed : REAL = 5 "rpm"`. */

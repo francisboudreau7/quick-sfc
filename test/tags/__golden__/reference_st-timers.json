@@ -1,0 +1,84 @@
+{
+ "tags": [
+  {
+   "name": "c",
+   "type": "STRUCT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 9,
+     "col": 3,
+     "endLine": 9,
+     "endCol": 4
+    },
+    {
+     "line": 10,
+     "col": 8,
+     "endLine": 10,
+     "endCol": 9
+    },
+    {
+     "line": 11,
+     "col": 4,
+     "endLine": 11,
+     "endCol": 5
+    }
+   ],
+   "udt": "FBD_COUNTER",
+   "values": [
+    {
+     "path": "PRE",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 5,
+     "col": 4,
+     "endLine": 5,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "t",
+   "type": "STRUCT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 7,
+     "col": 3,
+     "endLine": 7,
+     "endCol": 4
+    },
+    {
+     "line": 8,
+     "col": 8,
+     "endLine": 8,
+     "endCol": 9
+    },
+    {
+     "line": 9,
+     "col": 17,
+     "endLine": 9,
+     "endCol": 18
+    }
+   ],
+   "udt": "FBD_TIMER",
+   "values": [
+    {
+     "path": "PRE",
+     "value": 2000
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

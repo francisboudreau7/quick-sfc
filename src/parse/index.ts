@@ -4,7 +4,7 @@
  * line-level E2xx codes: E204 E205 E206 E209 E210 E219).
  */
 import { ATOMIC_TYPES, INTEGER, integerValue, readStringLiteral, STRING_MAX, TAG_TYPES, USER_TYPES } from "../model/types.js";
-import { programTypes, resolvePath, typeTable, usedTypes, type Shape } from "../model/structs.js";
+import { fbdType, programTypes, resolvePath, typeTable, usedTypes, type Shape } from "../model/structs.js";
 import type {
   ActionLine,
   ActionNode,
@@ -1231,7 +1231,7 @@ class Parser {
       i = skipWs(raw, i, end);
     }
     // initial value (SPEC §7.4): `= 5` after the type, or a duration after TIMER
-    if (raw[i] === "=" || ((decl.type === "TIMER" || decl.type === "SFC_STEP") && /\d/.test(raw[i] ?? ""))) {
+    if (raw[i] === "=" || ((decl.type === "TIMER" || decl.type === "SFC_STEP" || fbdType(decl.udt) === "FBD_TIMER") && /\d/.test(raw[i] ?? ""))) {
       const eq = i;
       if (raw[i] === "=") i = skipWs(raw, i + 1, end);
       const vs = i;
@@ -1264,6 +1264,14 @@ class Parser {
     }
     if (decl.dims !== undefined) {
       bad(`an array's values go on the lines below its \`tag\` line, one per element: \`  [0] = ${text || "5"}\``);
+      return;
+    }
+    const fbd = fbdType(decl.udt);
+    if (decl.type === "STRUCT" && (fbd === "FBD_TIMER" || fbd === "FBD_COUNTER")) {
+      // its preset (6c, decided 2026-12-14): `tag t : FBD_TIMER 2s`, `tag c : FBD_COUNTER = 10`
+      if (text === "") return void bad("the value is missing after `=`");
+      const v = this.typedValue(fbd === "FBD_TIMER" ? "TIMER" : "COUNTER", text, span);
+      if (typeof v === "number") (decl.values ??= []).push({ path: "PRE", value: v, span });
       return;
     }
     if (decl.type === "STRUCT") {

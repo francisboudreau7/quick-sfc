@@ -166,7 +166,13 @@
     <div class="splitter v" id="split-tags" role="separator" aria-orientation="vertical" aria-label="Resize the Tags sidebar" aria-controls="tags-pane" tabindex="0"></div>
 
     <aside class="tags" id="tags-pane" aria-labelledby="tags-title">
-      <h2 class="panel-title" id="tags-title">Tags <span class="count" id="tag-count">0</span></h2>
+      <div class="tags-head">
+        <h2 class="panel-title" id="tags-title">Tags <span class="count" id="tag-count">0</span></h2>
+        <div class="tags-tabs" id="tags-tabs" role="tablist" aria-label="Tag views">
+          <button type="button" role="tab" class="tags-tab on" id="tab-tags" aria-selected="true" aria-controls="tag-table" title="The tags: their type, address, uses and description">List</button>
+          <button type="button" role="tab" class="tags-tab" id="tab-xref" aria-selected="false" aria-controls="xref" tabindex="-1" title="Cross reference: where each tag is declared, read and written">Cross reference</button>
+        </div>
+      </div>
       <p class="panel-empty" id="tags-empty">Open a chart to see its tags.</p>
       <div class="live-tags" id="live-tags" hidden></div>
       <table class="tag-table" id="tag-table" hidden>
@@ -181,6 +187,7 @@
         </thead>
         <tbody id="tag-body"></tbody>
       </table>
+      <div class="xref" id="xref" role="tabpanel" aria-labelledby="tab-xref" hidden></div>
     </aside>
 
     <div class="empty welcome" id="welcome">

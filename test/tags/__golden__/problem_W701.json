@@ -43,6 +43,20 @@
      "endLine": 8,
      "endCol": 10
     }
+   ],
+   "writes": [
+    {
+     "line": 5,
+     "col": 8,
+     "endLine": 5,
+     "endCol": 13
+    },
+    {
+     "line": 8,
+     "col": 5,
+     "endLine": 8,
+     "endCol": 10
+    }
    ]
   }
  ],

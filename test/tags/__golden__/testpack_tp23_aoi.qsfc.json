@@ -30,6 +30,14 @@
      "endLine": 50,
      "endCol": 31
     }
+   ],
+   "writes": [
+    {
+     "line": 50,
+     "col": 27,
+     "endLine": 50,
+     "endCol": 31
+    }
    ]
   },
   {
@@ -50,6 +58,23 @@
      "endCol": 28
     }
    ],
+   "writes": [
+    {
+     "line": 47,
+     "col": 24,
+     "endLine": 47,
+     "endCol": 25
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 35,
+     "col": 5,
+     "endLine": 35,
+     "endCol": 6
+    },
+    "by": "tag"
+   },
    "description": "Pump in use"
   },
   {
@@ -70,6 +95,23 @@
      "endCol": 9
     }
    ],
+   "writes": [
+    {
+     "line": 41,
+     "col": 9,
+     "endLine": 41,
+     "endCol": 12
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 31,
+     "col": 5,
+     "endLine": 31,
+     "endCol": 8
+    },
+    "by": "tag"
+   },
    "description": "Tank level",
    "udt": "Scale",
    "values": [
@@ -97,6 +139,23 @@
      "endCol": 8
     }
    ],
+   "writes": [
+    {
+     "line": 48,
+     "col": 12,
+     "endLine": 48,
+     "endCol": 14
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 29,
+     "col": 5,
+     "endLine": 29,
+     "endCol": 7
+    },
+    "by": "tag"
+   },
    "description": "Conveyor motor",
    "udt": "Seal"
   },
@@ -112,6 +171,15 @@
      "endCol": 42
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 34,
+     "col": 5,
+     "endLine": 34,
+     "endCol": 16
+    },
+    "by": "tag"
+   },
    "description": "Starts of the pumps"
   },
   {
@@ -126,6 +194,23 @@
      "endCol": 26
     }
    ],
+   "writes": [
+    {
+     "line": 49,
+     "col": 21,
+     "endLine": 49,
+     "endCol": 26
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 30,
+     "col": 5,
+     "endLine": 30,
+     "endCol": 10
+    },
+    "by": "tag"
+   },
    "description": "Pumps",
    "udt": "Seal",
    "dims": 2
@@ -135,6 +220,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 49,
+     "col": 46,
+     "endLine": 49,
+     "endCol": 54
+    }
+   ],
+   "writes": [
     {
      "line": 49,
      "col": 46,
@@ -168,6 +261,15 @@
      "endCol": 22
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 33,
+     "col": 5,
+     "endLine": 33,
+     "endCol": 11
+    },
+    "by": "tag"
+   },
    "description": "Starts of m1"
   }
  ],

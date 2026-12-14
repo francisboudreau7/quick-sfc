@@ -18,6 +18,15 @@
      "endCol": 14
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 21,
+     "col": 3,
+     "endLine": 21,
+     "endCol": 5
+    },
+    "by": "io"
+   },
    "address": "Local:1:I.Data.4"
   },
   {
@@ -32,6 +41,15 @@
      "endCol": 14
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 22,
+     "col": 3,
+     "endLine": 22,
+     "endCol": 5
+    },
+    "by": "io"
+   },
    "address": "Local:1:I.Data.5"
   },
   {
@@ -52,6 +70,29 @@
      "endCol": 12
     }
    ],
+   "writes": [
+    {
+     "line": 80,
+     "col": 5,
+     "endLine": 80,
+     "endCol": 12
+    },
+    {
+     "line": 104,
+     "col": 5,
+     "endLine": 104,
+     "endCol": 12
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 23,
+     "col": 3,
+     "endLine": 23,
+     "endCol": 10
+    },
+    "by": "io"
+   },
    "address": "Local:1:O.Data.2"
   },
   {
@@ -66,6 +107,23 @@
      "endCol": 11
     }
    ],
+   "writes": [
+    {
+     "line": 92,
+     "col": 5,
+     "endLine": 92,
+     "endCol": 11
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 24,
+     "col": 3,
+     "endLine": 24,
+     "endCol": 9
+    },
+    "by": "io"
+   },
    "address": "Local:1:O.Data.1"
   },
   {
@@ -98,6 +156,41 @@
      "endCol": 6
     }
    ],
+   "writes": [
+    {
+     "line": 83,
+     "col": 5,
+     "endLine": 83,
+     "endCol": 6
+    },
+    {
+     "line": 89,
+     "col": 5,
+     "endLine": 89,
+     "endCol": 6
+    },
+    {
+     "line": 95,
+     "col": 5,
+     "endLine": 95,
+     "endCol": 6
+    },
+    {
+     "line": 101,
+     "col": 5,
+     "endLine": 101,
+     "endCol": 6
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 25,
+     "col": 3,
+     "endLine": 25,
+     "endCol": 4
+    },
+    "by": "io"
+   },
    "address": "Local:1:O.Data.3"
   },
   {
@@ -118,6 +211,15 @@
      "endCol": 14
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 26,
+     "col": 3,
+     "endLine": 26,
+     "endCol": 5
+    },
+    "by": "io"
+   },
    "address": "Local:1:I.Data.6"
   },
   {
@@ -138,6 +240,15 @@
      "endCol": 14
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 27,
+     "col": 3,
+     "endLine": 27,
+     "endCol": 5
+    },
+    "by": "io"
+   },
    "address": "Local:1:I.Data.7"
   },
   {
@@ -170,6 +281,29 @@
      "endCol": 22
     }
    ],
+   "writes": [
+    {
+     "line": 56,
+     "col": 5,
+     "endLine": 56,
+     "endCol": 12
+    },
+    {
+     "line": 61,
+     "col": 5,
+     "endLine": 61,
+     "endCol": 12
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 5,
+     "col": 5,
+     "endLine": 5,
+     "endCol": 12
+    },
+    "by": "tag"
+   },
    "initial": 1
   },
   {
@@ -184,6 +318,23 @@
      "endCol": 6
     }
    ],
+   "writes": [
+    {
+     "line": 109,
+     "col": 5,
+     "endLine": 109,
+     "endCol": 6
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 28,
+     "col": 3,
+     "endLine": 28,
+     "endCol": 4
+    },
+    "by": "io"
+   },
    "address": "Local:1:O.Data.5"
   },
   {
@@ -204,6 +355,29 @@
      "endCol": 4
     }
    ],
+   "writes": [
+    {
+     "line": 52,
+     "col": 3,
+     "endLine": 52,
+     "endCol": 4
+    },
+    {
+     "line": 65,
+     "col": 3,
+     "endLine": 65,
+     "endCol": 4
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 29,
+     "col": 3,
+     "endLine": 29,
+     "endCol": 4
+    },
+    "by": "io"
+   },
    "address": "Local:1:O.Data.6"
   },
   {
@@ -230,6 +404,15 @@
      "endCol": 28
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 30,
+     "col": 3,
+     "endLine": 30,
+     "endCol": 5
+    },
+    "by": "io"
+   },
    "address": "Local:1:I.Data.9"
   },
   {
@@ -250,6 +433,29 @@
      "endCol": 4
     }
    ],
+   "writes": [
+    {
+     "line": 71,
+     "col": 3,
+     "endLine": 71,
+     "endCol": 4
+    },
+    {
+     "line": 76,
+     "col": 3,
+     "endLine": 76,
+     "endCol": 4
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 31,
+     "col": 3,
+     "endLine": 31,
+     "endCol": 4
+    },
+    "by": "io"
+   },
    "address": "Local:1:O.Data.7"
   },
   {
@@ -270,6 +476,15 @@
      "endCol": 11
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 32,
+     "col": 3,
+     "endLine": 32,
+     "endCol": 5
+    },
+    "by": "io"
+   },
    "address": "Local:1:I.Data.10"
   },
   {
@@ -290,6 +505,29 @@
      "endCol": 4
     }
    ],
+   "writes": [
+    {
+     "line": 49,
+     "col": 3,
+     "endLine": 49,
+     "endCol": 4
+    },
+    {
+     "line": 68,
+     "col": 3,
+     "endLine": 68,
+     "endCol": 4
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 33,
+     "col": 3,
+     "endLine": 33,
+     "endCol": 4
+    },
+    "by": "io"
+   },
    "address": "Local:1:O.Data.8"
   },
   {
@@ -310,6 +548,15 @@
      "endCol": 11
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 34,
+     "col": 3,
+     "endLine": 34,
+     "endCol": 5
+    },
+    "by": "io"
+   },
    "address": "Local:1:I.Data.11"
   },
   {
@@ -324,6 +571,15 @@
      "endCol": 6
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 35,
+     "col": 3,
+     "endLine": 35,
+     "endCol": 5
+    },
+    "by": "io"
+   },
    "address": "Local:1:I.Data.12"
   },
   {
@@ -338,6 +594,23 @@
      "endCol": 4
     }
    ],
+   "writes": [
+    {
+     "line": 46,
+     "col": 3,
+     "endLine": 46,
+     "endCol": 4
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 36,
+     "col": 3,
+     "endLine": 36,
+     "endCol": 4
+    },
+    "by": "io"
+   },
    "address": "Local:1:O.Data.9"
   },
   {
@@ -352,6 +625,15 @@
      "endCol": 6
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 37,
+     "col": 3,
+     "endLine": 37,
+     "endCol": 5
+    },
+    "by": "io"
+   },
    "address": "Local:1:I.Data.13"
   },
   {
@@ -359,6 +641,15 @@
    "type": "BOOL",
    "declared": false,
    "uses": [],
+   "declaredAt": {
+    "span": {
+     "line": 38,
+     "col": 3,
+     "endLine": 38,
+     "endCol": 8
+    },
+    "by": "io"
+   },
    "address": "Local:1:I.Data.3"
   },
   {
@@ -373,6 +664,15 @@
      "endCol": 47
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 39,
+     "col": 3,
+     "endLine": 39,
+     "endCol": 8
+    },
+    "by": "io"
+   },
    "address": "Local:1:I.Data.0"
   },
   {
@@ -380,6 +680,15 @@
    "type": "BOOL",
    "declared": false,
    "uses": [],
+   "declaredAt": {
+    "span": {
+     "line": 40,
+     "col": 3,
+     "endLine": 40,
+     "endCol": 7
+    },
+    "by": "io"
+   },
    "address": "Local:1:I.Data.1"
   },
   {
@@ -387,6 +696,15 @@
    "type": "TIMER",
    "declared": true,
    "uses": [],
+   "declaredAt": {
+    "span": {
+     "line": 6,
+     "col": 5,
+     "endLine": 6,
+     "endCol": 7
+    },
+    "by": "tag"
+   },
    "initial": 1500
   },
   {
@@ -394,6 +712,15 @@
    "type": "TIMER",
    "declared": true,
    "uses": [],
+   "declaredAt": {
+    "span": {
+     "line": 7,
+     "col": 5,
+     "endLine": 7,
+     "endCol": 8
+    },
+    "by": "tag"
+   },
    "initial": 1500
   },
   {
@@ -401,6 +728,15 @@
    "type": "TIMER",
    "declared": true,
    "uses": [],
+   "declaredAt": {
+    "span": {
+     "line": 8,
+     "col": 5,
+     "endLine": 8,
+     "endCol": 8
+    },
+    "by": "tag"
+   },
    "initial": 500
   },
   {
@@ -408,6 +744,15 @@
    "type": "TIMER",
    "declared": true,
    "uses": [],
+   "declaredAt": {
+    "span": {
+     "line": 9,
+     "col": 5,
+     "endLine": 9,
+     "endCol": 8
+    },
+    "by": "tag"
+   },
    "initial": 500
   },
   {
@@ -415,6 +760,15 @@
    "type": "TIMER",
    "declared": true,
    "uses": [],
+   "declaredAt": {
+    "span": {
+     "line": 10,
+     "col": 5,
+     "endLine": 10,
+     "endCol": 7
+    },
+    "by": "tag"
+   },
    "initial": 3000
   },
   {
@@ -422,6 +776,15 @@
    "type": "TIMER",
    "declared": true,
    "uses": [],
+   "declaredAt": {
+    "span": {
+     "line": 11,
+     "col": 5,
+     "endLine": 11,
+     "endCol": 7
+    },
+    "by": "tag"
+   },
    "initial": 1500
   },
   {
@@ -429,6 +792,15 @@
    "type": "TIMER",
    "declared": true,
    "uses": [],
+   "declaredAt": {
+    "span": {
+     "line": 12,
+     "col": 5,
+     "endLine": 12,
+     "endCol": 7
+    },
+    "by": "tag"
+   },
    "initial": 500
   },
   {
@@ -436,6 +808,15 @@
    "type": "TIMER",
    "declared": true,
    "uses": [],
+   "declaredAt": {
+    "span": {
+     "line": 13,
+     "col": 5,
+     "endLine": 13,
+     "endCol": 7
+    },
+    "by": "tag"
+   },
    "initial": 1250
   },
   {
@@ -443,6 +824,15 @@
    "type": "TIMER",
    "declared": true,
    "uses": [],
+   "declaredAt": {
+    "span": {
+     "line": 14,
+     "col": 5,
+     "endLine": 14,
+     "endCol": 7
+    },
+    "by": "tag"
+   },
    "initial": 1500
   },
   {
@@ -463,6 +853,29 @@
      "endCol": 6
     }
    ],
+   "writes": [
+    {
+     "line": 86,
+     "col": 5,
+     "endLine": 86,
+     "endCol": 6
+    },
+    {
+     "line": 98,
+     "col": 5,
+     "endLine": 98,
+     "endCol": 6
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 41,
+     "col": 3,
+     "endLine": 41,
+     "endCol": 4
+    },
+    "by": "io"
+   },
    "address": "Local:1:O.Data.4"
   },
   {
@@ -470,25 +883,61 @@
    "type": "DINT",
    "declared": true,
    "uses": [],
+   "declaredAt": {
+    "span": {
+     "line": 15,
+     "col": 5,
+     "endLine": 15,
+     "endCol": 6
+    },
+    "by": "tag"
+   },
    "initial": 1
   },
   {
    "name": "Y",
    "type": "DINT",
    "declared": true,
-   "uses": []
+   "uses": [],
+   "declaredAt": {
+    "span": {
+     "line": 16,
+     "col": 5,
+     "endLine": 16,
+     "endCol": 6
+    },
+    "by": "tag"
+   }
   },
   {
    "name": "Y5a",
    "type": "BOOL",
    "declared": true,
-   "uses": []
+   "uses": [],
+   "declaredAt": {
+    "span": {
+     "line": 17,
+     "col": 5,
+     "endLine": 17,
+     "endCol": 8
+    },
+    "by": "tag"
+   }
   },
   {
    "name": "Y5b",
    "type": "BOOL",
    "declared": true,
-   "uses": []
+   "uses": [],
+   "declaredAt": {
+    "span": {
+     "line": 18,
+     "col": 5,
+     "endLine": 18,
+     "endCol": 8
+    },
+    "by": "tag"
+   }
   }
  ],
  "diagnostics": [

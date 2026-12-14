@@ -24,6 +24,14 @@
      "endLine": 3,
      "endCol": 7
     }
+   ],
+   "writes": [
+    {
+     "line": 3,
+     "col": 3,
+     "endLine": 3,
+     "endCol": 7
+    }
    ]
   },
   {
@@ -31,6 +39,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 2,
+     "col": 3,
+     "endLine": 2,
+     "endCol": 8
+    }
+   ],
+   "writes": [
     {
      "line": 2,
      "col": 3,

@@ -12,6 +12,15 @@
      "endCol": 51
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 119,
+     "col": 5,
+     "endLine": 119,
+     "endCol": 10
+    },
+    "by": "tag"
+   },
    "description": "Commande « Abort » (valeur de CmdFromLine.Commande)",
    "initial": 8
   },
@@ -27,6 +36,15 @@
      "endCol": 28
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 120,
+     "col": 5,
+     "endLine": 120,
+     "endCol": 7
+    },
+    "by": "tag"
+   },
    "description": "Auto / Man"
   },
   {
@@ -47,6 +65,23 @@
      "endCol": 23
     }
    ],
+   "writes": [
+    {
+     "line": 201,
+     "col": 77,
+     "endLine": 201,
+     "endCol": 94
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 121,
+     "col": 5,
+     "endLine": 121,
+     "endCol": 22
+    },
+    "by": "tag"
+   },
    "description": "« Clear »"
   },
   {
@@ -67,6 +102,23 @@
      "endCol": 17
     }
    ],
+   "writes": [
+    {
+     "line": 209,
+     "col": 76,
+     "endLine": 209,
+     "endCol": 87
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 122,
+     "col": 5,
+     "endLine": 122,
+     "endCol": 16
+    },
+    "by": "tag"
+   },
    "description": "« Stop Cycle »"
   },
   {
@@ -87,6 +139,23 @@
      "endCol": 21
     }
    ],
+   "writes": [
+    {
+     "line": 193,
+     "col": 76,
+     "endLine": 193,
+     "endCol": 91
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 123,
+     "col": 5,
+     "endLine": 123,
+     "endCol": 20
+    },
+    "by": "tag"
+   },
    "description": "« Stop End Cycle »"
   },
   {
@@ -101,6 +170,15 @@
      "endCol": 51
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 124,
+     "col": 5,
+     "endLine": 124,
+     "endCol": 10
+    },
+    "by": "tag"
+   },
    "description": "Commande « Clear » (valeur de CmdFromLine.Commande)",
    "initial": 9
   },
@@ -158,6 +236,15 @@
      "endCol": 36
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 125,
+     "col": 5,
+     "endLine": 125,
+     "endCol": 16
+    },
+    "by": "tag"
+   },
    "udt": "ST_Inst_Machine"
   },
   {
@@ -178,6 +265,23 @@
      "endCol": 12
     }
    ],
+   "writes": [
+    {
+     "line": 205,
+     "col": 77,
+     "endLine": 205,
+     "endCol": 83
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 126,
+     "col": 5,
+     "endLine": 126,
+     "endCol": 11
+    },
+    "by": "tag"
+   },
    "description": "« Abort »"
   },
   {
@@ -250,6 +354,23 @@
      "endCol": 14
     }
    ],
+   "writes": [
+    {
+     "line": 222,
+     "col": 8,
+     "endLine": 222,
+     "endCol": 16
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 127,
+     "col": 5,
+     "endLine": 127,
+     "endCol": 13
+    },
+    "by": "tag"
+   },
    "description": "« à l'arrêt » (État de la machine)",
    "initial": 1
   },
@@ -271,6 +392,23 @@
      "endCol": 18
     }
    ],
+   "writes": [
+    {
+     "line": 224,
+     "col": 8,
+     "endLine": 224,
+     "endCol": 20
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 128,
+     "col": 5,
+     "endLine": 128,
+     "endCol": 17
+    },
+    "by": "tag"
+   },
    "description": "« en fin de cycle » (État de la machine)",
    "initial": 1
   },
@@ -292,6 +430,23 @@
      "endCol": 18
     }
    ],
+   "writes": [
+    {
+     "line": 221,
+     "col": 8,
+     "endLine": 221,
+     "endCol": 20
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 129,
+     "col": 5,
+     "endLine": 129,
+     "endCol": 17
+    },
+    "by": "tag"
+   },
    "description": "« à l'origine » (État de la machine)",
    "initial": 1
   },
@@ -313,6 +468,23 @@
      "endCol": 15
     }
    ],
+   "writes": [
+    {
+     "line": 223,
+     "col": 8,
+     "endLine": 223,
+     "endCol": 17
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 130,
+     "col": 5,
+     "endLine": 130,
+     "endCol": 14
+    },
+    "by": "tag"
+   },
    "description": "«en état sécurisée» (État de la machine)",
    "initial": 1
   },
@@ -400,6 +572,95 @@
      "endCol": 16
     }
    ],
+   "writes": [
+    {
+     "line": 239,
+     "col": 15,
+     "endLine": 239,
+     "endCol": 18
+    },
+    {
+     "line": 240,
+     "col": 22,
+     "endLine": 240,
+     "endCol": 25
+    },
+    {
+     "line": 241,
+     "col": 25,
+     "endLine": 241,
+     "endCol": 28
+    },
+    {
+     "line": 242,
+     "col": 21,
+     "endLine": 242,
+     "endCol": 24
+    },
+    {
+     "line": 243,
+     "col": 23,
+     "endLine": 243,
+     "endCol": 26
+    },
+    {
+     "line": 244,
+     "col": 16,
+     "endLine": 244,
+     "endCol": 19
+    },
+    {
+     "line": 245,
+     "col": 27,
+     "endLine": 245,
+     "endCol": 30
+    },
+    {
+     "line": 246,
+     "col": 26,
+     "endLine": 246,
+     "endCol": 29
+    },
+    {
+     "line": 247,
+     "col": 19,
+     "endLine": 247,
+     "endCol": 22
+    },
+    {
+     "line": 248,
+     "col": 22,
+     "endLine": 248,
+     "endCol": 25
+    },
+    {
+     "line": 249,
+     "col": 18,
+     "endLine": 249,
+     "endCol": 21
+    },
+    {
+     "line": 250,
+     "col": 22,
+     "endLine": 250,
+     "endCol": 25
+    },
+    {
+     "line": 253,
+     "col": 13,
+     "endLine": 253,
+     "endCol": 16
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 131,
+     "col": 5,
+     "endLine": 131,
+     "endCol": 8
+    },
+    "by": "tag"
+   },
    "description": "Instance du bloc-fonction GEMMA",
    "udt": "GEMMA",
    "values": [
@@ -541,6 +802,15 @@
      "endCol": 50
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 137,
+     "col": 5,
+     "endLine": 137,
+     "endCol": 9
+    },
+    "by": "tag"
+   },
    "description": "Commande « Hold » (valeur de CmdFromLine.Commande)",
    "initial": 4
   },
@@ -556,6 +826,15 @@
      "endCol": 27
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 157,
+     "col": 3,
+     "endLine": 157,
+     "endCol": 4
+    },
+    "by": "io"
+   },
    "description": "Start",
    "address": "Local:4:I.Data.0"
   },
@@ -571,6 +850,15 @@
      "endCol": 52
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 138,
+     "col": 5,
+     "endLine": 138,
+     "endCol": 11
+    },
+    "by": "tag"
+   },
    "description": "Commande « Manual » (valeur de CmdFromLine.Commande)",
    "initial": 11
   },
@@ -592,6 +880,23 @@
      "endCol": 18
     }
    ],
+   "writes": [
+    {
+     "line": 189,
+     "col": 77,
+     "endLine": 189,
+     "endCol": 89
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 139,
+     "col": 5,
+     "endLine": 139,
+     "endCol": 17
+    },
+    "by": "tag"
+   },
    "description": "« Start Cycle »"
   },
   {
@@ -612,6 +917,23 @@
      "endCol": 11
     }
    ],
+   "writes": [
+    {
+     "line": 217,
+     "col": 59,
+     "endLine": 217,
+     "endCol": 64
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 140,
+     "col": 5,
+     "endLine": 140,
+     "endCol": 10
+    },
+    "by": "tag"
+   },
    "description": "« Auto / Man »"
   },
   {
@@ -626,6 +948,15 @@
      "endCol": 70
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 141,
+     "col": 5,
+     "endLine": 141,
+     "endCol": 16
+    },
+    "by": "tag"
+   },
    "description": "Mémoire du front montant (ONS)"
   },
   {
@@ -640,6 +971,15 @@
      "endCol": 69
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 142,
+     "col": 5,
+     "endLine": 142,
+     "endCol": 16
+    },
+    "by": "tag"
+   },
    "description": "Mémoire du front montant (ONS)"
   },
   {
@@ -654,6 +994,15 @@
      "endCol": 70
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 143,
+     "col": 5,
+     "endLine": 143,
+     "endCol": 16
+    },
+    "by": "tag"
+   },
    "description": "Mémoire du front montant (ONS)"
   },
   {
@@ -668,6 +1017,15 @@
      "endCol": 70
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 144,
+     "col": 5,
+     "endLine": 144,
+     "endCol": 16
+    },
+    "by": "tag"
+   },
    "description": "Mémoire du front montant (ONS)"
   },
   {
@@ -682,6 +1040,15 @@
      "endCol": 70
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 145,
+     "col": 5,
+     "endLine": 145,
+     "endCol": 16
+    },
+    "by": "tag"
+   },
    "description": "Mémoire du front montant (ONS)"
   },
   {
@@ -696,6 +1063,15 @@
      "endCol": 69
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 146,
+     "col": 5,
+     "endLine": 146,
+     "endCol": 16
+    },
+    "by": "tag"
+   },
    "description": "Mémoire du front montant (ONS)"
   },
   {
@@ -710,6 +1086,15 @@
      "endCol": 71
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 147,
+     "col": 5,
+     "endLine": 147,
+     "endCol": 16
+    },
+    "by": "tag"
+   },
    "description": "Mémoire du front montant (ONS)"
   },
   {
@@ -724,6 +1109,15 @@
      "endCol": 27
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 158,
+     "col": 3,
+     "endLine": 158,
+     "endCol": 4
+    },
+    "by": "io"
+   },
    "description": "Stop",
    "address": "Local:4:I.Data.1"
   },
@@ -739,6 +1133,15 @@
      "endCol": 27
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 159,
+     "col": 3,
+     "endLine": 159,
+     "endCol": 4
+    },
+    "by": "io"
+   },
    "description": "Reset",
    "address": "Local:4:I.Data.2"
   },
@@ -844,6 +1247,15 @@
      "endCol": 18
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 148,
+     "col": 5,
+     "endLine": 148,
+     "endCol": 15
+    },
+    "by": "tag"
+   },
    "description": "Mode à distance : commandes reçues par CmdFromLine"
   },
   {
@@ -864,6 +1276,23 @@
      "endCol": 19
     }
    ],
+   "writes": [
+    {
+     "line": 213,
+     "col": 78,
+     "endLine": 213,
+     "endCol": 91
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 149,
+     "col": 5,
+     "endLine": 149,
+     "endCol": 18
+    },
+    "by": "tag"
+   },
    "description": "« UnHold »"
   },
   {
@@ -878,6 +1307,15 @@
      "endCol": 51
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 150,
+     "col": 5,
+     "endLine": 150,
+     "endCol": 10
+    },
+    "by": "tag"
+   },
    "description": "Commande « Reset » (valeur de CmdFromLine.Commande)",
    "initial": 1
   },
@@ -899,6 +1337,23 @@
      "endCol": 22
     }
    ],
+   "writes": [
+    {
+     "line": 197,
+     "col": 77,
+     "endLine": 197,
+     "endCol": 93
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 151,
+     "col": 5,
+     "endLine": 151,
+     "endCol": 21
+    },
+    "by": "tag"
+   },
    "description": "« Home »"
   },
   {
@@ -1017,6 +1472,15 @@
      "endCol": 51
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 152,
+     "col": 5,
+     "endLine": 152,
+     "endCol": 10
+    },
+    "by": "tag"
+   },
    "description": "Commande « Start » (valeur de CmdFromLine.Commande)",
    "initial": 2
   },
@@ -1032,6 +1496,15 @@
      "endCol": 50
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 153,
+     "col": 5,
+     "endLine": 153,
+     "endCol": 9
+    },
+    "by": "tag"
+   },
    "description": "Commande « Stop » (valeur de CmdFromLine.Commande)",
    "initial": 3
   },
@@ -1047,6 +1520,15 @@
      "endCol": 52
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 154,
+     "col": 5,
+     "endLine": 154,
+     "endCol": 11
+    },
+    "by": "tag"
+   },
    "description": "Commande « UnHold » (valeur de CmdFromLine.Commande)",
    "initial": 5
   }

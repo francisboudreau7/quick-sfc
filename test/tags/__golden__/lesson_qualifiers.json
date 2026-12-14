@@ -24,6 +24,14 @@
      "endLine": 8,
      "endCol": 11
     }
+   ],
+   "writes": [
+    {
+     "line": 8,
+     "col": 5,
+     "endLine": 8,
+     "endCol": 11
+    }
    ]
   },
   {
@@ -43,6 +51,14 @@
      "endLine": 12,
      "endCol": 21
     }
+   ],
+   "writes": [
+    {
+     "line": 12,
+     "col": 5,
+     "endLine": 12,
+     "endCol": 11
+    }
    ]
   },
   {
@@ -50,6 +66,20 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 6,
+     "col": 5,
+     "endLine": 6,
+     "endCol": 14
+    },
+    {
+     "line": 16,
+     "col": 5,
+     "endLine": 16,
+     "endCol": 14
+    }
+   ],
+   "writes": [
     {
      "line": 6,
      "col": 5,
@@ -75,6 +105,14 @@
      "endLine": 4,
      "endCol": 12
     }
+   ],
+   "writes": [
+    {
+     "line": 4,
+     "col": 6,
+     "endLine": 4,
+     "endCol": 12
+    }
    ]
   },
   {
@@ -82,6 +120,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 10,
+     "col": 5,
+     "endLine": 10,
+     "endCol": 10
+    }
+   ],
+   "writes": [
     {
      "line": 10,
      "col": 5,

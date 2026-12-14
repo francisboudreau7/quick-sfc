@@ -30,6 +30,14 @@
      "endLine": 18,
      "endCol": 14
     }
+   ],
+   "writes": [
+    {
+     "line": 18,
+     "col": 6,
+     "endLine": 18,
+     "endCol": 14
+    }
    ]
   },
   {

@@ -16,7 +16,7 @@ describe("tags: io block", () => {
     const r = analyze(src(io('start_btn Local:1:I.Data.0 "Start"', "spare Local:1:I.Data.7"), "init a", "-- start_btn -> a"));
     expect(r.diagnostics).toEqual([]);
     expect(r.tags).toEqual([
-      { name: "spare", type: "BOOL", declared: false, address: "Local:1:I.Data.7", uses: [] },
+      { name: "spare", type: "BOOL", declared: false, address: "Local:1:I.Data.7", uses: [], declaredAt: { by: "io", span: expect.objectContaining({ line: 3 }) } },
       {
         name: "start_btn",
         type: "BOOL",
@@ -24,6 +24,7 @@ describe("tags: io block", () => {
         description: "Start",
         address: "Local:1:I.Data.0",
         uses: [{ line: 6, col: 4, endLine: 6, endCol: 13 }],
+        declaredAt: { by: "io", span: expect.objectContaining({ line: 2 }) },
       },
     ]);
   });

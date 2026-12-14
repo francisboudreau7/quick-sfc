@@ -18,6 +18,15 @@
      "endCol": 16
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 49,
+     "col": 3,
+     "endLine": 49,
+     "endCol": 10
+    },
+    "by": "io"
+   },
    "description": "Acknowledge faults",
    "address": "Local:1:I.Data.3"
   },
@@ -33,6 +42,23 @@
      "endCol": 17
     }
    ],
+   "writes": [
+    {
+     "line": 150,
+     "col": 8,
+     "endLine": 150,
+     "endCol": 17
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 55,
+     "col": 3,
+     "endLine": 55,
+     "endCol": 12
+    },
+    "by": "io"
+   },
    "description": "M-103 agitator, high speed",
    "address": "Local:2:O.Data.3"
   },
@@ -60,6 +86,35 @@
      "endCol": 14
     }
    ],
+   "writes": [
+    {
+     "line": 147,
+     "col": 6,
+     "endLine": 147,
+     "endCol": 14
+    },
+    {
+     "line": 153,
+     "col": 6,
+     "endLine": 153,
+     "endCol": 14
+    },
+    {
+     "line": 161,
+     "col": 6,
+     "endLine": 161,
+     "endCol": 14
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 54,
+     "col": 3,
+     "endLine": 54,
+     "endCol": 11
+    },
+    "by": "io"
+   },
    "description": "M-103 agitator",
    "address": "Local:2:O.Data.2"
   },
@@ -93,6 +148,41 @@
      "endCol": 14
     }
    ],
+   "writes": [
+    {
+     "line": 240,
+     "col": 5,
+     "endLine": 240,
+     "endCol": 14
+    },
+    {
+     "line": 242,
+     "col": 5,
+     "endLine": 242,
+     "endCol": 14
+    },
+    {
+     "line": 244,
+     "col": 5,
+     "endLine": 244,
+     "endCol": 14
+    },
+    {
+     "line": 246,
+     "col": 5,
+     "endLine": 246,
+     "endCol": 14
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 40,
+     "col": 5,
+     "endLine": 40,
+     "endCol": 14
+    },
+    "by": "tag"
+   },
    "description": "The active alarm"
   },
   {
@@ -107,6 +197,23 @@
      "endCol": 36
     }
    ],
+   "writes": [
+    {
+     "line": 117,
+     "col": 26,
+     "endLine": 117,
+     "endCol": 36
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 68,
+     "col": 3,
+     "endLine": 68,
+     "endCol": 13
+    },
+    "by": "io"
+   },
    "description": "Order done, or a batch was dumped",
    "address": "Local:4:O.Data.1"
   },
@@ -139,6 +246,20 @@
      "endLine": 184,
      "endCol": 21
     }
+   ],
+   "writes": [
+    {
+     "line": 126,
+     "col": 3,
+     "endLine": 126,
+     "endCol": 11
+    },
+    {
+     "line": 158,
+     "col": 5,
+     "endLine": 158,
+     "endCol": 13
+    }
    ]
   },
   {
@@ -153,6 +274,23 @@
      "endCol": 16
     }
    ],
+   "writes": [
+    {
+     "line": 175,
+     "col": 7,
+     "endLine": 175,
+     "endCol": 16
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 34,
+     "col": 5,
+     "endLine": 34,
+     "endCol": 14
+    },
+    "by": "tag"
+   },
    "description": "Product temperature of the last 5 good batches",
    "dims": 5
   },
@@ -186,6 +324,20 @@
      "endCol": 22
     }
    ],
+   "writes": [
+    {
+     "line": 113,
+     "col": 18,
+     "endLine": 113,
+     "endCol": 23
+    },
+    {
+     "line": 114,
+     "col": 21,
+     "endLine": 114,
+     "endCol": 26
+    }
+   ],
    "initial": 400
   },
   {
@@ -199,6 +351,14 @@
      "endLine": 205,
      "endCol": 14
     },
+    {
+     "line": 290,
+     "col": 3,
+     "endLine": 290,
+     "endCol": 13
+    }
+   ],
+   "writes": [
     {
      "line": 290,
      "col": 3,
@@ -236,6 +396,20 @@
      "endLine": 294,
      "endCol": 15
     }
+   ],
+   "writes": [
+    {
+     "line": 287,
+     "col": 5,
+     "endLine": 287,
+     "endCol": 15
+    },
+    {
+     "line": 294,
+     "col": 5,
+     "endLine": 294,
+     "endCol": 15
+    }
    ]
   },
   {
@@ -254,6 +428,14 @@
      "col": 16,
      "endLine": 214,
      "endCol": 23
+    }
+   ],
+   "writes": [
+    {
+     "line": 214,
+     "col": 5,
+     "endLine": 214,
+     "endCol": 12
     }
    ]
   },
@@ -274,6 +456,14 @@
      "endLine": 184,
      "endCol": 41
     },
+    {
+     "line": 282,
+     "col": 3,
+     "endLine": 282,
+     "endCol": 10
+    }
+   ],
+   "writes": [
     {
      "line": 282,
      "col": 3,
@@ -336,6 +526,29 @@
      "endCol": 27
     }
    ],
+   "writes": [
+    {
+     "line": 274,
+     "col": 7,
+     "endLine": 274,
+     "endCol": 13
+    },
+    {
+     "line": 293,
+     "col": 5,
+     "endLine": 293,
+     "endCol": 11
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 31,
+     "col": 5,
+     "endLine": 31,
+     "endCol": 11
+    },
+    "by": "tag"
+   },
    "description": "TK-201 buffer tank, cooled",
    "udt": "Tank",
    "values": [
@@ -357,6 +570,23 @@
      "endCol": 12
     }
    ],
+   "writes": [
+    {
+     "line": 211,
+     "col": 6,
+     "endLine": 211,
+     "endCol": 12
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 64,
+     "col": 3,
+     "endLine": 64,
+     "endCol": 9
+    },
+    "by": "io"
+   },
    "description": "M-303 capper",
    "address": "Local:3:O.Data.2"
   },
@@ -372,6 +602,23 @@
      "endCol": 19
     }
    ],
+   "writes": [
+    {
+     "line": 220,
+     "col": 8,
+     "endLine": 220,
+     "endCol": 19
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 65,
+     "col": 3,
+     "endLine": 65,
+     "endCol": 14
+    },
+    "by": "io"
+   },
    "description": "M-304 case packer",
    "address": "Local:3:O.Data.3"
   },
@@ -393,6 +640,15 @@
      "endCol": 36
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 36,
+     "col": 5,
+     "endLine": 36,
+     "endCol": 14
+    },
+    "by": "tag"
+   },
    "description": "Bottles per case",
    "initial": 6
   },
@@ -407,6 +663,14 @@
      "endLine": 105,
      "endCol": 13
     },
+    {
+     "line": 136,
+     "col": 8,
+     "endLine": 136,
+     "endCol": 16
+    }
+   ],
+   "writes": [
     {
      "line": 136,
      "col": 8,
@@ -444,6 +708,20 @@
      "endLine": 260,
      "endCol": 23
     }
+   ],
+   "writes": [
+    {
+     "line": 125,
+     "col": 3,
+     "endLine": 125,
+     "endCol": 10
+    },
+    {
+     "line": 260,
+     "col": 5,
+     "endLine": 260,
+     "endCol": 12
+    }
    ]
   },
   {
@@ -464,6 +742,23 @@
      "endCol": 15
     }
    ],
+   "writes": [
+    {
+     "line": 105,
+     "col": 18,
+     "endLine": 105,
+     "endCol": 27
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 53,
+     "col": 3,
+     "endLine": 53,
+     "endCol": 12
+    },
+    "by": "io"
+   },
    "description": "P-102 concentrate dosing pump",
    "address": "Local:2:O.Data.1"
   },
@@ -521,6 +816,41 @@
      "endCol": 10
     }
    ],
+   "writes": [
+    {
+     "line": 95,
+     "col": 33,
+     "endLine": 95,
+     "endCol": 37
+    },
+    {
+     "line": 96,
+     "col": 17,
+     "endLine": 96,
+     "endCol": 21
+    },
+    {
+     "line": 97,
+     "col": 13,
+     "endLine": 97,
+     "endCol": 17
+    },
+    {
+     "line": 285,
+     "col": 3,
+     "endLine": 285,
+     "endCol": 7
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 33,
+     "col": 5,
+     "endLine": 33,
+     "endCol": 9
+    },
+    "by": "tag"
+   },
    "description": "CV-301 bottle conveyor",
    "udt": "Motor"
   },
@@ -542,6 +872,23 @@
      "endCol": 28
     }
    ],
+   "writes": [
+    {
+     "line": 98,
+     "col": 18,
+     "endLine": 98,
+     "endCol": 26
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 62,
+     "col": 3,
+     "endLine": 62,
+     "endCol": 11
+    },
+    "by": "io"
+   },
    "description": "CV-301 conveyor contactor",
    "address": "Local:3:O.Data.0"
   },
@@ -556,6 +903,14 @@
      "endLine": 95,
      "endCol": 18
     },
+    {
+     "line": 203,
+     "col": 6,
+     "endLine": 203,
+     "endCol": 18
+    }
+   ],
+   "writes": [
     {
      "line": 203,
      "col": 6,
@@ -582,6 +937,23 @@
      "endCol": 35
     }
    ],
+   "writes": [
+    {
+     "line": 188,
+     "col": 8,
+     "endLine": 188,
+     "endCol": 19
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 58,
+     "col": 3,
+     "endLine": 58,
+     "endCol": 14
+    },
+    "by": "io"
+   },
    "description": "XV-106 drain to the waste",
    "address": "Local:2:O.Data.6"
   },
@@ -615,6 +987,15 @@
      "endCol": 12
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 48,
+     "col": 3,
+     "endLine": 48,
+     "endCol": 9
+    },
+    "by": "io"
+   },
    "description": "Emergency stop pressed",
    "address": "Local:1:I.Data.2"
   },
@@ -701,6 +1082,20 @@
      "endLine": 245,
      "endCol": 18
     }
+   ],
+   "writes": [
+    {
+     "line": 235,
+     "col": 5,
+     "endLine": 235,
+     "endCol": 10
+    },
+    {
+     "line": 237,
+     "col": 5,
+     "endLine": 237,
+     "endCol": 10
+    }
    ]
   },
   {
@@ -708,6 +1103,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 111,
+     "col": 13,
+     "endLine": 111,
+     "endCol": 18
+    }
+   ],
+   "writes": [
     {
      "line": 111,
      "col": 13,
@@ -732,6 +1135,14 @@
      "col": 31,
      "endLine": 111,
      "endCol": 37
+    }
+   ],
+   "writes": [
+    {
+     "line": 111,
+     "col": 21,
+     "endLine": 111,
+     "endCol": 27
     }
    ]
   },
@@ -764,6 +1175,20 @@
      "endLine": 292,
      "endCol": 23
     }
+   ],
+   "writes": [
+    {
+     "line": 288,
+     "col": 5,
+     "endLine": 288,
+     "endCol": 12
+    },
+    {
+     "line": 292,
+     "col": 5,
+     "endLine": 292,
+     "endCol": 12
+    }
    ]
   },
   {
@@ -784,6 +1209,23 @@
      "endCol": 18
     }
    ],
+   "writes": [
+    {
+     "line": 207,
+     "col": 6,
+     "endLine": 207,
+     "endCol": 18
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 63,
+     "col": 3,
+     "endLine": 63,
+     "endCol": 15
+    },
+    "by": "io"
+   },
    "description": "XV-302 filler",
    "address": "Local:3:O.Data.1"
   },
@@ -799,6 +1241,23 @@
      "endCol": 19
     }
    ],
+   "writes": [
+    {
+     "line": 109,
+     "col": 7,
+     "endLine": 109,
+     "endCol": 19
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 37,
+     "col": 5,
+     "endLine": 37,
+     "endCol": 17
+    },
+    "by": "tag"
+   },
    "description": "Batches sent to the buffer"
   },
   {
@@ -813,6 +1272,23 @@
      "endCol": 39
     }
    ],
+   "writes": [
+    {
+     "line": 116,
+     "col": 29,
+     "endLine": 116,
+     "endCol": 39
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 67,
+     "col": 3,
+     "endLine": 67,
+     "endCol": 13
+    },
+    "by": "io"
+   },
    "description": "Running",
    "address": "Local:4:O.Data.0"
   },
@@ -828,6 +1304,23 @@
      "endCol": 14
     }
    ],
+   "writes": [
+    {
+     "line": 193,
+     "col": 10,
+     "endLine": 193,
+     "endCol": 14
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 70,
+     "col": 3,
+     "endLine": 70,
+     "endCol": 7
+    },
+    "by": "io"
+   },
    "description": "Horn",
    "address": "Local:4:O.Data.3"
   },
@@ -865,6 +1358,20 @@
      "col": 17,
      "endLine": 226,
      "endCol": 24
+    }
+   ],
+   "writes": [
+    {
+     "line": 213,
+     "col": 5,
+     "endLine": 213,
+     "endCol": 12
+    },
+    {
+     "line": 223,
+     "col": 7,
+     "endLine": 223,
+     "endCol": 14
     }
    ]
   },
@@ -922,6 +1429,65 @@
      "endCol": 16
     }
    ],
+   "writes": [
+    {
+     "line": 123,
+     "col": 3,
+     "endLine": 123,
+     "endCol": 14
+    },
+    {
+     "line": 131,
+     "col": 5,
+     "endLine": 131,
+     "endCol": 16
+    },
+    {
+     "line": 148,
+     "col": 3,
+     "endLine": 148,
+     "endCol": 14
+    },
+    {
+     "line": 154,
+     "col": 3,
+     "endLine": 154,
+     "endCol": 14
+    },
+    {
+     "line": 163,
+     "col": 3,
+     "endLine": 163,
+     "endCol": 14
+    },
+    {
+     "line": 166,
+     "col": 3,
+     "endLine": 166,
+     "endCol": 14
+    },
+    {
+     "line": 173,
+     "col": 5,
+     "endLine": 173,
+     "endCol": 16
+    },
+    {
+     "line": 189,
+     "col": 5,
+     "endLine": 189,
+     "endCol": 16
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 38,
+     "col": 5,
+     "endLine": 38,
+     "endCol": 16
+    },
+    "by": "tag"
+   },
    "description": "What the kitchen is doing"
   },
   {
@@ -954,6 +1520,41 @@
      "endCol": 13
     }
    ],
+   "writes": [
+    {
+     "line": 200,
+     "col": 3,
+     "endLine": 200,
+     "endCol": 11
+    },
+    {
+     "line": 204,
+     "col": 3,
+     "endLine": 204,
+     "endCol": 11
+    },
+    {
+     "line": 208,
+     "col": 3,
+     "endLine": 208,
+     "endCol": 11
+    },
+    {
+     "line": 221,
+     "col": 5,
+     "endLine": 221,
+     "endCol": 13
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 39,
+     "col": 5,
+     "endLine": 39,
+     "endCol": 13
+    },
+    "by": "tag"
+   },
    "description": "What the bottling line is doing"
   },
   {
@@ -992,6 +1593,29 @@
      "endCol": 14
     }
    ],
+   "writes": [
+    {
+     "line": 176,
+     "col": 7,
+     "endLine": 176,
+     "endCol": 12
+    },
+    {
+     "line": 178,
+     "col": 9,
+     "endLine": 178,
+     "endCol": 14
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 35,
+     "col": 5,
+     "endLine": 35,
+     "endCol": 10
+    },
+    "by": "tag"
+   },
    "description": "Next entry of batch_log"
   },
   {
@@ -1017,6 +1641,14 @@
      "endLine": 243,
      "endCol": 15
     },
+    {
+     "line": 281,
+     "col": 3,
+     "endLine": 281,
+     "endCol": 9
+    }
+   ],
+   "writes": [
     {
      "line": 281,
      "col": 3,
@@ -1187,6 +1819,71 @@
      "endCol": 21
     }
    ],
+   "writes": [
+    {
+     "line": 254,
+     "col": 5,
+     "endLine": 254,
+     "endCol": 13
+    },
+    {
+     "line": 256,
+     "col": 7,
+     "endLine": 256,
+     "endCol": 15
+    },
+    {
+     "line": 261,
+     "col": 5,
+     "endLine": 261,
+     "endCol": 13
+    },
+    {
+     "line": 264,
+     "col": 5,
+     "endLine": 264,
+     "endCol": 13
+    },
+    {
+     "line": 266,
+     "col": 5,
+     "endLine": 266,
+     "endCol": 13
+    },
+    {
+     "line": 269,
+     "col": 5,
+     "endLine": 269,
+     "endCol": 13
+    },
+    {
+     "line": 272,
+     "col": 5,
+     "endLine": 272,
+     "endCol": 13
+    },
+    {
+     "line": 278,
+     "col": 5,
+     "endLine": 278,
+     "endCol": 13
+    },
+    {
+     "line": 279,
+     "col": 5,
+     "endLine": 279,
+     "endCol": 13
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 29,
+     "col": 5,
+     "endLine": 29,
+     "endCol": 13
+    },
+    "by": "tag"
+   },
    "description": "TK-101 mix tank",
    "udt": "Tank",
    "values": [
@@ -1208,6 +1905,15 @@
      "endCol": 47
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 42,
+     "col": 5,
+     "endLine": 42,
+     "endCol": 15
+    },
+    "by": "tag"
+   },
    "description": "Simulation: the conveyor contactor drops out"
   },
   {
@@ -1238,6 +1944,20 @@
      "col": 8,
      "endLine": 117,
      "endCol": 17
+    }
+   ],
+   "writes": [
+    {
+     "line": 107,
+     "col": 29,
+     "endLine": 107,
+     "endCol": 38
+    },
+    {
+     "line": 108,
+     "col": 22,
+     "endLine": 108,
+     "endCol": 31
     }
    ],
    "initial": 4
@@ -1289,6 +2009,14 @@
      "endLine": 226,
      "endCol": 54
     }
+   ],
+   "writes": [
+    {
+     "line": 92,
+     "col": 67,
+     "endLine": 92,
+     "endCol": 75
+    }
    ]
   },
   {
@@ -1303,6 +2031,23 @@
      "endCol": 37
     }
    ],
+   "writes": [
+    {
+     "line": 115,
+     "col": 29,
+     "endLine": 115,
+     "endCol": 37
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 69,
+     "col": 3,
+     "endLine": 69,
+     "endCol": 11
+    },
+    "by": "io"
+   },
    "description": "Fault (blinks)",
    "address": "Local:4:O.Data.2"
   },
@@ -1318,6 +2063,15 @@
      "endCol": 15
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 50,
+     "col": 3,
+     "endLine": 50,
+     "endCol": 12
+    },
+    "by": "io"
+   },
    "description": "Start a new order",
    "address": "Local:1:I.Data.4"
   },
@@ -1333,6 +2087,23 @@
      "endCol": 19
     }
    ],
+   "writes": [
+    {
+     "line": 141,
+     "col": 8,
+     "endLine": 141,
+     "endCol": 19
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 60,
+     "col": 3,
+     "endLine": 60,
+     "endCol": 14
+    },
+    "by": "io"
+   },
    "description": "XV-108 filler line rinse",
    "address": "Local:2:O.Data.8"
   },
@@ -1348,6 +2119,15 @@
      "endCol": 26
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 41,
+     "col": 5,
+     "endLine": 41,
+     "endCol": 13
+    },
+    "by": "tag"
+   },
    "description": "Simulation: the next quality checks fail"
   },
   {
@@ -1362,6 +2142,15 @@
      "endCol": 17
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 46,
+     "col": 3,
+     "endLine": 46,
+     "endCol": 12
+    },
+    "by": "io"
+   },
    "description": "Start (green)",
    "address": "Local:1:I.Data.0"
   },
@@ -1383,6 +2172,23 @@
      "endCol": 17
     }
    ],
+   "writes": [
+    {
+     "line": 156,
+     "col": 8,
+     "endLine": 156,
+     "endCol": 19
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 57,
+     "col": 3,
+     "endLine": 57,
+     "endCol": 14
+    },
+    "by": "io"
+   },
    "description": "XV-105 steam boost",
    "address": "Local:2:O.Data.5"
   },
@@ -1397,6 +2203,20 @@
      "endLine": 106,
      "endCol": 14
     },
+    {
+     "line": 153,
+     "col": 16,
+     "endLine": 153,
+     "endCol": 25
+    },
+    {
+     "line": 162,
+     "col": 3,
+     "endLine": 162,
+     "endCol": 12
+    }
+   ],
+   "writes": [
     {
      "line": 153,
      "col": 16,
@@ -1429,6 +2249,23 @@
      "endCol": 17
     }
    ],
+   "writes": [
+    {
+     "line": 106,
+     "col": 18,
+     "endLine": 106,
+     "endCol": 29
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 56,
+     "col": 3,
+     "endLine": 56,
+     "endCol": 14
+    },
+    "by": "io"
+   },
    "description": "XV-104 steam to the jacket",
    "address": "Local:2:O.Data.4"
   },
@@ -1444,6 +2281,15 @@
      "endCol": 33
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 47,
+     "col": 3,
+     "endLine": 47,
+     "endCol": 11
+    },
+    "by": "io"
+   },
    "description": "Stop (red)",
    "address": "Local:1:I.Data.1"
   },
@@ -1471,6 +2317,23 @@
      "endCol": 21
     }
    ],
+   "writes": [
+    {
+     "line": 172,
+     "col": 8,
+     "endLine": 172,
+     "endCol": 21
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 59,
+     "col": 3,
+     "endLine": 59,
+     "endCol": 16
+    },
+    "by": "io"
+   },
    "description": "P-107 transfer to the buffer",
    "address": "Local:2:O.Data.7"
   },
@@ -1479,6 +2342,14 @@
    "type": "TIMER",
    "declared": false,
    "uses": [
+    {
+     "line": 110,
+     "col": 21,
+     "endLine": 110,
+     "endCol": 27
+    }
+   ],
+   "writes": [
     {
      "line": 110,
      "col": 21,
@@ -1511,6 +2382,20 @@
      "endLine": 191,
      "endCol": 17
     }
+   ],
+   "writes": [
+    {
+     "line": 181,
+     "col": 7,
+     "endLine": 181,
+     "endCol": 17
+    },
+    {
+     "line": 191,
+     "col": 7,
+     "endLine": 191,
+     "endCol": 17
+    }
    ]
   },
   {
@@ -1524,6 +2409,14 @@
      "endLine": 104,
      "endCol": 14
     },
+    {
+     "line": 130,
+     "col": 8,
+     "endLine": 130,
+     "endCol": 17
+    }
+   ],
+   "writes": [
     {
      "line": 130,
      "col": 8,
@@ -1561,6 +2454,20 @@
      "endLine": 253,
      "endCol": 23
     }
+   ],
+   "writes": [
+    {
+     "line": 124,
+     "col": 3,
+     "endLine": 124,
+     "endCol": 10
+    },
+    {
+     "line": 253,
+     "col": 5,
+     "endLine": 253,
+     "endCol": 12
+    }
    ]
   },
   {
@@ -1581,6 +2488,23 @@
      "endCol": 17
     }
    ],
+   "writes": [
+    {
+     "line": 104,
+     "col": 18,
+     "endLine": 104,
+     "endCol": 29
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 52,
+     "col": 3,
+     "endLine": 52,
+     "endCol": 14
+    },
+    "by": "io"
+   },
    "description": "XV-101 water inlet",
    "address": "Local:2:O.Data.0"
   }

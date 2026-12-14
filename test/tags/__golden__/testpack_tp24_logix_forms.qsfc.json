@@ -18,6 +18,23 @@
      "endCol": 19
     }
    ],
+   "writes": [
+    {
+     "line": 68,
+     "col": 3,
+     "endLine": 68,
+     "endCol": 9
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 4,
+     "col": 5,
+     "endLine": 4,
+     "endCol": 11
+    },
+    "by": "tag"
+   },
    "description": "Counts past 2^31",
    "initial": 4000000000
   },
@@ -26,6 +43,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 79,
+     "col": 22,
+     "endLine": 79,
+     "endCol": 26
+    }
+   ],
+   "writes": [
     {
      "line": 79,
      "col": 22,
@@ -52,6 +77,23 @@
      "endCol": 20
     }
    ],
+   "writes": [
+    {
+     "line": 72,
+     "col": 3,
+     "endLine": 72,
+     "endCol": 5
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 23,
+     "col": 5,
+     "endLine": 23,
+     "endCol": 7
+    },
+    "by": "tag"
+   },
    "udt": "Flags",
    "values": [
     {
@@ -107,6 +149,15 @@
      "endCol": 15
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 32,
+     "col": 5,
+     "endLine": 32,
+     "endCol": 14
+    },
+    "by": "tag"
+   },
    "description": "Reads the Identity object",
    "values": [
     {
@@ -167,6 +218,23 @@
      "endCol": 15
     }
    ],
+   "writes": [
+    {
+     "line": 77,
+     "col": 11,
+     "endLine": 77,
+     "endCol": 15
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 59,
+     "col": 5,
+     "endLine": 59,
+     "endCol": 9
+    },
+    "by": "tag"
+   },
    "udt": "Ilk"
   },
   {
@@ -192,7 +260,24 @@
      "endLine": 85,
      "endCol": 23
     }
-   ]
+   ],
+   "writes": [
+    {
+     "line": 84,
+     "col": 3,
+     "endLine": 84,
+     "endCol": 14
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 60,
+     "col": 5,
+     "endLine": 60,
+     "endCol": 16
+    },
+    "by": "tag"
+   }
   },
   {
    "name": "label",
@@ -206,6 +291,15 @@
      "endCol": 24
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 13,
+     "col": 5,
+     "endLine": 13,
+     "endCol": 10
+    },
+    "by": "tag"
+   },
    "initialText": "Feed pump",
    "udt": "STR_16"
   },
@@ -233,6 +327,23 @@
      "endCol": 21
     }
    ],
+   "writes": [
+    {
+     "line": 81,
+     "col": 7,
+     "endLine": 81,
+     "endCol": 12
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 5,
+     "col": 5,
+     "endLine": 5,
+     "endCol": 10
+    },
+    "by": "tag"
+   },
    "initial": 200
   },
   {
@@ -247,6 +358,23 @@
      "endCol": 12
     }
    ],
+   "writes": [
+    {
+     "line": 80,
+     "col": 7,
+     "endLine": 80,
+     "endCol": 12
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 14,
+     "col": 5,
+     "endLine": 14,
+     "endCol": 10
+    },
+    "by": "tag"
+   },
    "udt": "STR_16",
    "dims": 3,
    "elements": [
@@ -267,7 +395,16 @@
      "endLine": 77,
      "endCol": 33
     }
-   ]
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 61,
+     "col": 5,
+     "endLine": 61,
+     "endCol": 8
+    },
+    "by": "tag"
+   }
   },
   {
    "name": "ratio",
@@ -287,6 +424,23 @@
      "endCol": 17
     }
    ],
+   "writes": [
+    {
+     "line": 71,
+     "col": 3,
+     "endLine": 71,
+     "endCol": 8
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 17,
+     "col": 5,
+     "endLine": 17,
+     "endCol": 10
+    },
+    "by": "tag"
+   },
    "description": "64-bit REAL",
    "initial": 0.333333333333
   },
@@ -295,6 +449,15 @@
    "type": "STRUCT",
    "declared": true,
    "uses": [],
+   "declaredAt": {
+    "span": {
+     "line": 27,
+     "col": 5,
+     "endLine": 27,
+     "endCol": 8
+    },
+    "by": "tag"
+   },
    "udt": "Station",
    "values": [
     {
@@ -319,6 +482,23 @@
      "endCol": 7
     }
    ],
+   "writes": [
+    {
+     "line": 85,
+     "col": 3,
+     "endLine": 85,
+     "endCol": 7
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 62,
+     "col": 5,
+     "endLine": 62,
+     "endCol": 9
+    },
+    "by": "tag"
+   },
    "description": "A keyword as a tag name (T18)"
   },
   {
@@ -332,7 +512,16 @@
      "endLine": 43,
      "endCol": 28
     }
-   ]
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 44,
+     "col": 5,
+     "endLine": 44,
+     "endCol": 11
+    },
+    "by": "tag"
+   }
   }
  ],
  "diagnostics": [],

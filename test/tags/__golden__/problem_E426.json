@@ -37,6 +37,14 @@
      "endLine": 2,
      "endCol": 6
     }
+   ],
+   "writes": [
+    {
+     "line": 2,
+     "col": 3,
+     "endLine": 2,
+     "endCol": 6
+    }
    ]
   },
   {

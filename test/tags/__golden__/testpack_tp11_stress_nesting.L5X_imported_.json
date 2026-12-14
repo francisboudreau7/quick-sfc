@@ -11,6 +11,14 @@
      "endLine": 11,
      "endCol": 14
     }
+   ],
+   "writes": [
+    {
+     "line": 11,
+     "col": 7,
+     "endLine": 11,
+     "endCol": 14
+    }
    ]
   },
   {
@@ -24,7 +32,16 @@
      "endLine": 18,
      "endCol": 63
     }
-   ]
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 3,
+     "col": 5,
+     "endLine": 3,
+     "endCol": 24
+    },
+    "by": "tag"
+   }
   },
   {
    "name": "dose_ok",
@@ -50,6 +67,14 @@
      "endLine": 51,
      "endCol": 17
     }
+   ],
+   "writes": [
+    {
+     "line": 51,
+     "col": 6,
+     "endLine": 51,
+     "endCol": 17
+    }
    ]
   },
   {
@@ -63,13 +88,30 @@
      "endLine": 40,
      "endCol": 16
     }
-   ]
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 4,
+     "col": 5,
+     "endLine": 4,
+     "endCol": 11
+    },
+    "by": "tag"
+   }
   },
   {
    "name": "flow_alarm",
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 41,
+     "col": 9,
+     "endLine": 41,
+     "endCol": 19
+    }
+   ],
+   "writes": [
     {
      "line": 41,
      "col": 9,
@@ -89,13 +131,30 @@
      "endLine": 40,
      "endCol": 27
     }
-   ]
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 5,
+     "col": 5,
+     "endLine": 5,
+     "endCol": 13
+    },
+    "by": "tag"
+   }
   },
   {
    "name": "heater",
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 24,
+     "col": 10,
+     "endLine": 24,
+     "endCol": 16
+    }
+   ],
+   "writes": [
     {
      "line": 24,
      "col": 10,
@@ -128,6 +187,14 @@
      "endLine": 17,
      "endCol": 15
     }
+   ],
+   "writes": [
+    {
+     "line": 17,
+     "col": 8,
+     "endLine": 17,
+     "endCol": 15
+    }
    ]
   },
   {
@@ -154,6 +221,14 @@
      "endLine": 36,
      "endCol": 15
     }
+   ],
+   "writes": [
+    {
+     "line": 36,
+     "col": 10,
+     "endLine": 36,
+     "endCol": 15
+    }
    ]
   },
   {
@@ -161,6 +236,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 39,
+     "col": 7,
+     "endLine": 39,
+     "endCol": 12
+    }
+   ],
+   "writes": [
     {
      "line": 39,
      "col": 7,
@@ -206,7 +289,24 @@
      "endLine": 18,
      "endCol": 12
     }
-   ]
+   ],
+   "writes": [
+    {
+     "line": 18,
+     "col": 5,
+     "endLine": 18,
+     "endCol": 12
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 6,
+     "col": 5,
+     "endLine": 6,
+     "endCol": 12
+    },
+    "by": "tag"
+   }
   },
   {
    "name": "speed_setpoint_for_line_a",
@@ -219,7 +319,16 @@
      "endLine": 18,
      "endCol": 41
     }
-   ]
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 7,
+     "col": 5,
+     "endLine": 7,
+     "endCol": 30
+    },
+    "by": "tag"
+   }
   },
   {
    "name": "start_btn",
@@ -265,6 +374,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 32,
+     "col": 8,
+     "endLine": 32,
+     "endCol": 15
+    }
+   ],
+   "writes": [
     {
      "line": 32,
      "col": 8,

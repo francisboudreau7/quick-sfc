@@ -12,6 +12,15 @@
      "endCol": 10
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 4,
+     "col": 5,
+     "endLine": 4,
+     "endCol": 11
+    },
+    "by": "io"
+   },
    "address": "Local:1:I.Data.15",
    "scope": "controller"
   },
@@ -33,6 +42,15 @@
      "endCol": 12
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 2,
+     "col": 7,
+     "endLine": 2,
+     "endCol": 15
+    },
+    "by": "tag"
+   },
    "description": "Stop at end of cycle",
    "scope": "controller",
    "initial": 1

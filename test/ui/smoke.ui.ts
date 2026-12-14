@@ -489,3 +489,21 @@ test("File → Copy link to this chart: a link that opens the same chart", async
   await expect(page.locator(".cm-content")).toContainText("Pièce attendue");
   await expect(page.locator("#file-name")).toHaveText("untitled.qsfc");
 });
+
+test("cross reference: each tag's uses, read or written; a click goes to the line", async ({ page }) => {
+  await newChart(page, ["tag n : DINT", "st main", "  n := n + 1;", "", "sfc seq", "init idle", "-- n > 5", "step b", "-- go -> idle", ""]);
+  await page.locator("#tab-xref").click();
+  await expect(page.locator("#tag-table")).toBeHidden();
+  const n = page.locator('#xref details[data-tag="n"]');
+  await expect(n.locator("summary")).toContainText("1 W · 2 R");
+  await expect(n.locator("summary")).toContainText("tag line 1");
+  await n.locator("summary").click();
+  const uses = n.locator(".xref-use");
+  await expect(uses).toHaveCount(4);
+  await expect(uses.nth(0)).toContainText("D");
+  await expect(uses.nth(1)).toContainText("W");
+  await uses.nth(3).click();
+  await expect(page.locator("#status")).toContainText("Ln 7");
+  await page.locator("#tab-tags").click();
+  await expect(page.locator("#tag-table")).toBeVisible();
+});

@@ -12,6 +12,15 @@
      "endCol": 13
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 2,
+     "col": 3,
+     "endLine": 2,
+     "endCol": 12
+    },
+    "by": "io"
+   },
    "address": "Local1"
   }
  ],

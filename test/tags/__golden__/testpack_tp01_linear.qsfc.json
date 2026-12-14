@@ -29,6 +29,20 @@
      "endLine": 14,
      "endCol": 19
     }
+   ],
+   "writes": [
+    {
+     "line": 9,
+     "col": 3,
+     "endLine": 9,
+     "endCol": 8
+    },
+    {
+     "line": 14,
+     "col": 5,
+     "endLine": 14,
+     "endCol": 10
+    }
    ]
   },
   {
@@ -36,6 +50,20 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 8,
+     "col": 3,
+     "endLine": 8,
+     "endCol": 8
+    },
+    {
+     "line": 12,
+     "col": 3,
+     "endLine": 12,
+     "endCol": 8
+    }
+   ],
+   "writes": [
     {
      "line": 8,
      "col": 3,
@@ -62,6 +90,15 @@
      "endCol": 13
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 5,
+     "col": 5,
+     "endLine": 5,
+     "endCol": 14
+    },
+    "by": "tag"
+   },
    "description": "Start push button"
   }
  ],

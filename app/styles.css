@@ -736,6 +736,41 @@ body.resizing-y, body.resizing-y * { cursor: row-resize !important; user-select:
 
 /* tags */
 .tags { background: var(--surface); overflow: auto; min-height: 0; min-width: 0; grid-column: 5; container: tags / inline-size; }
+.tags-head { display: flex; align-items: center; position: sticky; top: 0; z-index: 2; background: var(--surface); border-bottom: 1px solid var(--border); }
+.tags-head .panel-title { position: static; border-bottom: 0; flex: 1; min-width: 0; }
+.tags-tabs { display: flex; gap: 2px; padding-right: 8px; flex: none; }
+.tags-tabs[hidden] { display: none; }
+.tags-tab {
+  border: 1px solid transparent; border-radius: 5px; background: transparent; color: var(--muted);
+  font: inherit; font-size: 12px; padding: 3px 8px; cursor: pointer; white-space: nowrap;
+}
+.tags-tab:hover { color: var(--text); background: var(--surface-2); }
+.tags-tab.on { color: var(--text); border-color: var(--border); background: var(--surface-2); font-weight: 600; }
+
+/* cross reference (Phase 6e): one <details> per tag, its uses inside */
+.xref { font-size: 13px; }
+.xref-tag { border-bottom: 1px solid var(--border); }
+.xref-tag > summary { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 8px; padding: 6px 10px; cursor: pointer; list-style: none; }
+.xref-tag > summary::-webkit-details-marker { display: none; }
+.xref-tag > summary::before { content: "▸"; color: var(--muted); grid-row: 1 / span 2; }
+.xref-tag[open] > summary::before { content: "▾"; }
+.xref-tag > summary:hover { background: var(--surface-2); }
+.xref-tag.sel > summary { background: color-mix(in srgb, var(--hl) 16%, var(--surface)); }
+.xref-name { font-family: var(--mono); font-weight: 600; overflow-wrap: anywhere; }
+.xref-rw { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.xref-where { grid-column: 2 / span 2; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.xref-uses { list-style: none; margin: 0; padding: 0 0 6px; }
+.xref-use {
+  display: grid; grid-template-columns: 18px auto auto 1fr; gap: 6px; align-items: baseline; width: 100%;
+  border: 0; background: transparent; color: inherit; font: inherit; text-align: left; padding: 3px 10px 3px 26px; cursor: pointer;
+}
+.xref-use:hover { background: var(--surface-2); }
+.xref-kind { font-size: 10px; font-weight: 700; border-radius: 3px; text-align: center; padding: 1px 0; }
+.xref-kind.w { background: var(--warn-soft); color: var(--text); }
+.xref-kind.r { background: var(--surface-2); color: var(--muted); }
+.xref-kind.d { background: var(--accent-soft); color: var(--text); }
+.xref-at { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.xref-text { font-family: var(--mono); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .tag-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .tag-table th { text-align: left; padding: 0; border-bottom: 1px solid var(--border); position: sticky; top: 37px; background: var(--surface); z-index: 1; }
 .tag-table th.num, .tag-table td.num { text-align: right; }

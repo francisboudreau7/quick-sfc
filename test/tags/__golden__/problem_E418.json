@@ -24,7 +24,24 @@
      "endLine": 6,
      "endCol": 4
     }
-   ]
+   ],
+   "writes": [
+    {
+     "line": 6,
+     "col": 3,
+     "endLine": 6,
+     "endCol": 4
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 2,
+     "col": 7,
+     "endLine": 2,
+     "endCol": 8
+    },
+    "by": "tag"
+   }
   }
  ],
  "diagnostics": [

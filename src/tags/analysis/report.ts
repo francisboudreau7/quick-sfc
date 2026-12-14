@@ -84,6 +84,11 @@ export function reportTags(ctx: TagContext, sortedRecs: readonly Rec[], typeOf: 
       declared: typedDecl(r) !== undefined,
       uses: r.uses.map((u) => u.span),
     };
+    const writes = r.uses.filter((u) => ctx.writes.has(`${r.key}|${u.span.line}|${u.span.col}`)).map((u) => u.span);
+    if (writes.length) info.writes = writes;
+    const decl = r.decls.find((d) => d.type !== undefined) ?? r.decls[0];
+    if (decl) info.declaredAt = { span: decl.name.span, by: "tag" };
+    else if (r.io) info.declaredAt = { span: r.io.name.span, by: "io" };
     if (description !== undefined) info.description = description;
     if (r.io) info.address = r.io.address.text;
     // scope (SPEC §7.7): the `controller` block; a tag is at one scope only

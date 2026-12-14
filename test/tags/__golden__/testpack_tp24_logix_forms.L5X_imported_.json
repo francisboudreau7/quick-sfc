@@ -18,6 +18,23 @@
      "endCol": 19
     }
    ],
+   "writes": [
+    {
+     "line": 64,
+     "col": 3,
+     "endLine": 64,
+     "endCol": 9
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 31,
+     "col": 5,
+     "endLine": 31,
+     "endCol": 11
+    },
+    "by": "tag"
+   },
    "description": "Counts past 2^31",
    "initial": 4000000000
   },
@@ -26,6 +43,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 74,
+     "col": 22,
+     "endLine": 74,
+     "endCol": 26
+    }
+   ],
+   "writes": [
     {
      "line": 74,
      "col": 22,
@@ -52,6 +77,23 @@
      "endCol": 20
     }
    ],
+   "writes": [
+    {
+     "line": 68,
+     "col": 3,
+     "endLine": 68,
+     "endCol": 5
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 32,
+     "col": 5,
+     "endLine": 32,
+     "endCol": 7
+    },
+    "by": "tag"
+   },
    "udt": "Flags",
    "values": [
     {
@@ -107,6 +149,15 @@
      "endCol": 15
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 35,
+     "col": 5,
+     "endLine": 35,
+     "endCol": 14
+    },
+    "by": "tag"
+   },
    "description": "Reads the Identity object",
    "values": [
     {
@@ -167,6 +218,23 @@
      "endCol": 15
     }
    ],
+   "writes": [
+    {
+     "line": 72,
+     "col": 11,
+     "endLine": 72,
+     "endCol": 15
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 47,
+     "col": 5,
+     "endLine": 47,
+     "endCol": 9
+    },
+    "by": "tag"
+   },
    "udt": "Ilk"
   },
   {
@@ -192,7 +260,24 @@
      "endLine": 80,
      "endCol": 23
     }
-   ]
+   ],
+   "writes": [
+    {
+     "line": 79,
+     "col": 3,
+     "endLine": 79,
+     "endCol": 14
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 48,
+     "col": 5,
+     "endLine": 48,
+     "endCol": 16
+    },
+    "by": "tag"
+   }
   },
   {
    "name": "label",
@@ -206,6 +291,15 @@
      "endCol": 24
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 49,
+     "col": 5,
+     "endLine": 49,
+     "endCol": 10
+    },
+    "by": "tag"
+   },
    "initialText": "Feed pump",
    "udt": "STR_16"
   },
@@ -233,6 +327,23 @@
      "endCol": 21
     }
    ],
+   "writes": [
+    {
+     "line": 76,
+     "col": 7,
+     "endLine": 76,
+     "endCol": 12
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 50,
+     "col": 5,
+     "endLine": 50,
+     "endCol": 10
+    },
+    "by": "tag"
+   },
    "initial": 200
   },
   {
@@ -247,6 +358,23 @@
      "endCol": 12
     }
    ],
+   "writes": [
+    {
+     "line": 75,
+     "col": 7,
+     "endLine": 75,
+     "endCol": 12
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 51,
+     "col": 5,
+     "endLine": 51,
+     "endCol": 10
+    },
+    "by": "tag"
+   },
    "udt": "STR_16",
    "dims": 3,
    "elements": [
@@ -287,6 +415,23 @@
      "endCol": 17
     }
    ],
+   "writes": [
+    {
+     "line": 67,
+     "col": 3,
+     "endLine": 67,
+     "endCol": 8
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 53,
+     "col": 5,
+     "endLine": 53,
+     "endCol": 10
+    },
+    "by": "tag"
+   },
    "description": "64-bit REAL",
    "initial": 0.333333333333
   },
@@ -295,6 +440,15 @@
    "type": "STRUCT",
    "declared": true,
    "uses": [],
+   "declaredAt": {
+    "span": {
+     "line": 54,
+     "col": 5,
+     "endLine": 54,
+     "endCol": 8
+    },
+    "by": "tag"
+   },
    "udt": "Station",
    "values": [
     {
@@ -319,6 +473,23 @@
      "endCol": 7
     }
    ],
+   "writes": [
+    {
+     "line": 80,
+     "col": 3,
+     "endLine": 80,
+     "endCol": 7
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 57,
+     "col": 5,
+     "endLine": 57,
+     "endCol": 9
+    },
+    "by": "tag"
+   },
    "description": "A keyword as a tag name (T18)"
   },
   {
@@ -332,7 +503,16 @@
      "endLine": 46,
      "endCol": 28
     }
-   ]
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 58,
+     "col": 5,
+     "endLine": 58,
+     "endCol": 11
+    },
+    "by": "tag"
+   }
   }
  ],
  "diagnostics": [

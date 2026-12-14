@@ -25,6 +25,15 @@
      "endCol": 9
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 3,
+     "col": 5,
+     "endLine": 3,
+     "endCol": 10
+    },
+    "by": "tag"
+   },
    "initial": 1
   },
   {
@@ -45,6 +54,23 @@
      "endCol": 10
     }
    ],
+   "writes": [
+    {
+     "line": 8,
+     "col": 7,
+     "endLine": 8,
+     "endCol": 13
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 2,
+     "col": 5,
+     "endLine": 2,
+     "endCol": 11
+    },
+    "by": "tag"
+   },
    "initial": 3000
   },
   {
@@ -59,6 +85,15 @@
      "endCol": 29
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 1,
+     "col": 5,
+     "endLine": 1,
+     "endCol": 11
+    },
+    "by": "tag"
+   },
    "description": "Parts per batch",
    "initial": 10
   }

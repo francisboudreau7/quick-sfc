@@ -2296,6 +2296,248 @@
      "endLine": 188,
      "endCol": 18
     }
+   ],
+   "writes": [
+    {
+     "line": 4,
+     "col": 12,
+     "endLine": 4,
+     "endCol": 13
+    },
+    {
+     "line": 8,
+     "col": 28,
+     "endLine": 8,
+     "endCol": 29
+    },
+    {
+     "line": 14,
+     "col": 37,
+     "endLine": 14,
+     "endCol": 38
+    },
+    {
+     "line": 17,
+     "col": 22,
+     "endLine": 17,
+     "endCol": 23
+    },
+    {
+     "line": 24,
+     "col": 23,
+     "endLine": 24,
+     "endCol": 24
+    },
+    {
+     "line": 30,
+     "col": 12,
+     "endLine": 30,
+     "endCol": 13
+    },
+    {
+     "line": 33,
+     "col": 12,
+     "endLine": 33,
+     "endCol": 13
+    },
+    {
+     "line": 38,
+     "col": 27,
+     "endLine": 38,
+     "endCol": 28
+    },
+    {
+     "line": 42,
+     "col": 19,
+     "endLine": 42,
+     "endCol": 20
+    },
+    {
+     "line": 46,
+     "col": 12,
+     "endLine": 46,
+     "endCol": 13
+    },
+    {
+     "line": 52,
+     "col": 69,
+     "endLine": 52,
+     "endCol": 70
+    },
+    {
+     "line": 55,
+     "col": 39,
+     "endLine": 55,
+     "endCol": 40
+    },
+    {
+     "line": 59,
+     "col": 21,
+     "endLine": 59,
+     "endCol": 22
+    },
+    {
+     "line": 68,
+     "col": 12,
+     "endLine": 68,
+     "endCol": 13
+    },
+    {
+     "line": 75,
+     "col": 12,
+     "endLine": 75,
+     "endCol": 13
+    },
+    {
+     "line": 78,
+     "col": 16,
+     "endLine": 78,
+     "endCol": 17
+    },
+    {
+     "line": 81,
+     "col": 17,
+     "endLine": 81,
+     "endCol": 18
+    },
+    {
+     "line": 85,
+     "col": 30,
+     "endLine": 85,
+     "endCol": 31
+    },
+    {
+     "line": 95,
+     "col": 31,
+     "endLine": 95,
+     "endCol": 32
+    },
+    {
+     "line": 105,
+     "col": 21,
+     "endLine": 105,
+     "endCol": 22
+    },
+    {
+     "line": 109,
+     "col": 16,
+     "endLine": 109,
+     "endCol": 17
+    },
+    {
+     "line": 112,
+     "col": 30,
+     "endLine": 112,
+     "endCol": 31
+    },
+    {
+     "line": 116,
+     "col": 49,
+     "endLine": 116,
+     "endCol": 50
+    },
+    {
+     "line": 120,
+     "col": 19,
+     "endLine": 120,
+     "endCol": 20
+    },
+    {
+     "line": 123,
+     "col": 22,
+     "endLine": 123,
+     "endCol": 23
+    },
+    {
+     "line": 127,
+     "col": 45,
+     "endLine": 127,
+     "endCol": 46
+    },
+    {
+     "line": 131,
+     "col": 12,
+     "endLine": 131,
+     "endCol": 13
+    },
+    {
+     "line": 134,
+     "col": 38,
+     "endLine": 134,
+     "endCol": 39
+    },
+    {
+     "line": 137,
+     "col": 30,
+     "endLine": 137,
+     "endCol": 31
+    },
+    {
+     "line": 141,
+     "col": 23,
+     "endLine": 141,
+     "endCol": 24
+    },
+    {
+     "line": 144,
+     "col": 24,
+     "endLine": 144,
+     "endCol": 25
+    },
+    {
+     "line": 148,
+     "col": 12,
+     "endLine": 148,
+     "endCol": 13
+    },
+    {
+     "line": 151,
+     "col": 12,
+     "endLine": 151,
+     "endCol": 13
+    },
+    {
+     "line": 154,
+     "col": 35,
+     "endLine": 154,
+     "endCol": 36
+    },
+    {
+     "line": 170,
+     "col": 12,
+     "endLine": 170,
+     "endCol": 13
+    },
+    {
+     "line": 173,
+     "col": 12,
+     "endLine": 173,
+     "endCol": 13
+    },
+    {
+     "line": 176,
+     "col": 18,
+     "endLine": 176,
+     "endCol": 19
+    },
+    {
+     "line": 181,
+     "col": 27,
+     "endLine": 181,
+     "endCol": 28
+    },
+    {
+     "line": 185,
+     "col": 12,
+     "endLine": 185,
+     "endCol": 13
+    },
+    {
+     "line": 188,
+     "col": 12,
+     "endLine": 188,
+     "endCol": 13
+    }
    ]
   },
   {
@@ -2303,6 +2545,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 2,
+     "col": 39,
+     "endLine": 2,
+     "endCol": 41
+    }
+   ],
+   "writes": [
     {
      "line": 2,
      "col": 39,
@@ -2322,6 +2572,14 @@
      "endLine": 3,
      "endCol": 15
     }
+   ],
+   "writes": [
+    {
+     "line": 3,
+     "col": 13,
+     "endLine": 3,
+     "endCol": 15
+    }
    ]
   },
   {
@@ -2329,6 +2587,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 25,
+     "col": 30,
+     "endLine": 25,
+     "endCol": 33
+    }
+   ],
+   "writes": [
     {
      "line": 25,
      "col": 30,
@@ -2348,6 +2614,14 @@
      "endLine": 29,
      "endCol": 16
     }
+   ],
+   "writes": [
+    {
+     "line": 29,
+     "col": 13,
+     "endLine": 29,
+     "endCol": 16
+    }
    ]
   },
   {
@@ -2355,6 +2629,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 31,
+     "col": 26,
+     "endLine": 31,
+     "endCol": 29
+    }
+   ],
+   "writes": [
     {
      "line": 31,
      "col": 26,
@@ -2374,6 +2656,14 @@
      "endLine": 32,
      "endCol": 16
     }
+   ],
+   "writes": [
+    {
+     "line": 32,
+     "col": 13,
+     "endLine": 32,
+     "endCol": 16
+    }
    ]
   },
   {
@@ -2381,6 +2671,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 34,
+     "col": 19,
+     "endLine": 34,
+     "endCol": 22
+    }
+   ],
+   "writes": [
     {
      "line": 34,
      "col": 19,
@@ -2400,6 +2698,14 @@
      "endLine": 37,
      "endCol": 31
     }
+   ],
+   "writes": [
+    {
+     "line": 37,
+     "col": 28,
+     "endLine": 37,
+     "endCol": 31
+    }
    ]
   },
   {
@@ -2407,6 +2713,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 39,
+     "col": 30,
+     "endLine": 39,
+     "endCol": 33
+    }
+   ],
+   "writes": [
     {
      "line": 39,
      "col": 30,
@@ -2426,6 +2740,14 @@
      "endLine": 41,
      "endCol": 23
     }
+   ],
+   "writes": [
+    {
+     "line": 41,
+     "col": 20,
+     "endLine": 41,
+     "endCol": 23
+    }
    ]
   },
   {
@@ -2433,6 +2755,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 44,
+     "col": 17,
+     "endLine": 44,
+     "endCol": 20
+    }
+   ],
+   "writes": [
     {
      "line": 44,
      "col": 17,
@@ -2452,6 +2782,14 @@
      "endLine": 45,
      "endCol": 16
     }
+   ],
+   "writes": [
+    {
+     "line": 45,
+     "col": 13,
+     "endLine": 45,
+     "endCol": 16
+    }
    ]
   },
   {
@@ -2459,6 +2797,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 5,
+     "col": 15,
+     "endLine": 5,
+     "endCol": 17
+    }
+   ],
+   "writes": [
     {
      "line": 5,
      "col": 15,
@@ -2478,6 +2824,14 @@
      "endLine": 47,
      "endCol": 22
     }
+   ],
+   "writes": [
+    {
+     "line": 47,
+     "col": 19,
+     "endLine": 47,
+     "endCol": 22
+    }
    ]
   },
   {
@@ -2485,6 +2839,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 51,
+     "col": 70,
+     "endLine": 51,
+     "endCol": 73
+    }
+   ],
+   "writes": [
     {
      "line": 51,
      "col": 70,
@@ -2504,6 +2866,14 @@
      "endLine": 53,
      "endCol": 14
     }
+   ],
+   "writes": [
+    {
+     "line": 53,
+     "col": 11,
+     "endLine": 53,
+     "endCol": 14
+    }
    ]
   },
   {
@@ -2511,6 +2881,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 54,
+     "col": 40,
+     "endLine": 54,
+     "endCol": 43
+    }
+   ],
+   "writes": [
     {
      "line": 54,
      "col": 40,
@@ -2530,6 +2908,14 @@
      "endLine": 57,
      "endCol": 42
     }
+   ],
+   "writes": [
+    {
+     "line": 57,
+     "col": 39,
+     "endLine": 57,
+     "endCol": 42
+    }
    ]
   },
   {
@@ -2537,6 +2923,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 58,
+     "col": 22,
+     "endLine": 58,
+     "endCol": 25
+    }
+   ],
+   "writes": [
     {
      "line": 58,
      "col": 22,
@@ -2556,6 +2950,14 @@
      "endLine": 61,
      "endCol": 41
     }
+   ],
+   "writes": [
+    {
+     "line": 61,
+     "col": 38,
+     "endLine": 61,
+     "endCol": 41
+    }
    ]
   },
   {
@@ -2563,6 +2965,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 67,
+     "col": 13,
+     "endLine": 67,
+     "endCol": 16
+    }
+   ],
+   "writes": [
     {
      "line": 67,
      "col": 13,
@@ -2582,6 +2992,14 @@
      "endLine": 69,
      "endCol": 63
     }
+   ],
+   "writes": [
+    {
+     "line": 69,
+     "col": 60,
+     "endLine": 69,
+     "endCol": 63
+    }
    ]
   },
   {
@@ -2589,6 +3007,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 74,
+     "col": 13,
+     "endLine": 74,
+     "endCol": 16
+    }
+   ],
+   "writes": [
     {
      "line": 74,
      "col": 13,
@@ -2608,6 +3034,14 @@
      "endLine": 7,
      "endCol": 31
     }
+   ],
+   "writes": [
+    {
+     "line": 7,
+     "col": 29,
+     "endLine": 7,
+     "endCol": 31
+    }
    ]
   },
   {
@@ -2615,6 +3049,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 76,
+     "col": 20,
+     "endLine": 76,
+     "endCol": 23
+    }
+   ],
+   "writes": [
     {
      "line": 76,
      "col": 20,
@@ -2634,6 +3076,14 @@
      "endLine": 77,
      "endCol": 20
     }
+   ],
+   "writes": [
+    {
+     "line": 77,
+     "col": 17,
+     "endLine": 77,
+     "endCol": 20
+    }
    ]
   },
   {
@@ -2641,6 +3091,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 79,
+     "col": 19,
+     "endLine": 79,
+     "endCol": 22
+    }
+   ],
+   "writes": [
     {
      "line": 79,
      "col": 19,
@@ -2660,6 +3118,14 @@
      "endLine": 80,
      "endCol": 21
     }
+   ],
+   "writes": [
+    {
+     "line": 80,
+     "col": 18,
+     "endLine": 80,
+     "endCol": 21
+    }
    ]
   },
   {
@@ -2667,6 +3133,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 82,
+     "col": 34,
+     "endLine": 82,
+     "endCol": 37
+    }
+   ],
+   "writes": [
     {
      "line": 82,
      "col": 34,
@@ -2686,6 +3160,14 @@
      "endLine": 84,
      "endCol": 34
     }
+   ],
+   "writes": [
+    {
+     "line": 84,
+     "col": 31,
+     "endLine": 84,
+     "endCol": 34
+    }
    ]
   },
   {
@@ -2693,6 +3175,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 93,
+     "col": 11,
+     "endLine": 93,
+     "endCol": 14
+    }
+   ],
+   "writes": [
     {
      "line": 93,
      "col": 11,
@@ -2712,6 +3202,14 @@
      "endLine": 94,
      "endCol": 35
     }
+   ],
+   "writes": [
+    {
+     "line": 94,
+     "col": 32,
+     "endLine": 94,
+     "endCol": 35
+    }
    ]
   },
   {
@@ -2719,6 +3217,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 103,
+     "col": 14,
+     "endLine": 103,
+     "endCol": 17
+    }
+   ],
+   "writes": [
     {
      "line": 103,
      "col": 14,
@@ -2738,6 +3244,14 @@
      "endLine": 104,
      "endCol": 25
     }
+   ],
+   "writes": [
+    {
+     "line": 104,
+     "col": 22,
+     "endLine": 104,
+     "endCol": 25
+    }
    ]
   },
   {
@@ -2745,6 +3259,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 9,
+     "col": 18,
+     "endLine": 9,
+     "endCol": 20
+    }
+   ],
+   "writes": [
     {
      "line": 9,
      "col": 18,
@@ -2764,6 +3286,14 @@
      "endLine": 106,
      "endCol": 29
     }
+   ],
+   "writes": [
+    {
+     "line": 106,
+     "col": 26,
+     "endLine": 106,
+     "endCol": 29
+    }
    ]
   },
   {
@@ -2771,6 +3301,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 108,
+     "col": 17,
+     "endLine": 108,
+     "endCol": 20
+    }
+   ],
+   "writes": [
     {
      "line": 108,
      "col": 17,
@@ -2790,6 +3328,14 @@
      "endLine": 110,
      "endCol": 19
     }
+   ],
+   "writes": [
+    {
+     "line": 110,
+     "col": 16,
+     "endLine": 110,
+     "endCol": 19
+    }
    ]
   },
   {
@@ -2797,6 +3343,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 111,
+     "col": 31,
+     "endLine": 111,
+     "endCol": 34
+    }
+   ],
+   "writes": [
     {
      "line": 111,
      "col": 31,
@@ -2816,6 +3370,14 @@
      "endLine": 113,
      "endCol": 23
     }
+   ],
+   "writes": [
+    {
+     "line": 113,
+     "col": 20,
+     "endLine": 113,
+     "endCol": 23
+    }
    ]
   },
   {
@@ -2823,6 +3385,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 115,
+     "col": 50,
+     "endLine": 115,
+     "endCol": 53
+    }
+   ],
+   "writes": [
     {
      "line": 115,
      "col": 50,
@@ -2842,6 +3412,14 @@
      "endLine": 117,
      "endCol": 25
     }
+   ],
+   "writes": [
+    {
+     "line": 117,
+     "col": 22,
+     "endLine": 117,
+     "endCol": 25
+    }
    ]
   },
   {
@@ -2849,6 +3427,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 119,
+     "col": 20,
+     "endLine": 119,
+     "endCol": 23
+    }
+   ],
+   "writes": [
     {
      "line": 119,
      "col": 20,
@@ -2868,6 +3454,14 @@
      "endLine": 121,
      "endCol": 22
     }
+   ],
+   "writes": [
+    {
+     "line": 121,
+     "col": 19,
+     "endLine": 121,
+     "endCol": 22
+    }
    ]
   },
   {
@@ -2875,6 +3469,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 122,
+     "col": 23,
+     "endLine": 122,
+     "endCol": 26
+    }
+   ],
+   "writes": [
     {
      "line": 122,
      "col": 23,
@@ -2894,6 +3496,14 @@
      "endLine": 13,
      "endCol": 40
     }
+   ],
+   "writes": [
+    {
+     "line": 13,
+     "col": 38,
+     "endLine": 13,
+     "endCol": 40
+    }
    ]
   },
   {
@@ -2901,6 +3511,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 124,
+     "col": 26,
+     "endLine": 124,
+     "endCol": 29
+    }
+   ],
+   "writes": [
     {
      "line": 124,
      "col": 26,
@@ -2920,6 +3538,14 @@
      "endLine": 126,
      "endCol": 49
     }
+   ],
+   "writes": [
+    {
+     "line": 126,
+     "col": 46,
+     "endLine": 126,
+     "endCol": 49
+    }
    ]
   },
   {
@@ -2927,6 +3553,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 128,
+     "col": 33,
+     "endLine": 128,
+     "endCol": 36
+    }
+   ],
+   "writes": [
     {
      "line": 128,
      "col": 33,
@@ -2946,6 +3580,14 @@
      "endLine": 130,
      "endCol": 16
     }
+   ],
+   "writes": [
+    {
+     "line": 130,
+     "col": 13,
+     "endLine": 130,
+     "endCol": 16
+    }
    ]
   },
   {
@@ -2953,6 +3595,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 132,
+     "col": 79,
+     "endLine": 132,
+     "endCol": 82
+    }
+   ],
+   "writes": [
     {
      "line": 132,
      "col": 79,
@@ -2972,6 +3622,14 @@
      "endLine": 133,
      "endCol": 42
     }
+   ],
+   "writes": [
+    {
+     "line": 133,
+     "col": 39,
+     "endLine": 133,
+     "endCol": 42
+    }
    ]
   },
   {
@@ -2979,6 +3637,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 135,
+     "col": 11,
+     "endLine": 135,
+     "endCol": 14
+    }
+   ],
+   "writes": [
     {
      "line": 135,
      "col": 11,
@@ -2998,6 +3664,14 @@
      "endLine": 136,
      "endCol": 34
     }
+   ],
+   "writes": [
+    {
+     "line": 136,
+     "col": 31,
+     "endLine": 136,
+     "endCol": 34
+    }
    ]
   },
   {
@@ -3005,6 +3679,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 138,
+     "col": 15,
+     "endLine": 138,
+     "endCol": 18
+    }
+   ],
+   "writes": [
     {
      "line": 138,
      "col": 15,
@@ -3024,6 +3706,14 @@
      "endLine": 140,
      "endCol": 27
     }
+   ],
+   "writes": [
+    {
+     "line": 140,
+     "col": 24,
+     "endLine": 140,
+     "endCol": 27
+    }
    ]
   },
   {
@@ -3031,6 +3721,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 15,
+     "col": 11,
+     "endLine": 15,
+     "endCol": 13
+    }
+   ],
+   "writes": [
     {
      "line": 15,
      "col": 11,
@@ -3050,6 +3748,14 @@
      "endLine": 142,
      "endCol": 27
     }
+   ],
+   "writes": [
+    {
+     "line": 142,
+     "col": 24,
+     "endLine": 142,
+     "endCol": 27
+    }
    ]
   },
   {
@@ -3057,6 +3763,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 143,
+     "col": 25,
+     "endLine": 143,
+     "endCol": 28
+    }
+   ],
+   "writes": [
     {
      "line": 143,
      "col": 25,
@@ -3076,6 +3790,14 @@
      "endLine": 145,
      "endCol": 26
     }
+   ],
+   "writes": [
+    {
+     "line": 145,
+     "col": 23,
+     "endLine": 145,
+     "endCol": 26
+    }
    ]
   },
   {
@@ -3083,6 +3805,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 147,
+     "col": 13,
+     "endLine": 147,
+     "endCol": 16
+    }
+   ],
+   "writes": [
     {
      "line": 147,
      "col": 13,
@@ -3102,6 +3832,14 @@
      "endLine": 149,
      "endCol": 18
     }
+   ],
+   "writes": [
+    {
+     "line": 149,
+     "col": 15,
+     "endLine": 149,
+     "endCol": 18
+    }
    ]
   },
   {
@@ -3109,6 +3847,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 150,
+     "col": 13,
+     "endLine": 150,
+     "endCol": 16
+    }
+   ],
+   "writes": [
     {
      "line": 150,
      "col": 13,
@@ -3128,6 +3874,14 @@
      "endLine": 152,
      "endCol": 14
     }
+   ],
+   "writes": [
+    {
+     "line": 152,
+     "col": 11,
+     "endLine": 152,
+     "endCol": 14
+    }
    ]
   },
   {
@@ -3135,6 +3889,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 153,
+     "col": 36,
+     "endLine": 153,
+     "endCol": 39
+    }
+   ],
+   "writes": [
     {
      "line": 153,
      "col": 36,
@@ -3154,6 +3916,14 @@
      "endLine": 163,
      "endCol": 45
     }
+   ],
+   "writes": [
+    {
+     "line": 163,
+     "col": 42,
+     "endLine": 163,
+     "endCol": 45
+    }
    ]
   },
   {
@@ -3161,6 +3931,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 169,
+     "col": 13,
+     "endLine": 169,
+     "endCol": 16
+    }
+   ],
+   "writes": [
     {
      "line": 169,
      "col": 13,
@@ -3180,6 +3958,14 @@
      "endLine": 16,
      "endCol": 25
     }
+   ],
+   "writes": [
+    {
+     "line": 16,
+     "col": 23,
+     "endLine": 16,
+     "endCol": 25
+    }
    ]
   },
   {
@@ -3187,6 +3973,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 171,
+     "col": 15,
+     "endLine": 171,
+     "endCol": 18
+    }
+   ],
+   "writes": [
     {
      "line": 171,
      "col": 15,
@@ -3206,6 +4000,14 @@
      "endLine": 172,
      "endCol": 16
     }
+   ],
+   "writes": [
+    {
+     "line": 172,
+     "col": 13,
+     "endLine": 172,
+     "endCol": 16
+    }
    ]
   },
   {
@@ -3213,6 +4015,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 174,
+     "col": 41,
+     "endLine": 174,
+     "endCol": 44
+    }
+   ],
+   "writes": [
     {
      "line": 174,
      "col": 41,
@@ -3232,6 +4042,14 @@
      "endLine": 175,
      "endCol": 22
     }
+   ],
+   "writes": [
+    {
+     "line": 175,
+     "col": 19,
+     "endLine": 175,
+     "endCol": 22
+    }
    ]
   },
   {
@@ -3239,6 +4057,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 177,
+     "col": 22,
+     "endLine": 177,
+     "endCol": 25
+    }
+   ],
+   "writes": [
     {
      "line": 177,
      "col": 22,
@@ -3258,6 +4084,14 @@
      "endLine": 180,
      "endCol": 31
     }
+   ],
+   "writes": [
+    {
+     "line": 180,
+     "col": 28,
+     "endLine": 180,
+     "endCol": 31
+    }
    ]
   },
   {
@@ -3265,6 +4099,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 182,
+     "col": 19,
+     "endLine": 182,
+     "endCol": 22
+    }
+   ],
+   "writes": [
     {
      "line": 182,
      "col": 19,
@@ -3284,6 +4126,14 @@
      "endLine": 184,
      "endCol": 16
     }
+   ],
+   "writes": [
+    {
+     "line": 184,
+     "col": 13,
+     "endLine": 184,
+     "endCol": 16
+    }
    ]
   },
   {
@@ -3291,6 +4141,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 186,
+     "col": 21,
+     "endLine": 186,
+     "endCol": 24
+    }
+   ],
+   "writes": [
     {
      "line": 186,
      "col": 21,
@@ -3310,6 +4168,14 @@
      "endLine": 187,
      "endCol": 16
     }
+   ],
+   "writes": [
+    {
+     "line": 187,
+     "col": 13,
+     "endLine": 187,
+     "endCol": 16
+    }
    ]
   },
   {
@@ -3323,6 +4189,14 @@
      "endLine": 20,
      "endCol": 35
     }
+   ],
+   "writes": [
+    {
+     "line": 20,
+     "col": 33,
+     "endLine": 20,
+     "endCol": 35
+    }
    ]
   },
   {
@@ -3330,6 +4204,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 23,
+     "col": 24,
+     "endLine": 23,
+     "endCol": 26
+    }
+   ],
+   "writes": [
     {
      "line": 23,
      "col": 24,

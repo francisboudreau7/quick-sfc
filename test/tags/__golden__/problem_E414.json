@@ -12,6 +12,15 @@
      "endCol": 5
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 1,
+     "col": 5,
+     "endLine": 1,
+     "endCol": 6
+    },
+    "by": "tag"
+   },
    "address": "Local:1:I.Data.0"
   }
  ],

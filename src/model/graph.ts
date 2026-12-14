@@ -128,4 +128,8 @@ export interface TagInfo {
   scope?: "controller";
   /** Every place the tag is used in ST (not the declaration). */
   uses: Span[];
+  /** The uses that write it (6e: left of `:=`, a coil, a timer's or a counter's instance, a box's destination); the others read it. */
+  writes?: Span[];
+  /** Where it is declared (6e): its `tag` line or its `io` line; absent when it is created from its uses. */
+  declaredAt?: { span: Span; by: "tag" | "io" };
 }

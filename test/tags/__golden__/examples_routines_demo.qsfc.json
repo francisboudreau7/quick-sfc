@@ -24,6 +24,14 @@
      "endLine": 20,
      "endCol": 39
     }
+   ],
+   "writes": [
+    {
+     "line": 20,
+     "col": 29,
+     "endLine": 20,
+     "endCol": 39
+    }
    ]
   },
   {
@@ -43,6 +51,14 @@
      "endLine": 35,
      "endCol": 28
     }
+   ],
+   "writes": [
+    {
+     "line": 35,
+     "col": 19,
+     "endLine": 35,
+     "endCol": 28
+    }
    ]
   },
   {
@@ -50,6 +66,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 22,
+     "col": 13,
+     "endLine": 22,
+     "endCol": 22
+    }
+   ],
+   "writes": [
     {
      "line": 22,
      "col": 13,
@@ -74,6 +98,20 @@
      "col": 6,
      "endLine": 14,
      "endCol": 13
+    },
+    {
+     "line": 22,
+     "col": 29,
+     "endLine": 22,
+     "endCol": 36
+    }
+   ],
+   "writes": [
+    {
+     "line": 13,
+     "col": 22,
+     "endLine": 13,
+     "endCol": 29
     },
     {
      "line": 22,
@@ -114,6 +152,20 @@
      "endCol": 26
     }
    ],
+   "writes": [
+    {
+     "line": 19,
+     "col": 18,
+     "endLine": 19,
+     "endCol": 23
+    },
+    {
+     "line": 21,
+     "col": 21,
+     "endLine": 21,
+     "endCol": 26
+    }
+   ],
    "initial": 500
   },
   {
@@ -133,6 +185,14 @@
      "endLine": 15,
      "endCol": 43
     }
+   ],
+   "writes": [
+    {
+     "line": 14,
+     "col": 20,
+     "endLine": 14,
+     "endCol": 24
+    }
    ]
   },
   {
@@ -140,6 +200,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 35,
+     "col": 6,
+     "endLine": 35,
+     "endCol": 17
+    }
+   ],
+   "writes": [
     {
      "line": 35,
      "col": 6,
@@ -189,6 +257,20 @@
      "endLine": 44,
      "endCol": 10
     }
+   ],
+   "writes": [
+    {
+     "line": 41,
+     "col": 5,
+     "endLine": 41,
+     "endCol": 10
+    },
+    {
+     "line": 44,
+     "col": 5,
+     "endLine": 44,
+     "endCol": 10
+    }
    ]
   },
   {
@@ -215,6 +297,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 32,
+     "col": 6,
+     "endLine": 32,
+     "endCol": 11
+    }
+   ],
+   "writes": [
     {
      "line": 32,
      "col": 6,
@@ -258,6 +348,14 @@
      "col": 4,
      "endLine": 27,
      "endCol": 7
+    }
+   ],
+   "writes": [
+    {
+     "line": 15,
+     "col": 47,
+     "endLine": 15,
+     "endCol": 50
     }
    ]
   },
@@ -303,6 +401,14 @@
      "col": 21,
      "endLine": 40,
      "endCol": 26
+    }
+   ],
+   "writes": [
+    {
+     "line": 29,
+     "col": 6,
+     "endLine": 29,
+     "endCol": 11
     }
    ]
   }

@@ -31,6 +31,23 @@
      "endCol": 6
     }
    ],
+   "writes": [
+    {
+     "line": 13,
+     "col": 8,
+     "endLine": 13,
+     "endCol": 10
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 8,
+     "col": 5,
+     "endLine": 8,
+     "endCol": 7
+    },
+    "by": "tag"
+   },
    "description": "Conveyor motor",
    "udt": "Seal"
   }

@@ -68,6 +68,20 @@
      "endCol": 26
     }
    ],
+   "writes": [
+    {
+     "line": 17,
+     "col": 18,
+     "endLine": 17,
+     "endCol": 20
+    },
+    {
+     "line": 20,
+     "col": 24,
+     "endLine": 20,
+     "endCol": 26
+    }
+   ],
    "initial": 10
   },
   {
@@ -112,6 +126,14 @@
      "col": 6,
      "endLine": 21,
      "endCol": 10
+    }
+   ],
+   "writes": [
+    {
+     "line": 18,
+     "col": 15,
+     "endLine": 18,
+     "endCol": 19
     }
    ]
   },
@@ -181,6 +203,20 @@
      "endLine": 21,
      "endCol": 19
     }
+   ],
+   "writes": [
+    {
+     "line": 19,
+     "col": 22,
+     "endLine": 19,
+     "endCol": 26
+    },
+    {
+     "line": 21,
+     "col": 15,
+     "endLine": 21,
+     "endCol": 19
+    }
    ]
   },
   {
@@ -194,7 +230,24 @@
      "endLine": 33,
      "endCol": 14
     }
-   ]
+   ],
+   "writes": [
+    {
+     "line": 33,
+     "col": 11,
+     "endLine": 33,
+     "endCol": 14
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 5,
+     "col": 5,
+     "endLine": 5,
+     "endCol": 8
+    },
+    "by": "tag"
+   }
   },
   {
    "name": "motor",
@@ -212,6 +265,14 @@
      "col": 8,
      "endLine": 12,
      "endCol": 13
+    }
+   ],
+   "writes": [
+    {
+     "line": 11,
+     "col": 37,
+     "endLine": 11,
+     "endCol": 42
     }
    ]
   },
@@ -244,7 +305,24 @@
      "endLine": 33,
      "endCol": 20
     }
-   ]
+   ],
+   "writes": [
+    {
+     "line": 30,
+     "col": 25,
+     "endLine": 30,
+     "endCol": 26
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 6,
+     "col": 5,
+     "endLine": 6,
+     "endCol": 6
+    },
+    "by": "tag"
+   }
   },
   {
    "name": "osr_mem",
@@ -270,6 +348,14 @@
      "endLine": 34,
      "endCol": 30
     }
+   ],
+   "writes": [
+    {
+     "line": 34,
+     "col": 23,
+     "endLine": 34,
+     "endCol": 30
+    }
    ]
   },
   {
@@ -277,6 +363,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 22,
+     "col": 12,
+     "endLine": 22,
+     "endCol": 17
+    }
+   ],
+   "writes": [
     {
      "line": 22,
      "col": 12,
@@ -296,6 +390,14 @@
      "endLine": 22,
      "endCol": 28
     }
+   ],
+   "writes": [
+    {
+     "line": 22,
+     "col": 23,
+     "endLine": 22,
+     "endCol": 28
+    }
    ]
   },
   {
@@ -303,6 +405,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 23,
+     "col": 15,
+     "endLine": 23,
+     "endCol": 20
+    }
+   ],
+   "writes": [
     {
      "line": 23,
      "col": 15,
@@ -322,6 +432,14 @@
      "endLine": 25,
      "endCol": 27
     }
+   ],
+   "writes": [
+    {
+     "line": 25,
+     "col": 22,
+     "endLine": 25,
+     "endCol": 27
+    }
    ]
   },
   {
@@ -329,6 +447,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 28,
+     "col": 22,
+     "endLine": 28,
+     "endCol": 27
+    }
+   ],
+   "writes": [
     {
      "line": 28,
      "col": 22,
@@ -361,7 +487,24 @@
      "endLine": 32,
      "endCol": 16
     }
-   ]
+   ],
+   "writes": [
+    {
+     "line": 32,
+     "col": 11,
+     "endLine": 32,
+     "endCol": 16
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 7,
+     "col": 5,
+     "endLine": 7,
+     "endCol": 10
+    },
+    "by": "tag"
+   }
   },
   {
    "name": "reset_btn",
@@ -393,7 +536,24 @@
      "endLine": 31,
      "endCol": 16
     }
-   ]
+   ],
+   "writes": [
+    {
+     "line": 31,
+     "col": 11,
+     "endLine": 31,
+     "endCol": 16
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 8,
+     "col": 5,
+     "endLine": 8,
+     "endCol": 10
+    },
+    "by": "tag"
+   }
   },
   {
    "name": "start_btn",
@@ -419,6 +579,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 30,
+     "col": 13,
+     "endLine": 30,
+     "endCol": 22
+    }
+   ],
+   "writes": [
     {
      "line": 30,
      "col": 13,
@@ -456,6 +624,14 @@
      "col": 6,
      "endLine": 17,
      "endCol": 8
+    }
+   ],
+   "writes": [
+    {
+     "line": 16,
+     "col": 20,
+     "endLine": 16,
+     "endCol": 22
     }
    ],
    "initial": 2000

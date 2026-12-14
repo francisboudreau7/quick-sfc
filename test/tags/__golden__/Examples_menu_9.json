@@ -12,6 +12,15 @@
      "endCol": 10
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 7,
+     "col": 5,
+     "endLine": 7,
+     "endCol": 11
+    },
+    "by": "io"
+   },
    "address": "Local:1:I.Data.15",
    "scope": "controller"
   },
@@ -27,6 +36,15 @@
      "endCol": 25
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 8,
+     "col": 5,
+     "endLine": 8,
+     "endCol": 14
+    },
+    "by": "io"
+   },
    "address": "s3.Count",
    "scope": "controller"
   },
@@ -55,6 +73,15 @@
      "endCol": 27
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 5,
+     "col": 7,
+     "endLine": 5,
+     "endCol": 15
+    },
+    "by": "tag"
+   },
    "description": "Stop at the end of the cycle",
    "scope": "controller",
    "initial": 1

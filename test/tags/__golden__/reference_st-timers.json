@@ -24,6 +24,29 @@
      "endCol": 5
     }
    ],
+   "writes": [
+    {
+     "line": 9,
+     "col": 3,
+     "endLine": 9,
+     "endCol": 4
+    },
+    {
+     "line": 10,
+     "col": 8,
+     "endLine": 10,
+     "endCol": 9
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 2,
+     "col": 5,
+     "endLine": 2,
+     "endCol": 6
+    },
+    "by": "tag"
+   },
    "udt": "FBD_COUNTER",
    "values": [
     {
@@ -69,6 +92,29 @@
      "endCol": 18
     }
    ],
+   "writes": [
+    {
+     "line": 7,
+     "col": 3,
+     "endLine": 7,
+     "endCol": 4
+    },
+    {
+     "line": 8,
+     "col": 8,
+     "endLine": 8,
+     "endCol": 9
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 1,
+     "col": 5,
+     "endLine": 1,
+     "endCol": 6
+    },
+    "by": "tag"
+   },
    "udt": "FBD_TIMER",
    "values": [
     {

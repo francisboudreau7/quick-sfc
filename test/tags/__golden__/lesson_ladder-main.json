@@ -17,6 +17,14 @@
      "endLine": 15,
      "endCol": 8
     }
+   ],
+   "writes": [
+    {
+     "line": 15,
+     "col": 3,
+     "endLine": 15,
+     "endCol": 8
+    }
    ]
   },
   {
@@ -54,6 +62,14 @@
      "col": 4,
      "endLine": 9,
      "endCol": 7
+    }
+   ],
+   "writes": [
+    {
+     "line": 2,
+     "col": 37,
+     "endLine": 2,
+     "endCol": 40
     }
    ]
   },
@@ -99,6 +115,14 @@
      "col": 27,
      "endLine": 15,
      "endCol": 32
+    }
+   ],
+   "writes": [
+    {
+     "line": 11,
+     "col": 6,
+     "endLine": 11,
+     "endCol": 11
     }
    ]
   }

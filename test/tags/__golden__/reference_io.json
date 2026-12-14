@@ -12,6 +12,15 @@
      "endCol": 23
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 4,
+     "col": 3,
+     "endLine": 4,
+     "endCol": 8
+    },
+    "by": "io"
+   },
    "address": "Local:3:I.Ch0Data"
   },
   {
@@ -26,6 +35,23 @@
      "endCol": 11
     }
    ],
+   "writes": [
+    {
+     "line": 10,
+     "col": 6,
+     "endLine": 10,
+     "endCol": 11
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 3,
+     "col": 3,
+     "endLine": 3,
+     "endCol": 8
+    },
+    "by": "io"
+   },
    "address": "Local:1:O.Data.0"
   },
   {
@@ -46,6 +72,15 @@
      "endCol": 17
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 2,
+     "col": 3,
+     "endLine": 2,
+     "endCol": 12
+    },
+    "by": "io"
+   },
    "description": "Start",
    "address": "Local:1:I.Data.0"
   }

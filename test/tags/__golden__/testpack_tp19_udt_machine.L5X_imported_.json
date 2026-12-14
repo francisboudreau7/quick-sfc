@@ -12,6 +12,15 @@
      "endCol": 51
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 4,
+     "col": 7,
+     "endLine": 4,
+     "endCol": 12
+    },
+    "by": "tag"
+   },
    "scope": "controller",
    "initial": 8
   },
@@ -27,6 +36,15 @@
      "endCol": 28
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 173,
+     "col": 5,
+     "endLine": 173,
+     "endCol": 7
+    },
+    "by": "tag"
+   },
    "description": "Auto / Man"
   },
   {
@@ -47,6 +65,23 @@
      "endCol": 23
     }
    ],
+   "writes": [
+    {
+     "line": 239,
+     "col": 77,
+     "endLine": 239,
+     "endCol": 94
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 174,
+     "col": 5,
+     "endLine": 174,
+     "endCol": 22
+    },
+    "by": "tag"
+   },
    "description": "« Clear »"
   },
   {
@@ -67,6 +102,23 @@
      "endCol": 17
     }
    ],
+   "writes": [
+    {
+     "line": 247,
+     "col": 76,
+     "endLine": 247,
+     "endCol": 87
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 175,
+     "col": 5,
+     "endLine": 175,
+     "endCol": 16
+    },
+    "by": "tag"
+   },
    "description": "« Stop Cycle »"
   },
   {
@@ -87,6 +139,23 @@
      "endCol": 21
     }
    ],
+   "writes": [
+    {
+     "line": 231,
+     "col": 76,
+     "endLine": 231,
+     "endCol": 91
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 176,
+     "col": 5,
+     "endLine": 176,
+     "endCol": 20
+    },
+    "by": "tag"
+   },
    "description": "« Stop End Cycle »"
   },
   {
@@ -101,6 +170,15 @@
      "endCol": 51
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 5,
+     "col": 7,
+     "endLine": 5,
+     "endCol": 12
+    },
+    "by": "tag"
+   },
    "scope": "controller",
    "initial": 9
   },
@@ -158,6 +236,15 @@
      "endCol": 36
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 6,
+     "col": 7,
+     "endLine": 6,
+     "endCol": 18
+    },
+    "by": "tag"
+   },
    "scope": "controller",
    "udt": "ST_Inst_Machine",
    "values": [
@@ -329,6 +416,23 @@
      "endCol": 12
     }
    ],
+   "writes": [
+    {
+     "line": 243,
+     "col": 77,
+     "endLine": 243,
+     "endCol": 83
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 177,
+     "col": 5,
+     "endLine": 177,
+     "endCol": 11
+    },
+    "by": "tag"
+   },
    "description": "« Abort »"
   },
   {
@@ -401,6 +505,23 @@
      "endCol": 14
     }
    ],
+   "writes": [
+    {
+     "line": 260,
+     "col": 8,
+     "endLine": 260,
+     "endCol": 16
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 178,
+     "col": 5,
+     "endLine": 178,
+     "endCol": 13
+    },
+    "by": "tag"
+   },
    "description": "« à l'arrêt » (État de la machine)"
   },
   {
@@ -421,6 +542,23 @@
      "endCol": 18
     }
    ],
+   "writes": [
+    {
+     "line": 262,
+     "col": 8,
+     "endLine": 262,
+     "endCol": 20
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 179,
+     "col": 5,
+     "endLine": 179,
+     "endCol": 17
+    },
+    "by": "tag"
+   },
    "description": "« en fin de cycle » (État de la machine)"
   },
   {
@@ -441,6 +579,23 @@
      "endCol": 18
     }
    ],
+   "writes": [
+    {
+     "line": 259,
+     "col": 8,
+     "endLine": 259,
+     "endCol": 20
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 180,
+     "col": 5,
+     "endLine": 180,
+     "endCol": 17
+    },
+    "by": "tag"
+   },
    "description": "« à l'origine » (État de la machine)"
   },
   {
@@ -461,6 +616,23 @@
      "endCol": 15
     }
    ],
+   "writes": [
+    {
+     "line": 261,
+     "col": 8,
+     "endLine": 261,
+     "endCol": 17
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 181,
+     "col": 5,
+     "endLine": 181,
+     "endCol": 14
+    },
+    "by": "tag"
+   },
    "description": "«en état sécurisée» (État de la machine)"
   },
   {
@@ -547,6 +719,95 @@
      "endCol": 16
     }
    ],
+   "writes": [
+    {
+     "line": 277,
+     "col": 15,
+     "endLine": 277,
+     "endCol": 18
+    },
+    {
+     "line": 278,
+     "col": 22,
+     "endLine": 278,
+     "endCol": 25
+    },
+    {
+     "line": 279,
+     "col": 25,
+     "endLine": 279,
+     "endCol": 28
+    },
+    {
+     "line": 280,
+     "col": 21,
+     "endLine": 280,
+     "endCol": 24
+    },
+    {
+     "line": 281,
+     "col": 23,
+     "endLine": 281,
+     "endCol": 26
+    },
+    {
+     "line": 282,
+     "col": 16,
+     "endLine": 282,
+     "endCol": 19
+    },
+    {
+     "line": 283,
+     "col": 27,
+     "endLine": 283,
+     "endCol": 30
+    },
+    {
+     "line": 284,
+     "col": 26,
+     "endLine": 284,
+     "endCol": 29
+    },
+    {
+     "line": 285,
+     "col": 19,
+     "endLine": 285,
+     "endCol": 22
+    },
+    {
+     "line": 286,
+     "col": 22,
+     "endLine": 286,
+     "endCol": 25
+    },
+    {
+     "line": 287,
+     "col": 18,
+     "endLine": 287,
+     "endCol": 21
+    },
+    {
+     "line": 288,
+     "col": 22,
+     "endLine": 288,
+     "endCol": 25
+    },
+    {
+     "line": 291,
+     "col": 13,
+     "endLine": 291,
+     "endCol": 16
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 182,
+     "col": 5,
+     "endLine": 182,
+     "endCol": 8
+    },
+    "by": "tag"
+   },
    "description": "Instance du bloc-fonction GEMMA",
    "udt": "GEMMA"
   },
@@ -666,6 +927,15 @@
      "endCol": 50
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 44,
+     "col": 7,
+     "endLine": 44,
+     "endCol": 11
+    },
+    "by": "tag"
+   },
    "scope": "controller",
    "initial": 4
   },
@@ -681,6 +951,15 @@
      "endCol": 27
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 183,
+     "col": 5,
+     "endLine": 183,
+     "endCol": 6
+    },
+    "by": "tag"
+   },
    "description": "Start"
   },
   {
@@ -688,6 +967,15 @@
    "type": "DINT",
    "declared": true,
    "uses": [],
+   "declaredAt": {
+    "span": {
+     "line": 45,
+     "col": 7,
+     "endLine": 45,
+     "endCol": 18
+    },
+    "by": "tag"
+   },
    "scope": "controller",
    "initial": 2
   },
@@ -703,6 +991,15 @@
      "endCol": 48
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 46,
+     "col": 7,
+     "endLine": 46,
+     "endCol": 13
+    },
+    "by": "tag"
+   },
    "scope": "controller",
    "initial": 3
   },
@@ -724,6 +1021,23 @@
      "endCol": 18
     }
    ],
+   "writes": [
+    {
+     "line": 227,
+     "col": 77,
+     "endLine": 227,
+     "endCol": 89
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 184,
+     "col": 5,
+     "endLine": 184,
+     "endCol": 17
+    },
+    "by": "tag"
+   },
    "description": "« Start Cycle »"
   },
   {
@@ -744,6 +1058,23 @@
      "endCol": 11
     }
    ],
+   "writes": [
+    {
+     "line": 255,
+     "col": 55,
+     "endLine": 255,
+     "endCol": 60
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 185,
+     "col": 5,
+     "endLine": 185,
+     "endCol": 10
+    },
+    "by": "tag"
+   },
    "description": "« Auto / Man »"
   },
   {
@@ -758,6 +1089,15 @@
      "endCol": 70
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 186,
+     "col": 5,
+     "endLine": 186,
+     "endCol": 16
+    },
+    "by": "tag"
+   },
    "description": "Mémoire du front montant (ONS)"
   },
   {
@@ -772,6 +1112,15 @@
      "endCol": 69
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 187,
+     "col": 5,
+     "endLine": 187,
+     "endCol": 16
+    },
+    "by": "tag"
+   },
    "description": "Mémoire du front montant (ONS)"
   },
   {
@@ -786,6 +1135,15 @@
      "endCol": 70
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 188,
+     "col": 5,
+     "endLine": 188,
+     "endCol": 16
+    },
+    "by": "tag"
+   },
    "description": "Mémoire du front montant (ONS)"
   },
   {
@@ -800,6 +1158,15 @@
      "endCol": 70
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 189,
+     "col": 5,
+     "endLine": 189,
+     "endCol": 16
+    },
+    "by": "tag"
+   },
    "description": "Mémoire du front montant (ONS)"
   },
   {
@@ -814,6 +1181,15 @@
      "endCol": 70
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 190,
+     "col": 5,
+     "endLine": 190,
+     "endCol": 16
+    },
+    "by": "tag"
+   },
    "description": "Mémoire du front montant (ONS)"
   },
   {
@@ -828,6 +1204,15 @@
      "endCol": 69
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 191,
+     "col": 5,
+     "endLine": 191,
+     "endCol": 16
+    },
+    "by": "tag"
+   },
    "description": "Mémoire du front montant (ONS)"
   },
   {
@@ -842,6 +1227,15 @@
      "endCol": 71
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 192,
+     "col": 5,
+     "endLine": 192,
+     "endCol": 16
+    },
+    "by": "tag"
+   },
    "description": "Mémoire du front montant (ONS)"
   },
   {
@@ -856,6 +1250,15 @@
      "endCol": 27
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 193,
+     "col": 5,
+     "endLine": 193,
+     "endCol": 6
+    },
+    "by": "tag"
+   },
    "description": "Stop"
   },
   {
@@ -863,6 +1266,15 @@
    "type": "DINT",
    "declared": true,
    "uses": [],
+   "declaredAt": {
+    "span": {
+     "line": 47,
+     "col": 7,
+     "endLine": 47,
+     "endCol": 17
+    },
+    "by": "tag"
+   },
    "scope": "controller",
    "initial": 1
   },
@@ -878,6 +1290,15 @@
      "endCol": 27
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 194,
+     "col": 5,
+     "endLine": 194,
+     "endCol": 6
+    },
+    "by": "tag"
+   },
    "description": "Reset"
   },
   {
@@ -982,6 +1403,15 @@
      "endCol": 18
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 195,
+     "col": 5,
+     "endLine": 195,
+     "endCol": 15
+    },
+    "by": "tag"
+   },
    "description": "Mode à distance : commandes reçues par CmdFromLine"
   },
   {
@@ -1002,6 +1432,23 @@
      "endCol": 19
     }
    ],
+   "writes": [
+    {
+     "line": 251,
+     "col": 78,
+     "endLine": 251,
+     "endCol": 91
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 196,
+     "col": 5,
+     "endLine": 196,
+     "endCol": 18
+    },
+    "by": "tag"
+   },
    "description": "« UnHold »"
   },
   {
@@ -1016,6 +1463,15 @@
      "endCol": 51
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 48,
+     "col": 7,
+     "endLine": 48,
+     "endCol": 12
+    },
+    "by": "tag"
+   },
    "scope": "controller",
    "initial": 1
   },
@@ -1037,6 +1493,23 @@
      "endCol": 22
     }
    ],
+   "writes": [
+    {
+     "line": 235,
+     "col": 77,
+     "endLine": 235,
+     "endCol": 93
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 197,
+     "col": 5,
+     "endLine": 197,
+     "endCol": 21
+    },
+    "by": "tag"
+   },
    "description": "« Home »"
   },
   {
@@ -1155,6 +1628,15 @@
      "endCol": 51
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 49,
+     "col": 7,
+     "endLine": 49,
+     "endCol": 12
+    },
+    "by": "tag"
+   },
    "scope": "controller",
    "initial": 2
   },
@@ -1170,6 +1652,15 @@
      "endCol": 50
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 50,
+     "col": 7,
+     "endLine": 50,
+     "endCol": 11
+    },
+    "by": "tag"
+   },
    "scope": "controller",
    "initial": 3
   },
@@ -1178,6 +1669,15 @@
    "type": "DINT",
    "declared": true,
    "uses": [],
+   "declaredAt": {
+    "span": {
+     "line": 51,
+     "col": 7,
+     "endLine": 51,
+     "endCol": 14
+    },
+    "by": "tag"
+   },
    "scope": "controller",
    "initial": 6
   },
@@ -1186,6 +1686,15 @@
    "type": "DINT",
    "declared": true,
    "uses": [],
+   "declaredAt": {
+    "span": {
+     "line": 52,
+     "col": 7,
+     "endLine": 52,
+     "endCol": 16
+    },
+    "by": "tag"
+   },
    "scope": "controller"
   },
   {
@@ -1200,6 +1709,15 @@
      "endCol": 52
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 53,
+     "col": 7,
+     "endLine": 53,
+     "endCol": 13
+    },
+    "by": "tag"
+   },
    "scope": "controller",
    "initial": 5
   },
@@ -1208,6 +1726,15 @@
    "type": "DINT",
    "declared": true,
    "uses": [],
+   "declaredAt": {
+    "span": {
+     "line": 54,
+     "col": 7,
+     "endLine": 54,
+     "endCol": 16
+    },
+    "by": "tag"
+   },
    "scope": "controller",
    "initial": 7
   }

@@ -18,6 +18,23 @@
      "endCol": 12
     }
    ],
+   "writes": [
+    {
+     "line": 26,
+     "col": 17,
+     "endLine": 26,
+     "endCol": 23
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 4,
+     "col": 5,
+     "endLine": 4,
+     "endCol": 11
+    },
+    "by": "tag"
+   },
    "description": "T7: DINT (Studio's own shape)",
    "dims": 5,
    "elements": [
@@ -42,6 +59,14 @@
      "endLine": 28,
      "endCol": 26
     }
+   ],
+   "writes": [
+    {
+     "line": 28,
+     "col": 22,
+     "endLine": 28,
+     "endCol": 26
+    }
    ]
   },
   {
@@ -56,6 +81,15 @@
      "endCol": 11
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 9,
+     "col": 5,
+     "endLine": 9,
+     "endCol": 10
+    },
+    "by": "tag"
+   },
    "description": "T7: BOOL, 32 bits in one DINT",
    "dims": 32,
    "elements": [
@@ -112,6 +146,15 @@
      "endCol": 25
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 16,
+     "col": 5,
+     "endLine": 16,
+     "endCol": 6
+    },
+    "by": "tag"
+   },
    "description": "T8: a variable index"
   },
   {
@@ -132,6 +175,23 @@
      "endCol": 47
     }
    ],
+   "writes": [
+    {
+     "line": 29,
+     "col": 41,
+     "endLine": 29,
+     "endCol": 47
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 7,
+     "col": 5,
+     "endLine": 7,
+     "endCol": 11
+    },
+    "by": "tag"
+   },
    "description": "T7: REAL",
    "dims": 3,
    "elements": [
@@ -159,6 +219,23 @@
      "endCol": 29
     }
    ],
+   "writes": [
+    {
+     "line": 30,
+     "col": 24,
+     "endLine": 30,
+     "endCol": 29
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 12,
+     "col": 5,
+     "endLine": 12,
+     "endCol": 10
+    },
+    "by": "tag"
+   },
    "description": "T7: STRING",
    "dims": 2,
    "elements": [
@@ -186,6 +263,23 @@
      "endCol": 12
     }
    ],
+   "writes": [
+    {
+     "line": 27,
+     "col": 21,
+     "endLine": 27,
+     "endCol": 27
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 14,
+     "col": 5,
+     "endLine": 14,
+     "endCol": 11
+    },
+    "by": "tag"
+   },
    "description": "T7: TIMER, a preset per element",
    "dims": 2,
    "elements": [

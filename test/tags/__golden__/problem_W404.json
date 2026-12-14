@@ -17,7 +17,16 @@
    "name": "spare",
    "type": "DINT",
    "declared": true,
-   "uses": []
+   "uses": [],
+   "declaredAt": {
+    "span": {
+     "line": 1,
+     "col": 5,
+     "endLine": 1,
+     "endCol": 10
+    },
+    "by": "tag"
+   }
   }
  ],
  "diagnostics": [

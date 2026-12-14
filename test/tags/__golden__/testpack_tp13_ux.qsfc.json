@@ -23,6 +23,20 @@
      "endLine": 23,
      "endCol": 19
     }
+   ],
+   "writes": [
+    {
+     "line": 16,
+     "col": 3,
+     "endLine": 16,
+     "endCol": 8
+    },
+    {
+     "line": 23,
+     "col": 5,
+     "endLine": 23,
+     "endCol": 10
+    }
    ]
   },
   {
@@ -49,6 +63,15 @@
      "endCol": 31
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 10,
+     "col": 3,
+     "endLine": 10,
+     "endCol": 11
+    },
+    "by": "io"
+   },
    "description": "Level switch",
    "address": "Local:1:I.Data.1"
   },
@@ -64,6 +87,15 @@
      "endCol": 13
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 9,
+     "col": 3,
+     "endLine": 9,
+     "endCol": 12
+    },
+    "by": "io"
+   },
    "description": "Start button",
    "address": "Local:1:I.Data.0"
   },
@@ -79,6 +111,23 @@
      "endCol": 11
     }
    ],
+   "writes": [
+    {
+     "line": 19,
+     "col": 6,
+     "endLine": 19,
+     "endCol": 11
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 11,
+     "col": 3,
+     "endLine": 11,
+     "endCol": 8
+    },
+    "by": "io"
+   },
    "description": "Fill valve",
    "address": "Local:2:O.Data.3"
   }

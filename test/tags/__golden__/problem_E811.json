@@ -24,6 +24,14 @@
      "endLine": 2,
      "endCol": 16
     }
+   ],
+   "writes": [
+    {
+     "line": 2,
+     "col": 14,
+     "endLine": 2,
+     "endCol": 16
+    }
    ]
   }
  ],

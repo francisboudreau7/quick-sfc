@@ -90,6 +90,13 @@ export class TagContext {
     if (ra !== rb) this.parent.set(ra < rb ? rb : ra, ra < rb ? ra : rb);
   }
 
+  /** Uses that write their tag (6e), `key|line|col`: left of `:=`, a coil, a timer's instance, a box's destination. */
+  readonly writes = new Set<string>();
+  /** The use of `name` at `at` writes it (6e: the cross reference's W). */
+  markWrite(name: string, at: { line: number; col: number }): void {
+    this.writes.add(`${key(name)}|${at.line}|${at.col}`);
+  }
+
   /** A tag named in the code: a use of it. */
   use(t: Tok): Ref {
     const k = key(t.t);

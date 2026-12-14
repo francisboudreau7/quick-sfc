@@ -225,6 +225,8 @@ export function renderSimPanels(): void {
     return;
   }
   ui.tagTable.hidden = true;
+  ui.xref.hidden = true;
+  ui.tagsTabs.hidden = true;
   ui.tagsEmpty.hidden = true;
   const s = sim;
   // While a value is being typed in the list, it isn't rebuilt (it is, every scan, while

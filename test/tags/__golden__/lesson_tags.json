@@ -24,6 +24,14 @@
      "endLine": 13,
      "endCol": 16
     }
+   ],
+   "writes": [
+    {
+     "line": 13,
+     "col": 7,
+     "endLine": 13,
+     "endCol": 16
+    }
    ]
   },
   {
@@ -38,6 +46,23 @@
      "endCol": 11
     }
    ],
+   "writes": [
+    {
+     "line": 10,
+     "col": 6,
+     "endLine": 10,
+     "endCol": 11
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 3,
+     "col": 3,
+     "endLine": 3,
+     "endCol": 8
+    },
+    "by": "io"
+   },
    "description": "Motor contactor",
    "address": "Local:1:O.Data.0"
   },
@@ -66,6 +91,15 @@
      "endCol": 13
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 2,
+     "col": 3,
+     "endLine": 2,
+     "endCol": 12
+    },
+    "by": "io"
+   },
    "description": "Start push button",
    "address": "Local:1:I.Data.0"
   },
@@ -81,6 +115,15 @@
      "endCol": 19
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 5,
+     "col": 5,
+     "endLine": 5,
+     "endCol": 11
+    },
+    "by": "tag"
+   },
    "description": "Parts per batch",
    "initial": 10
   }

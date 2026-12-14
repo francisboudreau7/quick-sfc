@@ -11,6 +11,14 @@
      "endLine": 8,
      "endCol": 10
     }
+   ],
+   "writes": [
+    {
+     "line": 8,
+     "col": 5,
+     "endLine": 8,
+     "endCol": 10
+    }
    ]
   },
   {
@@ -31,6 +39,20 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 3,
+     "col": 3,
+     "endLine": 3,
+     "endCol": 8
+    },
+    {
+     "line": 6,
+     "col": 3,
+     "endLine": 6,
+     "endCol": 8
+    }
+   ],
+   "writes": [
     {
      "line": 3,
      "col": 3,

@@ -29,13 +29,50 @@
      "endLine": 14,
      "endCol": 19
     }
-   ]
+   ],
+   "writes": [
+    {
+     "line": 9,
+     "col": 3,
+     "endLine": 9,
+     "endCol": 8
+    },
+    {
+     "line": 14,
+     "col": 5,
+     "endLine": 14,
+     "endCol": 10
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 3,
+     "col": 5,
+     "endLine": 3,
+     "endCol": 10
+    },
+    "by": "tag"
+   }
   },
   {
    "name": "motor",
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 8,
+     "col": 9,
+     "endLine": 8,
+     "endCol": 14
+    },
+    {
+     "line": 12,
+     "col": 6,
+     "endLine": 12,
+     "endCol": 11
+    }
+   ],
+   "writes": [
     {
      "line": 8,
      "col": 9,
@@ -62,6 +99,15 @@
      "endCol": 13
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 4,
+     "col": 5,
+     "endLine": 4,
+     "endCol": 14
+    },
+    "by": "tag"
+   },
    "description": "Start push button"
   }
  ],

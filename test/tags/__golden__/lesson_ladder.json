@@ -30,6 +30,20 @@
      "endLine": 5,
      "endCol": 23
     }
+   ],
+   "writes": [
+    {
+     "line": 4,
+     "col": 16,
+     "endLine": 4,
+     "endCol": 21
+    },
+    {
+     "line": 5,
+     "col": 18,
+     "endLine": 5,
+     "endCol": 23
+    }
    ]
   },
   {
@@ -62,6 +76,14 @@
      "endLine": 3,
      "endCol": 11
     }
+   ],
+   "writes": [
+    {
+     "line": 2,
+     "col": 33,
+     "endLine": 2,
+     "endCol": 38
+    }
    ]
   },
   {
@@ -69,6 +91,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 3,
+     "col": 15,
+     "endLine": 3,
+     "endCol": 23
+    }
+   ],
+   "writes": [
     {
      "line": 3,
      "col": 15,

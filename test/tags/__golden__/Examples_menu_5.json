@@ -36,6 +36,29 @@
      "endCol": 27
     }
    ],
+   "writes": [
+    {
+     "line": 12,
+     "col": 3,
+     "endLine": 12,
+     "endCol": 10
+    },
+    {
+     "line": 18,
+     "col": 5,
+     "endLine": 18,
+     "endCol": 12
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 6,
+     "col": 5,
+     "endLine": 6,
+     "endCol": 12
+    },
+    "by": "tag"
+   },
    "description": "Bottles in the box"
   },
   {
@@ -43,6 +66,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 25,
+     "col": 8,
+     "endLine": 25,
+     "endCol": 16
+    }
+   ],
+   "writes": [
     {
      "line": 25,
      "col": 8,
@@ -88,6 +119,14 @@
      "endLine": 16,
      "endCol": 16
     }
+   ],
+   "writes": [
+    {
+     "line": 16,
+     "col": 6,
+     "endLine": 16,
+     "endCol": 16
+    }
    ]
   },
   {
@@ -114,6 +153,29 @@
      "endCol": 21
     }
    ],
+   "writes": [
+    {
+     "line": 13,
+     "col": 3,
+     "endLine": 13,
+     "endCol": 9
+    },
+    {
+     "line": 19,
+     "col": 5,
+     "endLine": 19,
+     "endCol": 11
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 8,
+     "col": 5,
+     "endLine": 8,
+     "endCol": 11
+    },
+    "by": "tag"
+   },
    "description": "Litres in the box"
   },
   {
@@ -134,6 +196,15 @@
      "endCol": 37
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 5,
+     "col": 5,
+     "endLine": 5,
+     "endCol": 11
+    },
+    "by": "tag"
+   },
    "description": "Bottles per box",
    "initial": 3
   },
@@ -149,6 +220,15 @@
      "endCol": 30
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 7,
+     "col": 5,
+     "endLine": 7,
+     "endCol": 11
+    },
+    "by": "tag"
+   },
    "description": "Litres per bottle",
    "initial": 0.75
   }

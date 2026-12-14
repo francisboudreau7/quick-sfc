@@ -12,6 +12,15 @@
      "endCol": 21
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 5,
+     "col": 5,
+     "endLine": 5,
+     "endCol": 8
+    },
+    "by": "tag"
+   },
    "description": "T1: DINT (32 bits)",
    "initial": 100000
   },
@@ -52,6 +61,23 @@
      "endCol": 15
     }
    ],
+   "writes": [
+    {
+     "line": 17,
+     "col": 3,
+     "endLine": 17,
+     "endCol": 7
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 6,
+     "col": 5,
+     "endLine": 6,
+     "endCol": 9
+    },
+    "by": "tag"
+   },
    "description": "T1: LINT (64 bits), past what a DINT holds",
    "initial": 5000000000
   },
@@ -60,6 +86,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 25,
+     "col": 24,
+     "endLine": 25,
+     "endCol": 28
+    }
+   ],
+   "writes": [
     {
      "line": 25,
      "col": 24,
@@ -98,6 +132,29 @@
      "endCol": 12
     }
    ],
+   "writes": [
+    {
+     "line": 15,
+     "col": 3,
+     "endLine": 15,
+     "endCol": 9
+    },
+    {
+     "line": 24,
+     "col": 7,
+     "endLine": 24,
+     "endCol": 13
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 7,
+     "col": 5,
+     "endLine": 7,
+     "endCol": 11
+    },
+    "by": "tag"
+   },
    "description": "T1: INT (16 bits), -32768 to 32767",
    "initial": 32000
   },
@@ -113,6 +170,15 @@
      "endCol": 22
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 8,
+     "col": 5,
+     "endLine": 8,
+     "endCol": 10
+    },
+    "by": "tag"
+   },
    "description": "a REAL, converted to INT by MOV (rounds)",
    "initial": 2.5
   },
@@ -134,6 +200,23 @@
      "endCol": 17
     }
    ],
+   "writes": [
+    {
+     "line": 16,
+     "col": 3,
+     "endLine": 16,
+     "endCol": 8
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 9,
+     "col": 5,
+     "endLine": 9,
+     "endCol": 10
+    },
+    "by": "tag"
+   },
    "description": "T1: SINT (8 bits), -128 to 127",
    "initial": -5
   }

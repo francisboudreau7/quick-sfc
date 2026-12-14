@@ -30,6 +30,20 @@
      "endLine": 23,
      "endCol": 15
     }
+   ],
+   "writes": [
+    {
+     "line": 12,
+     "col": 5,
+     "endLine": 12,
+     "endCol": 15
+    },
+    {
+     "line": 23,
+     "col": 5,
+     "endLine": 23,
+     "endCol": 15
+    }
    ]
   },
   {
@@ -50,6 +64,23 @@
      "endCol": 19
     }
    ],
+   "writes": [
+    {
+     "line": 18,
+     "col": 5,
+     "endLine": 18,
+     "endCol": 10
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 3,
+     "col": 5,
+     "endLine": 3,
+     "endCol": 10
+    },
+    "by": "tag"
+   },
    "description": "Parts filled"
   },
   {
@@ -69,6 +100,20 @@
      "endLine": 21,
      "endCol": 23
     }
+   ],
+   "writes": [
+    {
+     "line": 7,
+     "col": 16,
+     "endLine": 7,
+     "endCol": 25
+    },
+    {
+     "line": 21,
+     "col": 14,
+     "endLine": 21,
+     "endCol": 23
+    }
    ]
   },
   {
@@ -76,6 +121,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 14,
+     "col": 5,
+     "endLine": 14,
+     "endCol": 9
+    }
+   ],
+   "writes": [
     {
      "line": 14,
      "col": 5,
@@ -108,6 +161,14 @@
      "endLine": 16,
      "endCol": 10
     }
+   ],
+   "writes": [
+    {
+     "line": 16,
+     "col": 5,
+     "endLine": 16,
+     "endCol": 10
+    }
    ]
   },
   {
@@ -121,6 +182,14 @@
      "endLine": 10,
      "endCol": 17
     }
+   ],
+   "writes": [
+    {
+     "line": 10,
+     "col": 13,
+     "endLine": 10,
+     "endCol": 17
+    }
    ]
   },
   {
@@ -128,6 +197,20 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 7,
+     "col": 9,
+     "endLine": 7,
+     "endCol": 14
+    },
+    {
+     "line": 21,
+     "col": 7,
+     "endLine": 21,
+     "endCol": 12
+    }
+   ],
+   "writes": [
     {
      "line": 7,
      "col": 9,
@@ -160,6 +243,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 10,
+     "col": 6,
+     "endLine": 10,
+     "endCol": 11
+    }
+   ],
+   "writes": [
     {
      "line": 10,
      "col": 6,

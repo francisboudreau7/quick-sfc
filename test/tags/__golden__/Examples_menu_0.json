@@ -12,6 +12,23 @@
      "endCol": 11
     }
    ],
+   "writes": [
+    {
+     "line": 15,
+     "col": 6,
+     "endLine": 15,
+     "endCol": 11
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 8,
+     "col": 3,
+     "endLine": 8,
+     "endCol": 8
+    },
+    "by": "io"
+   },
    "description": "Motor contactor",
    "address": "Local:1:O.Data.0"
   },
@@ -27,6 +44,15 @@
      "endCol": 13
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 6,
+     "col": 3,
+     "endLine": 6,
+     "endCol": 12
+    },
+    "by": "io"
+   },
    "description": "Start push button",
    "address": "Local:1:I.Data.0"
   },
@@ -48,6 +74,15 @@
      "endCol": 12
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 7,
+     "col": 3,
+     "endLine": 7,
+     "endCol": 11
+    },
+    "by": "io"
+   },
    "description": "Stop push button",
    "address": "Local:1:I.Data.1"
   }

@@ -445,6 +445,8 @@ function readStatements(ctx: TagContext, sc: Scan, isCond: boolean, st = true): 
     const ai = depth0(ts, isAssign);
     if (ai >= 0) {
       const opTok = ts[ai] as Tok;
+      // the target is written (6e), its indexes are read
+      if (!isCond && c0.k === "id") ctx.markWrite(c0.t, c0);
       const lp = mkParser(ts.slice(0, ai));
       const lhsAll = lp.top();
       const lhs = lhsAll[0] ?? E_UNK();
@@ -501,9 +503,16 @@ function ladderUnits(ctx: TagContext, body: LNode): void {
     const base = /^(\w+)\s*[[.]/.exec(t.text)?.[1];
     if (base && (ctx.declDims.has(key(base)) || ctx.structDecl.has(key(base)))) {
       ctx.getRec(key(base)).uses.push({ name: base, span: { ...t.span, endCol: t.span.col + base.length } });
+      ctx.markWrite(base, t.span);
       return;
     }
     ctx.getRec(key(t.text)).uses.push({ name: t.text, span: t.span });
+    ctx.markWrite(t.text, t.span);
+  };
+  /** A box's destination or a coil's tag (6e): its first name is written. */
+  const written = (t: SourceText | undefined): void => {
+    const name = t && /^[A-Za-z_]\w*/.exec(t.text)?.[0];
+    if (t && name) ctx.markWrite(name, t.span);
   };
   for (const p of parts(body)) {
     switch (p.k) {
@@ -511,6 +520,7 @@ function ladderUnits(ctx: TagContext, body: LNode): void {
       case "nc":
       case "coil":
         processUnit(ctx, [toLines(p.tag)], true, undefined, undefined, true, true);
+        if (p.k === "coil") written(p.tag);
         break;
       case "cmp":
         processUnit(ctx, [toLines(p.text)], true, undefined, undefined, true, true);
@@ -519,6 +529,7 @@ function ladderUnits(ctx: TagContext, body: LNode): void {
         processUnit(ctx, [toLines(p.tag)], true, undefined, undefined, true, true);
         const ref = { key: key(p.storage), name: p.storage, span: p.tag.span };
         ctx.getRec(ref.key).uses.push({ name: p.storage, span: p.tag.span });
+        ctx.markWrite(p.storage, p.tag.span);
         ctx.evid(ref, "BOOL");
         break;
       }
@@ -551,6 +562,9 @@ function ladderUnits(ctx: TagContext, body: LNode): void {
           processUnit(ctx, [{ text, line: a0.span.line, col: a0.span.col - p.name.length - 1 }], false);
           break;
         }
+        // the destination (6e): MOV(src, dest), ADD(a, b, dest), CPT(dest, expr), CLR(dest), COP(src, dest, n)
+        const dest = { OTE: 0, OTL: 0, OTU: 0, MOV: 1, ADD: 2, SUB: 2, MUL: 2, DIV: 2, MOD: 2, CPT: 0, CLR: 0, COP: 1, OSR: 1, OSF: 1 }[p.name];
+        if (dest !== undefined) written(p.args[dest]);
         for (const a of p.args) {
           if (/^-?\d/.test(a.text) || a.text === "?") continue;
           processUnit(ctx, [{ text: `F(${a.text});`, line: a.span.line, col: a.span.col - 2 }], false);

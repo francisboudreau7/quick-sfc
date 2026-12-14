@@ -37,6 +37,15 @@
      "endCol": 16
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 19,
+     "col": 5,
+     "endLine": 19,
+     "endCol": 6
+    },
+    "by": "tag"
+   },
    "description": "a variable index"
   },
   {
@@ -57,6 +66,29 @@
      "endCol": 16
     }
    ],
+   "writes": [
+    {
+     "line": 35,
+     "col": 3,
+     "endLine": 35,
+     "endCol": 8
+    },
+    {
+     "line": 42,
+     "col": 11,
+     "endLine": 42,
+     "endCol": 16
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 20,
+     "col": 5,
+     "endLine": 20,
+     "endCol": 10
+    },
+    "by": "tag"
+   },
    "description": "Line 1",
    "udt": "Line",
    "values": [
@@ -110,6 +142,29 @@
      "endCol": 25
     }
    ],
+   "writes": [
+    {
+     "line": 40,
+     "col": 21,
+     "endLine": 40,
+     "endCol": 23
+    },
+    {
+     "line": 41,
+     "col": 23,
+     "endLine": 41,
+     "endCol": 25
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 24,
+     "col": 5,
+     "endLine": 24,
+     "endCol": 7
+    },
+    "by": "tag"
+   },
    "description": "Feed pump",
    "udt": "Pump",
    "values": [

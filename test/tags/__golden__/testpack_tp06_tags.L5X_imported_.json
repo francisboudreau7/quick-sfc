@@ -23,13 +23,38 @@
      "endLine": 14,
      "endCol": 19
     }
-   ]
+   ],
+   "writes": [
+    {
+     "line": 14,
+     "col": 5,
+     "endLine": 14,
+     "endCol": 10
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 3,
+     "col": 5,
+     "endLine": 3,
+     "endCol": 10
+    },
+    "by": "tag"
+   }
   },
   {
    "name": "lamp",
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 18,
+     "col": 6,
+     "endLine": 18,
+     "endCol": 10
+    }
+   ],
+   "writes": [
     {
      "line": 18,
      "col": 6,
@@ -68,6 +93,29 @@
      "endCol": 21
     }
    ],
+   "writes": [
+    {
+     "line": 9,
+     "col": 3,
+     "endLine": 9,
+     "endCol": 8
+    },
+    {
+     "line": 12,
+     "col": 3,
+     "endLine": 12,
+     "endCol": 8
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 4,
+     "col": 5,
+     "endLine": 4,
+     "endCol": 10
+    },
+    "by": "tag"
+   },
    "description": "Motor speed setpoint"
   },
   {
@@ -95,6 +143,15 @@
      "endCol": 36
     }
    ],
+   "declaredAt": {
+    "span": {
+     "line": 5,
+     "col": 5,
+     "endLine": 5,
+     "endCol": 8
+    },
+    "by": "tag"
+   },
    "description": "Spare timer"
   }
  ],

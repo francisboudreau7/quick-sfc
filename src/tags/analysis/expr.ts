@@ -23,6 +23,15 @@ const FBD_CALLS: Readonly<Record<string, string>> = {
   tonr: "FBD_TIMER", tofr: "FBD_TIMER", rtor: "FBD_TIMER", ctud: "FBD_COUNTER", osri: "FBD_ONESHOT", osfi: "FBD_ONESHOT",
 };
 
+/**
+ * Instructions and the argument they write (6e): a timer's or a counter's instance (`TON(t, …)`),
+ * a coil's tag (a rung's neutral text, `OTE(lamp)`), a box's destination (`MOV(src, dest)`).
+ */
+const WRITTEN_ARG: Readonly<Record<string, number>> = {
+  ton: 0, tof: 0, rto: 0, ctu: 0, ctd: 0, res: 0, ote: 0, otl: 0, otu: 0, ons: 0, osr: 1, osf: 1,
+  mov: 1, add: 2, sub: 2, mul: 2, div: 2, mod: 2, cpt: 0, clr: 0, cop: 1,
+};
+
 /** Functions whose argument is a REAL by nature (an angle, a logarithm's argument): evidence for an untyped tag. */
 const REAL_ARGUMENT = new Set(["ACOS", "ASIN", "ATAN", "COS", "SIN", "TAN", "LN", "LOG"]);
 
@@ -367,6 +376,11 @@ export class ExprParser {
     // SFR(routine, step) / SFP(routine, Execute|Pause): a routine and a step (or a state), not tags
     const fn = key(idTok.t);
     const aoi = this.ctx.aois.get(fn);
+    // an instruction's instance (a timer, a counter, an FBD structure, an AOI's data) or its
+    // destination (a coil's tag, MOV's second argument) is written (6e)
+    const w = aoi || FBD_CALLS[fn] ? 0 : WRITTEN_ARG[fn];
+    const dest = w === undefined ? undefined : this.argStart(w);
+    if (dest && dest.k === "id") this.ctx.markWrite(dest.t, dest);
     if (aoi) return this.aoiCall(idTok, aoi);
     if (FBD_CALLS[fn]) return this.fbdCall(idTok, FBD_CALLS[fn]!);
     const up = idTok.t.toUpperCase();
@@ -405,6 +419,22 @@ export class ExprParser {
     }
     this.args();
     return { cls: "call", tags: [], real: false };
+  }
+
+  /** The first token of argument `n` (from 0) of the call whose `(` was just read. */
+  private argStart(n: number): Tok | undefined {
+    let depth = 0;
+    let at = 0;
+    for (let i = this.pos; i < this.toks.length; i++) {
+      const t = this.toks[i]!;
+      if (at === n && depth === 0 && !this.isP(t, ",")) return this.isP(t, ")") ? undefined : t;
+      if (this.isP(t, "(") || this.isP(t, "[")) depth++;
+      else if (this.isP(t, ")") || this.isP(t, "]")) {
+        if (depth === 0) return undefined;
+        depth--;
+      } else if (depth === 0 && this.isP(t, ",")) at++;
+    }
+    return undefined;
   }
 
   /**

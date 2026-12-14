@@ -17,7 +17,16 @@
    "name": "fill",
    "type": "BOOL",
    "declared": true,
-   "uses": []
+   "uses": [],
+   "declaredAt": {
+    "span": {
+     "line": 1,
+     "col": 5,
+     "endLine": 1,
+     "endCol": 9
+    },
+    "by": "tag"
+   }
   },
   {
    "name": "go",

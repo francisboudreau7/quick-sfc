@@ -63,6 +63,14 @@
      "endLine": 8,
      "endCol": 15
     }
+   ],
+   "writes": [
+    {
+     "line": 8,
+     "col": 8,
+     "endLine": 8,
+     "endCol": 15
+    }
    ]
   }
  ],

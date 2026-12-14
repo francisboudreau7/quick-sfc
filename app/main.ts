@@ -68,6 +68,8 @@ import { buildPrintView, clearPrintView, installPrint, printCmd } from "./print-
 import { cycleIndex, matchLabel, searchDiagram, type DiagramMatch } from "./search.js";
 import { LONG_LINK, PUBLISHED_APP, chartFromLink, chartLink } from "./share.js";
 import { nextUse, routinesUsing, splitOnName, tagElements, useIndex } from "./taguse.js";
+import { crossReference, routinesText } from "./xref.js";
+import type { Span } from "../src/model/diagnostics.js";
 import { looksLikeL5X } from "./tidy.js";
 import { EXAMPLES, findExample } from "./examples.js";
 import { createHelp } from "./help/view.js";
@@ -127,6 +129,10 @@ let selectedProblem: string | undefined;
 let tagSort: TagSort = DEFAULT_TAG_SORT;
 /** The tag picked in the Tags sidebar (lower case): its uses light up in the diagram. */
 let selectedTag: string | undefined;
+/** The Tags panel's view (6e): the list, or the cross reference. */
+let tagsView: "list" | "xref" = "list";
+/** Tags expanded in the cross reference (kept across recompiles). */
+const xrefOpen = new Set<string>();
 let cursor = { line: 1, col: 1 };
 let watching: { watcher: Watcher; name: string; first: boolean } | undefined;
 let dirty = false;
@@ -1096,7 +1102,14 @@ function afterDraw(): void {
 function renderTags(): void {
   const tags = result?.tags ?? [];
   ui.tagCount.textContent = String(tags.length);
-  ui.tagTable.hidden = tags.length === 0;
+  ui.tagTable.hidden = tags.length === 0 || tagsView !== "list";
+  ui.xref.hidden = tags.length === 0 || tagsView !== "xref";
+  ui.tagsTabs.hidden = tags.length === 0;
+  for (const [b, v] of [[ui.tabTags, "list"], [ui.tabXref, "xref"]] as const) {
+    b.classList.toggle("on", tagsView === v);
+    b.setAttribute("aria-selected", String(tagsView === v));
+    b.tabIndex = tagsView === v ? 0 : -1;
+  }
   ui.tagsEmpty.hidden = tags.length > 0;
   ui.tagsEmpty.textContent = doc ? "This chart uses no tags yet." : "Open a chart to see its tags.";
   for (const th of ui.tagTable.querySelectorAll("th")) {
@@ -1136,7 +1149,94 @@ function renderTags(): void {
     return tr;
   });
   ui.tagBody.replaceChildren(...rows);
+  if (tagsView === "xref") renderXref(tags);
 }
+
+/** The cross reference (6e): each tag, where it is declared, its routines; expanded, each use. */
+function renderXref(tags: readonly TagInfo[]): void {
+  if (!result) return;
+  const lines = editor.getText().split(/\r?\n/);
+  const rows = crossReference(sortTags([...tags], tagSort), result.routines, lines);
+  const useBtn = (kind: "D" | "W" | "R", span: Span, where: string, text: string, len: number): HTMLLIElement => {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "xref-use";
+    b.dataset["line"] = String(span.line);
+    b.dataset["col"] = String(span.col);
+    b.dataset["end"] = String(span.endLine === span.line && span.endCol !== undefined ? span.endCol : span.col + len);
+    const title = { D: "Declared", W: "Written", R: "Read" }[kind];
+    b.title = `${title}, line ${span.line}: go there`;
+    b.append(cell("span", kind, `xref-kind ${kind.toLowerCase()}`), cell("span", where, "xref-at"), cell("span", `line ${span.line}`, "xref-at"), cell("span", text, "xref-text"));
+    li.append(b);
+    return li;
+  };
+  ui.xref.replaceChildren(
+    ...rows.map((row) => {
+      const k = row.name.toLowerCase();
+      const d = document.createElement("details");
+      d.className = "xref-tag";
+      d.dataset["tag"] = k;
+      d.open = xrefOpen.has(k);
+      if (k === selectedTag) d.classList.add("sel");
+      const sum = document.createElement("summary");
+      const type = cell("span", row.type, `type type-${row.type.toLowerCase().replace(/\W.*$/, "")}`);
+      const rw = cell("span", `${row.writes} W · ${row.reads} R`, "xref-rw");
+      rw.title = `Written ${plural(row.writes, "time")}, read ${plural(row.reads, "time")}`;
+      const name = cell("span", row.name, "xref-name");
+      name.append(" ", type);
+      const where = cell("span", [row.declared, routinesText(row) || "no uses"].join(" · "), "xref-where");
+      sum.append(name, rw, where);
+      const ul = document.createElement("ul");
+      ul.className = "xref-uses";
+      if (row.declaredAt) ul.append(useBtn("D", row.declaredAt, "declared", (lines[row.declaredAt.line - 1] ?? "").trim(), row.name.length));
+      for (const u of row.uses) ul.append(useBtn(u.write ? "W" : "R", u.span, u.routine || "(file)", u.text, row.name.length));
+      d.append(sum, ul);
+      return d;
+    }),
+  );
+}
+
+function showTagsView(v: "list" | "xref"): void {
+  if (tagsView === v) return;
+  tagsView = v;
+  renderTags();
+}
+
+ui.tabTags.addEventListener("click", () => showTagsView("list"));
+ui.tabXref.addEventListener("click", () => showTagsView("xref"));
+ui.tagsTabs.addEventListener("keydown", (e) => {
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  showTagsView(tagsView === "list" ? "xref" : "list");
+  (tagsView === "list" ? ui.tabTags : ui.tabXref).focus();
+  e.preventDefault();
+});
+// <details> toggles don't bubble: listen in the capture phase
+ui.xref.addEventListener(
+  "toggle",
+  (e) => {
+    const d = e.target as HTMLDetailsElement;
+    const k = d.dataset["tag"];
+    if (!k) return;
+    if (d.open) xrefOpen.add(k);
+    else xrefOpen.delete(k);
+  },
+  true,
+);
+ui.xref.addEventListener("click", (e) => {
+  const t = e.target as Element;
+  const d = t.closest<HTMLElement>("details[data-tag]");
+  if (!d) return;
+  const k = d.dataset["tag"];
+  if (selectedTag !== k) {
+    setSelectedTag(k);
+    for (const x of ui.xref.querySelectorAll<HTMLElement>("details[data-tag]")) x.classList.toggle("sel", x.dataset["tag"] === selectedTag);
+  }
+  const b = t.closest<HTMLElement>(".xref-use");
+  if (!b) return;
+  const line = Number(b.dataset["line"]);
+  editor.select(line, Number(b.dataset["col"]), Number(b.dataset["end"]), false);
+});
 
 // ---------------------------------------------------------------------------------------------
 // Where a tag is used (Phase 4c): click a tag row to light up its uses in the diagram

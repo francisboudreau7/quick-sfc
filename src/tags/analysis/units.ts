@@ -17,6 +17,7 @@ import { type E, E_UNK, ExprParser, consumeArg, consumeBool, consumeInt, emitNum
 import { fnToken, functionCalls, functionProblem, readExpr } from "../../st/expr.js";
 import { readST } from "../../st/parse.js";
 import { spanOf } from "./shared.js";
+import { INTEGER, isInteger } from "../../model/types.js";
 
 type SegKind = "stmt" | "bool" | "int" | "for";
 interface Seg {
@@ -179,6 +180,7 @@ const assignEvidence = (ctx: TagContext, lhs: E, rhs: E): void => {
   switch (rhs.cls) {
     case "lit":
       if (!a) return;
+      fits(ctx, a, rhs);
       if (rhs.lit === "str") ctx.evid(a, "STRING");
       else if (rhs.lit === "real") ctx.evid(a, "REAL", false, true);
       else if (rhs.lit === "int") ctx.evid(a, "DINT");
@@ -198,6 +200,23 @@ const assignEvidence = (ctx: TagContext, lhs: E, rhs: E): void => {
     default:
   }
 };
+
+/**
+ * W405 (6c): an integer constant that doesn't fit the declared integer tag it is assigned to
+ * (`i := 40000;` with an INT). Logix stores it wrapped and raises a minor fault (its overflow
+ * flag); Studio accepts the line.
+ */
+function fits(ctx: TagContext, a: { key: string; name: string }, rhs: E): void {
+  const type = ctx.declType.get(a.key);
+  if (rhs.value === undefined || !rhs.at || !isInteger(type)) return;
+  const r = INTEGER[type];
+  if (rhs.value >= r.min && rhs.value <= r.max) return;
+  const stored = r.min === 0n ? BigInt.asUintN(r.bits, rhs.value) : BigInt.asIntN(r.bits, rhs.value);
+  ctx.diags.push(
+    warning("W405", rhs.at, `${rhs.value} doesn't fit \`${a.name}\`, ${type.startsWith("I") ? "an" : "a"} ${type} (${r.min} to ${r.max}): the controller would store ${stored} and raise a minor fault`,
+      `a value from ${r.min} to ${r.max}, or a larger type for \`${a.name}\``),
+  );
+}
 
 /**
  * Tokens of a sugar line (SPEC §4.3): `name [:=] 1 ;` / `name := 1 ;` / `name := 0 ;` per

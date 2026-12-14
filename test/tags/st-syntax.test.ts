@@ -130,3 +130,26 @@ describe("a function's result type (tag analysis)", () => {
     expect([type("s"), type("angle"), type("n"), type("k"), type("m")]).toEqual(["REAL", "REAL", "DINT", "DINT", "REAL"]);
   });
 });
+
+describe("members and constants (6c)", () => {
+  const diags = (...lines: string[]) =>
+    compile([...lines, "sfc seq", "init idle", "-- go", "step b", "-- go -> idle", ""].join("\n"), { fileName: "t.qsfc" })
+      .diagnostics.filter((d) => d.code === "E401" || d.code === "W405")
+      .map((d) => `${d.span.line}:${d.span.col} ${d.code} ${d.message}`);
+
+  it("E401: a member a TIMER, a COUNTER or a STRING doesn't have", () => {
+    expect(diags("tag t : TIMER 2s", "tag c : COUNTER = 5", "tag s : STRING", "st main", "  TON(t, 1, 0);", "  CTU(c, 1, 0);", "  x := t.DONE;", "  y := c.TT;", "  n := s.LENGTH;", "  ok := t.DN AND c.OV AND s.LEN > 0;")).toEqual([
+      "7:8 E401 `t.DONE`: a TIMER has no member `DONE` (members: PRE, ACC, EN, TT, DN); did you mean `DN`?",
+      "8:8 E401 `c.TT`: a COUNTER has no member `TT` (members: PRE, ACC, CU, CD, DN, OV, UN); did you mean `CU`?",
+      "9:8 E401 `s.LENGTH`: a STRING has no member `LENGTH` (members: LEN, DATA)",
+    ]);
+  });
+
+  it("W405: an integer constant that doesn't fit the declared tag", () => {
+    expect(diags("tag d : DINT", "tag i : INT", "tag u : USINT", "tag l : LINT", "st main", "  d := 3000000000;", "  i := 40000;", "  u := -1;", "  i := -32768;", "  l := 9223372036854775807;")).toEqual([
+      "6:8 W405 3000000000 doesn't fit `d`, a DINT (-2147483648 to 2147483647): the controller would store -1294967296 and raise a minor fault",
+      "7:8 W405 40000 doesn't fit `i`, an INT (-32768 to 32767): the controller would store -25536 and raise a minor fault",
+      "8:8 W405 -1 doesn't fit `u`, a USINT (0 to 255): the controller would store 255 and raise a minor fault",
+    ]);
+  });
+});

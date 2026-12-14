@@ -91,6 +91,7 @@ export const PROBLEM_FIXES: Readonly<Record<string, string>> = {
   W401: L("init idle", "-- start AND ready -> idle"),
   W403: L("init idle", "  valve := 1;", "-- go -> idle"),
   W404: L("tag spare : DINT", "init idle", "  spare := 1;", "-- go -> idle"),
+  W405: L("tag n : DINT", "init idle", "  n := 40000;", "-- go -> idle"),
   // ---- routines
   E600: L("st main", "  call fill_seq;", "", "sfc fill_seq", "init idle", "-- go -> idle"),
   E601: L("st main", "  call fill_seq;", "", "sfc fill_seq", "init idle", "-- go -> idle"),

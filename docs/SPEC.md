@@ -752,7 +752,7 @@ fill.qsfc:12:5: error E202: two steps in a row: 'fill' (line 10) and 'check'
 | Code | Message (example) |
 |---|---|
 | E400 | `fill` is a step; use `fill.X` (active) or another member |
-| E401 | `fill.DNE`: steps have no member `DNE` (did you mean `DN`?) |
+| E401 | `fill.DNE`: steps have no member `DNE` (did you mean `DN`?) / `t.DONE`: a TIMER has no member `DONE` (members: PRE, ACC, EN, TT, DN); did you mean `DN`? (6c: TIMER, COUNTER, STRING) |
 | E402 | type of `tmr` unknown (it has member `.DN`): add `tag tmr : TIMER` |
 | E403 | `a[3]` needs an array tag: declare it, e.g. `tag a : ARRAY[0..9] OF DINT` / `a[10]` is outside `a`: its indexes go from 0 to 9 / `a` is an array: use one of its elements, `a[0]` / one index for a one-dimension array / `TONR` works on an FBD_TIMER: `c` is of type FBD_COUNTER / `CTUD` takes one argument, its FBD_COUNTER tag (6c) |
 | E404 | `level` is used as BOOL (line 4) and as REAL (line 9): add `tag level : REAL`. A declared integer in REAL math, written a REAL expression or tag, or compared with a decimal is not E404 (Logix converts, rounding on a write); a decimal literal written to it (`n := 1.5`) still is |
@@ -780,6 +780,7 @@ fill.qsfc:12:5: error E202: two steps in a row: 'fill' (line 10) and 'check'
 | W401 | `Valve` and `valve` are the same tag; the first spelling is used |
 | W403 | `valve = 1;` compares and does nothing; did you mean `:=`? |
 | W404 | tag `spare` is declared but never used |
+| W405 | 40000 doesn't fit `n`, an INT (-32768 to 32767): the controller would store -25536 and raise a minor fault (6c, 2026-12-14: an integer constant assigned to a declared integer tag; a warning, as Studio accepts the line) |
 
 **Routines and calls (E6xx / W6xx)**
 | Code | Message (example) |

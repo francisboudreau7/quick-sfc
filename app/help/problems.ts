@@ -93,7 +93,7 @@ export const PROBLEM_GROUPS: readonly ProblemGroup[] = [
     title: "Tags and ST",
     items: [
       { code: "E400", what: "A step name used alone.", fix: "Use a member: `fill.X` (active).", example: L("init idle", "-- go", "step fill", "-- fill -> idle") },
-      { code: "E401", what: "A member that doesn't exist: of a step, a timer, a counter or a structure.", fix: "A step: X FS DN T Count… or active, done, time, first; a structure: one of its `type` block's members.", example: L("init idle", "-- go", "step fill 5s", "-- fill.Done2 -> idle") },
+      { code: "E401", what: "A member that doesn't exist: of a step, a timer, a counter, a STRING or a structure.", fix: "A step: X FS DN T Count… or active, done, time, first; a TIMER: PRE ACC EN TT DN; a COUNTER: PRE ACC CU CD DN OV UN; a STRING: LEN DATA; a structure: one of its `type` block's members.", example: L("init idle", "-- go", "step fill 5s", "-- fill.Done2 -> idle") },
       { code: "E402", what: "A member of a tag whose type is unknown.", fix: "Declare it: `tag t1 : TIMER`.", example: L("init idle", "-- t1.DN -> idle") },
       { code: "E403", what: "An array index on a tag that isn't an array, outside the array, or an array (or a structure) used whole outside an instruction that takes it whole (COP, SIZE, an AOI's `inout`); or TONR, CTUD, OSRI… given something other than their FBD tag alone.", fix: "Declare it: `tag a : ARRAY[0..9] OF DINT`; an index from 0 to the last; `a[i]`, not `a`. For TONR: `tag t : FBD_TIMER`, then `TONR(t);`.", example: L("init idle", "-- a[1] -> idle") },
       { code: "E404", what: "A tag used as two types.", fix: "Declare its type with a `tag` line.", example: L("init idle", "  n := 5;", "-- n -> idle") },
@@ -121,6 +121,7 @@ export const PROBLEM_GROUPS: readonly ProblemGroup[] = [
       { code: "W401", what: "One tag written two ways.", fix: "Use one spelling.", example: L("init idle", "-- Start AND start -> idle") },
       { code: "W403", what: "`=` in an action compares and does nothing.", fix: "Assign with `:=`.", example: L("init idle", "  valve = 1;", "-- go -> idle") },
       { code: "W404", what: "A declared tag that nothing uses.", fix: "Use it or remove the line.", example: L("tag spare : DINT", "init idle", "-- go -> idle") },
+      { code: "W405", what: "A whole-number constant too large (or negative) for the integer tag it is assigned to: Studio accepts it, the controller stores it wrapped and raises a minor fault.", fix: "A value in the type's range, or a larger type (DINT, LINT).", example: L("tag n : INT", "init idle", "  n := 40000;", "-- go -> idle") },
     ],
   },
   {

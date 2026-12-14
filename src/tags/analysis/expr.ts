@@ -10,6 +10,13 @@ import type { TagContext } from "./context.js";
 import { resolvePath } from "../../model/structs.js";
 import { isFloat, isInteger } from "../../model/types.js";
 import { LADDER_FUNCTIONS, LOGIX_FUNCTIONS } from "../../st/expr.js";
+import { ACTION_MEMBERS, type CallRef, type EvType, MEMBER_BY_KEY, READABLE, type Ref, STEP_MEMBERS, closest, spanOf } from "./shared.js";
+
+/** The members of Logix's TIMER and COUNTER (as Studio's data shows them; a STRING's: LEN, DATA). */
+const OWN_MEMBERS: Readonly<Record<string, readonly string[]>> = {
+  TIMER: ["PRE", "ACC", "EN", "TT", "DN"],
+  COUNTER: ["PRE", "ACC", "CU", "CD", "DN", "OV", "UN"],
+};
 
 /** Logix's ST instructions on an FBD structure (6c): the structure each one takes. */
 const FBD_CALLS: Readonly<Record<string, string>> = {
@@ -18,7 +25,6 @@ const FBD_CALLS: Readonly<Record<string, string>> = {
 
 /** Functions whose argument is a REAL by nature (an angle, a logarithm's argument): evidence for an untyped tag. */
 const REAL_ARGUMENT = new Set(["ACOS", "ASIN", "ATAN", "COS", "SIN", "TAN", "LN", "LOG"]);
-import { ACTION_MEMBERS, type CallRef, type EvType, MEMBER_BY_KEY, READABLE, type Ref, STEP_MEMBERS, closest, spanOf } from "./shared.js";
 
 type Cls = "tag" | "arith" | "bool" | "lit" | "call" | "unk";
 /** What follows a name. */
@@ -37,6 +43,9 @@ export interface E {
   /** the result of AND / OR / XOR / NOT: a BOOL, or an integer (bit by bit) */
   logic?: boolean;
   lit?: "int01" | "int" | "real" | "bool" | "str" | "other";
+  /** An integer literal's value (`-200`), exactly, and where it is written (6c: W405). */
+  value?: bigint;
+  at?: Span;
 }
 
 export const E_UNK = (): E => ({ cls: "unk", tags: [], real: false });
@@ -204,7 +213,10 @@ export class ExprParser {
     if (this.isOp(t, "-") || this.isOp(t, "+")) {
       this.pos++;
       const e = this.unary();
-      if (e.cls === "lit") return { ...e, lit: e.lit === "int01" ? "int" : e.lit };
+      if (e.cls === "lit") {
+        const neg = this.isOp(t, "-") && e.value !== undefined;
+        return { ...e, lit: e.lit === "int01" ? "int" : e.lit, ...(neg ? { value: -e.value!, at: { ...e.at!, col: t!.col } } : {}) };
+      }
       return { cls: "arith", tags: numericTags(e), real: e.real };
     }
     return this.primary();
@@ -217,7 +229,9 @@ export class ExprParser {
       this.pos++;
       if (t.real) return { cls: "lit", lit: "real", tags: [], real: true };
       if (t.val === null || t.val === undefined) return { cls: "lit", lit: "other", tags: [], real: false };
-      return { cls: "lit", lit: t.val === 0 || t.val === 1 ? "int01" : "int", tags: [], real: false };
+      // exactly, digits beyond a double's precision too (`9223372036854775807`)
+      const value = /^\d+$/.test(t.t.replace(/_/g, "")) ? BigInt(t.t.replace(/_/g, "")) : BigInt(Math.trunc(t.val));
+      return { cls: "lit", lit: t.val === 0 || t.val === 1 ? "int01" : "int", tags: [], real: false, value, at: spanOf(t) };
     }
     if (t.k === "str") {
       this.pos++;
@@ -664,6 +678,11 @@ export class ExprParser {
     const builtin = this.ctx.declType.get(k);
     if (dims === undefined && post[0]?.kind === "member" && (builtin === "STRING" || builtin === "MESSAGE")) {
       // a STRING's characters (`s.DATA[i]`, SINTs) or a MESSAGE's members: Logix's own
+      const m = post[0];
+      if (builtin === "STRING" && !["len", "data"].includes(key(m.tok.t))) {
+        const sug = closest(m.tok.t, ["LEN", "DATA"], 2);
+        diags.push(error("E401", whole(), `\`${idTok.t}.${m.tok.t}\`: a STRING has no member \`${m.tok.t}\` (members: LEN, DATA)${sug ? `; did you mean \`${sug}\`?` : ""}`));
+      }
       return E_UNK();
     }
     if (index && index.kind === "index") {
@@ -717,6 +736,13 @@ export class ExprParser {
       return this.checkMembers(idTok, k, post, whole);
     }
     if (member && member.kind === "member") {
+      const own = OWN_MEMBERS[this.ctx.declType.get(k) ?? ""];
+      if (own && !own.some((m) => key(m) === key(member.tok.t))) {
+        // a TIMER, a COUNTER, a STRING: Logix's members only (6c)
+        const sug = closest(member.tok.t, [...own], 2);
+        diags.push(error("E401", whole(), `\`${idTok.t}.${member.tok.t}\`: a ${this.ctx.declType.get(k)} has no member \`${member.tok.t}\` (members: ${own.join(", ")})${sug ? `; did you mean \`${sug}\`?` : ""}`));
+        return E_UNK();
+      }
       if (!this.ctx.declType.has(k) && !this.ctx.structured.has(k)) {
         // the type to suggest comes from the member: a TIMER's, a COUNTER's, or neither
         const m = member.tok.t.toUpperCase();

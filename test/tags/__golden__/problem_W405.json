@@ -1,0 +1,46 @@
+{
+ "tags": [
+  {
+   "name": "go",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 4,
+     "col": 4,
+     "endLine": 4,
+     "endCol": 6
+    }
+   ]
+  },
+  {
+   "name": "n",
+   "type": "INT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 3,
+     "col": 3,
+     "endLine": 3,
+     "endCol": 4
+    }
+   ]
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "W405",
+   "severity": "warning",
+   "message": "40000 doesn't fit `n`, an INT (-32768 to 32767): the controller would store -25536 and raise a minor fault",
+   "hint": "a value from -32768 to 32767, or a larger type for `n`",
+   "span": {
+    "line": 3,
+    "col": 8,
+    "endLine": 3,
+    "endCol": 13
+   }
+  }
+ ],
+ "calls": [],
+ "outside": []
+}

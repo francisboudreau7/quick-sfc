@@ -1,16 +1,15 @@
 /**
- * The ST parser (src/st/parse.ts, Phase 6c). Migration step 1 of "one ST parser": on every ST the
- * repo holds (routines, step actions, AOI routines of the test packs, fixtures, examples, Help),
- * the new parser gives the same tree as the old reader (src/st/exec.ts), the expressions' spans
- * aside. Lists that the old reader can't follow (a loop, which it skipped) are left out; the
- * loops have their own tests below and in test/sim/sim.test.ts.
+ * The ST parser (src/st/parse.ts, Phase 6c): the strict pass (syntax checks, simulation). On
+ * every ST the repo holds (routines, step actions, AOI routines of the test packs, fixtures,
+ * examples, Help), it reads every construct: no IF, CASE, loop or assignment is left skipped.
+ * (It replaced the old reader, src/st/exec.ts, after giving its trees on all of them; deleted
+ * 2026-12-14.) The loops have their own tests below and in test/sim/sim.test.ts.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { compile } from "../../src/compile.js";
 import { importL5X } from "../../src/import/index.js";
-import { parseStatements } from "../../src/st/exec.js";
-import { parseST, targets } from "../../src/st/parse.js";
+import { bodies, parseST, targets, type Stmt } from "../../src/st/parse.js";
 import { EXAMPLES } from "../../app/examples.js";
 import { LESSONS, REFERENCE } from "../../app/help/content.js";
 import { PROBLEM_GROUPS } from "../../app/help/problems.js";
@@ -45,29 +44,22 @@ function stLists(source: string): Array<[string[], number]> {
   return out;
 }
 
-/** A tree without the expressions' spans (offsets and texts of vars and unknowns, read from different texts). */
-const unspanned = (x: unknown): unknown =>
-  JSON.parse(JSON.stringify(x), function (this: Record<string, unknown>, k, v) {
-    if (k === "from" || k === "to") return undefined;
-    return k === "text" && typeof this.k === "string" && !["assign", "invoke", "skip"].includes(this.k) ? undefined : v;
-  });
+/** Every statement of a tree, nested ones too. */
+const all = (stmts: readonly Stmt[]): Stmt[] => stmts.flatMap((x) => [x, ...bodies(x).flatMap(all)]);
 
-describe("the ST parser gives the old reader's tree", () => {
-  const LOOP = /^\s*(FOR|WHILE|REPEAT|EXIT|RETURN|END_FOR|END_WHILE|END_REPEAT|UNTIL)\b/i;
-  let compared = 0;
+describe("the ST parser reads every construct of the repo's ST", () => {
+  const CONSTRUCT = /^\s*(IF|ELSIF|ELSE|END_IF|CASE|END_CASE|FOR|WHILE|REPEAT|UNTIL|END_FOR|END_WHILE|END_REPEAT|EXIT|RETURN)\b|:=/i;
+  let read = 0;
   for (const [name, source] of sources) {
     it(name, () => {
       for (const [lines, first] of stLists(source)) {
-        const old = parseStatements(lines, first);
-        if (old.some(function has(s): boolean {
-          return (s.k === "skip" && LOOP.test(s.text)) || (s.k === "if" && [...s.branches.map((b) => b.body), s.otherwise].some((b) => b.some(has))) || (s.k === "case" && [...s.branches.map((b) => b.body), s.otherwise].some((b) => b.some(has)));
-        })) continue;
-        expect(unspanned(parseST(lines, first))).toEqual(unspanned(old));
-        compared++;
+        const skipped = all(parseST(lines, first)).filter((x) => x.k === "skip" && CONSTRUCT.test(x.text));
+        expect(skipped).toEqual([]);
+        read++;
       }
     });
   }
-  it("compared enough lists", () => expect(compared).toBeGreaterThan(100));
+  it("read enough lists", () => expect(read).toBeGreaterThan(100));
 });
 
 describe("loops", () => {

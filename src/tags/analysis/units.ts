@@ -1,8 +1,12 @@
 /**
  * Stage 2 of the tag analysis: every unit of code (an action, a condition, an ST routine, a ladder
  * rung's parts) is scanned, split into statements and read for type evidence; ST slips are
- * reported (E406, E407, E420, E422, E601, E602, W403), then the syntax (E423, E424, E425: the ST
+ * reported (E406, E407, E420, E422, E601, E602, W403), then the syntax (E423-E426: the ST
  * parser, src/st/parse.ts, Phase 6c) where the token checks found nothing.
+ *
+ * Two roles, decided 2026-12-14: this reader is the tolerant pass. It reads code that is still
+ * broken while it is typed, so the types and the Tags panel hold steady; the ST parser is the
+ * strict pass (syntax, simulation). Each keeps its job: the analysis isn't moved onto the tree.
  */
 import { type ActionLine, type ActionNode, type AfterTerm, type SourceText, type StepNode, type Sugar, key, walk } from "../../model/ast.js";
 import { type Diagnostic, error, warning } from "../../model/diagnostics.js";

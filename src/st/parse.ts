@@ -1,9 +1,10 @@
 /**
  * The ST parser (Phase 6c, "one ST parser, separate passes", decided 2026-12-07; PLAN §6c):
  * statements and their expressions read from one token stream (src/tags/lexer.ts) with one
- * grammar (src/st/expr.ts readExpr). Migration step 1: the simulator runs this tree; the old
- * reader (src/st/exec.ts) stays until the analyzer's checks have moved over, and a test compares
- * the two on every source. A statement it can't read becomes `skip` (the simulator notes it).
+ * grammar (src/st/expr.ts readExpr). The strict pass (decided 2026-12-14): the syntax check
+ * (E423-E426) and the simulator read this tree; the tag analysis keeps its own tolerant token
+ * reader (src/tags/analysis/units.ts), which reads code still broken while it is typed. The old
+ * reader (src/st/exec.ts) is gone. A statement it can't read becomes `skip` (the simulator notes it).
  * The source text stays the export's truth: nothing is written back from this tree. Pure.
  */
 import { scan, type LineIn, type Tok } from "../tags/lexer.js";

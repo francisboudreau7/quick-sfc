@@ -60,7 +60,7 @@ export const SFC = [
   "init idle",
   "-- start_btn",
   "step fill 2s",
-  "  N: valve := 1;",
+  "  valve := 1;",
   "-- fill.done",
   "step drain",
   "-- NOT level_ok -> idle",

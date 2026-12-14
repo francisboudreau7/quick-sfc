@@ -20,9 +20,9 @@
    "uses": [
     {
      "line": 13,
-     "col": 11,
+     "col": 8,
      "endLine": 13,
-     "endCol": 13
+     "endCol": 10
     },
     {
      "line": 14,

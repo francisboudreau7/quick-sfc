@@ -3,7 +3,7 @@
 ╚═══╤═══╝
     ┼ go
 ┌───┴───┐
-│  run  │─[ N: call arrays; ]
+│  run  │─[ call arrays; ]
 └───┬───┘
     ┼ NOT go
     → idle (T2)

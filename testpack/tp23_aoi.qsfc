@@ -38,8 +38,8 @@ sfc tp23_aoi
 init idle
 -- go
 step run
-  N: Scale(lvl);
-  N: call motors;
+  Scale(lvl);
+  call motors;
 -- NOT go -> idle
 
 // A3: calls in ladder: an instance, an element of an array of them; members read and written

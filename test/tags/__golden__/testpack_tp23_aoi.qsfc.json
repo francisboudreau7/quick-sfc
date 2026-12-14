@@ -59,9 +59,9 @@
    "uses": [
     {
      "line": 41,
-     "col": 12,
+     "col": 9,
      "endLine": 41,
-     "endCol": 15
+     "endCol": 12
     },
     {
      "line": 50,
@@ -177,9 +177,9 @@
    "name": "motors",
    "span": {
     "line": 42,
-    "col": 11,
+    "col": 8,
     "endLine": 42,
-    "endCol": 17
+    "endCol": 14
    },
    "via": "call",
    "from": "tp23_aoi"

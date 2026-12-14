@@ -759,7 +759,7 @@ fill.qsfc:12:5: error E202: two steps in a row: 'fill' (line 10) and 'check'
 | E406 | `:=` in a condition: did you mean `=`? |
 | E407 | unbalanced `(` / `[`, or an ST string `'` is not closed |
 | E408 | tag `count` declared twice with different types |
-| E409 | unknown type `TMR` (types: BOOL, SINT, INT, DINT, LINT, REAL, TIMER, COUNTER) |
+| E409 | unknown type `TMR` (types: BOOL, SINT, INT, DINT, LINT, USINT, UINT, UDINT, ULINT, REAL, LREAL, STRING, TIMER, COUNTER, MESSAGE, or a `type` block of the file) / an `in` parameter is a single number or BOOL… (the type rules of §7, Phase 6a–6b) |
 | E410 | `pack` is both a step and a tag |
 | E413 | `Local:1:I.Data.` is not a valid I/O address / I/O point `start_btn` has no address / `Local1.I.Data.0`: `Local1` is not a tag, a step or an I/O module (§7.6) |
 | E414 | `count` is mapped to the bit `Local:1:I.Data.0` but declared as DINT (line 2) |
@@ -770,6 +770,9 @@ fill.qsfc:12:5: error E202: two steps in a row: 'fill' (line 10) and 'check'
 | E420 | `==` is not an operator in Logix ST: write `=` / `!=`: write `<>` (conditions, actions, ST, rungs; the editor's quick fix replaces it) |
 | E421 | An Add-On Instruction's logic names something that isn't its own (its parameters, local tags, EnableIn, EnableOut), or a routine that isn't its own |
 | E422 | `x := 1` doesn't end with `;`: every ST statement ends with `;` (actions, ST routines; after `END_IF`, `END_CASE`, … too; decided 2026-12-02, replacing the warning W402; the editor's quick fix adds it) |
+| E423 | `IF` is never closed: add `END_IF;` after its statements / `END_FOR` has no `FOR` to close (ST blocks: IF, CASE, FOR, WHILE, REPEAT; the ST syntax check, Phase 6c, 2026-12-14: the ST parser src/st/parse.ts reads each unit where E406, E407, E420 and E422 found nothing) |
+| E424 | `IF` needs `THEN` after its condition / `FOR` needs `TO` and the last value / `CASE` needs `OF` after its value / `REPEAT` needs `UNTIL` and a condition / `ELSE` is out of place (6c) |
+| E425 | an expression can't be read: `+` needs a value after it / `a b`: an operator is missing between `a` and `b` / unexpected `)` / `N:` can't start a statement: ST has no labels (actions, ST routines, conditions; 6c). In a unit, every E425 up to the first E423 or E424, then that one: what follows may only come from it |
 | E417 | `1.5` is not a DINT value / `40000` is not an INT value: a whole number from -32768 to 32767 / `Batch` is not a STRING value: write it in single quotes / a STRING holds at most 82 characters; a value needs the tag's type first; an I/O point can't have a value (§7.4) |
 | W400 | `strat_btn` is used only once; did you mean `start_btn`? |
 | W401 | `Valve` and `valve` are the same tag; the first spelling is used |

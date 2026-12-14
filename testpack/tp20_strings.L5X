@@ -274,10 +274,10 @@
 <![CDATA[// label]]>
 </Line>
 <Line Number="1">
-<![CDATA[N: message := 'Filling';]]>
+<![CDATA[message := 'Filling';]]>
 </Line>
 <Line Number="2">
-<![CDATA[N: length := recipe.LEN;]]>
+<![CDATA[length := recipe.LEN;]]>
 </Line>
 </STContent>
 </Body>
@@ -291,7 +291,7 @@
 <![CDATA[// done]]>
 </Line>
 <Line Number="1">
-<![CDATA[N: message := 'Done';]]>
+<![CDATA[message := 'Done';]]>
 </Line>
 </STContent>
 </Body>

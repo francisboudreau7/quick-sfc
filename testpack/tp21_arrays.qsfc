@@ -19,7 +19,7 @@ sfc tp21_arrays
 init idle
 -- go
 step run
-  N: call arrays;
+  call arrays;
 -- NOT go -> idle
 
 ladder arrays

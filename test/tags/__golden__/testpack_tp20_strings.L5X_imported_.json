@@ -26,9 +26,9 @@
    "uses": [
     {
      "line": 15,
-     "col": 6,
+     "col": 3,
      "endLine": 15,
-     "endCol": 12
+     "endCol": 9
     },
     {
      "line": 16,
@@ -46,15 +46,15 @@
    "uses": [
     {
      "line": 14,
-     "col": 6,
+     "col": 3,
      "endLine": 14,
-     "endCol": 13
+     "endCol": 10
     },
     {
      "line": 18,
-     "col": 6,
+     "col": 3,
      "endLine": 18,
-     "endCol": 13
+     "endCol": 10
     }
    ],
    "description": "T4: empty"
@@ -74,9 +74,9 @@
    "uses": [
     {
      "line": 15,
-     "col": 16,
+     "col": 13,
      "endLine": 15,
-     "endCol": 22
+     "endCol": 19
     },
     {
      "line": 16,

@@ -1,0 +1,58 @@
+{
+ "tags": [
+  {
+   "name": "go",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 7,
+     "col": 4,
+     "endLine": 7,
+     "endCol": 6
+    }
+   ]
+  },
+  {
+   "name": "level",
+   "type": "DINT",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 6,
+     "endLine": 2,
+     "endCol": 11
+    }
+   ]
+  },
+  {
+   "name": "pump",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 3,
+     "col": 5,
+     "endLine": 3,
+     "endCol": 9
+    }
+   ]
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "E423",
+   "severity": "error",
+   "message": "`IF` is never closed: add `END_IF;` after its statements",
+   "span": {
+    "line": 2,
+    "col": 3,
+    "endLine": 2,
+    "endCol": 5
+   }
+  }
+ ],
+ "calls": [],
+ "outside": []
+}

@@ -7,9 +7,9 @@
    "uses": [
     {
      "line": 17,
-     "col": 21,
+     "col": 18,
      "endLine": 17,
-     "endCol": 24
+     "endCol": 21
     }
    ],
    "description": "T1: DINT (32 bits)",
@@ -41,15 +41,15 @@
    "uses": [
     {
      "line": 17,
-     "col": 6,
+     "col": 3,
      "endLine": 17,
-     "endCol": 10
+     "endCol": 7
     },
     {
      "line": 17,
-     "col": 14,
+     "col": 11,
      "endLine": 17,
-     "endCol": 18
+     "endCol": 15
     }
    ],
    "description": "T1: LINT (64 bits), past what a DINT holds",
@@ -75,15 +75,15 @@
    "uses": [
     {
      "line": 15,
-     "col": 6,
+     "col": 3,
      "endLine": 15,
-     "endCol": 12
+     "endCol": 9
     },
     {
      "line": 15,
-     "col": 16,
+     "col": 13,
      "endLine": 15,
-     "endCol": 22
+     "endCol": 19
     },
     {
      "line": 24,
@@ -123,15 +123,15 @@
    "uses": [
     {
      "line": 16,
-     "col": 6,
+     "col": 3,
      "endLine": 16,
-     "endCol": 11
+     "endCol": 8
     },
     {
      "line": 16,
-     "col": 15,
+     "col": 12,
      "endLine": 16,
-     "endCol": 20
+     "endCol": 17
     }
    ],
    "description": "T1: SINT (8 bits), -128 to 127",
@@ -144,9 +144,9 @@
    "name": "rounding",
    "span": {
     "line": 20,
-    "col": 11,
+    "col": 8,
     "endLine": 20,
-    "endCol": 19
+    "endCol": 16
    },
    "via": "call",
    "from": "tp18_integers"

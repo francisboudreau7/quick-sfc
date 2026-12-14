@@ -26,6 +26,11 @@ export type Expr =
   | { k: "neg"; a: Expr }
   | { k: "bin"; op: "AND" | "OR" | "XOR" | "+" | "-" | "*" | "/" | "MOD" | "**"; a: Expr; b: Expr }
   | { k: "cmp"; op: "=" | "<>" | "<" | ">" | "<=" | ">="; a: Expr; b: Expr; from: number; to: number }
+  /**
+   * A function's call, `ABS(x - 5)` (6c: read, so its arguments are checked; not evaluated yet:
+   * the simulation gives 0 / FALSE and the logic checks treat it as undecidable, as before).
+   */
+  | { k: "fn"; name: string; args: Expr[]; text: string; from: number; to: number }
   | { k: "unknown"; text: string };
 
 const DUR = /^(\d+(?:\.\d+)?)(ms|s|m|h)$/i;
@@ -38,12 +43,18 @@ export function parseExpr(text: string): Expr {
   return r.bad || r.next < toks.length ? { k: "unknown", text } : r.e;
 }
 
+/** Why an expression can't be read (6c, the ST syntax check E425): the message, at `tok`. */
+export interface ExprError {
+  tok: Tok | undefined;
+  message: string;
+}
+
 /**
  * The expression grammar on tokens (6c, one ST parser: src/st/parse.ts reads statements with it):
  * reads `toks[from..to)` as far as it goes. `off(t)` is token t's offset in `text`, for the spans.
  * `bad`: something couldn't be read (the caller makes the whole expression "unknown").
  */
-export function readExpr(toks: readonly Tok[], from: number, to: number, src: string, off: (t: Tok) => number): { e: Expr; bad: boolean; next: number } {
+export function readExpr(toks: readonly Tok[], from: number, to: number, src: string, off: (t: Tok) => number): { e: Expr; bad: boolean; next: number; err?: ExprError } {
   let i = from;
   const first = toks[from];
   const lastTok = toks[to - 1];
@@ -54,6 +65,12 @@ export function readExpr(toks: readonly Tok[], from: number, to: number, src: st
   const isKw = (t: Tok | undefined, u: string) => !!t && (t.k === "kw" || t.k === "id") && t.u === u;
   const isOp = (t: Tok | undefined, s: string) => !!t && (t.k === "op" || t.k === "p") && t.t === s;
   let bad = false;
+  let err: ExprError | undefined;
+  /** The first problem, for the syntax check. */
+  const fail = (tok: Tok | undefined, message: string): void => {
+    bad = true;
+    err ??= { tok, message };
+  };
 
   const or = (): Expr => {
     let a = xor();
@@ -148,7 +165,8 @@ export function readExpr(toks: readonly Tok[], from: number, to: number, src: st
   const primary = (): Expr => {
     const t = peek();
     if (!t) {
-      bad = true;
+      const prev = i > from ? toks[i - 1] : undefined;
+      fail(prev, prev ? `\`${prev.t}\` needs a value after it` : "a value is missing");
       return { k: "unknown", text };
     }
     if (t.k === "num") {
@@ -162,7 +180,7 @@ export function readExpr(toks: readonly Tok[], from: number, to: number, src: st
       i++;
       return { k: "bool", v: t.u === "TRUE" };
     }
-    if (t.k === "str" && t.t.startsWith("'")) {
+    if (t.k === "str") {
       i++;
       return { k: "str", v: readStringLiteral(t.t, 0).value };
     }
@@ -170,7 +188,7 @@ export function readExpr(toks: readonly Tok[], from: number, to: number, src: st
       i++;
       const e = or();
       if (isOp(peek(), ")")) i++;
-      else bad = true;
+      else fail(peek() ?? t, peek() ? `unexpected \`${peek()!.t}\`: \`)\` expected` : "`(` is never closed: add `)`");
       return e;
     }
     if (t.k === "id" && t.u === "AFTER") {
@@ -187,15 +205,32 @@ export function readExpr(toks: readonly Tok[], from: number, to: number, src: st
     if (t.k === "id") {
       i++;
       if (isOp(peek(), "(")) {
-        bad = true; // function calls: not evaluated
-        let depth = 0;
-        while (i < to) {
-          if (isOp(peek(), "(")) depth++;
-          if (isOp(peek(), ")")) depth--;
-          i++;
-          if (depth === 0) break;
+        // a function's call: its arguments, separated by `,`
+        i++;
+        const args: Expr[] = [];
+        if (!isOp(peek(), ")")) {
+          for (;;) {
+            args.push(or());
+            if (isOp(peek(), ",")) {
+              i++;
+              continue;
+            }
+            break;
+          }
         }
-        return { k: "unknown", text };
+        if (!isOp(peek(), ")")) {
+          fail(peek() ?? t, peek() ? `unexpected \`${peek()!.t}\` in the arguments of \`${t.t}\`` : `the arguments of \`${t.t}\` are never closed: add \`)\``);
+          return { k: "unknown", text };
+        }
+        const close = peek()!;
+        i++;
+        return { k: "fn", name: t.t, args, text: src.slice(off(t), endOf(close)), from: off(t), to: endOf(close) };
+      }
+      // an I/O address written in the code, `Local:1:I.Data.0` (its parts glued together): an operand
+      if (isOp(peek(), ":") && peek()!.col === t.end && i + 1 < to && toks[i + 1]!.col === peek()!.end) {
+        let last: Tok = t;
+        while (i < to && toks[i]!.col === last.end && toks[i]!.line === last.line && !isOp(toks[i], "(")) last = toks[i++]!;
+        return { k: "var", path: src.slice(off(t), endOf(last)).toLowerCase(), text: src.slice(off(t), endOf(last)), from: off(t), to: endOf(last) };
       }
       // a name, then members and indexes in any order: `fill.DN`, `levels[i]`, `l1.pumps[i].speed`
       let last: Tok = t;
@@ -206,7 +241,7 @@ export function readExpr(toks: readonly Tok[], from: number, to: number, src: st
           i++;
           const index = or();
           if (!isOp(peek(), "]")) {
-            bad = true;
+            fail(peek() ?? last, peek() ? `unexpected \`${peek()!.t}\` in an index: \`]\` expected` : "`[` is never closed: add `]`");
             return { k: "unknown", text };
           }
           last = peek()!;
@@ -237,19 +272,20 @@ export function readExpr(toks: readonly Tok[], from: number, to: number, src: st
       if (!indexed) return { k: "var", path: (parts as string[]).join(""), ...span };
       return { k: "elem", parts, ...span };
     }
+    fail(t, `unexpected \`${t.t}\``);
     i++;
-    bad = true;
     return { k: "unknown", text };
   };
 
-  if (i >= to) return { e: { k: "unknown", text }, bad: true, next: i };
+  if (i >= to) return { e: { k: "unknown", text }, bad: true, next: i, err: { tok: undefined, message: "a value is missing" } };
   const e = or();
-  return { e, bad, next: i };
+  return err ? { e, bad, next: i, err } : { e, bad, next: i };
 }
 
 export function hasUnknown(e: Expr): boolean {
   switch (e.k) {
     case "unknown":
+    case "fn":
       return true;
     case "not":
     case "neg":

@@ -320,10 +320,10 @@
 <![CDATA[// run]]>
 </Line>
 <Line Number="1">
-<![CDATA[N: line1.pumps[i].speed := p1.speed / 2.0;]]>
+<![CDATA[line1.pumps[i].speed := p1.speed / 2.0;]]>
 </Line>
 <Line Number="2">
-<![CDATA[N: JSR(pumps,0);]]>
+<![CDATA[JSR(pumps,0);]]>
 </Line>
 </STContent>
 </Body>

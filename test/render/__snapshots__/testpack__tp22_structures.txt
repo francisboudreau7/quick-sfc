@@ -3,7 +3,7 @@
 ╚═══╤═══╝
     ┼ go
 ┌───┴───┐
-│  run  │─[ N: line1.pumps[i].speed := p1.speed / 2… ]
+│  run  │─[ line1.pumps[i].speed := p1.speed / 2.0; … ]
 └───┬───┘
     ┼ NOT go
     → idle (T2)

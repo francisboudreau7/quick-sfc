@@ -40,7 +40,7 @@ describe("qSFC keywords as names (decided 2026-11-30)", () => {
         "tag s : Seq",
         "tag Step : DINT",
         "init idle",
-        "  N: Step := Step + 1;",
+        "  Step := Step + 1;",
         "-- s.Tag > 2",
         "step run",
         "-- go -> idle",

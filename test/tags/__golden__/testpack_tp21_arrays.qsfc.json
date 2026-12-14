@@ -202,9 +202,9 @@
    "name": "arrays",
    "span": {
     "line": 22,
-    "col": 11,
+    "col": 8,
     "endLine": 22,
-    "endCol": 17
+    "endCol": 14
    },
    "via": "call",
    "from": "tp21_arrays"

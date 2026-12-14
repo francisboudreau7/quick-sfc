@@ -3,11 +3,11 @@
 ╚════╤════╝
      ┼ go
 ┌────┴────┐
-│  count  │─[ N: medium := medium + 1; … ]
+│  count  │─[ medium := medium + 1; … ]
 └────┬────┘
      ┼ count.T >= 2000
 ┌────┴────┐
-│ convert │─[ N: call rounding; ]
+│ convert │─[ call rounding; ]
 └────┬────┘
      ┼ NOT go
      → idle (T3)

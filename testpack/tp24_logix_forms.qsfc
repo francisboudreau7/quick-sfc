@@ -65,11 +65,11 @@ sfc tp24_logix_forms
 init idle
 -- go
 step run
-  N: counts := counts + 1;
-  N: call lines;
-  N: call bits;
-  N: ratio := ratio * 2.0;
-  N: fl.Coils[0] := fl.Enabled;
+  counts := counts + 1;
+  call lines;
+  call bits;
+  ratio := ratio * 2.0;
+  fl.Coils[0] := fl.Enabled;
 -- NOT go -> idle
 
 // T17: calls with required parameters; MSG; bit by bit logic; an indirect bit

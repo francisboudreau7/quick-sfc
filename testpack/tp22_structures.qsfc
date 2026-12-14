@@ -32,8 +32,8 @@ sfc tp22_structures
 init idle
 -- go
 step run
-  N: line1.pumps[i].speed := p1.speed / 2.0;
-  N: call pumps;
+  line1.pumps[i].speed := p1.speed / 2.0;
+  call pumps;
 -- NOT go -> idle
 
 // T12: members in ladder: a TON on a member timer, its DN, a contact on a BOOL member, a MOV

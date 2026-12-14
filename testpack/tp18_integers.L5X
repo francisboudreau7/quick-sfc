@@ -278,13 +278,13 @@
 <![CDATA[// count]]>
 </Line>
 <Line Number="1">
-<![CDATA[N: medium := medium + 1;]]>
+<![CDATA[medium := medium + 1;]]>
 </Line>
 <Line Number="2">
-<![CDATA[N: small := small - 1;]]>
+<![CDATA[small := small - 1;]]>
 </Line>
 <Line Number="3">
-<![CDATA[N: huge := huge + big;]]>
+<![CDATA[huge := huge + big;]]>
 </Line>
 </STContent>
 </Body>
@@ -298,7 +298,7 @@
 <![CDATA[// convert]]>
 </Line>
 <Line Number="1">
-<![CDATA[N: JSR(rounding,0);]]>
+<![CDATA[JSR(rounding,0);]]>
 </Line>
 </STContent>
 </Body>

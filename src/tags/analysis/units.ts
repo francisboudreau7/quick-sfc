@@ -1,7 +1,8 @@
 /**
  * Stage 2 of the tag analysis: every unit of code (an action, a condition, an ST routine, a ladder
  * rung's parts) is scanned, split into statements and read for type evidence; ST slips are
- * reported (E406, E407, E420, E422, E601, E602, W403).
+ * reported (E406, E407, E420, E422, E601, E602, W403), then the syntax (E423, E424, E425: the ST
+ * parser, src/st/parse.ts, Phase 6c) where the token checks found nothing.
  */
 import { type ActionLine, type ActionNode, type AfterTerm, type SourceText, type StepNode, type Sugar, key, walk } from "../../model/ast.js";
 import { type Diagnostic, error, warning } from "../../model/diagnostics.js";
@@ -9,6 +10,8 @@ import { COUNTER_BOXES, TIMER_BOXES, parts, type LNode } from "../../ladder/mode
 import { type LineIn, type Scan, type Tok, scan } from "../lexer.js";
 import type { TagContext } from "./context.js";
 import { type E, E_UNK, ExprParser, consumeArg, consumeBool, consumeInt, emitNumeric } from "./expr.js";
+import { readExpr } from "../../st/expr.js";
+import { readST } from "../../st/parse.js";
 import { spanOf } from "./shared.js";
 
 type SegKind = "stmt" | "bool" | "int" | "for";
@@ -229,6 +232,7 @@ function processUnit(
   st = true,
 ): void {
   const { diags } = ctx;
+  const before = diags.length;
   const sc = unitTokens(ctx, lines, sugar, after);
   const toks = sc.toks;
   checkBrackets(ctx, sc);
@@ -250,6 +254,38 @@ function processUnit(
   }
 
   readStatements(ctx, sc, isCond, st);
+
+  // the syntax, read by the ST parser: only where the token checks are clean (they work on the
+  // most broken code; the parser's messages would only repeat them)
+  if (st && !diags.slice(before).some((d) => ["E406", "E407", "E420", "E422"].includes(d.code))) syntax(ctx, sc, isCond);
+}
+
+/**
+ * E423, E424, E425 (Phase 6c): a condition is one expression; a unit of statements is read by the
+ * ST parser. Its expression errors are reported up to its first block error (E423, E424), then
+ * that one: what follows may only come from it.
+ */
+function syntax(ctx: TagContext, sc: Scan, isCond: boolean): void {
+  const toks = sc.toks;
+  if (!toks.length) return;
+  const lines = [...sc.lines.values()];
+  if (isCond) {
+    const text = lines.map((l) => l.text).join("\n");
+    const starts = new Map<number, number>();
+    lines.reduce((at, l) => (starts.set(l.line, at), at + l.text.length + 1), 0);
+    const r = readExpr(toks, 0, toks.length, text, (t) => (starts.get(t.line) ?? 0) + t.col - (sc.lines.get(t.line)?.col ?? 1));
+    const bad = r.err ? { tok: r.err.tok ?? toks[0]!, message: r.err.message } : r.next < toks.length ? { tok: toks[r.next]!, message: `unexpected \`${toks[r.next]!.t}\`` } : undefined;
+    if (bad) {
+      const prev = r.next > 0 ? toks[r.next - 1] : undefined;
+      const gap = !r.err && prev && /^(id|num|str)$/.test(prev.k) && /^(id|num|str)$/.test(bad.tok.k);
+      ctx.diags.push(error("E425", spanOf(bad.tok), gap ? `\`${prev!.t} ${bad.tok.t}\`: an operator is missing between \`${prev!.t}\` and \`${bad.tok.t}\`` : bad.message, gap ? "join them with an operator: `AND`, `OR`, `=`…" : undefined));
+    }
+    return;
+  }
+  for (const e of readST(toks, lines).errors) {
+    ctx.diags.push(error(e.code, spanOf(e.tok), e.message, e.help));
+    if (e.code !== "E425") break;
+  }
 }
 
 /**

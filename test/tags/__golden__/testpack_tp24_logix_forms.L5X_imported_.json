@@ -7,15 +7,15 @@
    "uses": [
     {
      "line": 64,
-     "col": 6,
+     "col": 3,
      "endLine": 64,
-     "endCol": 12
+     "endCol": 9
     },
     {
      "line": 64,
-     "col": 16,
+     "col": 13,
      "endLine": 64,
-     "endCol": 22
+     "endCol": 19
     }
    ],
    "description": "Counts past 2^31",
@@ -41,15 +41,15 @@
    "uses": [
     {
      "line": 68,
-     "col": 6,
+     "col": 3,
      "endLine": 68,
-     "endCol": 8
+     "endCol": 5
     },
     {
      "line": 68,
-     "col": 21,
+     "col": 18,
      "endLine": 68,
-     "endCol": 23
+     "endCol": 20
     }
    ],
    "udt": "Flags",
@@ -276,15 +276,15 @@
    "uses": [
     {
      "line": 67,
-     "col": 6,
+     "col": 3,
      "endLine": 67,
-     "endCol": 11
+     "endCol": 8
     },
     {
      "line": 67,
-     "col": 15,
+     "col": 12,
      "endLine": 67,
-     "endCol": 20
+     "endCol": 17
     }
    ],
    "description": "64-bit REAL",
@@ -354,9 +354,9 @@
    "name": "lines",
    "span": {
     "line": 65,
-    "col": 11,
+    "col": 8,
     "endLine": 65,
-    "endCol": 16
+    "endCol": 13
    },
    "via": "call",
    "from": "tp24_logix_forms"
@@ -365,9 +365,9 @@
    "name": "bits",
    "span": {
     "line": 66,
-    "col": 11,
+    "col": 8,
     "endLine": 66,
-    "endCol": 15
+    "endCol": 12
    },
    "via": "call",
    "from": "tp24_logix_forms"

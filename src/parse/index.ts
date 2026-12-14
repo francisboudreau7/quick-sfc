@@ -293,7 +293,7 @@ class Parser {
     i = skipWs(raw, this.typeSpec(n, raw, skipWs(raw, i + 1, end), end, shape), end);
     if ((word === "in" || word === "out") && shape.type && (shape.dims !== undefined || !ATOMIC_TYPES.includes(shape.type))) {
       // Logix passes structures, STRINGs, TIMERs and arrays by reference only
-      this.diags.push(error("E409", span, `an \`${word}\` parameter is a BOOL, SINT, INT, DINT, LINT or REAL; a structure, a STRING, a TIMER or an array is an \`inout\` parameter`));
+      this.diags.push(error("E409", span, `an \`${word}\` parameter is a single number or BOOL (${ATOMIC_TYPES.join(", ")}); a structure, a STRING, a TIMER or an array is an \`inout\` parameter`));
       return;
     }
     if (word !== "inout" && (shape.type === "MESSAGE" || shape.type === "MODULE")) {

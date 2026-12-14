@@ -489,19 +489,19 @@
 <![CDATA[// run]]>
 </Line>
 <Line Number="1">
-<![CDATA[N: counts := counts + 1;]]>
+<![CDATA[counts := counts + 1;]]>
 </Line>
 <Line Number="2">
-<![CDATA[N: JSR(lines,0);]]>
+<![CDATA[JSR(lines,0);]]>
 </Line>
 <Line Number="3">
-<![CDATA[N: JSR(bits,0);]]>
+<![CDATA[JSR(bits,0);]]>
 </Line>
 <Line Number="4">
-<![CDATA[N: ratio := ratio * 2.0;]]>
+<![CDATA[ratio := ratio * 2.0;]]>
 </Line>
 <Line Number="5">
-<![CDATA[N: fl.Coils[0] := fl.Enabled;]]>
+<![CDATA[fl.Coils[0] := fl.Enabled;]]>
 </Line>
 </STContent>
 </Body>

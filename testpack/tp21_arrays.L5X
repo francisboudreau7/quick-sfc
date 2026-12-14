@@ -311,7 +311,7 @@
 <![CDATA[// run]]>
 </Line>
 <Line Number="1">
-<![CDATA[N: JSR(arrays,0);]]>
+<![CDATA[JSR(arrays,0);]]>
 </Line>
 </STContent>
 </Body>

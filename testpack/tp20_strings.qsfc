@@ -10,9 +10,9 @@ sfc tp20_strings
 init idle
 -- go
 step label
-  N: message := 'Filling';
-  N: length := recipe.LEN;
+  message := 'Filling';
+  length := recipe.LEN;
 -- recipe = 'Batch A' AND length = 7
 step done
-  N: message := 'Done';
+  message := 'Done';
 -- NOT go -> idle

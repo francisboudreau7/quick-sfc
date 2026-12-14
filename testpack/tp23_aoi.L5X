@@ -471,10 +471,10 @@
 <![CDATA[// run]]>
 </Line>
 <Line Number="1">
-<![CDATA[N: Scale(lvl);]]>
+<![CDATA[Scale(lvl);]]>
 </Line>
 <Line Number="2">
-<![CDATA[N: JSR(motors,0);]]>
+<![CDATA[JSR(motors,0);]]>
 </Line>
 </STContent>
 </Body>

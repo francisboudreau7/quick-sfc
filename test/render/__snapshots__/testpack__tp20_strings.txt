@@ -3,11 +3,11 @@
 ╚═══╤═══╝
     ┼ go
 ┌───┴───┐
-│ label │─[ N: message := 'Filling'; … ]
+│ label │─[ message := 'Filling'; … ]
 └───┬───┘
     ┼ recipe = 'Batch A' AND length = 7
 ┌───┴───┐
-│ done  │─[ N: message := 'Done'; ]
+│ done  │─[ message := 'Done'; ]
 └───┬───┘
     ┼ NOT go
     → idle (T3)

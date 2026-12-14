@@ -506,7 +506,7 @@ export const REFERENCE: readonly RefEntry[] = [
       "init idle",
       "-- go",
       "step run",
-      "  N: Seal(m1);",
+      "  Seal(m1);",
       "-- m1.Run -> idle",
     ),
     rules: [

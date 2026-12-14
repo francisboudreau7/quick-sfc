@@ -11,12 +11,12 @@ sfc tp18_integers
 init idle
 -- go
 step count
-  N: medium := medium + 1;
-  N: small := small - 1;
-  N: huge := huge + big;
+  medium := medium + 1;
+  small := small - 1;
+  huge := huge + big;
 -- count.T >= 2000
 step convert
-  N: call rounding;
+  call rounding;
 -- NOT go -> idle
 
 ladder rounding

@@ -3,7 +3,7 @@
 ╚═══╤═══╝
     ┼ go
 ┌───┴───┐
-│  run  │─[ N: Scale(lvl); … ]
+│  run  │─[ Scale(lvl); … ]
 └───┬───┘
     ┼ NOT go
     → idle (T2)

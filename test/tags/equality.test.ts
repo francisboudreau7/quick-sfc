@@ -19,7 +19,7 @@ describe("E420: == and != are not Logix operators", () => {
   });
 
   it("in an action and in an ST routine; the rest of the line is still checked as a comparison", () => {
-    const all = diags("tag n : DINT", "st main", "  IF n == 2 OR n != 3 THEN n := 4; END_IF;", "sfc seq", "init idle", "  N: n := 1;", "  N: q := n == 1;", "-- go");
+    const all = diags("tag n : DINT", "st main", "  IF n == 2 OR n != 3 THEN n := 4; END_IF;", "sfc seq", "init idle", "  n := 1;", "  q := n == 1;", "-- go");
     expect(all.filter((d) => d.code === "E420").map((d) => d.span.line)).toEqual([3, 3, 7]);
     expect(all.filter((d) => d.code.startsWith("E4") && d.code !== "E420")).toEqual([]); // no E404 on n
   });

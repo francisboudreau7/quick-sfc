@@ -32,9 +32,9 @@
    "uses": [
     {
      "line": 35,
-     "col": 18,
+     "col": 15,
      "endLine": 35,
-     "endCol": 19
+     "endCol": 16
     }
    ],
    "description": "a variable index"
@@ -46,9 +46,9 @@
    "uses": [
     {
      "line": 35,
-     "col": 6,
+     "col": 3,
      "endLine": 35,
-     "endCol": 11
+     "endCol": 8
     },
     {
      "line": 42,
@@ -81,9 +81,9 @@
    "uses": [
     {
      "line": 35,
-     "col": 30,
+     "col": 27,
      "endLine": 35,
-     "endCol": 32
+     "endCol": 29
     },
     {
      "line": 40,
@@ -142,9 +142,9 @@
    "name": "pumps",
    "span": {
     "line": 36,
-    "col": 11,
+    "col": 8,
     "endLine": 36,
-    "endCol": 16
+    "endCol": 13
    },
    "via": "call",
    "from": "tp22_structures"

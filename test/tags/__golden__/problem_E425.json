@@ -1,0 +1,76 @@
+{
+ "tags": [
+  {
+   "name": "count",
+   "type": "DINT",
+   "declared": false,
+   "uses": [
+    {
+     "line": 2,
+     "col": 3,
+     "endLine": 2,
+     "endCol": 8
+    },
+    {
+     "line": 2,
+     "col": 12,
+     "endLine": 2,
+     "endCol": 17
+    }
+   ]
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 3,
+     "col": 4,
+     "endLine": 3,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "stop_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 3,
+     "col": 14,
+     "endLine": 3,
+     "endCol": 22
+    }
+   ]
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "E425",
+   "severity": "error",
+   "message": "`+` needs a value after it",
+   "span": {
+    "line": 2,
+    "col": 18,
+    "endLine": 2,
+    "endCol": 19
+   }
+  },
+  {
+   "code": "E425",
+   "severity": "error",
+   "message": "`start_btn stop_btn`: an operator is missing between `start_btn` and `stop_btn`",
+   "hint": "join them with an operator: `AND`, `OR`, `=`…",
+   "span": {
+    "line": 3,
+    "col": 14,
+    "endLine": 3,
+    "endCol": 22
+   }
+  }
+ ],
+ "calls": [],
+ "outside": []
+}

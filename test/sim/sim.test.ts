@@ -98,6 +98,50 @@ describe("simulation: one step forward per scan, like the PLC", () => {
     expect(s.trace.filter((e) => e.kind === "note").map((e) => e.text)).toEqual(["line 4: `TON(t1, x, 0);` is not simulated yet (skipped)"]);
   });
 
+  it("FOR, WHILE, REPEAT, EXIT and RETURN run within the scan (Phase 6c)", () => {
+    const s = sim(
+      [
+        "st main",
+        "  sum := 0;",
+        "  FOR i := 1 TO 5 DO sum := sum + i; END_FOR;",
+        "  n := 0;",
+        "  WHILE n < 3 DO n := n + 1; END_WHILE;",
+        "  r := 0;",
+        "  REPEAT r := r + 10; UNTIL r >= 25 END_REPEAT;",
+        "  k := 0;",
+        "  FOR j := 10 TO 1 BY -3 DO",
+        "    k := k + 1;",
+        "    IF k = 3 THEN EXIT; END_IF;",
+        "  END_FOR;",
+        "  done := 1;",
+        "  RETURN;",
+        "  late := 1;",
+        "",
+        "sfc seq",
+        "init idle",
+        "-- go",
+        "step b",
+        "-- stop -> idle",
+        "",
+      ].join("\n"),
+    );
+    s.scan();
+    expect([tag(s, "sum"), tag(s, "i"), tag(s, "n"), tag(s, "r"), tag(s, "k"), tag(s, "j")]).toEqual([15, 6, 3, 30, 3, 4]);
+    expect(tag(s, "done")).toBe(true);
+    expect(tag(s, "late")).toBe(false);
+    expect(s.trace.filter((e) => e.kind === "note")).toEqual([]);
+  });
+
+  it("a loop that never ends is cut, with a note (the controller's watchdog)", () => {
+    const s = sim("st main\n  x := 0;\n  WHILE TRUE DO x := x + 1; END_WHILE;\n  y := 1;\n\nsfc seq\ninit idle\n-- go\nstep b\n-- stop -> idle\n");
+    s.scan();
+    expect(tag(s, "x")).toBe(100000);
+    expect(tag(s, "y")).toBe(true);
+    expect(s.trace.filter((e) => e.kind === "note").map((e) => e.text)).toEqual([
+      "line 3: the WHILE loop ran 100000 times in one scan: the controller's watchdog would stop it with a major fault; the loop is cut",
+    ]);
+  });
+
   it("fires a transition by hand, when its step is active", () => {
     const s = sim(TANK);
     s.scan();

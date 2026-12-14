@@ -34,8 +34,23 @@ const UNIT: Record<string, number> = { ms: 1, s: 1000, m: 60000, h: 3600000 };
 /** Parses an expression; `from` / `to` of vars and comparisons are offsets in `text`. */
 export function parseExpr(text: string): Expr {
   const toks = scan([{ text, line: 1, col: 1 }]).toks;
-  let i = 0;
-  const peek = (): Tok | undefined => toks[i];
+  const r = readExpr(toks, 0, toks.length, text, (t) => t.col - 1);
+  return r.bad || r.next < toks.length ? { k: "unknown", text } : r.e;
+}
+
+/**
+ * The expression grammar on tokens (6c, one ST parser: src/st/parse.ts reads statements with it):
+ * reads `toks[from..to)` as far as it goes. `off(t)` is token t's offset in `text`, for the spans.
+ * `bad`: something couldn't be read (the caller makes the whole expression "unknown").
+ */
+export function readExpr(toks: readonly Tok[], from: number, to: number, src: string, off: (t: Tok) => number): { e: Expr; bad: boolean; next: number } {
+  let i = from;
+  const first = toks[from];
+  const lastTok = toks[to - 1];
+  const text = first && lastTok ? src.slice(off(first), off(lastTok) + lastTok.end - lastTok.col) : "";
+  /** Offset in `src` after token t. */
+  const endOf = (t: Tok): number => off(t) + t.end - t.col;
+  const peek = (): Tok | undefined => (i < to ? toks[i] : undefined);
   const isKw = (t: Tok | undefined, u: string) => !!t && (t.k === "kw" || t.k === "id") && t.u === u;
   const isOp = (t: Tok | undefined, s: string) => !!t && (t.k === "op" || t.k === "p") && t.t === s;
   let bad = false;
@@ -73,7 +88,7 @@ export function parseExpr(text: string): Expr {
         i++;
         const b = add();
         const last = toks[i - 1]!;
-        a = { k: "cmp", op: t.t as "=", a, b, from: (start?.col ?? 1) - 1, to: last.end - 1 };
+        a = { k: "cmp", op: t.t as "=", a, b, from: start ? off(start) : 0, to: endOf(last) };
         continue;
       }
       return a;
@@ -160,13 +175,13 @@ export function parseExpr(text: string): Expr {
     }
     if (t.k === "id" && t.u === "AFTER") {
       // `after 5s`: the lexer reads `5s` as a number followed by `s`
-      const n = toks[i + 1];
-      const u = toks[i + 2];
+      const n = i + 1 < to ? toks[i + 1] : undefined;
+      const u = i + 2 < to ? toks[i + 2] : undefined;
       const lit = n && u && n.end === u.col ? `${n.t}${u.t}` : n?.t ?? "";
       const m = DUR.exec(lit);
       if (m) {
         i += n && u && n.end === u.col ? 3 : 2;
-        return { k: "after", ms: Number(m[1]) * UNIT[m[2]!.toLowerCase()]!, text: text.slice(t.col - 1, toks[i - 1]!.end - 1), from: t.col - 1, to: toks[i - 1]!.end - 1 };
+        return { k: "after", ms: Number(m[1]) * UNIT[m[2]!.toLowerCase()]!, text: src.slice(off(t), endOf(toks[i - 1]!)), from: off(t), to: endOf(toks[i - 1]!) };
       }
     }
     if (t.k === "id") {
@@ -174,7 +189,7 @@ export function parseExpr(text: string): Expr {
       if (isOp(peek(), "(")) {
         bad = true; // function calls: not evaluated
         let depth = 0;
-        while (i < toks.length) {
+        while (i < to) {
           if (isOp(peek(), "(")) depth++;
           if (isOp(peek(), ")")) depth--;
           i++;
@@ -183,7 +198,7 @@ export function parseExpr(text: string): Expr {
         return { k: "unknown", text };
       }
       // a name, then members and indexes in any order: `fill.DN`, `levels[i]`, `l1.pumps[i].speed`
-      let end = t.end;
+      let last: Tok = t;
       const parts: Array<string | Expr> = [t.t.toLowerCase()];
       let indexed = false;
       for (;;) {
@@ -194,13 +209,13 @@ export function parseExpr(text: string): Expr {
             bad = true;
             return { k: "unknown", text };
           }
-          end = peek()!.end;
+          last = peek()!;
           i++;
           parts.push(index);
           indexed = true;
           continue;
         }
-        const m = toks[i + 1];
+        const m = i + 1 < to ? toks[i + 1] : undefined;
         if (isOp(peek(), ".") && isOp(m, "[")) {
           // `FOut.[i]`: a bit of an integer chosen at run time (Logix indirect bit address)
           parts.push(".");
@@ -212,13 +227,13 @@ export function parseExpr(text: string): Expr {
           // a step's readable members (`fill.done` = `fill.DN`), outside arrays and structures
           const member = indexed ? m.t : (READABLE_MEMBERS[m.t.toLowerCase()] ?? m.t);
           parts.push(`.${member.toLowerCase()}`);
-          end = m.end;
+          last = m;
           i += 2;
           continue;
         }
         break;
       }
-      const span = { text: text.slice(t.col - 1, end - 1), from: t.col - 1, to: end - 1 };
+      const span = { text: src.slice(off(t), endOf(last)), from: off(t), to: endOf(last) };
       if (!indexed) return { k: "var", path: (parts as string[]).join(""), ...span };
       return { k: "elem", parts, ...span };
     }
@@ -227,9 +242,9 @@ export function parseExpr(text: string): Expr {
     return { k: "unknown", text };
   };
 
+  if (i >= to) return { e: { k: "unknown", text }, bad: true, next: i };
   const e = or();
-  if (bad || i < toks.length) return { k: "unknown", text };
-  return e;
+  return { e, bad, next: i };
 }
 
 export function hasUnknown(e: Expr): boolean {

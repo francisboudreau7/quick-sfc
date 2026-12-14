@@ -3,7 +3,7 @@
  * Logix defaults: each pass of an SFC routine runs its active steps' actions, then fires the
  * true transitions once (a step activated in this pass waits for the next one); a step that
  * ends resets the outputs its actions wrote with `[:=]`. The main routine runs every scan; the
- * others when called. Minimal ST (src/st/exec.ts). Pure: no DOM, no timers (the app calls scan()).
+ * others when called. ST from src/st/parse.ts (Phase 6c). Pure: no DOM, no timers (the app calls scan()).
  */
 import type { CompileResult } from "../compile.js";
 import type { AoiDecl, TagType } from "../model/ast.js";
@@ -11,7 +11,7 @@ import { INTEGER, isFloat, isInteger, STRING_MAX, wrapInteger, type IntegerType 
 import { leaves, programTypes, shapeOf, typeTable, type Shape, type TypeTable } from "../model/structs.js";
 import type { GAction, Graph, GraphId, GTransition } from "../model/graph.js";
 import { chainPath, evaluate, parseExpr, truthy, type Env, type Expr, type Value } from "../st/expr.js";
-import { parseStatements, targets, type Stmt } from "../st/exec.js";
+import { bodies, parseST, targets, type Stmt } from "../st/parse.js";
 import { parts, type LNode } from "../ladder/model.js";
 import { ladderTargets, newStruct, rungTree, runRung, structMember, type LadderHost, type PartState, type Struct } from "./ladder.js";
 
@@ -144,7 +144,7 @@ export class Simulator {
       const routines = new Map<string, Routine>();
       for (const node of decl.routines) {
         const r = newRoutine(node.name.text, node.kind);
-        if (node.kind === "st") r.st = parseStatements(node.body.map((l) => l.text), node.body[0]?.span.line ?? 1);
+        if (node.kind === "st") r.st = parseST(node.body.map((l) => l.text), node.body[0]?.span.line ?? 1);
         else {
           r.rungs = node.rungs.map(rungTree);
           r.states = r.rungs.map(() => new Map());
@@ -156,7 +156,7 @@ export class Simulator {
     for (const cr of this.result.routines) {
       const r = newRoutine(cr.name, cr.kind);
       if (cr.kind === "st" && cr.node.kind === "st") {
-        r.st = parseStatements(cr.node.body.map((l) => l.text), cr.node.body[0]?.span.line ?? 1);
+        r.st = parseST(cr.node.body.map((l) => l.text), cr.node.body[0]?.span.line ?? 1);
         targets(r.st, written);
       } else if (cr.node.kind === "ladder") {
         r.rungs = cr.node.rungs.map(rungTree);
@@ -169,7 +169,7 @@ export class Simulator {
           r.steps.set(s.id, { active: false, fresh: false, fs: false, t: 0, count: 0, tickScan: -1 });
           this.stepByName.set(s.name.toLowerCase(), { r, id: s.id, presetMs: s.presetMs, name: s.name });
           for (const a of s.actions) {
-            const stmts = parseStatements(a.lines, a.node.lines?.[0]?.span.line ?? s.node.span.line);
+            const stmts = parseST(a.lines, a.node.lines?.[0]?.span.line ?? s.node.span.line);
             r.actions.set(a, stmts);
             targets(stmts, written);
           }
@@ -550,7 +550,11 @@ export class Simulator {
     }
   }
 
-  private exec(stmts: readonly Stmt[], r: Routine, stepId: GraphId | undefined): void {
+  /**
+   * Runs a statement list. Returns "exit" when an EXIT leaves it (the loop around it stops),
+   * "return" when a RETURN does (the routine or action stops), undefined when it ran to its end.
+   */
+  private exec(stmts: readonly Stmt[], r: Routine, stepId: GraphId | undefined): Flow {
     for (const s of stmts) {
       switch (s.k) {
         case "assign": {
@@ -569,7 +573,8 @@ export class Simulator {
         case "if": {
           const env = this.env(r, undefined);
           const b = s.branches.find((x) => truthy(evaluate(x.cond, env)));
-          this.exec(b ? b.body : s.otherwise, r, stepId);
+          const f = this.exec(b ? b.body : s.otherwise, r, stepId);
+          if (f) return f;
           break;
         }
         case "case": {
@@ -577,9 +582,19 @@ export class Simulator {
           const raw = evaluate(s.selector, this.env(r, undefined));
           const v = Math.trunc(typeof raw === "boolean" ? (raw ? 1 : 0) : Number(raw));
           const b = s.branches.find((x) => x.labels.some((l) => v >= l.lo && v <= l.hi));
-          this.exec(b ? b.body : s.otherwise, r, stepId);
+          const f = this.exec(b ? b.body : s.otherwise, r, stepId);
+          if (f) return f;
           break;
         }
+        case "for":
+        case "while":
+        case "repeat":
+          if (this.loop(s, r, stepId) === "return") return "return";
+          break;
+        case "exit":
+          return "exit";
+        case "return":
+          return "return";
         case "call":
           this.callRoutine(s.routine);
           break;
@@ -594,6 +609,42 @@ export class Simulator {
           if (s.text.trim()) this.note(s.text, `line ${s.line}: \`${s.text.trim()}\` is not simulated yet (skipped)`);
           break;
       }
+    }
+    return undefined;
+  }
+
+  /**
+   * FOR, WHILE, REPEAT (Phase 6c), all within the scan, as the controller does. FOR evaluates its
+   * end and step once, then adds the step to the counter after each pass (the body may change
+   * it). A loop that runs LOOP_LIMIT times in one go is cut with a note: the controller's
+   * watchdog would stop it with a major fault.
+   */
+  private loop(s: Extract<Stmt, { k: "for" | "while" | "repeat" }>, r: Routine, stepId: GraphId | undefined): Flow {
+    const env = this.env(r, undefined);
+    const num = (v: Value): number => (typeof v === "number" ? v : typeof v === "boolean" ? (v ? 1 : 0) : 0);
+    let counter: (() => string) | undefined;
+    let last = 0;
+    let by = 1;
+    if (s.k === "for") {
+      counter = () => (s.chain ? chainPath(s.chain, env) : s.target);
+      last = num(evaluate(s.end, env));
+      by = s.by ? num(evaluate(s.by, env)) : 1;
+      this.write(counter(), evaluate(s.start, env));
+    }
+    for (let n = 0; ; n++) {
+      if (n === LOOP_LIMIT) {
+        this.note(`loop:${s.line}`, `line ${s.line}: the ${s.k.toUpperCase()} loop ran ${LOOP_LIMIT} times in one scan: the controller's watchdog would stop it with a major fault; the loop is cut`);
+        return undefined;
+      }
+      if (s.k === "for") {
+        const v = num(env.get(counter!()));
+        if (by >= 0 ? v > last : v < last) return undefined;
+      } else if (s.k === "while" && !truthy(evaluate(s.cond, env))) return undefined;
+      const f = this.exec(s.body, r, stepId);
+      if (f === "return") return "return";
+      if (f === "exit") return undefined;
+      if (s.k === "for") this.write(counter!(), num(env.get(counter!())) + by);
+      else if (s.k === "repeat" && truthy(evaluate(s.until, env))) return undefined;
     }
   }
 
@@ -954,13 +1005,16 @@ function shown(t: GTransition): string {
 function nonRetentive(stmts: readonly Stmt[], out: string[] = []): string[] {
   for (const s of stmts) {
     if (s.k === "assign" && !s.retentive) out.push(s.target);
-    if (s.k === "if" || s.k === "case") {
-      for (const b of s.branches) nonRetentive(b.body, out);
-      nonRetentive(s.otherwise, out);
-    }
+    for (const b of bodies(s)) nonRetentive(b, out);
   }
   return out;
 }
+
+/** How a statement list ended early (Simulator.exec). */
+type Flow = "exit" | "return" | undefined;
+
+/** Passes of one loop in one go before the simulation cuts it (the controller's watchdog would fault). */
+const LOOP_LIMIT = 100_000;
 
 // ---- graph: the steps before / after a transition (link patterns: src/model/graph.ts) -------
 

@@ -12,6 +12,7 @@ import type {
   BranchNode,
   Chart,
   IoEntry,
+  ModuleDecl,
   Name,
   ProgramNode,
   Qualifier,
@@ -102,7 +103,7 @@ export { IO_ADDRESS_RE } from "../model/ast.js";
 const AFTER_RE = /(?<![\w.])after[ \t]+(\d\w*)/gi;
 /** First words that end an `io` block that is missing its `end` (E206). */
 const IO_BREAKERS: ReadonlySet<string> = new Set([
-  "program", "sfc", "st", "tag", "init", "step", "select", "parallel", "course", "author", "io", "uses", "controller",
+  "program", "sfc", "st", "tag", "init", "step", "select", "parallel", "course", "author", "io", "uses", "controller", "module",
 ]);
 
 interface BufferedLine {
@@ -729,6 +730,11 @@ class Parser {
       this.ioStart(n, raw, indent);
       return;
     }
+    if (word === "module" && headerShape && !this.st && !this.ladder && /^\s+[A-Za-z_]\w*\s+\S/.test(rest)) {
+      this.structure("a `module` line");
+      this.moduleLine(n, raw, indent);
+      return;
+    }
     if ((word === "course" || word === "author") && (headerShape || /^\s*"/.test(rest))) {
       this.metaLine(n, raw, indent, word);
       return;
@@ -1034,6 +1040,44 @@ class Parser {
         return;
       }
     }
+  }
+
+  /** `module Discrete_IO  1769-IQ16  slot 1  ["description"]` (6d). */
+  private moduleLine(n: number, raw: string, indent: number): void {
+    const end = contentEnd(raw);
+    const span = lineSpan(n, indent, end);
+    const word = (from: number): { text: string; from: number; to: number } => {
+      const at = skipWs(raw, from, end);
+      let i = at;
+      while (i < end && !isWs(raw[i]) && raw[i] !== '"') i++;
+      return { text: raw.slice(at, i), from: at, to: i };
+    };
+    const shape = "write `module Name  CATALOG  slot N  [\"description\"]`, e.g. `module Discrete_IO  1769-IQ16  slot 1`";
+    const nm = word(indent + 6);
+    const cat = word(nm.to);
+    const kw = word(cat.to);
+    const sl = word(kw.to);
+    if (!/^[A-Za-z_]\w*$/.test(nm.text) || !cat.text || kw.text.toLowerCase() !== "slot" || !/^\d+$/.test(sl.text)) {
+      this.diags.push(error("E107", span, `a \`module\` line needs a name, a catalog number and a slot`, shape));
+      return;
+    }
+    const name: Name = { text: nm.text, span: lineSpan(n, nm.from, nm.to) };
+    this.diags.push(...checkName(name.text, name.span));
+    const m: ModuleDecl = {
+      name,
+      catalog: { text: cat.text.toUpperCase(), span: lineSpan(n, cat.from, cat.to) },
+      slot: Number(sl.text),
+      slotSpan: lineSpan(n, sl.from, sl.to),
+      span,
+    };
+    let i = skipWs(raw, sl.to, end);
+    if (raw[i] === '"') {
+      const d = this.description(n, raw, i, end);
+      m.description = d.value;
+      i = d.next;
+    }
+    this.extraText(n, raw, i, end, `the module \`${name.text}\``);
+    (this.program.modules ??= []).push(m);
   }
 
   private ioStart(n: number, raw: string, indent: number, scope?: "controller"): void {

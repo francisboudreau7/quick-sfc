@@ -1,0 +1,43 @@
+{
+ "tags": [
+  {
+   "name": "lamp",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 6,
+     "col": 4,
+     "endLine": 6,
+     "endCol": 8
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 3,
+     "col": 3,
+     "endLine": 3,
+     "endCol": 7
+    },
+    "by": "io"
+   },
+   "address": "Local:1:O.Data.0"
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "E428",
+   "severity": "error",
+   "message": "`A` (1769-IQ16, 16 DC inputs) has no outputs: `Local:1:O.Data.0`",
+   "hint": "use `Local:1:I…`, or the slot of the right card",
+   "span": {
+    "line": 3,
+    "col": 8,
+    "endLine": 3,
+    "endCol": 24
+   }
+  }
+ ],
+ "calls": [],
+ "outside": []
+}

@@ -69,6 +69,7 @@ import { cycleIndex, matchLabel, searchDiagram, type DiagramMatch } from "./sear
 import { LONG_LINK, PUBLISHED_APP, chartFromLink, chartLink } from "./share.js";
 import { nextUse, routinesUsing, splitOnName, tagElements, useIndex } from "./taguse.js";
 import { XREF_FILTERS, type XrefFilter, crossReference, passes, routinesText } from "./xref.js";
+import { cardsNeeded } from "../src/model/modules.js";
 import type { Span } from "../src/model/diagnostics.js";
 import { looksLikeL5X } from "./tidy.js";
 import { EXAMPLES, findExample } from "./examples.js";
@@ -656,7 +657,10 @@ function exportL5XCmd(): void {
   }
   const out = l5xFileName(doc.file.name);
   download(out, text, "application/xml");
-  toast(`Exported ${out}: review and verify it in Studio 5000 before use`);
+  // a Program export refers to the cards; the project must have them (6d)
+  const cards = cardsNeeded(result?.program.modules);
+  if (cards) toast(`Exported ${out}. The project needs these cards (I/O configuration): ${cards}`, "info", 9000);
+  else toast(`Exported ${out}: review and verify it in Studio 5000 before use`);
 }
 
 /** Why the active routine's diagram can't be exported as SVG, or undefined. */

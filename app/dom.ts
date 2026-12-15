@@ -124,9 +124,9 @@ export function cell(tag: string, text: string, className?: string): HTMLElement
 
 let toastTimer: number | undefined;
 /** A short message at the bottom of the window. */
-export function toast(message: string, kind: "info" | "error" = "info"): void {
+export function toast(message: string, kind: "info" | "error" = "info", ms = 3200): void {
   ui.toast.textContent = message;
   ui.toast.className = `toast show ${kind}`;
   window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => (ui.toast.className = "toast"), 3200);
+  toastTimer = window.setTimeout(() => (ui.toast.className = "toast"), ms);
 }

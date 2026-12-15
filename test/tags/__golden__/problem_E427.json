@@ -1,0 +1,33 @@
+{
+ "tags": [
+  {
+   "name": "go",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 4,
+     "col": 4,
+     "endLine": 4,
+     "endCol": 6
+    }
+   ]
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "E427",
+   "severity": "error",
+   "message": "slot 1 already holds `A` (line 1)",
+   "hint": "one module per slot",
+   "span": {
+    "line": 2,
+    "col": 24,
+    "endLine": 2,
+    "endCol": 25
+   }
+  }
+ ],
+ "calls": [],
+ "outside": []
+}

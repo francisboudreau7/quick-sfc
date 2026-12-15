@@ -1,0 +1,43 @@
+{
+ "tags": [
+  {
+   "name": "go",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 6,
+     "col": 4,
+     "endLine": 6,
+     "endCol": 6
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 3,
+     "col": 3,
+     "endLine": 3,
+     "endCol": 5
+    },
+    "by": "io"
+   },
+   "address": "Local:2:I.Data.0"
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "W406",
+   "severity": "warning",
+   "message": "no `module` line for slot 2 (the modules are in slot 1)",
+   "hint": "add `module Name  CATALOG  slot 2`, or check the address",
+   "span": {
+    "line": 3,
+    "col": 6,
+    "endLine": 3,
+    "endCol": 22
+   }
+  }
+ ],
+ "calls": [],
+ "outside": []
+}

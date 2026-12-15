@@ -91,6 +91,9 @@ export const PROBLEM_FIXES: Readonly<Record<string, string>> = {
   W401: L("init idle", "-- start AND ready -> idle"),
   W403: L("init idle", "  valve := 1;", "-- go -> idle"),
   W404: L("tag spare : DINT", "init idle", "  spare := 1;", "-- go -> idle"),
+  E427: L("module A 1769-IQ16 slot 1", "module B 1769-OW8 slot 2", "init idle", "-- go -> idle"),
+  E428: L("module A 1769-IQ16 slot 1", "io", "  lamp Local:1:I.Data.0", "end", "init idle", "-- lamp -> idle"),
+  W406: L("module A 1769-IQ16 slot 1", "module B 1769-IQ16 slot 2", "io", "  go Local:2:I.Data.0", "end", "init idle", "-- go -> idle"),
   W405: L("tag n : DINT", "init idle", "  n := 40000;", "-- go -> idle"),
   // ---- routines
   E600: L("st main", "  call fill_seq;", "", "sfc fill_seq", "init idle", "-- go -> idle"),

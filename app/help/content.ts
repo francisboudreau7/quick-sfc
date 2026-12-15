@@ -560,7 +560,22 @@ export const REFERENCE: readonly RefEntry[] = [
     example: L("io", '  start_btn  Local:1:I.Data.0  "Start"', "  motor      Local:1:O.Data.0", "  level      Local:3:I.Ch0Data", "end", "", "init idle", "-- start_btn AND level > 10", "step run", "  on motor", "-- NOT start_btn -> idle"),
     rules: ["Each line is an alias: a name for an I/O point or a tag member.", "An address ending in `.digits` is a bit: BOOL.", "Every I/O point is a tag, even unused."],
     problems: ["E413", "E414", "E415"],
-    see: ["tag-lines", "controller"],
+    see: ["tag-lines", "controller", "modules"],
+  },
+  {
+    id: "modules",
+    group: "Tags",
+    title: "module lines",
+    description: "The I/O cards of the local chassis, so the io points are checked against them and the export names them.",
+    syntax: L('module  Name  CATALOG  slot N  ["description"]'),
+    example: L('module Buttons  1769-IQ16  slot 1  "Push buttons"', "module Relays   1769-OW8   slot 2", "", "io", "  start_btn  Local:1:I.Data.0", "  motor      Local:2:O.Data.0", "end", "", "init idle", "-- start_btn", "step run", "  on motor", "-- NOT start_btn -> idle"),
+    rules: [
+      "A point's address `Local:1:…` is on the card in slot 1: an output on an input card, or a bit past its points, is an error (1769, 5069 and 1756 cards qSFC knows; others are accepted).",
+      "Once there are module lines, a point at a slot none of them declares gets a warning.",
+      "The export (a Program) refers to the card by its name; your project must have the cards: after the export, the message lists them.",
+    ],
+    problems: ["E427", "E428", "W406"],
+    see: ["io"],
   },
   {
     id: "controller",

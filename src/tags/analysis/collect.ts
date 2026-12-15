@@ -7,6 +7,7 @@ import { type OperandKind, type TagType, IO_ADDRESS_RE, isBitAddress, TAG_PATH_R
 import { error } from "../../model/diagnostics.js";
 import { COUNTER_BOXES, TIMER_BOXES, parts } from "../../ladder/model.js";
 import type { TagContext } from "./context.js";
+import { checkModules } from "../../model/modules.js";
 
 export function collectDeclarations(ctx: TagContext): void {
   tagLines(ctx);
@@ -14,6 +15,7 @@ export function collectDeclarations(ctx: TagContext): void {
   ladderStructures(ctx);
   operandTags(ctx);
   ioBlock(ctx);
+  ctx.diags.push(...checkModules(ctx.program));
 }
 
 /** `tag` lines: their types (E408 when one tag gets two). */

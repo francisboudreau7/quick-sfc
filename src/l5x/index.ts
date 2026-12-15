@@ -10,7 +10,8 @@ import type { L5XPositions } from "../model/positions.js";
 import { cdata, description, lrealL5K, realL5K } from "./encode.js";
 import { dataTypeLines, l5kOf, structTagDecorated } from "./structs.js";
 import { programTypes, stringLength, typeTable, type Shape, type TypeTable } from "../model/structs.js";
-import type { AoiDecl, TypeDecl } from "../model/ast.js";
+import type { AoiDecl, ModuleDecl, TypeDecl } from "../model/ast.js";
+import { moduleAt } from "../model/modules.js";
 import { aoiDefinitionLines } from "./aoi.js";
 import { wrapCondition } from "./wrap.js";
 import { descendants, parseXml, textOf, XmlError, type XmlElement } from "./xml.js";
@@ -46,6 +47,8 @@ export interface L5XProgramOptions extends Omit<L5XOptions, "routineName"> {
   programDescription?: string;
   /** The file's `type` blocks (Phase 6a-4): the definitions the export's tags need go in its context. */
   types?: readonly TypeDecl[];
+  /** The `module` lines (6d): an alias to a declared card's slot also refers to the card by its name. */
+  modules?: readonly ModuleDecl[];
   /** The file's Add-On Instructions (Phase 6b), each with its routines as exported: all go in the context. */
   aois?: ReadonlyArray<{ decl: AoiDecl; routines: Array<Extract<L5XRoutine, { kind: "st" | "ladder" }>> }>;
 }
@@ -368,12 +371,15 @@ function aliasTag(name: string, address: string, desc: string | undefined, real 
  * entries; an alias whose slot has no module is reported at Verify ("The target of this alias was
  * not found"), as expected.
  */
-function moduleLines(tags: TagInfo[]): string[] {
+function moduleLines(tags: TagInfo[], modules: readonly ModuleDecl[] = []): string[] {
   const names = new Map<string, string>();
   for (const t of tags) {
     // an I/O path (`Local:1:I.Data.0`); an alias of a tag member (`Step_017.Count`) names no module
     const m = t.address?.includes(":") ? t.address.split(":")[0] : undefined;
     if (m && !names.has(m.toLowerCase())) names.set(m.toLowerCase(), m);
+    // the card at that slot, by its name in the project (6d) [Verify]
+    const card = t.address ? moduleAt(modules, t.address) : undefined;
+    if (card && !names.has(card.name.text.toLowerCase())) names.set(card.name.text.toLowerCase(), card.name.text);
   }
   return [...names.values()]
     .sort((a, b) => (a.toLowerCase() < b.toLowerCase() ? -1 : a.toLowerCase() > b.toLowerCase() ? 1 : 0))
@@ -661,7 +667,7 @@ export function writeProgramL5X(routines: L5XRoutine[], tags: TagInfo[], options
     ...dataTypeLines(table, typeNames),
     "</DataTypes>",
     '<Modules Use="Context">',
-    ...moduleLines(tags),
+    ...moduleLines(tags, options.modules),
     "</Modules>",
     ...(aoiLines.length ? ['<AddOnInstructionDefinitions Use="Context">', ...aoiLines, "</AddOnInstructionDefinitions>"] : []),
     '<Tags Use="Context">',

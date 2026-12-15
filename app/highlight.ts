@@ -257,6 +257,10 @@ export function lineKind(line: string): { kind: LineKind; start: number; word?: 
     case "io":
       if (isHeaderShape(t.slice(word!.length))) return { kind: "io", start, word };
       return { kind: "action", start };
+    case "module":
+      // `module Discrete_IO  1769-IQ16  slot 1` (6d), same rule as the parser
+      if (/^\s+[A-Za-z_]\w*\s+\S/.test(t.slice(word!.length))) return { kind: "meta", start, word };
+      return { kind: "action", start };
     case "tag":
       return { kind: "tag", start, word };
     case "init":

@@ -314,6 +314,20 @@ export function isBitAddress(address: string): boolean {
   return /\.\d+$/.test(address);
 }
 
+/**
+ * `module Discrete_IO  1769-IQ16  slot 1  ["description"]` (6d): an I/O card of the local
+ * chassis, by its name in the project, its catalog number and its slot. Its points are
+ * addressed `Local:1:I.Data.0`; the export refers to it by its name.
+ */
+export interface ModuleDecl {
+  name: Name;
+  catalog: SourceText;
+  slot: number;
+  slotSpan: Span;
+  description?: string;
+  span: Span;
+}
+
 /** A whole file: one Program (SPEC §4.5). */
 export interface ProgramNode {
   /** `program name` line. */
@@ -334,6 +348,8 @@ export interface ProgramNode {
   controllerElements?: Name[];
   /** Every line of every `io … end` block, in file order (SPEC §7.6); absent when there is none. */
   io?: IoEntry[];
+  /** The `module` lines (6d), in file order; absent when there is none. */
+  modules?: ModuleDecl[];
   /** File order. The first one is the main routine. */
   routines: RoutineNode[];
   /** Every `tag` line of the file (also copied into each chart's `tagDecls`). */

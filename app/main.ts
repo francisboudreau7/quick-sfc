@@ -68,7 +68,7 @@ import { buildPrintView, clearPrintView, installPrint, printCmd } from "./print-
 import { cycleIndex, matchLabel, searchDiagram, type DiagramMatch } from "./search.js";
 import { LONG_LINK, PUBLISHED_APP, chartFromLink, chartLink } from "./share.js";
 import { nextUse, routinesUsing, splitOnName, tagElements, useIndex } from "./taguse.js";
-import { crossReference, routinesText } from "./xref.js";
+import { XREF_FILTERS, type XrefFilter, crossReference, passes, routinesText } from "./xref.js";
 import type { Span } from "../src/model/diagnostics.js";
 import { looksLikeL5X } from "./tidy.js";
 import { EXAMPLES, findExample } from "./examples.js";
@@ -133,6 +133,8 @@ let selectedTag: string | undefined;
 let tagsView: "list" | "xref" = "list";
 /** Tags expanded in the cross reference (kept across recompiles). */
 const xrefOpen = new Set<string>();
+/** The cross reference's filter (6e). */
+let xrefFilter: XrefFilter = "all";
 let cursor = { line: 1, col: 1 };
 let watching: { watcher: Watcher; name: string; first: boolean } | undefined;
 let dirty = false;
@@ -176,6 +178,7 @@ const editor = createEditor(ui.editorHost, {
           renderDiagram(false);
           renderHeader();
           renderStatus();
+          if (tagsView === "xref" && xrefFilter === "routine") renderTags();
         }
         highlightCursorElement(true);
       });
@@ -1156,7 +1159,25 @@ function renderTags(): void {
 function renderXref(tags: readonly TagInfo[]): void {
   if (!result) return;
   const lines = editor.getText().split(/\r?\n/);
-  const rows = crossReference(sortTags([...tags], tagSort), result.routines, lines);
+  const all = crossReference(sortTags([...tags], tagSort), result.routines, lines);
+  const routine = activeRoutine()?.name;
+  const rows = all.filter((r) => passes(r, xrefFilter, routine));
+  const bar = document.createElement("div");
+  bar.className = "xref-filters";
+  bar.setAttribute("role", "radiogroup");
+  bar.setAttribute("aria-label", "Show");
+  for (const f of XREF_FILTERS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = `chip xref-filter${f.id === xrefFilter ? " on" : ""}`;
+    b.dataset["filter"] = f.id;
+    b.setAttribute("role", "radio");
+    b.setAttribute("aria-checked", String(f.id === xrefFilter));
+    const n = all.filter((r) => passes(r, f.id, routine)).length;
+    b.textContent = `${f.label} ${n}`;
+    b.title = f.id === "routine" ? `${f.title}${routine ? ` (${routine})` : ": put the cursor in a routine"}` : f.title;
+    bar.append(b);
+  }
   const useBtn = (kind: "D" | "W" | "R", span: Span, where: string, text: string, len: number): HTMLLIElement => {
     const li = document.createElement("li");
     const b = document.createElement("button");
@@ -1171,7 +1192,10 @@ function renderXref(tags: readonly TagInfo[]): void {
     li.append(b);
     return li;
   };
+  const none = rows.length ? [] : [cell("p", "No tag matches this filter.", "panel-empty")];
   ui.xref.replaceChildren(
+    bar,
+    ...none,
     ...rows.map((row) => {
       const k = row.name.toLowerCase();
       const d = document.createElement("details");
@@ -1225,6 +1249,13 @@ ui.xref.addEventListener(
 );
 ui.xref.addEventListener("click", (e) => {
   const t = e.target as Element;
+  const f = t.closest<HTMLElement>(".xref-filter");
+  if (f) {
+    xrefFilter = f.dataset["filter"] as XrefFilter;
+    renderTags();
+    ui.xref.querySelector<HTMLElement>(`.xref-filter[data-filter="${xrefFilter}"]`)?.focus();
+    return;
+  }
   const d = t.closest<HTMLElement>("details[data-tag]");
   if (!d) return;
   const k = d.dataset["tag"];

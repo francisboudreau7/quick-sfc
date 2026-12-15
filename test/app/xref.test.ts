@@ -1,7 +1,7 @@
 /** The cross reference (Phase 6e): reads, writes, declarations and routines, from the tag analysis. */
 import { describe, expect, it } from "vitest";
 import { compile } from "../../src/compile.js";
-import { crossReference, routinesText } from "../../app/xref.js";
+import { type XrefFilter, crossReference, passes, routinesText } from "../../app/xref.js";
 
 const xref = (lines: string[]) => {
   const r = compile(lines.join("\n"), { fileName: "t.qsfc" });
@@ -42,5 +42,16 @@ describe("cross reference (6e)", () => {
     const [go] = xref(["io", "  go Local:1:I.Data.0", "end", "sfc seq", "init idle", "-- go", "step b", "-- NOT go -> idle", ""]);
     expect(go).toMatchObject({ name: "go", declared: "io line 2", reads: 2, writes: 0, routines: [{ name: "seq", count: 2 }] });
     expect(go!.uses[0]!.text).toBe("-- go");
+  });
+
+  it("filters: this routine, written in 2+ routines, never written, never read", () => {
+    const rows = xref(["tag spare : DINT", "st main", "  lamp := go;", "  n := 1;", "", "st other", "  n := 2;", "  x := n;", ""]);
+    const names = (f: XrefFilter, routine?: string) => rows.filter((r) => passes(r, f, routine)).map((r) => r.name);
+    expect(names("all")).toEqual(["go", "lamp", "n", "spare", "x"]);
+    expect(names("routine", "other")).toEqual(["n", "x"]);
+    expect(names("routine")).toEqual([]);
+    expect(names("multi")).toEqual(["n"]);
+    expect(names("unwritten")).toEqual(["go", "spare"]);
+    expect(names("unread")).toEqual(["lamp", "spare", "x"]);
   });
 });

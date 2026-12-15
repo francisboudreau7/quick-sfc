@@ -70,3 +70,30 @@ export function crossReference(tags: readonly TagInfo[], routines: readonly Rout
 export function routinesText(row: Pick<XrefRow, "routines">): string {
   return row.routines.map((r) => `${r.name || "(file)"} (${r.count})`).join(" · ");
 }
+
+/** The cross reference's filters (6e). */
+export type XrefFilter = "all" | "routine" | "multi" | "unwritten" | "unread";
+
+export const XREF_FILTERS: ReadonlyArray<{ id: XrefFilter; label: string; title: string }> = [
+  { id: "all", label: "All", title: "Every tag" },
+  { id: "routine", label: "This routine", title: "The tags the routine at the cursor uses" },
+  { id: "multi", label: "Written in 2+ routines", title: "Tags written in more than one routine: two places may drive the same output" },
+  { id: "unwritten", label: "Never written", title: "Tags nothing writes: an input, or a forgotten assignment" },
+  { id: "unread", label: "Never read", title: "Tags nothing reads: a spare, or an output only the field sees" },
+];
+
+/** Does `row` pass `filter`? `routine`: the routine at the cursor, for "routine". */
+export function passes(row: XrefRow, filter: XrefFilter, routine?: string): boolean {
+  switch (filter) {
+    case "all":
+      return true;
+    case "routine":
+      return routine !== undefined && row.routines.some((r) => r.name === routine);
+    case "multi":
+      return new Set(row.uses.filter((u) => u.write).map((u) => u.routine)).size > 1;
+    case "unwritten":
+      return row.writes === 0;
+    case "unread":
+      return row.reads === 0;
+  }
+}

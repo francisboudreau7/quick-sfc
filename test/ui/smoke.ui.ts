@@ -504,6 +504,12 @@ test("cross reference: each tag's uses, read or written; a click goes to the lin
   await expect(uses.nth(1)).toContainText("W");
   await uses.nth(3).click();
   await expect(page.locator("#status")).toContainText("Ln 7");
+  // filters: `go` is never written, `n` is
+  await page.locator('.xref-filter[data-filter="unwritten"]').click();
+  await expect(page.locator("#xref details")).toHaveCount(1);
+  await expect(page.locator('#xref details[data-tag="go"]')).toBeVisible();
+  await page.locator('.xref-filter[data-filter="all"]').click();
+  await expect(page.locator("#xref details")).toHaveCount(2);
   await page.locator("#tab-tags").click();
   await expect(page.locator("#tag-table")).toBeVisible();
 });

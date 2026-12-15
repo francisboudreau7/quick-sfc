@@ -749,6 +749,9 @@ body.resizing-y, body.resizing-y * { cursor: row-resize !important; user-select:
 
 /* cross reference (Phase 6e): one <details> per tag, its uses inside */
 .xref { font-size: 13px; }
+.xref-filters { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+.xref-filter { font-size: 12px; padding: 2px 8px; color: var(--muted); }
+.xref-filter.on { border-color: var(--accent); background: var(--accent-soft); color: var(--text); font-weight: 600; }
 .xref-tag { border-bottom: 1px solid var(--border); }
 .xref-tag > summary { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 8px; padding: 6px 10px; cursor: pointer; list-style: none; }
 .xref-tag > summary::-webkit-details-marker { display: none; }

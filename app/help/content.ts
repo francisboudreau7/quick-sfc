@@ -656,7 +656,7 @@ export const REFERENCE: readonly RefEntry[] = [
     title: "In the app",
     description: "Shortcuts and features of the editor.",
     syntax: L("F1 cheat sheet   Ctrl+F find   Ctrl+P print   F12 go to definition"),
-    rules: ["Click a problem to go to its line; Ctrl+C copies it.", "Click a tag in the Tags panel to see where it is used; its Cross reference tab shows, for each tag, where it is declared, the routines using it, and each use read (R) or written (W): click one to go there.", "Patterns (snippets): on an empty line, type the start of one or press Ctrl+Space, then Tab through the names; in a ladder routine they are whole rungs.", "The Examples menu opens ten ready programs, from start / stop to ladder, SFC and ST together.", "View → Colors: by role (default), color-blind safe, or classic; View → Structure column shows S and T beside each step and transition."],
+    rules: ["Click a problem to go to its line; Ctrl+C copies it.", "Click a tag in the Tags panel to see where it is used; its Cross reference tab shows, for each tag, where it is declared, the routines using it, and each use read (R) or written (W): click one to go there; its filters show the routine at the cursor, tags written in two routines or more, never written, or never read.", "Patterns (snippets): on an empty line, type the start of one or press Ctrl+Space, then Tab through the names; in a ladder routine they are whole rungs.", "The Examples menu opens ten ready programs, from start / stop to ladder, SFC and ST together.", "View → Colors: by role (default), color-blind safe, or classic; View → Structure column shows S and T beside each step and transition."],
     problems: [],
     see: ["lines"],
   },

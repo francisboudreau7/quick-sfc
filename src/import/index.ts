@@ -115,6 +115,30 @@ function descriptionOf(el: ScanElement): string | undefined {
 const decodeXml = (v: string): string =>
   v.replace(/&(quot|apos|lt|gt|amp);/g, (_m, e: string) => ({ quot: '"', apos: "'", lt: "<", gt: ">", amp: "&" })[e]!);
 
+/**
+ * A controller export's I/O configuration (6d): the cards of the local chassis (parent `Local`,
+ * the slot their upstream port's address) as `module` lines. The controller's own entry and
+ * cards elsewhere (a remote rack, an Ethernet device) are counted, not kept.
+ */
+function readModules(scope: ScanElement | undefined): { lines: string[]; others: string[] } {
+  const lines: string[] = [];
+  const others: string[] = [];
+  for (const m of scope?.children.filter((c) => c.name === "Module" && attr(c, "Use") !== "Reference") ?? []) {
+    const name = attr(m, "Name") ?? "";
+    const parent = attr(m, "ParentModule") ?? "";
+    if (!name || key(name) === key(parent)) continue; // the controller itself (Local, its own parent)
+    const up = m.children.find((c) => c.name === "Ports")?.children.find((p) => p.name === "Port" && attr(p, "Upstream") === "true");
+    const slot = up ? attr(up, "Address") : undefined;
+    if (key(parent) !== "local" || !slot || !/^\d+$/.test(slot) || !/^[A-Za-z_]\w*$/.test(name)) {
+      others.push(name);
+      continue;
+    }
+    const desc = descriptionOf(m);
+    lines.push(`module ${name}  ${decodeXml(attr(m, "CatalogNumber") ?? "?")}  slot ${slot}${desc ? `  ${quote(desc)}` : ""}`);
+  }
+  return { lines, others };
+}
+
 function readTags(scope: ScanElement | undefined): L5XTag[] {
   const tags: L5XTag[] = [];
   for (const t of scope?.children.filter((c) => c.name === "Tag") ?? []) {
@@ -251,7 +275,8 @@ export function importL5X(xml: string, options: ImportOptions = {}): ImportResul
       table: typeTable(programTypes({ types: dataTypes.decls, aois: read.aois.map((a) => a.decl) })),
       skipped: new Map([...dataTypes.skipped, ...read.skipped]),
     };
-    return { ...importProgram(program, controllerTags, whole, options, types, read.aois, read.notes), programs };
+    const modules = readModules(controllerEl?.children.find((c) => c.name === "Modules"));
+    return { ...importProgram(program, controllerTags, whole, options, types, read.aois, read.notes, modules), programs };
   } catch (e) {
     return empty(`internal error: ${(e as Error).message}`, programs);
   }
@@ -269,6 +294,7 @@ function importProgram(
   types: ImportedTypes = readDataTypes(undefined),
   aois: readonly ImportedAoi[] = [],
   aoiNotes: readonly string[] = [],
+  modules: { lines: string[]; others: string[] } = { lines: [], others: [] },
 ): Omit<ImportResult, "programs"> {
   const programName = attr(program, "Name") ?? "program";
   const notes: ImportNote[] = [];
@@ -657,6 +683,8 @@ function importProgram(
   const sfcTags = elements.filter((e) => e.name !== undefined && atController(e)).map((e) => e.name!);
   if (sfcTags.length) info(`${sfcTags.length} step and transition tag${sfcTags.length > 1 ? "s are" : " is"} at controller scope in Studio: listed on the controller block's \`sfc tags\` line, so the export keeps ${sfcTags.length > 1 ? "them" : "it"} there`);
   if (unusedController) info(`${unusedController} controller tag${unusedController > 1 ? "s" : ""} not used by this program left out`);
+  if (modules.lines.length) info(`${modules.lines.length} I/O card${modules.lines.length > 1 ? "s" : ""} of the local chassis kept as \`module\` lines`);
+  if (modules.others.length) info(`${modules.others.length} module${modules.others.length > 1 ? "s" : ""} not in the local chassis left out (${modules.others.slice(0, 3).join(", ")}${modules.others.length > 3 ? "…" : ""}): qSFC declares local cards only`);
   if (unusedSfc.length) info(`${unusedSfc.length} step or action tag${unusedSfc.length > 1 ? "s" : ""} not used by any chart (${unusedSfc.slice(0, 3).join(", ")}${unusedSfc.length > 3 ? "…" : ""}) left out`);
 
   // ---- writing, with sugar checked against the plain text
@@ -669,6 +697,7 @@ function importProgram(
     typeLines: typeBlocks(types, [...usedTypes, ...aois.flatMap((a) => a.decl.params.filter((p) => p.udt !== undefined).map((p) => p.udt!))]),
     aoiLines: aoiBlocks(aois),
     ioLines: ioBlock(scoped.program.io, "  "),
+    moduleLines: modules.lines,
     controller: { tagLines: scoped.controller.tagLines.map((l) => `  ${l}`), ioLines: ioBlock(scoped.controller.io, "    "), sfcTags },
   };
   const ctx: GenContext = { parts, byUid, rename, tagByKey, skipped, header, notes: [] };
@@ -788,6 +817,8 @@ interface Header {
   /** Phase 6b: the `aoi` blocks, each followed by an empty line. */
   aoiLines: string[];
   ioLines: string[];
+  /** A controller export's local cards (6d), as `module` lines. */
+  moduleLines: string[];
 }
 
 interface GenContext {
@@ -861,6 +892,10 @@ function generate(ctx: GenContext, plain: "all" | Set<string>): Generated {
   if (header.tagLines.length) {
     if (out.length) push("");
     for (const l of header.tagLines) push(l);
+  }
+  if (header.moduleLines.length) {
+    if (out.length) push("");
+    for (const l of header.moduleLines) push(l);
   }
   if (header.ioLines.length) {
     if (out.length) push("");

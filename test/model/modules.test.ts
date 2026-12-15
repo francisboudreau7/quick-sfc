@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { compile, exportL5X } from "../../src/compile.js";
 import { parse } from "../../src/parse/index.js";
 import { cardsNeeded, localAddress } from "../../src/model/modules.js";
+import { importL5X } from "../../src/import/index.js";
 
 const chart = ["sfc seq", "init idle", "-- start_btn", "step run", "  lamp [:=] 1;", "-- NOT start_btn -> idle", ""];
 const codes = (lines: string[]) =>
@@ -59,5 +60,49 @@ describe("module lines (6d)", () => {
       '<Module Use="Reference" Name="Discrete_IO">',
       '<Module Use="Reference" Name="Local">',
     ]);
+  });
+});
+
+describe("import of a controller's I/O configuration (6d)", () => {
+  // the shape of Studio's Controller export (Rockwell's L5X reference; no real export with cards at hand)
+  const MODULES = [
+    '<Modules Use="Context">',
+    '<Module Name="Local" CatalogNumber="1769-L33ER" Vendor="1" ProductType="14" ProductCode="149" Major="35" Minor="11" ParentModule="Local" ParentModPortId="1" Inhibited="false" MajorFault="true">',
+    '<EKey State="Disabled"/>',
+    '<Ports><Port Id="1" Address="0" Type="Compact" Upstream="false"><Bus Size="3"/></Port></Ports>',
+    "</Module>",
+    '<Module Name="Discrete_IO" CatalogNumber="1769-IQ16" Vendor="1" ProductType="7" ProductCode="4" Major="1" Minor="1" ParentModule="Local" ParentModPortId="1" Inhibited="false" MajorFault="false">',
+    '<Description><![CDATA[Boutons]]></Description>',
+    '<EKey State="CompatibleModule"/>',
+    '<Ports><Port Id="1" Address="1" Type="Compact" Upstream="true"/></Ports>',
+    "</Module>",
+    '<Module Name="Relays" CatalogNumber="1769-OW8" Vendor="1" ProductType="7" ProductCode="9" Major="1" Minor="1" ParentModule="Local" ParentModPortId="1" Inhibited="false" MajorFault="false">',
+    '<Ports><Port Id="1" Address="2" Type="Compact" Upstream="true"/></Ports>',
+    "</Module>",
+    '<Module Name="Drive" CatalogNumber="ETHERNET-MODULE" Vendor="1" ProductType="0" ProductCode="18" Major="1" Minor="1" ParentModule="Local" ParentModPortId="2" Inhibited="false" MajorFault="false">',
+    '<Ports><Port Id="2" Address="192.168.1.99" Type="Ethernet" Upstream="true"/></Ports>',
+    "</Module>",
+    "</Modules>",
+  ].join("\n");
+
+  it("the local cards become module lines; the controller and other modules are left out", () => {
+    const src = ["io", "  start_btn Local:1:I.Data.0", "  lamp Local:2:O.Data.3", "end", ...chart].join("\n");
+    const xml = exportL5X(src, { fileName: "t.qsfc" }).text!.replace(/<Modules Use="Context">[\s\S]*?<\/Modules>/, MODULES).replace('TargetType="Program"', 'TargetType="Controller"');
+    const r = importL5X(xml);
+    const lines = r.source.split("\n");
+    expect(lines.filter((l) => l.startsWith("module "))).toEqual([
+      'module Discrete_IO  1769-IQ16  slot 1  "Boutons"',
+      "module Relays  1769-OW8  slot 2",
+    ]);
+    expect(lines.indexOf("module Relays  1769-OW8  slot 2")).toBeLessThan(lines.indexOf("io"));
+    expect(r.notes.map((n) => n.text)).toEqual(expect.arrayContaining([
+      "2 I/O cards of the local chassis kept as `module` lines",
+      "1 module not in the local chassis left out (Drive): qSFC declares local cards only",
+    ]));
+    expect(compile(r.source).diagnostics.filter((d) => /^(E42[78]|W406)$/.test(d.code))).toEqual([]);
+    // and the export refers to them by name again
+    const back = exportL5X(r.source, { fileName: "t.qsfc" }).text!;
+    expect(back).toContain('<Module Use="Reference" Name="Discrete_IO">');
+    expect(back).toContain('<Module Use="Reference" Name="Relays">');
   });
 });

@@ -1,8 +1,8 @@
 # Studio checks to do
 
-What qSFC writes or reads that has not been imported into Studio 5000 yet. At the end of the
-ladder phase (5a–5e), a test pack in `testpack/` covers every open line below, so it can all be
-checked in one sitting. Tick a line (and remove `UNVERIFIED` from the code) once Studio accepts it.
+What qSFC writes or reads that has not been imported into Studio 5000 yet. Phases 1 to 5 are
+verified. **Phase 6 is one session (S1): import one file, look, Verify, export it back.** Tick a
+line (and remove `UNVERIFIED` / `[Verify]` from the code) once Studio confirms it.
 
 ## Phase 5 · ladder
 
@@ -22,35 +22,62 @@ Test pack: **testpack/tp16_ladder** (`.qsfc`, `.L5X`, `.diagram.txt`) covers L1�
 | ✅ L10 | Instructions passed through unchecked (`[SFR seq, s1]`, `[OSR a b]`, `[MSG …]`) | `src/ladder/export.ts` | Import; Verify |
 | ✅ L11 | Import of a ladder routine with a COUNTER, OSR, CPT, nested branches (a Studio export, read back) | `src/import/index.ts` | Export a ladder routine from Studio, import it in QuickSFC, export again, re-import in Studio |
 
-## Phase 6a · data types
+## Phase 6 · session S1: one import, one export (gathered 2026-12-16)
 
-Test packs: **testpack/tp18_integers** covers T1–T3, **tp20_strings** T4–T6, **tp21_arrays** T7–T9, **tp22_structures** T10–T12, **tp23_aoi** A1–A4, **tp24_logix_forms** T13–T19; their README sections say what to look at. Phase 6 is checked in Studio in one session, once all of it is built (decided 2026-11-30): the packs pile up until then.
+Everything Phase 6 (6a to 6e) writes or reads that Studio hasn't seen yet, in **one file**:
+**testpack/tp25_phase6.L5X** (from `tp25_phase6.qsfc`). It holds what tp18 to tp24 test, plus the
+6c and 6d points. Keep tp18 to tp24 only to narrow down an import error to one area.
 
-| # | What | Where in the code | How to check |
-|---|---|---|---|
-| T1 | SINT, INT, LINT tags with a value: `DataType="INT"`, L5K and Decorated as DINT's | `src/l5x/index.ts` intTag | Import; the tags show their type and value |
-| T2 | They work in ST and ladder (`medium := medium + 1;`, `[MOV ratio medium]`, `medium > 30000`) | (Studio itself) | Verify: 0 errors; optionally run: `medium` reaches 32767 then wraps, MOV of 2.5 gives 2 |
-| T3 | Studio's export of them reads back as `tag x : INT = …` | `src/import/index.ts` | Export the program from Studio, open it in QuickSFC: same tag lines |
-| T4 | STRING tags (testpack/tp20_strings): the tag line (no Radix), L5K `[LEN,'DATA']` and Decorated LEN / DATA as the STRING members Studio writes (tp19) | `src/l5x/index.ts` stringTag | Import; `recipe` shows Batch A, `note` Operator's note, `message` empty |
-| T5 | `recipe.LEN`, string assignment and comparison in ST and conditions | (Studio itself) | Verify: 0 errors |
-| T6 | Studio's export of STRING tags reads back as `tag x : STRING = '…'` | `src/import/index.ts` | Export the program, open it in QuickSFC: same tag lines |
-| T7 | Array tags (testpack/tp21_arrays): `Dimensions="N"`; DINT as Studio's own (LogixLibraries); REAL, BOOL (32 bits per DINT in L5K), STRING, TIMER (a preset per element) in the same shape | `src/l5x/index.ts` arrayTag | Import; each array shows its size and the values written |
-| T8 | Elements in ladder: `MOV(7,counts[i])` (a variable index), `TON(timers[1],?,?)` with its preset in the tag, `XIC(flags[3])`, `timers[1].DN`, `ADD(levels[1],1.0,levels[2])` | (Studio itself) | Verify: 0 errors; optionally run: `done` after 3 s with `flags[3]` on |
-| T9 | Studio's export of arrays reads back as `tag x : ARRAY[0..N] OF T` and `[i] = v` lines | `src/import/index.ts` | Export the program, open it in QuickSFC: same lines |
-| T10 | User-defined types (testpack/tp22_structures): `<DataType>` in the context; BOOL members as `BIT` of a hidden `ZZZZZZZZZZ…` SINT; an array, a STRING, a TIMER and another type as members; `<Dependencies>` | `src/l5x/structs.ts` dataTypeLines | Import; Data Types → User-Defined shows Pump and Line with their members and descriptions |
-| T11 | Tags of those types with values: L5K and Decorated data (the shape of Studio's own, which tp19 reads back and writes again identically) | `src/l5x/structs.ts` | `p1` shows ready 1, speed 1500, faults[2] 7, name P-101, start_t PRE 3000; `line1.pumps[1]` speed 20, name P-202 |
-| T12 | Members in ladder and ST: `TON(p1.start_t,?,?)`, `XIC(p1.start_t.DN)OTE(p1.running)`, `MOV(2,line1.count)`, `line1.pumps[i].speed := p1.speed / 2.0` | (Studio itself) | Verify: 0 errors |
-| A1 | Add-On Instruction definitions (testpack/tp23_aoi): `<AddOnInstructionDefinitions>` in the context; EnableIn / EnableOut, Input / Output parameters with default data, an InOut parameter, local tags (a BOOL, a TIMER), a ladder Logic and an ST Logic | `src/l5x/aoi.ts` | Import; Add-On Instructions shows Seal (rev 1.2) and Scale with their parameters, local tags and logic |
-| A2 | Instances: L5K with the BOOLs packed in a leading DINT, then the other members (tp19's GEMMA instance writes back identically) | `src/l5x/structs.ts` aoiL5K | `m1` EnableIn 1; `lvl.Span` 250; `pumps` two instances |
-| A3 | Calls: `Seal(m1,starts)` in a rung, `Seal(pumps[i],pump_starts)` (an element, EnableOut as the rung's output), `Scale(lvl);` in an SFC action | (Studio itself) | Verify: 0 errors |
-| A4 | Studio's export of a program with AOIs reads back as `aoi` blocks, instances and calls | `src/import/aoi.ts` | Export the program, open it in QuickSFC: the same blocks (tp19's GEMMA already does) |
-| T13 | Unsigned integers (testpack/tp24_logix_forms): `counts : UDINT = 4000000000`, `level : USINT = 200`, in DINT's shape with their own DataType | `src/l5x/index.ts` intTag | Import; the two tags show their type and value |
-| T14 | A string type: `<DataType Name="STR_16" Family="StringFamily">` (LEN, DATA SINT[16]); a tag, an array and a structure member of it, L5K padded to 16, Decorated DATA carrying `STR_16` | `src/l5x/structs.ts` dataTypeLines | Data Types → Strings shows STR_16 (16); `label` = Feed pump, `names[1]` = Mixer, `st1.name` = S-01 |
-| T15 | A MESSAGE tag with its setup: `<Data Format="Message"><MessageParameters MessageType="CIP Generic" …/>` (the shape of LogixLibraries' own) | `src/l5x/index.ts` messageTag | Open `ident_msg`'s configuration: CIP Generic, service 0E, class 1, instance 1, attribute 1, destination `vendor` |
-| T16 | An AOI with alias parameters (`Inp` for the local `Inputs`, `Inp_Stop` for its bit 2: TagType Alias, no data) and Required parameters (`Inp`, `Sts_OK`) | `src/l5x/aoi.ts` | Ilk's parameters: Inp and Inp_Stop are aliases, Inp and Sts_OK Required |
-| T17 | Calls with required parameters `Ilk(ilk1,inputs_word,ok1)`, `MSG(ident_msg)`, `inputs_word.[level MOD 32] := 1;` (an indirect bit), `AND` on DINTs | (Studio itself) | Verify: 0 errors |
-| T18 | Names that are qSFC keywords: the tag `Step`, Ilk's local `Init` | (Studio itself) | Verify: 0 errors |
-| T19 | `ratio : LREAL` (L5K with 16 decimals); type `Flags`: `Enabled` a BIT of `Status` (Target, BitNumber; no hidden SINT), `Coils : BOOL[32]` one value per element in the L5K (`2#0,2#0,2#0,2#1,…`) | `src/l5x/structs.ts` | `ratio` = 0.333333333333; Data Types → Flags shows Enabled as bit 0 of Status; `fl.Enabled` = 1, `fl.Coils[3]` = 1 |
+### 1. Prepare the project (once)
+
+1. A new project with a **CompactLogix 5370** controller on a 1769 bus (for example 1769-L33ER), v32 or newer. Note the version.
+2. I/O Configuration → 1769 Bus: add a **1769-IQ16** in **slot 1** named **Discrete_IO**, and a **1769-OW8** in **slot 2** named **Relays**.
+3. Save the project (a bad L5X can crash Studio, L5X_GUIDE §9).
+
+### 2. Import, then Verify
+
+MainTask → Add → **Import Program…** → `tp25_phase6.L5X` → OK (accept the defaults). Then right-click the program → **Verify**.
+Report the import messages and the Verify errors **verbatim** (or a screenshot). Expected: 0 errors; F7 is a question.
+
+### 3. Look at the data (the Program Tags, Data Types, Add-On Instructions)
+
+| # | Where | Expected |
+|---|---|---|
+| M1 | Import dialog / messages | The references to **Discrete_IO** and **Relays** resolve to the project's cards: no "module not found" |
+| M2 | Verify | `start_btn`, `stop_btn` (Local:1:I.Data.0, .1) and `lamp` (Local:2:O.Data.3) resolve: no "target of this alias was not found" |
+| T1 | Tags | `small` SINT −5, `medium` INT 32000, `big` DINT 100000, `huge` LINT 5000000000 |
+| T4 | Tags | `recipe` = Batch A, `note` = Operator's note, `message` empty |
+| T7 | Tags | `counts[0]` 31, `counts[4]` −2; `levels[1]` 2.5; `flags[0]`, `flags[3]` 1; `names[1]` Batch B; `timers[1].PRE` 3000 |
+| T10 | Data Types → User-Defined | **Pump** (running, ready, speed, faults[4], name, start_t, with descriptions) and **Line** (pumps[2] of Pump, count) |
+| T11 | Tags | `p1`: ready 1, speed 1500, faults[2] 7, name P-101, start_t.PRE 3000; `line1`: pumps[1].speed 20, pumps[1].name P-202, count 2 |
+| A1 | Add-On Instructions | **Seal** (rev 1.2, ladder; Starts InOut; locals Was, T), **Scale** (ST; Span default 100.0), **Many**, **Ilk** (rev 1.1) |
+| A2 | Tags | `m1.EnableIn` 1; `lvl.Span` 250; `pumps` 2 elements; Seal's local `T` PRE 3000 |
+| A5 | Tags | `mb` (34 BOOLs, two DINTs in its data): `mb.b01` 1, `mb.b31` 1, `mb.EnableIn` 1, the other b's 0 |
+| T13 | Tags | `ucounts` UDINT 4000000000; `level` USINT 200 |
+| T14 | Data Types → Strings | **STR_16** (16); `label` Feed pump, `snames[1]` Mixer, `st1.name` S-01 |
+| T15 | `ident_msg` → Configure | CIP Generic, service 0E, class 1, instance 1, attribute 1, destination `vendor` |
+| T16 | Ilk's parameters | Inp and Inp_Stop are aliases (of Inputs, Inputs.2); Inp and Sts_OK are Required |
+| T19 | Tags, Data Types | `lratio` LREAL 0.333333333333; **Flags**: Enabled = bit 0 of Status, Coils BOOL[32]; `fl.Enabled` 1, `fl.Coils[3]` 1 |
+| T20 | `blank_msg` | Imported, with an empty (unconfigured) message setup |
+| F1 | Tags | `ft` FBD_TIMER: PRE 2000, EnableIn 1 |
+| F2 | Tags | `ft_r` FBD_TIMER: PRE 1000, **Reset 1** (the bit qSFC puts in its L5K) |
+| F3 | Tags | `fc` FBD_COUNTER PRE 10, `fo` FBD_ONESHOT: both imported from Decorated data only (no L5K) |
+
+**Verify alone answers:** T2 (INT, SINT, LINT in ST and MOV), T5 (`recipe.LEN`, STRING compare), T8 (array elements in ladder), T12 (members in ladder and CPT), A3 (AOI calls), T17 (required parameters, MSG, indirect bit, AND on DINTs), T18 (`Step`, `Init` as names), **F4** (the 13 ST functions, routine `stmts`), **F5** (CPT's SQR, TRN, ACS, ASN, ATN, rung 6 of `lines`), **F6** (FOR / EXIT / WHILE / REPEAT / CASE ranges / `RETURN;`). **F7:** `w := 40000;` on an INT: Verify error, warning, or nothing? (qSFC warns W405.)
+
+### 4. Export it back (answers the "read back" checks)
+
+File → **Save As…** → type **.L5X** (the whole project) → send me the file. With it I check, without you:
+T3, T6, T9 (integers, strings, arrays come back as written), A4 (AOIs, instances, calls), **M3** (a controller export's cards import as `module` lines), **F8** (Studio's own L5K for FBD_TIMER, FBD_COUNTER, FBD_ONESHOT, and their member order).
+
+### 5. Only if you can run it (a controller or an emulator)
+
+Go online, set the program running, then read:
+| # | Tag | Question |
+|---|---|---|
+| R1 | `passes` | 3 (FOR reads its end value once) or 5 (re-reads `lim`)? qSFC assumes 3. |
+| R2 | `root` | SQRT(−4.0): 2.0 (qSFC's guess), NaN, or a fault? |
+| R3 | `quot`, `rquot`, controller faults | `quot` 7 and `rquot` +Inf, with a minor fault type 4 code 4 (qSFC's model, from Rockwell's DIV / MOD help)? |
 
 ## Older lines still marked UNVERIFIED in the code
 

@@ -1,0 +1,168 @@
+== st main (main) ==
+calls: ints, strings, arrays, structs, aois, forms, fbd, stmts
+
+  call ints;
+  call strings;
+  call arrays;
+  call structs;
+  call aois;
+  call forms;
+  call fbd;
+  call stmts;
+
+== sfc ints ==
+called by: main
+calls: rounding
+
+╔═══════════╗ ◄ from T3
+║ ints_idle ║
+╚═════╤═════╝
+      ┼ start_btn
+┌─────┴─────┐
+│   count   │─[ medium := medium + 1; … ]
+└─────┬─────┘
+      ┼ count.T >= 2000
+┌─────┴─────┐
+│  convert  │─[ call rounding; ]
+└─────┬─────┘
+      ┼ stop_btn
+      → ints_idle (T3)
+
+== ladder rounding ==
+called by: ints
+
+  rung [MOV ratio medium]  "T2: MOV REAL to INT: 2.5 rounds to 2 (half to even)"
+  rung medium > 30000  ( lamp )  "T2: a comparison on an INT; M2: an output of Relays"
+
+  // 6a-2
+
+== sfc strings ==
+called by: main
+
+╔═══════════╗ ◄ from T6
+║ str_idle  ║
+╚═════╤═════╝
+      ┼ start_btn
+┌─────┴─────┐
+│  label_s  │─[ message := 'Filling'; … ]
+└─────┬─────┘
+      ┼ recipe = 'Batch A' AND length = 7
+┌─────┴─────┐
+│ str_done  │─[ message := 'Done'; ]
+└─────┬─────┘
+      ┼ stop_btn
+      → str_idle (T6)
+
+== ladder arrays ==
+called by: main
+
+  rung start_btn  [MOV 7 counts[i]]           "T8: MOV into the element at i"
+  rung flags[3]  [TON timers[1] 3s]           "T8: a contact on a BOOL element, a TON on a TIMER element"
+  rung timers[1].DN  ( arr_done )             "T8: a member of an element"
+  rung counts[0] > 30  [ADD levels[1] 1.0 levels[2]]  "T8: elements in a comparison and in ADD"
+  rung start_btn  [MOV names[1] names[0]]     "T8: a STRING element copied"
+
+  // 6a-4
+
+== ladder structs ==
+called by: main
+
+  rung p1.ready  [TON p1.start_t 3s]   "T12: TON on a member TIMER"
+  rung p1.start_t.DN  ( p1.running )   "T12: DN of a member, a BOOL member as a coil"
+  rung start_btn  [MOV 2 line1.count]  "T12: MOV into a member"
+  rung [line1.pumps[i].speed := p1.speed / 2.0]  "T12: members and an element in CPT"
+
+  // 6b
+
+== ladder aois ==
+called by: main
+
+  rung start_btn  [MOV 1 i]  "A3: the pump in use"
+  rung [Seal m1 starts]  "A3: EnableIn on, every scan"
+  rung m1.Late  [Seal pumps[i] pump_starts]  ( pumps_on )  "A3: EnableOut is the rung's output"
+  rung [Many mb]  "A5"
+  rung lvl.Value > 200.0  ( lvl_high )
+
+  // Logix forms, and Scale called from ST
+
+== st forms ==
+called by: main
+calls: lines
+
+  Scale(lvl);
+  ucounts := ucounts + 1;
+  ratio := ratio * 2.0;
+  lratio := lratio * 2.0;
+  fl.Coils[0] := fl.Enabled;
+  inputs_word.[level MOD 32] := TRUE;
+  Step := (inputs_word AND 1) <> 0;  // T18, and AND bit by bit on a DINT
+  call lines;
+
+== ladder lines ==
+called by: forms
+
+  rung [Ilk ilk1 inputs_word ok1]  "T17: instance, then the required Inp and Sts_OK"
+  rung start_btn  [MSG ident_msg]  "T17: MSG on a MESSAGE tag"
+  rung ident_msg.DN  ( msg_done )
+  rung [snames[0] := label]  "T14: a string type's tag copied"
+  rung [level := level + 1]  "T13: USINT"
+  rung [k := SQR(ABS(n)) + TRN(x) + ACS(x) + ASN(x) + ATN(x)]  "F5: CPT's own names for the functions"
+
+  // 6c: FBD instructions in ST
+
+== st fbd ==
+called by: main
+
+  ft.TimerEnable := start_btn;
+  TONR(ft);
+  ft_r.TimerEnable := start_btn;
+  TONR(ft_r);
+  fc.CUEnable := start_btn;
+  fc.CDEnable := stop_btn;
+  CTUD(fc);
+  fo.InputBit := start_btn;
+  OSRI(fo);
+  IF fo.OutputBit AND ft.DN AND fc.DN THEN
+    n := n + 1;
+  END_IF;
+
+== st stmts ==
+called by: main
+
+  y := ABS(x) + ACOS(x) + ASIN(x) + ATAN(x) + COS(x) + DEG(x) + LN(x) + LOG(x);  // F4
+  y := y + RAD(x) + SIN(x) + SQRT(x) + TAN(x) + TRUNC(x);                          // F4
+  k := 0;
+  FOR n := 1 TO 10 BY 1 DO   // F6
+    k := k + n;
+    IF k > 30 THEN
+      EXIT;
+    END_IF;
+  END_FOR;
+  WHILE k > 0 DO
+    k := k - 7;
+  END_WHILE;
+  REPEAT
+    k := k + 1;
+  UNTIL k >= 3
+  END_REPEAT;
+  CASE k OF
+    3: w := 1;
+    4..9: w := 2;
+  ELSE
+    w := 0;
+  END_CASE;
+  w := 40000;  // F7: past an INT (W405 in qSFC): does Studio accept the line?
+  // R1 to R3: answered only by running the program (a controller or an emulator)
+  lim := 3;
+  passes := 0;
+  FOR n := 1 TO lim DO
+    lim := 5;
+    passes := passes + 1;
+  END_FOR;
+  root := SQRT(-4.0);
+  quot := 7 / zero;
+  rquot := 1.5 / rzero;
+  IF stop_btn THEN
+    RETURN;    // F6
+  END_IF;
+  k := k + 1;

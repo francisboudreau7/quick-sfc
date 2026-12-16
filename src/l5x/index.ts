@@ -390,10 +390,13 @@ function moduleLines(tags: TagInfo[], modules: readonly ModuleDecl[] = []): stri
  * A MESSAGE tag (decided 2026-11-30): its setup as Studio writes it, `<Data Format="Message">`
  * with one `<MessageParameters>` attribute per value line, in their order (LogixLibraries'
  * System_Program). UNVERIFIED by a Studio import of a qSFC export; one without a setup is written
- * with an empty `<MessageParameters/>` (set it up in Studio).
+ * with `<MessageParameters MessageType="Unconfigured"/>`, the schema's word (set it up in Studio).
  */
 function messageTag(t: TagInfo): TagLines {
-  const attrs = (t.values ?? []).map((v) => ` ${v.path}="${esc(String(v.value))}"`).join("");
+  // MessageType is required (Rockwell's schema): `Unconfigured` when the file gives no setup [Verify]
+  const values = t.values ?? [];
+  const typed = values.some((v) => v.path.toLowerCase() === "messagetype");
+  const attrs = (typed ? "" : ' MessageType="Unconfigured"') + values.map((v) => ` ${v.path}="${esc(String(v.value))}"`).join("");
   // no Constant attribute on a MESSAGE tag (Studio's own)
   const lines = baseTag(t.name, "MESSAGE", ['<Data Format="Message">', `<MessageParameters${attrs}/>`, "</Data>"], t.description, null);
   lines.lines[0] = lines.lines[0]!.replace(' Constant="false"', "");

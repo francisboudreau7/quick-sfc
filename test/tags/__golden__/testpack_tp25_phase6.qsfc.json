@@ -1,0 +1,2721 @@
+{
+ "tags": [
+  {
+   "name": "arr_done",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 234,
+     "col": 22,
+     "endLine": 234,
+     "endCol": 30
+    }
+   ],
+   "writes": [
+    {
+     "line": 234,
+     "col": 22,
+     "endLine": 234,
+     "endCol": 30
+    }
+   ]
+  },
+  {
+   "name": "big",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 208,
+     "col": 18,
+     "endLine": 208,
+     "endCol": 21
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 19,
+     "col": 5,
+     "endLine": 19,
+     "endCol": 8
+    },
+    "by": "tag"
+   },
+   "description": "T1: DINT (32 bits)",
+   "initial": 100000
+  },
+  {
+   "name": "blank_msg",
+   "type": "MESSAGE",
+   "declared": true,
+   "uses": [],
+   "declaredAt": {
+    "span": {
+     "line": 149,
+     "col": 5,
+     "endLine": 149,
+     "endCol": 14
+    },
+    "by": "tag"
+   },
+   "description": "T20: a MESSAGE with no setup"
+  },
+  {
+   "name": "counts",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 232,
+     "col": 24,
+     "endLine": 232,
+     "endCol": 30
+    },
+    {
+     "line": 235,
+     "col": 6,
+     "endLine": 235,
+     "endCol": 12
+    }
+   ],
+   "writes": [
+    {
+     "line": 232,
+     "col": 24,
+     "endLine": 232,
+     "endCol": 30
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 30,
+     "col": 5,
+     "endLine": 30,
+     "endCol": 11
+    },
+    "by": "tag"
+   },
+   "description": "T7: DINT (Studio's own shape)",
+   "dims": 5,
+   "elements": [
+    {
+     "index": 0,
+     "value": 31
+    },
+    {
+     "index": 4,
+     "value": -2
+    }
+   ]
+  },
+  {
+   "name": "fc",
+   "type": "STRUCT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 278,
+     "col": 3,
+     "endLine": 278,
+     "endCol": 5
+    },
+    {
+     "line": 279,
+     "col": 3,
+     "endLine": 279,
+     "endCol": 5
+    },
+    {
+     "line": 280,
+     "col": 8,
+     "endLine": 280,
+     "endCol": 10
+    },
+    {
+     "line": 283,
+     "col": 33,
+     "endLine": 283,
+     "endCol": 35
+    }
+   ],
+   "writes": [
+    {
+     "line": 278,
+     "col": 3,
+     "endLine": 278,
+     "endCol": 5
+    },
+    {
+     "line": 279,
+     "col": 3,
+     "endLine": 279,
+     "endCol": 5
+    },
+    {
+     "line": 280,
+     "col": 8,
+     "endLine": 280,
+     "endCol": 10
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 173,
+     "col": 5,
+     "endLine": 173,
+     "endCol": 7
+    },
+    "by": "tag"
+   },
+   "description": "F3: Decorated data only",
+   "udt": "FBD_COUNTER",
+   "values": [
+    {
+     "path": "PRE",
+     "value": 10
+    }
+   ]
+  },
+  {
+   "name": "fl",
+   "type": "STRUCT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 259,
+     "col": 3,
+     "endLine": 259,
+     "endCol": 5
+    },
+    {
+     "line": 259,
+     "col": 18,
+     "endLine": 259,
+     "endCol": 20
+    }
+   ],
+   "writes": [
+    {
+     "line": 259,
+     "col": 3,
+     "endLine": 259,
+     "endCol": 5
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 130,
+     "col": 5,
+     "endLine": 130,
+     "endCol": 7
+    },
+    "by": "tag"
+   },
+   "udt": "Flags",
+   "values": [
+    {
+     "path": "Status",
+     "value": 5
+    },
+    {
+     "path": "Coils[3]",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "name": "flags",
+   "type": "BOOL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 233,
+     "col": 6,
+     "endLine": 233,
+     "endCol": 11
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 35,
+     "col": 5,
+     "endLine": 35,
+     "endCol": 10
+    },
+    "by": "tag"
+   },
+   "description": "T7: BOOL, 32 bits in one DINT",
+   "dims": 32,
+   "elements": [
+    {
+     "index": 0,
+     "value": 1
+    },
+    {
+     "index": 3,
+     "value": 1
+    }
+   ]
+  },
+  {
+   "name": "fo",
+   "type": "STRUCT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 281,
+     "col": 3,
+     "endLine": 281,
+     "endCol": 5
+    },
+    {
+     "line": 282,
+     "col": 8,
+     "endLine": 282,
+     "endCol": 10
+    },
+    {
+     "line": 283,
+     "col": 6,
+     "endLine": 283,
+     "endCol": 8
+    }
+   ],
+   "writes": [
+    {
+     "line": 281,
+     "col": 3,
+     "endLine": 281,
+     "endCol": 5
+    },
+    {
+     "line": 282,
+     "col": 8,
+     "endLine": 282,
+     "endCol": 10
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 174,
+     "col": 5,
+     "endLine": 174,
+     "endCol": 7
+    },
+    "by": "tag"
+   },
+   "description": "F3: Decorated data only",
+   "udt": "FBD_ONESHOT"
+  },
+  {
+   "name": "ft",
+   "type": "STRUCT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 274,
+     "col": 3,
+     "endLine": 274,
+     "endCol": 5
+    },
+    {
+     "line": 275,
+     "col": 8,
+     "endLine": 275,
+     "endCol": 10
+    },
+    {
+     "line": 283,
+     "col": 23,
+     "endLine": 283,
+     "endCol": 25
+    }
+   ],
+   "writes": [
+    {
+     "line": 274,
+     "col": 3,
+     "endLine": 274,
+     "endCol": 5
+    },
+    {
+     "line": 275,
+     "col": 8,
+     "endLine": 275,
+     "endCol": 10
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 170,
+     "col": 5,
+     "endLine": 170,
+     "endCol": 7
+    },
+    "by": "tag"
+   },
+   "description": "F1: preset on the tag line",
+   "udt": "FBD_TIMER",
+   "values": [
+    {
+     "path": "PRE",
+     "value": 2000
+    }
+   ]
+  },
+  {
+   "name": "ft_r",
+   "type": "STRUCT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 276,
+     "col": 3,
+     "endLine": 276,
+     "endCol": 7
+    },
+    {
+     "line": 277,
+     "col": 8,
+     "endLine": 277,
+     "endCol": 12
+    }
+   ],
+   "writes": [
+    {
+     "line": 276,
+     "col": 3,
+     "endLine": 276,
+     "endCol": 7
+    },
+    {
+     "line": 277,
+     "col": 8,
+     "endLine": 277,
+     "endCol": 12
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 171,
+     "col": 5,
+     "endLine": 171,
+     "endCol": 9
+    },
+    "by": "tag"
+   },
+   "description": "F2: Reset set in the data",
+   "udt": "FBD_TIMER",
+   "values": [
+    {
+     "path": "PRE",
+     "value": 1000
+    },
+    {
+     "path": "Reset",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "name": "huge",
+   "type": "LINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 208,
+     "col": 3,
+     "endLine": 208,
+     "endCol": 7
+    },
+    {
+     "line": 208,
+     "col": 11,
+     "endLine": 208,
+     "endCol": 15
+    }
+   ],
+   "writes": [
+    {
+     "line": 208,
+     "col": 3,
+     "endLine": 208,
+     "endCol": 7
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 20,
+     "col": 5,
+     "endLine": 20,
+     "endCol": 9
+    },
+    "by": "tag"
+   },
+   "description": "T1: LINT (64 bits), past what a DINT holds",
+   "initial": 5000000000
+  },
+  {
+   "name": "i",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 232,
+     "col": 31,
+     "endLine": 232,
+     "endCol": 32
+    },
+    {
+     "line": 243,
+     "col": 19,
+     "endLine": 243,
+     "endCol": 20
+    },
+    {
+     "line": 247,
+     "col": 24,
+     "endLine": 247,
+     "endCol": 25
+    },
+    {
+     "line": 249,
+     "col": 27,
+     "endLine": 249,
+     "endCol": 28
+    }
+   ],
+   "writes": [
+    {
+     "line": 247,
+     "col": 24,
+     "endLine": 247,
+     "endCol": 25
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 42,
+     "col": 5,
+     "endLine": 42,
+     "endCol": 6
+    },
+    "by": "tag"
+   },
+   "description": "T8, T12, A3: a variable index"
+  },
+  {
+   "name": "ident_msg",
+   "type": "MESSAGE",
+   "declared": true,
+   "uses": [
+    {
+     "line": 266,
+     "col": 22,
+     "endLine": 266,
+     "endCol": 31
+    },
+    {
+     "line": 267,
+     "col": 6,
+     "endLine": 267,
+     "endCol": 15
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 137,
+     "col": 5,
+     "endLine": 137,
+     "endCol": 14
+    },
+    "by": "tag"
+   },
+   "description": "T15: reads the Identity object",
+   "values": [
+    {
+     "path": "MessageType",
+     "value": "CIP Generic"
+    },
+    {
+     "path": "RequestedLength",
+     "value": "0"
+    },
+    {
+     "path": "ConnectedFlag",
+     "value": "2"
+    },
+    {
+     "path": "ConnectionPath",
+     "value": "THIS"
+    },
+    {
+     "path": "CommTypeCode",
+     "value": "0"
+    },
+    {
+     "path": "ServiceCode",
+     "value": "16#000e"
+    },
+    {
+     "path": "ObjectType",
+     "value": "16#0001"
+    },
+    {
+     "path": "TargetObject",
+     "value": "1"
+    },
+    {
+     "path": "AttributeNumber",
+     "value": "16#0001"
+    },
+    {
+     "path": "LocalIndex",
+     "value": "0"
+    },
+    {
+     "path": "DestinationTag",
+     "value": "vendor"
+    }
+   ]
+  },
+  {
+   "name": "ilk1",
+   "type": "STRUCT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 265,
+     "col": 11,
+     "endLine": 265,
+     "endCol": 15
+    }
+   ],
+   "writes": [
+    {
+     "line": 265,
+     "col": 11,
+     "endLine": 265,
+     "endCol": 15
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 164,
+     "col": 5,
+     "endLine": 164,
+     "endCol": 9
+    },
+    "by": "tag"
+   },
+   "udt": "Ilk"
+  },
+  {
+   "name": "inputs_word",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 260,
+     "col": 3,
+     "endLine": 260,
+     "endCol": 14
+    },
+    {
+     "line": 261,
+     "col": 12,
+     "endLine": 261,
+     "endCol": 23
+    },
+    {
+     "line": 265,
+     "col": 17,
+     "endLine": 265,
+     "endCol": 28
+    }
+   ],
+   "writes": [
+    {
+     "line": 260,
+     "col": 3,
+     "endLine": 260,
+     "endCol": 14
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 165,
+     "col": 5,
+     "endLine": 165,
+     "endCol": 16
+    },
+    "by": "tag"
+   }
+  },
+  {
+   "name": "k",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 270,
+     "col": 7,
+     "endLine": 270,
+     "endCol": 8
+    },
+    {
+     "line": 291,
+     "col": 3,
+     "endLine": 291,
+     "endCol": 4
+    },
+    {
+     "line": 293,
+     "col": 5,
+     "endLine": 293,
+     "endCol": 6
+    },
+    {
+     "line": 293,
+     "col": 10,
+     "endLine": 293,
+     "endCol": 11
+    },
+    {
+     "line": 294,
+     "col": 8,
+     "endLine": 294,
+     "endCol": 9
+    },
+    {
+     "line": 298,
+     "col": 9,
+     "endLine": 298,
+     "endCol": 10
+    },
+    {
+     "line": 299,
+     "col": 5,
+     "endLine": 299,
+     "endCol": 6
+    },
+    {
+     "line": 299,
+     "col": 10,
+     "endLine": 299,
+     "endCol": 11
+    },
+    {
+     "line": 302,
+     "col": 5,
+     "endLine": 302,
+     "endCol": 6
+    },
+    {
+     "line": 302,
+     "col": 10,
+     "endLine": 302,
+     "endCol": 11
+    },
+    {
+     "line": 303,
+     "col": 9,
+     "endLine": 303,
+     "endCol": 10
+    },
+    {
+     "line": 305,
+     "col": 8,
+     "endLine": 305,
+     "endCol": 9
+    },
+    {
+     "line": 325,
+     "col": 3,
+     "endLine": 325,
+     "endCol": 4
+    },
+    {
+     "line": 325,
+     "col": 8,
+     "endLine": 325,
+     "endCol": 9
+    }
+   ],
+   "writes": [
+    {
+     "line": 270,
+     "col": 7,
+     "endLine": 270,
+     "endCol": 8
+    },
+    {
+     "line": 291,
+     "col": 3,
+     "endLine": 291,
+     "endCol": 4
+    },
+    {
+     "line": 293,
+     "col": 5,
+     "endLine": 293,
+     "endCol": 6
+    },
+    {
+     "line": 299,
+     "col": 5,
+     "endLine": 299,
+     "endCol": 6
+    },
+    {
+     "line": 302,
+     "col": 5,
+     "endLine": 302,
+     "endCol": 6
+    },
+    {
+     "line": 325,
+     "col": 3,
+     "endLine": 325,
+     "endCol": 4
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 180,
+     "col": 5,
+     "endLine": 180,
+     "endCol": 6
+    },
+    "by": "tag"
+   }
+  },
+  {
+   "name": "label",
+   "type": "STRING",
+   "declared": true,
+   "uses": [
+    {
+     "line": 268,
+     "col": 20,
+     "endLine": 268,
+     "endCol": 25
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 121,
+     "col": 5,
+     "endLine": 121,
+     "endCol": 10
+    },
+    "by": "tag"
+   },
+   "initialText": "Feed pump",
+   "udt": "STR_16"
+  },
+  {
+   "name": "lamp",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 216,
+     "col": 24,
+     "endLine": 216,
+     "endCol": 28
+    }
+   ],
+   "writes": [
+    {
+     "line": 216,
+     "col": 24,
+     "endLine": 216,
+     "endCol": 28
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 13,
+     "col": 3,
+     "endLine": 13,
+     "endCol": 7
+    },
+    "by": "io"
+   },
+   "description": "M2: bit 3 of the 1769-OW8",
+   "address": "Local:2:O.Data.3"
+  },
+  {
+   "name": "length",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 224,
+     "col": 3,
+     "endLine": 224,
+     "endCol": 9
+    },
+    {
+     "line": 225,
+     "col": 27,
+     "endLine": 225,
+     "endCol": 33
+    }
+   ],
+   "writes": [
+    {
+     "line": 224,
+     "col": 3,
+     "endLine": 224,
+     "endCol": 9
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 27,
+     "col": 5,
+     "endLine": 27,
+     "endCol": 11
+    },
+    "by": "tag"
+   },
+   "description": "T5: recipe.LEN"
+  },
+  {
+   "name": "level",
+   "type": "USINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 260,
+     "col": 16,
+     "endLine": 260,
+     "endCol": 21
+    },
+    {
+     "line": 269,
+     "col": 7,
+     "endLine": 269,
+     "endCol": 12
+    },
+    {
+     "line": 269,
+     "col": 16,
+     "endLine": 269,
+     "endCol": 21
+    }
+   ],
+   "writes": [
+    {
+     "line": 269,
+     "col": 7,
+     "endLine": 269,
+     "endCol": 12
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 114,
+     "col": 5,
+     "endLine": 114,
+     "endCol": 10
+    },
+    "by": "tag"
+   },
+   "description": "T13",
+   "initial": 200
+  },
+  {
+   "name": "levels",
+   "type": "REAL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 235,
+     "col": 27,
+     "endLine": 235,
+     "endCol": 33
+    },
+    {
+     "line": 235,
+     "col": 41,
+     "endLine": 235,
+     "endCol": 47
+    }
+   ],
+   "writes": [
+    {
+     "line": 235,
+     "col": 41,
+     "endLine": 235,
+     "endCol": 47
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 33,
+     "col": 5,
+     "endLine": 33,
+     "endCol": 11
+    },
+    "by": "tag"
+   },
+   "description": "T7: REAL",
+   "dims": 3,
+   "elements": [
+    {
+     "index": 1,
+     "value": 2.5
+    }
+   ]
+  },
+  {
+   "name": "lim",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 313,
+     "col": 3,
+     "endLine": 313,
+     "endCol": 6
+    },
+    {
+     "line": 315,
+     "col": 17,
+     "endLine": 315,
+     "endCol": 20
+    },
+    {
+     "line": 316,
+     "col": 5,
+     "endLine": 316,
+     "endCol": 8
+    }
+   ],
+   "writes": [
+    {
+     "line": 313,
+     "col": 3,
+     "endLine": 313,
+     "endCol": 6
+    },
+    {
+     "line": 316,
+     "col": 5,
+     "endLine": 316,
+     "endCol": 8
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 182,
+     "col": 5,
+     "endLine": 182,
+     "endCol": 8
+    },
+    "by": "tag"
+   },
+   "description": "R1: the FOR's end value, changed inside the loop"
+  },
+  {
+   "name": "line1",
+   "type": "STRUCT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 242,
+     "col": 24,
+     "endLine": 242,
+     "endCol": 29
+    },
+    {
+     "line": 243,
+     "col": 7,
+     "endLine": 243,
+     "endCol": 12
+    }
+   ],
+   "writes": [
+    {
+     "line": 242,
+     "col": 24,
+     "endLine": 242,
+     "endCol": 29
+    },
+    {
+     "line": 243,
+     "col": 7,
+     "endLine": 243,
+     "endCol": 12
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 65,
+     "col": 5,
+     "endLine": 65,
+     "endCol": 10
+    },
+    "by": "tag"
+   },
+   "description": "Line 1",
+   "udt": "Line",
+   "values": [
+    {
+     "path": "pumps[1].speed",
+     "value": 20
+    },
+    {
+     "path": "pumps[1].name",
+     "value": "P-202"
+    },
+    {
+     "path": "count",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "name": "lratio",
+   "type": "LREAL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 258,
+     "col": 3,
+     "endLine": 258,
+     "endCol": 9
+    },
+    {
+     "line": 258,
+     "col": 13,
+     "endLine": 258,
+     "endCol": 19
+    }
+   ],
+   "writes": [
+    {
+     "line": 258,
+     "col": 3,
+     "endLine": 258,
+     "endCol": 9
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 124,
+     "col": 5,
+     "endLine": 124,
+     "endCol": 11
+    },
+    "by": "tag"
+   },
+   "description": "T19: 64-bit REAL",
+   "initial": 0.333333333333
+  },
+  {
+   "name": "lvl",
+   "type": "STRUCT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 251,
+     "col": 6,
+     "endLine": 251,
+     "endCol": 9
+    },
+    {
+     "line": 255,
+     "col": 9,
+     "endLine": 255,
+     "endCol": 12
+    }
+   ],
+   "writes": [
+    {
+     "line": 255,
+     "col": 9,
+     "endLine": 255,
+     "endCol": 12
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 104,
+     "col": 5,
+     "endLine": 104,
+     "endCol": 8
+    },
+    "by": "tag"
+   },
+   "description": "Tank level",
+   "udt": "Scale",
+   "values": [
+    {
+     "path": "Span",
+     "value": 250
+    }
+   ]
+  },
+  {
+   "name": "lvl_high",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 251,
+     "col": 27,
+     "endLine": 251,
+     "endCol": 35
+    }
+   ],
+   "writes": [
+    {
+     "line": 251,
+     "col": 27,
+     "endLine": 251,
+     "endCol": 35
+    }
+   ]
+  },
+  {
+   "name": "m1",
+   "type": "STRUCT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 248,
+     "col": 12,
+     "endLine": 248,
+     "endCol": 14
+    },
+    {
+     "line": 249,
+     "col": 6,
+     "endLine": 249,
+     "endCol": 8
+    }
+   ],
+   "writes": [
+    {
+     "line": 248,
+     "col": 12,
+     "endLine": 248,
+     "endCol": 14
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 102,
+     "col": 5,
+     "endLine": 102,
+     "endCol": 7
+    },
+    "by": "tag"
+   },
+   "description": "Conveyor motor",
+   "udt": "Seal"
+  },
+  {
+   "name": "mb",
+   "type": "STRUCT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 250,
+     "col": 12,
+     "endLine": 250,
+     "endCol": 14
+    }
+   ],
+   "writes": [
+    {
+     "line": 250,
+     "col": 12,
+     "endLine": 250,
+     "endCol": 14
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 106,
+     "col": 5,
+     "endLine": 106,
+     "endCol": 7
+    },
+    "by": "tag"
+   },
+   "description": "A5",
+   "udt": "Many",
+   "values": [
+    {
+     "path": "b01",
+     "value": 1
+    },
+    {
+     "path": "b31",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "name": "medium",
+   "type": "INT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 206,
+     "col": 3,
+     "endLine": 206,
+     "endCol": 9
+    },
+    {
+     "line": 206,
+     "col": 13,
+     "endLine": 206,
+     "endCol": 19
+    },
+    {
+     "line": 215,
+     "col": 17,
+     "endLine": 215,
+     "endCol": 23
+    },
+    {
+     "line": 216,
+     "col": 6,
+     "endLine": 216,
+     "endCol": 12
+    }
+   ],
+   "writes": [
+    {
+     "line": 206,
+     "col": 3,
+     "endLine": 206,
+     "endCol": 9
+    },
+    {
+     "line": 215,
+     "col": 17,
+     "endLine": 215,
+     "endCol": 23
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 18,
+     "col": 5,
+     "endLine": 18,
+     "endCol": 11
+    },
+    "by": "tag"
+   },
+   "description": "T1: INT (16 bits), -32768 to 32767",
+   "initial": 32000
+  },
+  {
+   "name": "message",
+   "type": "STRING",
+   "declared": true,
+   "uses": [
+    {
+     "line": 223,
+     "col": 3,
+     "endLine": 223,
+     "endCol": 10
+    },
+    {
+     "line": 227,
+     "col": 3,
+     "endLine": 227,
+     "endCol": 10
+    }
+   ],
+   "writes": [
+    {
+     "line": 223,
+     "col": 3,
+     "endLine": 223,
+     "endCol": 10
+    },
+    {
+     "line": 227,
+     "col": 3,
+     "endLine": 227,
+     "endCol": 10
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 26,
+     "col": 5,
+     "endLine": 26,
+     "endCol": 12
+    },
+    "by": "tag"
+   },
+   "description": "T4: empty"
+  },
+  {
+   "name": "msg_done",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 267,
+     "col": 22,
+     "endLine": 267,
+     "endCol": 30
+    }
+   ],
+   "writes": [
+    {
+     "line": 267,
+     "col": 22,
+     "endLine": 267,
+     "endCol": 30
+    }
+   ]
+  },
+  {
+   "name": "n",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 270,
+     "col": 20,
+     "endLine": 270,
+     "endCol": 21
+    },
+    {
+     "line": 284,
+     "col": 5,
+     "endLine": 284,
+     "endCol": 6
+    },
+    {
+     "line": 284,
+     "col": 10,
+     "endLine": 284,
+     "endCol": 11
+    },
+    {
+     "line": 292,
+     "col": 7,
+     "endLine": 292,
+     "endCol": 8
+    },
+    {
+     "line": 293,
+     "col": 14,
+     "endLine": 293,
+     "endCol": 15
+    },
+    {
+     "line": 315,
+     "col": 7,
+     "endLine": 315,
+     "endCol": 8
+    }
+   ],
+   "writes": [
+    {
+     "line": 284,
+     "col": 5,
+     "endLine": 284,
+     "endCol": 6
+    },
+    {
+     "line": 292,
+     "col": 7,
+     "endLine": 292,
+     "endCol": 8
+    },
+    {
+     "line": 315,
+     "col": 7,
+     "endLine": 315,
+     "endCol": 8
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 179,
+     "col": 5,
+     "endLine": 179,
+     "endCol": 6
+    },
+    "by": "tag"
+   },
+   "initial": 7
+  },
+  {
+   "name": "names",
+   "type": "STRING",
+   "declared": true,
+   "uses": [
+    {
+     "line": 236,
+     "col": 22,
+     "endLine": 236,
+     "endCol": 27
+    },
+    {
+     "line": 236,
+     "col": 31,
+     "endLine": 236,
+     "endCol": 36
+    }
+   ],
+   "writes": [
+    {
+     "line": 236,
+     "col": 31,
+     "endLine": 236,
+     "endCol": 36
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 38,
+     "col": 5,
+     "endLine": 38,
+     "endCol": 10
+    },
+    "by": "tag"
+   },
+   "description": "T7: STRING",
+   "dims": 2,
+   "elements": [
+    {
+     "index": 1,
+     "value": "Batch B"
+    }
+   ]
+  },
+  {
+   "name": "note",
+   "type": "STRING",
+   "declared": true,
+   "uses": [],
+   "declaredAt": {
+    "span": {
+     "line": 25,
+     "col": 5,
+     "endLine": 25,
+     "endCol": 9
+    },
+    "by": "tag"
+   },
+   "description": "T4: a quote inside, written $'",
+   "initialText": "Operator's note"
+  },
+  {
+   "name": "ok1",
+   "type": "BOOL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 265,
+     "col": 30,
+     "endLine": 265,
+     "endCol": 33
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 166,
+     "col": 5,
+     "endLine": 166,
+     "endCol": 8
+    },
+    "by": "tag"
+   }
+  },
+  {
+   "name": "p1",
+   "type": "STRUCT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 240,
+     "col": 6,
+     "endLine": 240,
+     "endCol": 8
+    },
+    {
+     "line": 240,
+     "col": 21,
+     "endLine": 240,
+     "endCol": 23
+    },
+    {
+     "line": 241,
+     "col": 6,
+     "endLine": 241,
+     "endCol": 8
+    },
+    {
+     "line": 241,
+     "col": 23,
+     "endLine": 241,
+     "endCol": 25
+    },
+    {
+     "line": 243,
+     "col": 31,
+     "endLine": 243,
+     "endCol": 33
+    }
+   ],
+   "writes": [
+    {
+     "line": 240,
+     "col": 21,
+     "endLine": 240,
+     "endCol": 23
+    },
+    {
+     "line": 241,
+     "col": 23,
+     "endLine": 241,
+     "endCol": 25
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 59,
+     "col": 5,
+     "endLine": 59,
+     "endCol": 7
+    },
+    "by": "tag"
+   },
+   "description": "Feed pump",
+   "udt": "Pump",
+   "values": [
+    {
+     "path": "ready",
+     "value": 1
+    },
+    {
+     "path": "speed",
+     "value": 1500
+    },
+    {
+     "path": "faults[2]",
+     "value": 7
+    },
+    {
+     "path": "name",
+     "value": "P-101"
+    },
+    {
+     "path": "start_t",
+     "value": 3000
+    }
+   ]
+  },
+  {
+   "name": "passes",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 314,
+     "col": 3,
+     "endLine": 314,
+     "endCol": 9
+    },
+    {
+     "line": 317,
+     "col": 5,
+     "endLine": 317,
+     "endCol": 11
+    },
+    {
+     "line": 317,
+     "col": 15,
+     "endLine": 317,
+     "endCol": 21
+    }
+   ],
+   "writes": [
+    {
+     "line": 314,
+     "col": 3,
+     "endLine": 314,
+     "endCol": 9
+    },
+    {
+     "line": 317,
+     "col": 5,
+     "endLine": 317,
+     "endCol": 11
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 183,
+     "col": 5,
+     "endLine": 183,
+     "endCol": 11
+    },
+    "by": "tag"
+   },
+   "description": "R1: 3 if FOR reads its end value once, 5 if it re-reads it"
+  },
+  {
+   "name": "pump_starts",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 249,
+     "col": 31,
+     "endLine": 249,
+     "endCol": 42
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 110,
+     "col": 5,
+     "endLine": 110,
+     "endCol": 16
+    },
+    "by": "tag"
+   },
+   "description": "Starts of the pumps"
+  },
+  {
+   "name": "pumps",
+   "type": "STRUCT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 249,
+     "col": 21,
+     "endLine": 249,
+     "endCol": 26
+    }
+   ],
+   "writes": [
+    {
+     "line": 249,
+     "col": 21,
+     "endLine": 249,
+     "endCol": 26
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 103,
+     "col": 5,
+     "endLine": 103,
+     "endCol": 10
+    },
+    "by": "tag"
+   },
+   "description": "Pumps",
+   "udt": "Seal",
+   "dims": 2
+  },
+  {
+   "name": "pumps_on",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 249,
+     "col": 46,
+     "endLine": 249,
+     "endCol": 54
+    }
+   ],
+   "writes": [
+    {
+     "line": 249,
+     "col": 46,
+     "endLine": 249,
+     "endCol": 54
+    }
+   ]
+  },
+  {
+   "name": "quot",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 320,
+     "col": 3,
+     "endLine": 320,
+     "endCol": 7
+    }
+   ],
+   "writes": [
+    {
+     "line": 320,
+     "col": 3,
+     "endLine": 320,
+     "endCol": 7
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 186,
+     "col": 5,
+     "endLine": 186,
+     "endCol": 9
+    },
+    "by": "tag"
+   },
+   "description": "R3: 7 / zero"
+  },
+  {
+   "name": "ratio",
+   "type": "REAL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 215,
+     "col": 11,
+     "endLine": 215,
+     "endCol": 16
+    },
+    {
+     "line": 257,
+     "col": 3,
+     "endLine": 257,
+     "endCol": 8
+    },
+    {
+     "line": 257,
+     "col": 12,
+     "endLine": 257,
+     "endCol": 17
+    }
+   ],
+   "writes": [
+    {
+     "line": 257,
+     "col": 3,
+     "endLine": 257,
+     "endCol": 8
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 21,
+     "col": 5,
+     "endLine": 21,
+     "endCol": 10
+    },
+    "by": "tag"
+   },
+   "description": "a REAL, converted to INT by MOV (rounds)",
+   "initial": 2.5
+  },
+  {
+   "name": "recipe",
+   "type": "STRING",
+   "declared": true,
+   "uses": [
+    {
+     "line": 224,
+     "col": 13,
+     "endLine": 224,
+     "endCol": 19
+    },
+    {
+     "line": 225,
+     "col": 4,
+     "endLine": 225,
+     "endCol": 10
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 24,
+     "col": 5,
+     "endLine": 24,
+     "endCol": 11
+    },
+    "by": "tag"
+   },
+   "description": "T4: a value with a space",
+   "initialText": "Batch A"
+  },
+  {
+   "name": "root",
+   "type": "REAL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 319,
+     "col": 3,
+     "endLine": 319,
+     "endCol": 7
+    }
+   ],
+   "writes": [
+    {
+     "line": 319,
+     "col": 3,
+     "endLine": 319,
+     "endCol": 7
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 184,
+     "col": 5,
+     "endLine": 184,
+     "endCol": 9
+    },
+    "by": "tag"
+   },
+   "description": "R2: SQRT(-4.0)"
+  },
+  {
+   "name": "rquot",
+   "type": "REAL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 321,
+     "col": 3,
+     "endLine": 321,
+     "endCol": 8
+    }
+   ],
+   "writes": [
+    {
+     "line": 321,
+     "col": 3,
+     "endLine": 321,
+     "endCol": 8
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 188,
+     "col": 5,
+     "endLine": 188,
+     "endCol": 10
+    },
+    "by": "tag"
+   },
+   "description": "R3: 1.5 / rzero"
+  },
+  {
+   "name": "rzero",
+   "type": "REAL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 321,
+     "col": 18,
+     "endLine": 321,
+     "endCol": 23
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 187,
+     "col": 5,
+     "endLine": 187,
+     "endCol": 10
+    },
+    "by": "tag"
+   },
+   "description": "R3: a REAL divisor that is 0"
+  },
+  {
+   "name": "small",
+   "type": "SINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 207,
+     "col": 3,
+     "endLine": 207,
+     "endCol": 8
+    },
+    {
+     "line": 207,
+     "col": 12,
+     "endLine": 207,
+     "endCol": 17
+    }
+   ],
+   "writes": [
+    {
+     "line": 207,
+     "col": 3,
+     "endLine": 207,
+     "endCol": 8
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 17,
+     "col": 5,
+     "endLine": 17,
+     "endCol": 10
+    },
+    "by": "tag"
+   },
+   "description": "T1: SINT (8 bits), -128 to 127",
+   "initial": -5
+  },
+  {
+   "name": "snames",
+   "type": "STRING",
+   "declared": true,
+   "uses": [
+    {
+     "line": 268,
+     "col": 7,
+     "endLine": 268,
+     "endCol": 13
+    }
+   ],
+   "writes": [
+    {
+     "line": 268,
+     "col": 7,
+     "endLine": 268,
+     "endCol": 13
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 122,
+     "col": 5,
+     "endLine": 122,
+     "endCol": 11
+    },
+    "by": "tag"
+   },
+   "udt": "STR_16",
+   "dims": 3,
+   "elements": [
+    {
+     "index": 1,
+     "value": "Mixer"
+    }
+   ]
+  },
+  {
+   "name": "st1",
+   "type": "STRUCT",
+   "declared": true,
+   "uses": [],
+   "declaredAt": {
+    "span": {
+     "line": 133,
+     "col": 5,
+     "endLine": 133,
+     "endCol": 8
+    },
+    "by": "tag"
+   },
+   "udt": "Station",
+   "values": [
+    {
+     "path": "name",
+     "value": "S-01"
+    },
+    {
+     "path": "id",
+     "value": 7
+    }
+   ]
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 204,
+     "col": 4,
+     "endLine": 204,
+     "endCol": 13
+    },
+    {
+     "line": 221,
+     "col": 4,
+     "endLine": 221,
+     "endCol": 13
+    },
+    {
+     "line": 232,
+     "col": 6,
+     "endLine": 232,
+     "endCol": 15
+    },
+    {
+     "line": 236,
+     "col": 6,
+     "endLine": 236,
+     "endCol": 15
+    },
+    {
+     "line": 242,
+     "col": 6,
+     "endLine": 242,
+     "endCol": 15
+    },
+    {
+     "line": 247,
+     "col": 6,
+     "endLine": 247,
+     "endCol": 15
+    },
+    {
+     "line": 266,
+     "col": 6,
+     "endLine": 266,
+     "endCol": 15
+    },
+    {
+     "line": 274,
+     "col": 21,
+     "endLine": 274,
+     "endCol": 30
+    },
+    {
+     "line": 276,
+     "col": 23,
+     "endLine": 276,
+     "endCol": 32
+    },
+    {
+     "line": 278,
+     "col": 18,
+     "endLine": 278,
+     "endCol": 27
+    },
+    {
+     "line": 281,
+     "col": 18,
+     "endLine": 281,
+     "endCol": 27
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 11,
+     "col": 3,
+     "endLine": 11,
+     "endCol": 12
+    },
+    "by": "io"
+   },
+   "description": "M2: bit 0 of the 1769-IQ16",
+   "address": "Local:1:I.Data.0"
+  },
+  {
+   "name": "starts",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 248,
+     "col": 16,
+     "endLine": 248,
+     "endCol": 22
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 109,
+     "col": 5,
+     "endLine": 109,
+     "endCol": 11
+    },
+    "by": "tag"
+   },
+   "description": "Starts of m1"
+  },
+  {
+   "name": "Step",
+   "type": "BOOL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 261,
+     "col": 3,
+     "endLine": 261,
+     "endCol": 7
+    }
+   ],
+   "writes": [
+    {
+     "line": 261,
+     "col": 3,
+     "endLine": 261,
+     "endCol": 7
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 167,
+     "col": 5,
+     "endLine": 167,
+     "endCol": 9
+    },
+    "by": "tag"
+   },
+   "description": "A keyword as a tag name (T18)"
+  },
+  {
+   "name": "stop_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 212,
+     "col": 4,
+     "endLine": 212,
+     "endCol": 12
+    },
+    {
+     "line": 228,
+     "col": 4,
+     "endLine": 228,
+     "endCol": 12
+    },
+    {
+     "line": 279,
+     "col": 18,
+     "endLine": 279,
+     "endCol": 26
+    },
+    {
+     "line": 322,
+     "col": 6,
+     "endLine": 322,
+     "endCol": 14
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 12,
+     "col": 3,
+     "endLine": 12,
+     "endCol": 11
+    },
+    "by": "io"
+   },
+   "address": "Local:1:I.Data.1"
+  },
+  {
+   "name": "timers",
+   "type": "TIMER",
+   "declared": true,
+   "uses": [
+    {
+     "line": 233,
+     "col": 21,
+     "endLine": 233,
+     "endCol": 27
+    },
+    {
+     "line": 234,
+     "col": 6,
+     "endLine": 234,
+     "endCol": 12
+    }
+   ],
+   "writes": [
+    {
+     "line": 233,
+     "col": 21,
+     "endLine": 233,
+     "endCol": 27
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 40,
+     "col": 5,
+     "endLine": 40,
+     "endCol": 11
+    },
+    "by": "tag"
+   },
+   "description": "T7: TIMER, a preset per element",
+   "dims": 2,
+   "elements": [
+    {
+     "index": 1,
+     "value": 3000
+    }
+   ]
+  },
+  {
+   "name": "ucounts",
+   "type": "UDINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 256,
+     "col": 3,
+     "endLine": 256,
+     "endCol": 10
+    },
+    {
+     "line": 256,
+     "col": 14,
+     "endLine": 256,
+     "endCol": 21
+    }
+   ],
+   "writes": [
+    {
+     "line": 256,
+     "col": 3,
+     "endLine": 256,
+     "endCol": 10
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 113,
+     "col": 5,
+     "endLine": 113,
+     "endCol": 12
+    },
+    "by": "tag"
+   },
+   "description": "T13: counts past 2^31",
+   "initial": 4000000000
+  },
+  {
+   "name": "vendor",
+   "type": "INT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 148,
+     "col": 3,
+     "endLine": 148,
+     "endCol": 28
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 150,
+     "col": 5,
+     "endLine": 150,
+     "endCol": 11
+    },
+    "by": "tag"
+   }
+  },
+  {
+   "name": "w",
+   "type": "INT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 306,
+     "col": 8,
+     "endLine": 306,
+     "endCol": 9
+    },
+    {
+     "line": 307,
+     "col": 11,
+     "endLine": 307,
+     "endCol": 12
+    },
+    {
+     "line": 309,
+     "col": 5,
+     "endLine": 309,
+     "endCol": 6
+    },
+    {
+     "line": 311,
+     "col": 3,
+     "endLine": 311,
+     "endCol": 4
+    }
+   ],
+   "writes": [
+    {
+     "line": 306,
+     "col": 8,
+     "endLine": 306,
+     "endCol": 9
+    },
+    {
+     "line": 307,
+     "col": 11,
+     "endLine": 307,
+     "endCol": 12
+    },
+    {
+     "line": 309,
+     "col": 5,
+     "endLine": 309,
+     "endCol": 6
+    },
+    {
+     "line": 311,
+     "col": 3,
+     "endLine": 311,
+     "endCol": 4
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 181,
+     "col": 5,
+     "endLine": 181,
+     "endCol": 6
+    },
+    "by": "tag"
+   }
+  },
+  {
+   "name": "x",
+   "type": "REAL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 270,
+     "col": 30,
+     "endLine": 270,
+     "endCol": 31
+    },
+    {
+     "line": 270,
+     "col": 39,
+     "endLine": 270,
+     "endCol": 40
+    },
+    {
+     "line": 270,
+     "col": 48,
+     "endLine": 270,
+     "endCol": 49
+    },
+    {
+     "line": 270,
+     "col": 57,
+     "endLine": 270,
+     "endCol": 58
+    },
+    {
+     "line": 289,
+     "col": 12,
+     "endLine": 289,
+     "endCol": 13
+    },
+    {
+     "line": 289,
+     "col": 22,
+     "endLine": 289,
+     "endCol": 23
+    },
+    {
+     "line": 289,
+     "col": 32,
+     "endLine": 289,
+     "endCol": 33
+    },
+    {
+     "line": 289,
+     "col": 42,
+     "endLine": 289,
+     "endCol": 43
+    },
+    {
+     "line": 289,
+     "col": 51,
+     "endLine": 289,
+     "endCol": 52
+    },
+    {
+     "line": 289,
+     "col": 60,
+     "endLine": 289,
+     "endCol": 61
+    },
+    {
+     "line": 289,
+     "col": 68,
+     "endLine": 289,
+     "endCol": 69
+    },
+    {
+     "line": 289,
+     "col": 77,
+     "endLine": 289,
+     "endCol": 78
+    },
+    {
+     "line": 290,
+     "col": 16,
+     "endLine": 290,
+     "endCol": 17
+    },
+    {
+     "line": 290,
+     "col": 25,
+     "endLine": 290,
+     "endCol": 26
+    },
+    {
+     "line": 290,
+     "col": 35,
+     "endLine": 290,
+     "endCol": 36
+    },
+    {
+     "line": 290,
+     "col": 44,
+     "endLine": 290,
+     "endCol": 45
+    },
+    {
+     "line": 290,
+     "col": 55,
+     "endLine": 290,
+     "endCol": 56
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 177,
+     "col": 5,
+     "endLine": 177,
+     "endCol": 6
+    },
+    "by": "tag"
+   },
+   "initial": 0.5
+  },
+  {
+   "name": "y",
+   "type": "REAL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 289,
+     "col": 3,
+     "endLine": 289,
+     "endCol": 4
+    },
+    {
+     "line": 290,
+     "col": 3,
+     "endLine": 290,
+     "endCol": 4
+    },
+    {
+     "line": 290,
+     "col": 8,
+     "endLine": 290,
+     "endCol": 9
+    }
+   ],
+   "writes": [
+    {
+     "line": 289,
+     "col": 3,
+     "endLine": 289,
+     "endCol": 4
+    },
+    {
+     "line": 290,
+     "col": 3,
+     "endLine": 290,
+     "endCol": 4
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 178,
+     "col": 5,
+     "endLine": 178,
+     "endCol": 6
+    },
+    "by": "tag"
+   }
+  },
+  {
+   "name": "zero",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 320,
+     "col": 15,
+     "endLine": 320,
+     "endCol": 19
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 185,
+     "col": 5,
+     "endLine": 185,
+     "endCol": 9
+    },
+    "by": "tag"
+   },
+   "description": "R3: a divisor that is 0"
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "W404",
+   "severity": "warning",
+   "message": "tag `blank_msg` is declared but never used",
+   "span": {
+    "line": 149,
+    "col": 5,
+    "endLine": 149,
+    "endCol": 14
+   }
+  },
+  {
+   "code": "W405",
+   "severity": "warning",
+   "message": "40000 doesn't fit `w`, an INT (-32768 to 32767): the controller would store -25536 and raise a minor fault",
+   "hint": "a value from -32768 to 32767, or a larger type for `w`",
+   "span": {
+    "line": 311,
+    "col": 8,
+    "endLine": 311,
+    "endCol": 13
+   }
+  }
+ ],
+ "calls": [
+  {
+   "name": "ints",
+   "span": {
+    "line": 192,
+    "col": 8,
+    "endLine": 192,
+    "endCol": 12
+   },
+   "via": "call",
+   "from": "main"
+  },
+  {
+   "name": "strings",
+   "span": {
+    "line": 193,
+    "col": 8,
+    "endLine": 193,
+    "endCol": 15
+   },
+   "via": "call",
+   "from": "main"
+  },
+  {
+   "name": "arrays",
+   "span": {
+    "line": 194,
+    "col": 8,
+    "endLine": 194,
+    "endCol": 14
+   },
+   "via": "call",
+   "from": "main"
+  },
+  {
+   "name": "structs",
+   "span": {
+    "line": 195,
+    "col": 8,
+    "endLine": 195,
+    "endCol": 15
+   },
+   "via": "call",
+   "from": "main"
+  },
+  {
+   "name": "aois",
+   "span": {
+    "line": 196,
+    "col": 8,
+    "endLine": 196,
+    "endCol": 12
+   },
+   "via": "call",
+   "from": "main"
+  },
+  {
+   "name": "forms",
+   "span": {
+    "line": 197,
+    "col": 8,
+    "endLine": 197,
+    "endCol": 13
+   },
+   "via": "call",
+   "from": "main"
+  },
+  {
+   "name": "fbd",
+   "span": {
+    "line": 198,
+    "col": 8,
+    "endLine": 198,
+    "endCol": 11
+   },
+   "via": "call",
+   "from": "main"
+  },
+  {
+   "name": "stmts",
+   "span": {
+    "line": 199,
+    "col": 8,
+    "endLine": 199,
+    "endCol": 13
+   },
+   "via": "call",
+   "from": "main"
+  },
+  {
+   "name": "rounding",
+   "span": {
+    "line": 211,
+    "col": 8,
+    "endLine": 211,
+    "endCol": 16
+   },
+   "via": "call",
+   "from": "ints"
+  },
+  {
+   "name": "lines",
+   "span": {
+    "line": 262,
+    "col": 8,
+    "endLine": 262,
+    "endCol": 13
+   },
+   "via": "call",
+   "from": "forms"
+  }
+ ],
+ "outside": []
+}

@@ -1,0 +1,325 @@
+program tp25_phase6 "Phase 6 in one import: every point still unverified in Studio (docs/STUDIO_CHECKS.md, session S1)"
+
+// The project must hold, in the local chassis: Discrete_IO (1769-IQ16) in slot 1, Relays (1769-OW8) in slot 2.
+// The tp18 to tp24 files test the same points one area at a time: use them only to find which part an import error comes from.
+
+// ---- 6d: I/O cards, referred to by their names (M1, M2)
+module Discrete_IO  1769-IQ16  slot 1  "M1: push buttons"
+module Relays       1769-OW8   slot 2  "M1: relay outputs"
+
+io
+  start_btn  Local:1:I.Data.0  "M2: bit 0 of the 1769-IQ16"
+  stop_btn   Local:1:I.Data.1
+  lamp       Local:2:O.Data.3  "M2: bit 3 of the 1769-OW8"
+end
+
+// ---- 6a-1: SINT, INT, LINT (T1, T2)
+tag small  : SINT = -5          "T1: SINT (8 bits), -128 to 127"
+tag medium : INT  = 32000       "T1: INT (16 bits), -32768 to 32767"
+tag big    : DINT = 100000      "T1: DINT (32 bits)"
+tag huge   : LINT = 5000000000  "T1: LINT (64 bits), past what a DINT holds"
+tag ratio  : REAL = 2.5         "a REAL, converted to INT by MOV (rounds)"
+
+// ---- 6a-2: STRING (T4, T5)
+tag recipe  : STRING = 'Batch A'          "T4: a value with a space"
+tag note    : STRING = 'Operator$'s note' "T4: a quote inside, written $'"
+tag message : STRING                      "T4: empty"
+tag length  : DINT                        "T5: recipe.LEN"
+
+// ---- 6a-3: arrays (T7, T8)
+tag counts : ARRAY[0..4] OF DINT       "T7: DINT (Studio's own shape)"
+  [0] = 31
+  [4] = -2
+tag levels : ARRAY[0..2] OF REAL       "T7: REAL"
+  [1] = 2.5
+tag flags  : ARRAY[0..31] OF BOOL      "T7: BOOL, 32 bits in one DINT"
+  [0] = 1
+  [3] = 1
+tag names  : ARRAY[0..1] OF STRING     "T7: STRING"
+  [1] = 'Batch B'
+tag timers : ARRAY[0..1] OF TIMER      "T7: TIMER, a preset per element"
+  [1] = 3s
+tag i      : DINT                      "T8, T12, A3: a variable index"
+
+// ---- 6a-4: structures (T10, T11, T12)
+type Pump "Motor with feedback"
+  running : BOOL                 "Feedback contact"
+  ready   : BOOL                 "Ready to start"
+  speed   : REAL                 "Speed, rpm"
+  faults  : ARRAY[0..3] OF DINT  "Last fault codes"
+  name    : STRING               "Tag on the drawing"
+  start_t : TIMER                "Start delay"
+end
+
+type Line "A line of pumps"
+  pumps : ARRAY[0..1] OF Pump
+  count : DINT
+end
+
+tag p1 : Pump "Feed pump"
+  ready = 1
+  speed = 1500
+  faults[2] = 7
+  name = 'P-101'
+  start_t = 3s
+tag line1 : Line "Line 1"
+  pumps[1].speed = 20
+  pumps[1].name = 'P-202'
+  count = 2
+
+// ---- 6b: Add-On Instructions (A1, A2, A3; A5: more than 32 BOOLs)
+aoi Seal rev 1.2 "Start / stop with a seal-in, and a delayed output"
+  in Start, Stop : BOOL          "Commands"
+  out Run        : BOOL          "Running"
+  out Late       : BOOL          "Running for 3 s"
+  inout Starts   : DINT          "Counts the starts"
+  local Was      : BOOL          "Run, last scan"
+  local T        : TIMER         "Delay"
+  ladder Logic
+  rung | Start |  NOT Stop  ( Run )  "Seal-in"
+       | Run   |
+  rung Run  [TON T 3s]  ( Late )
+  rung Run  NOT Was  [Starts := Starts + 1]  "Counts each start"
+  rung Run  ( Was )
+end
+
+aoi Scale "Raw counts to engineering units"
+  in Raw    : DINT          "Raw counts, 0..27648"
+  in Span   : REAL = 100.0  "Value at full scale"
+  out Value : REAL          "Scaled value"
+  st Logic
+    Value := Raw * Span / 27648.0;
+end
+
+aoi Many "A5: 34 BOOLs, packed in two DINTs"
+  in b00, b01, b02, b03, b04, b05, b06, b07, b08, b09, b10, b11, b12, b13, b14, b15 : BOOL
+  in b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31 : BOOL
+  out Any : BOOL
+  st Logic
+    Any := b00 OR b31;
+end
+
+tag m1 : Seal "Conveyor motor"
+tag pumps : ARRAY[0..1] OF Seal "Pumps"
+tag lvl : Scale "Tank level"
+  Span = 250.0
+tag mb : Many "A5"
+  b01 = 1
+  b31 = 1
+tag starts : DINT "Starts of m1"
+tag pump_starts : DINT "Starts of the pumps"
+
+// ---- Logix forms from real programs (T13 to T19)
+tag ucounts : UDINT = 4000000000 "T13: counts past 2^31"
+tag level : USINT = 200          "T13"
+
+type STR_16 : STRING[16] "Short text"
+type Station
+  name : STR_16 "Station name"
+  id   : UINT
+end
+tag label : STR_16 = 'Feed pump'
+tag snames : ARRAY[0..2] OF STR_16
+  [1] = 'Mixer'
+tag lratio : LREAL = 0.333333333333 "T19: 64-bit REAL"
+type Flags
+  Status  : DINT                     "Status word"
+  Enabled : BOOL alias Status.0      "Bit 0 of Status"
+  Coils   : ARRAY[0..31] OF BOOL     "One value per element in the L5K"
+end
+tag fl : Flags
+  Status = 5
+  Coils[3] = 1
+tag st1 : Station
+  name = 'S-01'
+  id = 7
+
+tag ident_msg : MESSAGE "T15: reads the Identity object"
+  MessageType = 'CIP Generic'
+  RequestedLength = 0
+  ConnectedFlag = 2
+  ConnectionPath = 'THIS'
+  CommTypeCode = 0
+  ServiceCode = 16#000e
+  ObjectType = 16#0001
+  TargetObject = 1
+  AttributeNumber = 16#0001
+  LocalIndex = 0
+  DestinationTag = 'vendor'
+tag blank_msg : MESSAGE "T20: a MESSAGE with no setup"
+tag vendor : INT
+
+aoi Ilk rev 1.1 "Interlock word"
+  in Inp       : DINT required alias Inputs  "All inputs, bit by bit"
+  in Inp_Stop  : BOOL alias Inputs.2         "Stop input"
+  out Sts_OK   : BOOL required               "No interlock"
+  out Sts_Word : DINT                        "Interlocks, bit by bit"
+  local Inputs : DINT
+  local Init   : BOOL                        "A keyword as a name (T18)"
+  st Logic
+    Sts_Word := Inputs AND 16#0F;
+    Sts_OK := Sts_Word = 0;
+    Init := NOT Init;
+end
+tag ilk1 : Ilk
+tag inputs_word : DINT
+tag ok1 : BOOL
+tag Step : BOOL "A keyword as a tag name (T18)"
+
+// ---- 6c: ST timers, counter, one-shots (F1 to F3)
+tag ft : FBD_TIMER 2s "F1: preset on the tag line"
+tag ft_r : FBD_TIMER 1s "F2: Reset set in the data"
+  Reset = 1
+tag fc : FBD_COUNTER = 10 "F3: Decorated data only"
+tag fo : FBD_ONESHOT "F3: Decorated data only"
+
+// ---- 6c: functions and statements (F4 to F7)
+tag x : REAL = 0.5
+tag y : REAL
+tag n : DINT = 7
+tag k : DINT
+tag w : INT
+tag lim : DINT    "R1: the FOR's end value, changed inside the loop"
+tag passes : DINT "R1: 3 if FOR reads its end value once, 5 if it re-reads it"
+tag root : REAL   "R2: SQRT(-4.0)"
+tag zero : DINT   "R3: a divisor that is 0"
+tag quot : DINT   "R3: 7 / zero"
+tag rzero : REAL  "R3: a REAL divisor that is 0"
+tag rquot : REAL  "R3: 1.5 / rzero"
+
+// ---- the main routine runs each area every scan
+st main
+  call ints;
+  call strings;
+  call arrays;
+  call structs;
+  call aois;
+  call forms;
+  call fbd;
+  call stmts;
+
+// 6a-1
+sfc ints
+init ints_idle
+-- start_btn
+step count
+  medium := medium + 1;
+  small := small - 1;
+  huge := huge + big;
+-- count.T >= 2000
+step convert
+  call rounding;
+-- stop_btn -> ints_idle
+
+ladder rounding
+rung [MOV ratio medium]  "T2: MOV REAL to INT: 2.5 rounds to 2 (half to even)"
+rung medium > 30000  ( lamp )  "T2: a comparison on an INT; M2: an output of Relays"
+
+// 6a-2
+sfc strings
+init str_idle
+-- start_btn
+step label_s
+  message := 'Filling';
+  length := recipe.LEN;
+-- recipe = 'Batch A' AND length = 7
+step str_done
+  message := 'Done';
+-- stop_btn -> str_idle
+
+// 6a-3
+ladder arrays
+rung start_btn  [MOV 7 counts[i]]           "T8: MOV into the element at i"
+rung flags[3]  [TON timers[1] 3s]           "T8: a contact on a BOOL element, a TON on a TIMER element"
+rung timers[1].DN  ( arr_done )             "T8: a member of an element"
+rung counts[0] > 30  [ADD levels[1] 1.0 levels[2]]  "T8: elements in a comparison and in ADD"
+rung start_btn  [MOV names[1] names[0]]     "T8: a STRING element copied"
+
+// 6a-4
+ladder structs
+rung p1.ready  [TON p1.start_t 3s]   "T12: TON on a member TIMER"
+rung p1.start_t.DN  ( p1.running )   "T12: DN of a member, a BOOL member as a coil"
+rung start_btn  [MOV 2 line1.count]  "T12: MOV into a member"
+rung [line1.pumps[i].speed := p1.speed / 2.0]  "T12: members and an element in CPT"
+
+// 6b
+ladder aois
+rung start_btn  [MOV 1 i]  "A3: the pump in use"
+rung [Seal m1 starts]  "A3: EnableIn on, every scan"
+rung m1.Late  [Seal pumps[i] pump_starts]  ( pumps_on )  "A3: EnableOut is the rung's output"
+rung [Many mb]  "A5"
+rung lvl.Value > 200.0  ( lvl_high )
+
+// Logix forms, and Scale called from ST
+st forms
+  Scale(lvl);
+  ucounts := ucounts + 1;
+  ratio := ratio * 2.0;
+  lratio := lratio * 2.0;
+  fl.Coils[0] := fl.Enabled;
+  inputs_word.[level MOD 32] := TRUE;
+  Step := (inputs_word AND 1) <> 0;  // T18, and AND bit by bit on a DINT
+  call lines;
+
+ladder lines
+rung [Ilk ilk1 inputs_word ok1]  "T17: instance, then the required Inp and Sts_OK"
+rung start_btn  [MSG ident_msg]  "T17: MSG on a MESSAGE tag"
+rung ident_msg.DN  ( msg_done )
+rung [snames[0] := label]  "T14: a string type's tag copied"
+rung [level := level + 1]  "T13: USINT"
+rung [k := SQR(ABS(n)) + TRN(x) + ACS(x) + ASN(x) + ATN(x)]  "F5: CPT's own names for the functions"
+
+// 6c: FBD instructions in ST
+st fbd
+  ft.TimerEnable := start_btn;
+  TONR(ft);
+  ft_r.TimerEnable := start_btn;
+  TONR(ft_r);
+  fc.CUEnable := start_btn;
+  fc.CDEnable := stop_btn;
+  CTUD(fc);
+  fo.InputBit := start_btn;
+  OSRI(fo);
+  IF fo.OutputBit AND ft.DN AND fc.DN THEN
+    n := n + 1;
+  END_IF;
+
+// 6c: functions, loops, RETURN, a constant past its type
+st stmts
+  y := ABS(x) + ACOS(x) + ASIN(x) + ATAN(x) + COS(x) + DEG(x) + LN(x) + LOG(x);  // F4
+  y := y + RAD(x) + SIN(x) + SQRT(x) + TAN(x) + TRUNC(x);                          // F4
+  k := 0;
+  FOR n := 1 TO 10 BY 1 DO   // F6
+    k := k + n;
+    IF k > 30 THEN
+      EXIT;
+    END_IF;
+  END_FOR;
+  WHILE k > 0 DO
+    k := k - 7;
+  END_WHILE;
+  REPEAT
+    k := k + 1;
+  UNTIL k >= 3
+  END_REPEAT;
+  CASE k OF
+    3: w := 1;
+    4..9: w := 2;
+  ELSE
+    w := 0;
+  END_CASE;
+  w := 40000;  // F7: past an INT (W405 in qSFC): does Studio accept the line?
+  // R1 to R3: answered only by running the program (a controller or an emulator)
+  lim := 3;
+  passes := 0;
+  FOR n := 1 TO lim DO
+    lim := 5;
+    passes := passes + 1;
+  END_FOR;
+  root := SQRT(-4.0);
+  quot := 7 / zero;
+  rquot := 1.5 / rzero;
+  IF stop_btn THEN
+    RETURN;    // F6
+  END_IF;
+  k := k + 1;

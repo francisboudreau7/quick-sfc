@@ -1,0 +1,13 @@
+╔═══════════╗ ◄ from T3
+║ ints_idle ║
+╚═════╤═════╝
+      ┼ start_btn
+┌─────┴─────┐
+│   count   │─[ medium := medium + 1; … ]
+└─────┬─────┘
+      ┼ count.T >= 2000
+┌─────┴─────┐
+│  convert  │─[ call rounding; ]
+└─────┬─────┘
+      ┼ stop_btn
+      → ints_idle (T3)

@@ -370,3 +370,7 @@ Check after the import (and **Verify**, expect 0 errors):
 - **T19:** `ratio` is an LREAL of 0.333333333333; Data Types → Flags shows `Enabled` as bit 0 of `Status` and `Coils` as BOOL[32]; `fl.Enabled` = 1 (Status = 5), `fl.Coils[3]` = 1.
 
 Report any import message verbatim: the string type, MESSAGE, alias and required shapes follow Studio's own exports (LogixLibraries), but no qSFC export with them has been imported yet.
+
+## tp25_phase6: all of Phase 6 in one import (session S1, added 2026-12-16)
+
+The one file to import for Phase 6: what tp18 to tp24 test, plus the ST timers, counter and one-shots, the functions and statements of 6c, and the I/O cards of 6d. **The steps, what to look at and what to report are in `docs/STUDIO_CHECKS.md`, section "Phase 6 · session S1".** In short: a project with a 1769-IQ16 named Discrete_IO in slot 1 and a 1769-OW8 named Relays in slot 2; import; look at the listed tags and types; Verify; then save the whole project as .L5X and send it back. The main routine `main` (ST) calls every area each scan.

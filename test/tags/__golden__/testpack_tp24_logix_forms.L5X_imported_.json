@@ -149,6 +149,14 @@
      "endCol": 15
     }
    ],
+   "writes": [
+    {
+     "line": 73,
+     "col": 15,
+     "endLine": 73,
+     "endCol": 24
+    }
+   ],
    "declaredAt": {
     "span": {
      "line": 35,
@@ -389,6 +397,14 @@
    "type": "BOOL",
    "declared": false,
    "uses": [
+    {
+     "line": 72,
+     "col": 30,
+     "endLine": 72,
+     "endCol": 33
+    }
+   ],
+   "writes": [
     {
      "line": 72,
      "col": 30,

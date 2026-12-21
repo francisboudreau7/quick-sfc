@@ -1089,6 +1089,14 @@
      "endCol": 70
     }
    ],
+   "writes": [
+    {
+     "line": 230,
+     "col": 59,
+     "endLine": 230,
+     "endCol": 70
+    }
+   ],
    "declaredAt": {
     "span": {
      "line": 186,
@@ -1105,6 +1113,14 @@
    "type": "BOOL",
    "declared": true,
    "uses": [
+    {
+     "line": 234,
+     "col": 58,
+     "endLine": 234,
+     "endCol": 69
+    }
+   ],
+   "writes": [
     {
      "line": 234,
      "col": 58,
@@ -1135,6 +1151,14 @@
      "endCol": 70
     }
    ],
+   "writes": [
+    {
+     "line": 238,
+     "col": 59,
+     "endLine": 238,
+     "endCol": 70
+    }
+   ],
    "declaredAt": {
     "span": {
      "line": 188,
@@ -1151,6 +1175,14 @@
    "type": "BOOL",
    "declared": true,
    "uses": [
+    {
+     "line": 242,
+     "col": 59,
+     "endLine": 242,
+     "endCol": 70
+    }
+   ],
+   "writes": [
     {
      "line": 242,
      "col": 59,
@@ -1181,6 +1213,14 @@
      "endCol": 70
     }
    ],
+   "writes": [
+    {
+     "line": 246,
+     "col": 59,
+     "endLine": 246,
+     "endCol": 70
+    }
+   ],
    "declaredAt": {
     "span": {
      "line": 190,
@@ -1204,6 +1244,14 @@
      "endCol": 69
     }
    ],
+   "writes": [
+    {
+     "line": 250,
+     "col": 58,
+     "endLine": 250,
+     "endCol": 69
+    }
+   ],
    "declaredAt": {
     "span": {
      "line": 191,
@@ -1220,6 +1268,14 @@
    "type": "BOOL",
    "declared": true,
    "uses": [
+    {
+     "line": 254,
+     "col": 60,
+     "endLine": 254,
+     "endCol": 71
+    }
+   ],
+   "writes": [
     {
      "line": 254,
      "col": 60,

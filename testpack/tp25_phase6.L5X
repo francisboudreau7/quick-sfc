@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="32.01" TargetName="tp25_phase6" TargetType="Program" ContainsContext="true" ExportDate="Wed Dec 16 00:55:30 2026" ExportOptions="References NoRawData L5KData DecoratedData Context Dependencies ForceProtectedEncoding AllProjDocTrans LogicalHierarchy">
+<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="32.01" TargetName="tp25_phase6" TargetType="Program" ContainsContext="true" ExportDate="Mon Dec 21 18:24:04 2026" ExportOptions="References NoRawData L5KData DecoratedData Context Dependencies ForceProtectedEncoding AllProjDocTrans LogicalHierarchy">
 <Controller Use="Context" Name="QuickSFC">
 <DataTypes Use="Context">
 <DataType Name="Flags" Family="NoFamily" Class="User">
@@ -103,7 +103,7 @@
 </Module>
 </Modules>
 <AddOnInstructionDefinitions Use="Context">
-<AddOnInstructionDefinition Use="Context" Name="Seal" Revision="1.2" ExecutePrescan="false" ExecutePostscan="false" ExecuteEnableInFalse="false" CreatedDate="2026-12-16T05:55:30.000Z" CreatedBy="qSFC" EditedDate="2026-12-16T05:55:30.000Z" EditedBy="qSFC" SoftwareRevision="v32.01">
+<AddOnInstructionDefinition Use="Context" Name="Seal" Revision="1.2" ExecutePrescan="false" ExecutePostscan="false" ExecuteEnableInFalse="false" CreatedDate="2026-12-21T23:24:04.000Z" CreatedBy="qSFC" EditedDate="2026-12-21T23:24:04.000Z" EditedBy="qSFC" SoftwareRevision="v32.01">
 <Description>
 <![CDATA[Start / stop with a seal-in, and a delayed output]]>
 </Description>
@@ -231,7 +231,7 @@
 </Routine>
 </Routines>
 </AddOnInstructionDefinition>
-<AddOnInstructionDefinition Use="Context" Name="Scale" Revision="1.0" ExecutePrescan="false" ExecutePostscan="false" ExecuteEnableInFalse="false" CreatedDate="2026-12-16T05:55:30.000Z" CreatedBy="qSFC" EditedDate="2026-12-16T05:55:30.000Z" EditedBy="qSFC" SoftwareRevision="v32.01">
+<AddOnInstructionDefinition Use="Context" Name="Scale" Revision="1.0" ExecutePrescan="false" ExecutePostscan="false" ExecuteEnableInFalse="false" CreatedDate="2026-12-21T23:24:04.000Z" CreatedBy="qSFC" EditedDate="2026-12-21T23:24:04.000Z" EditedBy="qSFC" SoftwareRevision="v32.01">
 <Description>
 <![CDATA[Raw counts to engineering units]]>
 </Description>
@@ -290,9 +290,9 @@
 </Routine>
 </Routines>
 </AddOnInstructionDefinition>
-<AddOnInstructionDefinition Use="Context" Name="Many" Revision="1.0" ExecutePrescan="false" ExecutePostscan="false" ExecuteEnableInFalse="false" CreatedDate="2026-12-16T05:55:30.000Z" CreatedBy="qSFC" EditedDate="2026-12-16T05:55:30.000Z" EditedBy="qSFC" SoftwareRevision="v32.01">
+<AddOnInstructionDefinition Use="Context" Name="Many" Revision="1.0" ExecutePrescan="false" ExecutePostscan="false" ExecuteEnableInFalse="false" CreatedDate="2026-12-21T23:24:04.000Z" CreatedBy="qSFC" EditedDate="2026-12-21T23:24:04.000Z" EditedBy="qSFC" SoftwareRevision="v32.01">
 <Description>
-<![CDATA[A5: 34 BOOLs, packed in two DINTs]]>
+<![CDATA[A5: 35 BOOLs, packed in two DINTs]]>
 </Description>
 <Parameters>
 <Parameter Name="EnableIn" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read Only">
@@ -580,7 +580,7 @@
 </Routine>
 </Routines>
 </AddOnInstructionDefinition>
-<AddOnInstructionDefinition Use="Context" Name="Ilk" Revision="1.1" ExecutePrescan="false" ExecutePostscan="false" ExecuteEnableInFalse="false" CreatedDate="2026-12-16T05:55:30.000Z" CreatedBy="qSFC" EditedDate="2026-12-16T05:55:30.000Z" EditedBy="qSFC" SoftwareRevision="v32.01">
+<AddOnInstructionDefinition Use="Context" Name="Ilk" Revision="1.1" ExecutePrescan="false" ExecutePostscan="false" ExecuteEnableInFalse="false" CreatedDate="2026-12-21T23:24:04.000Z" CreatedBy="qSFC" EditedDate="2026-12-21T23:24:04.000Z" EditedBy="qSFC" SoftwareRevision="v32.01">
 <Description>
 <![CDATA[Interlock word]]>
 </Description>
@@ -983,6 +983,17 @@
 <DataValueMember Name="InstructFault" DataType="BOOL" Value="0"/>
 <DataValueMember Name="PresetInv" DataType="BOOL" Value="0"/>
 </Structure>
+</Data>
+</Tag>
+<Tag Name="half" TagType="Base" DataType="REAL" Radix="Float" Constant="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[R4: TRUNC(seven) / 2]]>
+</Description>
+<Data Format="L5K">
+<![CDATA[0.00000000e+000]]>
+</Data>
+<Data Format="Decorated">
+<DataValue DataType="REAL" Radix="Float" Value="0.0"/>
 </Data>
 </Tag>
 <Tag Name="huge" TagType="Base" DataType="LINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
@@ -1534,6 +1545,17 @@
 <Tag Name="rzero" TagType="Base" DataType="REAL" Radix="Float" Constant="false" ExternalAccess="Read/Write">
 <Description>
 <![CDATA[R3: a REAL divisor that is 0]]>
+</Description>
+<Data Format="L5K">
+<![CDATA[0.00000000e+000]]>
+</Data>
+<Data Format="Decorated">
+<DataValue DataType="REAL" Radix="Float" Value="0.0"/>
+</Data>
+</Tag>
+<Tag Name="seven" TagType="Base" DataType="REAL" Radix="Float" Constant="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[R4: 7.5]]>
 </Description>
 <Data Format="L5K">
 <![CDATA[0.00000000e+000]]>
@@ -2481,7 +2503,7 @@
 <![CDATA[w := 40000;  // F7: past an INT (W405 in qSFC): does Studio accept the line?]]>
 </Line>
 <Line Number="23">
-<![CDATA[// R1 to R3: answered only by running the program (a controller or an emulator)]]>
+<![CDATA[// R1 to R4: answered only by running the program (a controller or an emulator)]]>
 </Line>
 <Line Number="24">
 <![CDATA[lim := 3;]]>
@@ -2511,15 +2533,21 @@
 <![CDATA[rquot := 1.5 / rzero;]]>
 </Line>
 <Line Number="33">
-<![CDATA[IF stop_btn THEN]]>
+<![CDATA[seven := 7.5;]]>
 </Line>
 <Line Number="34">
-<![CDATA[  RETURN;    // F6]]>
+<![CDATA[half := TRUNC(seven) / 2;]]>
 </Line>
 <Line Number="35">
-<![CDATA[END_IF;]]>
+<![CDATA[IF stop_btn THEN]]>
 </Line>
 <Line Number="36">
+<![CDATA[  RETURN;    // F6]]>
+</Line>
+<Line Number="37">
+<![CDATA[END_IF;]]>
+</Line>
+<Line Number="38">
 <![CDATA[k := k + 1;]]>
 </Line>
 </STContent>

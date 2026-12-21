@@ -341,6 +341,20 @@
      "endLine": 40,
      "endCol": 18
     }
+   ],
+   "writes": [
+    {
+     "line": 36,
+     "col": 15,
+     "endLine": 36,
+     "endCol": 22
+    },
+    {
+     "line": 40,
+     "col": 11,
+     "endLine": 40,
+     "endCol": 18
+    }
    ]
   },
   {

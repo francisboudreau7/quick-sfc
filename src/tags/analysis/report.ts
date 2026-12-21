@@ -86,6 +86,8 @@ export function reportTags(ctx: TagContext, sortedRecs: readonly Rec[], typeOf: 
     };
     const writes = r.uses.filter((u) => ctx.writes.has(`${r.key}|${u.span.line}|${u.span.col}`)).map((u) => u.span);
     if (writes.length) info.writes = writes;
+    const both = writes.filter((w) => ctx.readWrites.has(`${r.key}|${w.line}|${w.col}`));
+    if (both.length) info.readWrites = both;
     const decl = r.decls.find((d) => d.type !== undefined) ?? r.decls[0];
     if (decl) info.declaredAt = { span: decl.name.span, by: "tag" };
     else if (r.io) info.declaredAt = { span: r.io.name.span, by: "io" };

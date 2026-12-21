@@ -10,7 +10,7 @@
  */
 import { type ActionLine, type ActionNode, type AfterTerm, type SourceText, type StepNode, type Sugar, key, walk } from "../../model/ast.js";
 import { type Diagnostic, error, warning } from "../../model/diagnostics.js";
-import { COUNTER_BOXES, TIMER_BOXES, parts, type LNode } from "../../ladder/model.js";
+import { COUNTER_BOXES, TIMER_BOXES, WRITTEN_ARGS, parts, type LNode } from "../../ladder/model.js";
 import { type LineIn, type Scan, type Tok, scan } from "../lexer.js";
 import type { TagContext } from "./context.js";
 import { type E, E_UNK, ExprParser, consumeArg, consumeBool, consumeInt, emitNumeric } from "./expr.js";
@@ -38,7 +38,10 @@ export function readRoutines(ctx: TagContext): void {
       ctx.currentRoutine = r.name.text;
       for (const g of r.rungs) {
         if (g.body) ladderUnits(ctx, g.body);
-        else if (g.neutral) processUnit(ctx, [toLines(g.neutral)], false, undefined, undefined, false);
+        else if (g.neutral) {
+          processUnit(ctx, [toLines(g.neutral)], false, undefined, undefined, false);
+          operatorWrites(ctx, toLines(g.neutral));
+        }
       }
       continue;
     }
@@ -495,6 +498,36 @@ function processAction(ctx: TagContext, step: StepNode, a: ActionNode): void {
   }
 }
 
+/**
+ * The destinations (6e) of the neutral-text instructions whose names are ST's operators,
+ * `AND(a,15,b)`, `NOT(a,b)`: the ST reader takes them for operators. One inside another
+ * instruction's parentheses (`CPT(x,a AND (b))`) is an operator.
+ */
+function operatorWrites(ctx: TagContext, line: LineIn): void {
+  const { toks } = scan([line]);
+  let depth = 0;
+  let arg = 0;
+  let dests: readonly number[] = [];
+  let fresh = false;
+  for (const [i, t] of toks.entries()) {
+    if (t.k === "p" && t.t === "(") {
+      if (depth++ === 0) {
+        const p = toks[i - 1];
+        dests = p?.k === "kw" ? (WRITTEN_ARGS[p.u] ?? []) : [];
+        arg = 0;
+        fresh = true;
+        continue;
+      }
+    } else if (t.k === "p" && t.t === ")") depth--;
+    else if (t.k === "p" && t.t === "," && depth === 1) {
+      arg++;
+      fresh = true;
+      continue;
+    } else if (fresh && depth === 1 && t.k === "id" && dests.includes(arg)) ctx.markWrite(t.t, t);
+    fresh = false;
+  }
+}
+
 /** A ladder rung's tags: contacts and coils are BOOL, boxes as ST (SPEC §4.6). */
 function ladderUnits(ctx: TagContext, body: LNode): void {
   const direct = (t: SourceText): void => {
@@ -554,6 +587,7 @@ function ladderUnits(ctx: TagContext, body: LNode): void {
         if (p.name === "GSV" || p.name === "SSV") {
           // the class, the instance and the attribute are object names; the last argument is the tag
           const last = p.args[3];
+          if (p.name === "GSV") written(last);
           if (last && last.text !== "?") processUnit(ctx, [{ text: `F(${last.text});`, line: last.span.line, col: last.span.col - 2 }], false);
           break;
         }
@@ -562,9 +596,8 @@ function ladderUnits(ctx: TagContext, body: LNode): void {
           processUnit(ctx, [{ text, line: a0.span.line, col: a0.span.col - p.name.length - 1 }], false);
           break;
         }
-        // the destination (6e): MOV(src, dest), ADD(a, b, dest), CPT(dest, expr), CLR(dest), COP(src, dest, n)
-        const dest = { OTE: 0, OTL: 0, OTU: 0, MOV: 1, ADD: 2, SUB: 2, MUL: 2, DIV: 2, MOD: 2, CPT: 0, CLR: 0, COP: 1, OSR: 1, OSF: 1 }[p.name];
-        if (dest !== undefined) written(p.args[dest]);
+        // the destination (6e): MOV(src, dest), ADD(a, b, dest), COP(src, dest, n)…
+        for (const n of WRITTEN_ARGS[p.name] ?? []) written(p.args[n]);
         for (const a of p.args) {
           if (/^-?\d/.test(a.text) || a.text === "?") continue;
           processUnit(ctx, [{ text: `F(${a.text});`, line: a.span.line, col: a.span.col - 2 }], false);

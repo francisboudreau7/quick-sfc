@@ -145,6 +145,7 @@ describe("simulation: one step forward per scan, like the PLC", () => {
         "  s := SIN(RAD(30.0)) + COS(0.0) + TAN(0.0) + ATAN(1.0) * 4.0;",
         "  l := LOG(1000.0) + LN(1.0);",
         "  half := ABS(d) / 2;",
+        "  cut := TRUNC(7.5) / 2 + 0.0;",
         "",
         "sfc seq",
         "init idle",
@@ -162,6 +163,7 @@ describe("simulation: one step forward per scan, like the PLC", () => {
     expect(tag(s, "s")).toBeCloseTo(0.5 + 1 + 0 + Math.PI);
     expect(tag(s, "l")).toBeCloseTo(3);
     expect(tag(s, "half")).toBe(3);
+    expect(tag(s, "cut")).toBe(3);
   });
 
   describe("Logix's ST timers, counter and one-shots (Phase 6c)", () => {

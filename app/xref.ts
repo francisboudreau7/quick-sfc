@@ -52,13 +52,14 @@ export function crossReference(tags: readonly TagInfo[], routines: readonly Rout
     const order = routines.map((r) => r.name);
     const byFile = [...counts].sort(([a], [b]) => order.indexOf(a) - order.indexOf(b));
     const writes = uses.filter((u) => u.write).length;
+    const both = t.readWrites?.length ?? 0;
     const row: XrefRow = {
       name: t.name,
       type: typeText(t),
       declared: t.declaredAt ? `${t.declaredAt.by} line ${t.declaredAt.span.line}` : "from its uses",
       routines: byFile.map(([name, count]) => ({ name, count })),
       uses,
-      reads: uses.length - writes,
+      reads: uses.length - writes + both,
       writes,
     };
     if (t.declaredAt) row.declaredAt = t.declaredAt.span;

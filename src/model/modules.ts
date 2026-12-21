@@ -82,7 +82,8 @@ export function checkModules(program: Pick<ProgramNode, "modules" | "io">): Diag
     else byName.set(key(m.name.text), m);
     if (s) out.push(error("E427", m.slotSpan, `slot ${m.slot} already holds \`${s.name.text}\` (line ${s.span.line})`, "one module per slot"));
     else bySlot.set(m.slot, m);
-    if (m.slot === 0) out.push(error("E427", m.slotSpan, "slot 0 is the controller's: I/O cards start at slot 1", "the first card is in slot 1"));
+    // a ControlLogix controller sits in any slot of its chassis: only the CompactLogix families keep slot 0 for it
+    if (m.slot === 0 && /^(1769|5069)-/.test(m.catalog.text)) out.push(error("E427", m.slotSpan, "slot 0 is a CompactLogix controller's: its I/O cards start at slot 1", "the first card is in slot 1"));
   }
   if (!modules.length) return out;
   for (const e of program.io ?? []) out.push(...checkPoint(e, bySlot));

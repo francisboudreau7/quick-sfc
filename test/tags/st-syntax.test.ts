@@ -124,6 +124,11 @@ describe("no syntax error on valid ST", () => {
 });
 
 describe("a function's result type (tag analysis)", () => {
+  it("a call named like one of JavaScript's own properties has a plain message", () => {
+    const d = compile(["st main", "  constructor(x);", ""].join("\n"), { fileName: "t.qsfc" }).diagnostics;
+    expect(d.filter((x) => /native|function Object/.test(x.message))).toEqual([]);
+  });
+
   it("SIN gives a REAL and makes its angle a REAL; ABS keeps the type; TRUNC gives a whole number", () => {
     const tags = compile(["tag d : DINT", "st main", "  s := SIN(angle);", "  n := ABS(d);", "  k := TRUNC(s);", "  m := ABS(s);", ""].join("\n"), { fileName: "t.qsfc" }).tags;
     const type = (n: string) => tags.find((t) => t.name === n)?.type;

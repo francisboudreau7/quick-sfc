@@ -6,17 +6,17 @@
    "declared": false,
    "uses": [
     {
-     "line": 234,
+     "line": 236,
      "col": 22,
-     "endLine": 234,
+     "endLine": 236,
      "endCol": 30
     }
    ],
    "writes": [
     {
-     "line": 234,
+     "line": 236,
      "col": 22,
-     "endLine": 234,
+     "endLine": 236,
      "endCol": 30
     }
    ]
@@ -27,9 +27,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 208,
+     "line": 210,
      "col": 18,
-     "endLine": 208,
+     "endLine": 210,
      "endCol": 21
     }
    ],
@@ -67,23 +67,23 @@
    "declared": true,
    "uses": [
     {
-     "line": 232,
+     "line": 234,
      "col": 24,
-     "endLine": 232,
+     "endLine": 234,
      "endCol": 30
     },
     {
-     "line": 235,
+     "line": 237,
      "col": 6,
-     "endLine": 235,
+     "endLine": 237,
      "endCol": 12
     }
    ],
    "writes": [
     {
-     "line": 232,
+     "line": 234,
      "col": 24,
-     "endLine": 232,
+     "endLine": 234,
      "endCol": 30
     }
    ],
@@ -115,47 +115,47 @@
    "declared": true,
    "uses": [
     {
-     "line": 278,
-     "col": 3,
-     "endLine": 278,
-     "endCol": 5
-    },
-    {
-     "line": 279,
-     "col": 3,
-     "endLine": 279,
-     "endCol": 5
-    },
-    {
      "line": 280,
-     "col": 8,
+     "col": 3,
      "endLine": 280,
+     "endCol": 5
+    },
+    {
+     "line": 281,
+     "col": 3,
+     "endLine": 281,
+     "endCol": 5
+    },
+    {
+     "line": 282,
+     "col": 8,
+     "endLine": 282,
      "endCol": 10
     },
     {
-     "line": 283,
+     "line": 285,
      "col": 33,
-     "endLine": 283,
+     "endLine": 285,
      "endCol": 35
     }
    ],
    "writes": [
     {
-     "line": 278,
-     "col": 3,
-     "endLine": 278,
-     "endCol": 5
-    },
-    {
-     "line": 279,
-     "col": 3,
-     "endLine": 279,
-     "endCol": 5
-    },
-    {
      "line": 280,
-     "col": 8,
+     "col": 3,
      "endLine": 280,
+     "endCol": 5
+    },
+    {
+     "line": 281,
+     "col": 3,
+     "endLine": 281,
+     "endCol": 5
+    },
+    {
+     "line": 282,
+     "col": 8,
+     "endLine": 282,
      "endCol": 10
     }
    ],
@@ -183,23 +183,23 @@
    "declared": true,
    "uses": [
     {
-     "line": 259,
+     "line": 261,
      "col": 3,
-     "endLine": 259,
+     "endLine": 261,
      "endCol": 5
     },
     {
-     "line": 259,
+     "line": 261,
      "col": 18,
-     "endLine": 259,
+     "endLine": 261,
      "endCol": 20
     }
    ],
    "writes": [
     {
-     "line": 259,
+     "line": 261,
      "col": 3,
-     "endLine": 259,
+     "endLine": 261,
      "endCol": 5
     }
    ],
@@ -230,9 +230,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 233,
+     "line": 235,
      "col": 6,
-     "endLine": 233,
+     "endLine": 235,
      "endCol": 11
     }
    ],
@@ -264,35 +264,35 @@
    "declared": true,
    "uses": [
     {
-     "line": 281,
+     "line": 283,
      "col": 3,
-     "endLine": 281,
+     "endLine": 283,
      "endCol": 5
     },
     {
-     "line": 282,
+     "line": 284,
      "col": 8,
-     "endLine": 282,
+     "endLine": 284,
      "endCol": 10
     },
     {
-     "line": 283,
+     "line": 285,
      "col": 6,
-     "endLine": 283,
+     "endLine": 285,
      "endCol": 8
     }
    ],
    "writes": [
     {
-     "line": 281,
+     "line": 283,
      "col": 3,
-     "endLine": 281,
+     "endLine": 283,
      "endCol": 5
     },
     {
-     "line": 282,
+     "line": 284,
      "col": 8,
-     "endLine": 282,
+     "endLine": 284,
      "endCol": 10
     }
    ],
@@ -314,35 +314,35 @@
    "declared": true,
    "uses": [
     {
-     "line": 274,
+     "line": 276,
      "col": 3,
-     "endLine": 274,
+     "endLine": 276,
      "endCol": 5
     },
     {
-     "line": 275,
+     "line": 277,
      "col": 8,
-     "endLine": 275,
+     "endLine": 277,
      "endCol": 10
     },
     {
-     "line": 283,
+     "line": 285,
      "col": 23,
-     "endLine": 283,
+     "endLine": 285,
      "endCol": 25
     }
    ],
    "writes": [
     {
-     "line": 274,
+     "line": 276,
      "col": 3,
-     "endLine": 274,
+     "endLine": 276,
      "endCol": 5
     },
     {
-     "line": 275,
+     "line": 277,
      "col": 8,
-     "endLine": 275,
+     "endLine": 277,
      "endCol": 10
     }
    ],
@@ -370,29 +370,29 @@
    "declared": true,
    "uses": [
     {
-     "line": 276,
+     "line": 278,
      "col": 3,
-     "endLine": 276,
+     "endLine": 278,
      "endCol": 7
     },
     {
-     "line": 277,
+     "line": 279,
      "col": 8,
-     "endLine": 277,
+     "endLine": 279,
      "endCol": 12
     }
    ],
    "writes": [
     {
-     "line": 276,
+     "line": 278,
      "col": 3,
-     "endLine": 276,
+     "endLine": 278,
      "endCol": 7
     },
     {
-     "line": 277,
+     "line": 279,
      "col": 8,
-     "endLine": 277,
+     "endLine": 279,
      "endCol": 12
     }
    ],
@@ -419,28 +419,59 @@
    ]
   },
   {
+   "name": "half",
+   "type": "REAL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 325,
+     "col": 3,
+     "endLine": 325,
+     "endCol": 7
+    }
+   ],
+   "writes": [
+    {
+     "line": 325,
+     "col": 3,
+     "endLine": 325,
+     "endCol": 7
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 190,
+     "col": 5,
+     "endLine": 190,
+     "endCol": 9
+    },
+    "by": "tag"
+   },
+   "description": "R4: TRUNC(seven) / 2"
+  },
+  {
    "name": "huge",
    "type": "LINT",
    "declared": true,
    "uses": [
     {
-     "line": 208,
+     "line": 210,
      "col": 3,
-     "endLine": 208,
+     "endLine": 210,
      "endCol": 7
     },
     {
-     "line": 208,
+     "line": 210,
      "col": 11,
-     "endLine": 208,
+     "endLine": 210,
      "endCol": 15
     }
    ],
    "writes": [
     {
-     "line": 208,
+     "line": 210,
      "col": 3,
-     "endLine": 208,
+     "endLine": 210,
      "endCol": 7
     }
    ],
@@ -462,35 +493,35 @@
    "declared": true,
    "uses": [
     {
-     "line": 232,
+     "line": 234,
      "col": 31,
-     "endLine": 232,
+     "endLine": 234,
      "endCol": 32
     },
     {
-     "line": 243,
+     "line": 245,
      "col": 19,
-     "endLine": 243,
+     "endLine": 245,
      "endCol": 20
     },
     {
-     "line": 247,
+     "line": 249,
      "col": 24,
-     "endLine": 247,
+     "endLine": 249,
      "endCol": 25
     },
     {
-     "line": 249,
+     "line": 251,
      "col": 27,
-     "endLine": 249,
+     "endLine": 251,
      "endCol": 28
     }
    ],
    "writes": [
     {
-     "line": 247,
+     "line": 249,
      "col": 24,
-     "endLine": 247,
+     "endLine": 249,
      "endCol": 25
     }
    ],
@@ -511,16 +542,24 @@
    "declared": true,
    "uses": [
     {
-     "line": 266,
+     "line": 268,
      "col": 22,
-     "endLine": 266,
+     "endLine": 268,
      "endCol": 31
     },
     {
-     "line": 267,
+     "line": 269,
      "col": 6,
-     "endLine": 267,
+     "endLine": 269,
      "endCol": 15
+    }
+   ],
+   "writes": [
+    {
+     "line": 268,
+     "col": 22,
+     "endLine": 268,
+     "endCol": 31
     }
    ],
    "declaredAt": {
@@ -586,17 +625,17 @@
    "declared": true,
    "uses": [
     {
-     "line": 265,
+     "line": 267,
      "col": 11,
-     "endLine": 265,
+     "endLine": 267,
      "endCol": 15
     }
    ],
    "writes": [
     {
-     "line": 265,
+     "line": 267,
      "col": 11,
-     "endLine": 265,
+     "endLine": 267,
      "endCol": 15
     }
    ],
@@ -617,29 +656,29 @@
    "declared": true,
    "uses": [
     {
-     "line": 260,
+     "line": 262,
      "col": 3,
-     "endLine": 260,
+     "endLine": 262,
      "endCol": 14
     },
     {
-     "line": 261,
+     "line": 263,
      "col": 12,
-     "endLine": 261,
+     "endLine": 263,
      "endCol": 23
     },
     {
-     "line": 265,
+     "line": 267,
      "col": 17,
-     "endLine": 265,
+     "endLine": 267,
      "endCol": 28
     }
    ],
    "writes": [
     {
-     "line": 260,
+     "line": 262,
      "col": 3,
-     "endLine": 260,
+     "endLine": 262,
      "endCol": 14
     }
    ],
@@ -659,125 +698,125 @@
    "declared": true,
    "uses": [
     {
-     "line": 270,
+     "line": 272,
      "col": 7,
-     "endLine": 270,
+     "endLine": 272,
      "endCol": 8
     },
     {
-     "line": 291,
+     "line": 293,
      "col": 3,
-     "endLine": 291,
+     "endLine": 293,
      "endCol": 4
     },
     {
-     "line": 293,
+     "line": 295,
      "col": 5,
-     "endLine": 293,
+     "endLine": 295,
      "endCol": 6
     },
     {
-     "line": 293,
+     "line": 295,
      "col": 10,
-     "endLine": 293,
+     "endLine": 295,
      "endCol": 11
     },
     {
-     "line": 294,
+     "line": 296,
      "col": 8,
-     "endLine": 294,
+     "endLine": 296,
      "endCol": 9
     },
     {
-     "line": 298,
+     "line": 300,
      "col": 9,
-     "endLine": 298,
+     "endLine": 300,
      "endCol": 10
     },
     {
-     "line": 299,
+     "line": 301,
      "col": 5,
-     "endLine": 299,
+     "endLine": 301,
      "endCol": 6
     },
     {
-     "line": 299,
+     "line": 301,
      "col": 10,
-     "endLine": 299,
+     "endLine": 301,
      "endCol": 11
     },
     {
-     "line": 302,
+     "line": 304,
      "col": 5,
-     "endLine": 302,
+     "endLine": 304,
      "endCol": 6
     },
     {
-     "line": 302,
+     "line": 304,
      "col": 10,
-     "endLine": 302,
+     "endLine": 304,
      "endCol": 11
-    },
-    {
-     "line": 303,
-     "col": 9,
-     "endLine": 303,
-     "endCol": 10
     },
     {
      "line": 305,
-     "col": 8,
+     "col": 9,
      "endLine": 305,
+     "endCol": 10
+    },
+    {
+     "line": 307,
+     "col": 8,
+     "endLine": 307,
      "endCol": 9
     },
     {
-     "line": 325,
+     "line": 329,
      "col": 3,
-     "endLine": 325,
+     "endLine": 329,
      "endCol": 4
     },
     {
-     "line": 325,
+     "line": 329,
      "col": 8,
-     "endLine": 325,
+     "endLine": 329,
      "endCol": 9
     }
    ],
    "writes": [
     {
-     "line": 270,
+     "line": 272,
      "col": 7,
-     "endLine": 270,
+     "endLine": 272,
      "endCol": 8
     },
     {
-     "line": 291,
+     "line": 293,
      "col": 3,
-     "endLine": 291,
+     "endLine": 293,
      "endCol": 4
     },
     {
-     "line": 293,
+     "line": 295,
      "col": 5,
-     "endLine": 293,
+     "endLine": 295,
      "endCol": 6
     },
     {
-     "line": 299,
+     "line": 301,
      "col": 5,
-     "endLine": 299,
+     "endLine": 301,
      "endCol": 6
     },
     {
-     "line": 302,
+     "line": 304,
      "col": 5,
-     "endLine": 302,
+     "endLine": 304,
      "endCol": 6
     },
     {
-     "line": 325,
+     "line": 329,
      "col": 3,
-     "endLine": 325,
+     "endLine": 329,
      "endCol": 4
     }
    ],
@@ -797,9 +836,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 268,
+     "line": 270,
      "col": 20,
-     "endLine": 268,
+     "endLine": 270,
      "endCol": 25
     }
    ],
@@ -821,17 +860,17 @@
    "declared": false,
    "uses": [
     {
-     "line": 216,
+     "line": 218,
      "col": 24,
-     "endLine": 216,
+     "endLine": 218,
      "endCol": 28
     }
    ],
    "writes": [
     {
-     "line": 216,
+     "line": 218,
      "col": 24,
-     "endLine": 216,
+     "endLine": 218,
      "endCol": 28
     }
    ],
@@ -853,23 +892,23 @@
    "declared": true,
    "uses": [
     {
-     "line": 224,
+     "line": 226,
      "col": 3,
-     "endLine": 224,
+     "endLine": 226,
      "endCol": 9
     },
     {
-     "line": 225,
+     "line": 227,
      "col": 27,
-     "endLine": 225,
+     "endLine": 227,
      "endCol": 33
     }
    ],
    "writes": [
     {
-     "line": 224,
+     "line": 226,
      "col": 3,
-     "endLine": 224,
+     "endLine": 226,
      "endCol": 9
     }
    ],
@@ -890,29 +929,29 @@
    "declared": true,
    "uses": [
     {
-     "line": 260,
+     "line": 262,
      "col": 16,
-     "endLine": 260,
+     "endLine": 262,
      "endCol": 21
     },
     {
-     "line": 269,
+     "line": 271,
      "col": 7,
-     "endLine": 269,
+     "endLine": 271,
      "endCol": 12
     },
     {
-     "line": 269,
+     "line": 271,
      "col": 16,
-     "endLine": 269,
+     "endLine": 271,
      "endCol": 21
     }
    ],
    "writes": [
     {
-     "line": 269,
+     "line": 271,
      "col": 7,
-     "endLine": 269,
+     "endLine": 271,
      "endCol": 12
     }
    ],
@@ -934,23 +973,23 @@
    "declared": true,
    "uses": [
     {
-     "line": 235,
+     "line": 237,
      "col": 27,
-     "endLine": 235,
+     "endLine": 237,
      "endCol": 33
     },
     {
-     "line": 235,
+     "line": 237,
      "col": 41,
-     "endLine": 235,
+     "endLine": 237,
      "endCol": 47
     }
    ],
    "writes": [
     {
-     "line": 235,
+     "line": 237,
      "col": 41,
-     "endLine": 235,
+     "endLine": 237,
      "endCol": 47
     }
    ],
@@ -978,35 +1017,35 @@
    "declared": true,
    "uses": [
     {
-     "line": 313,
+     "line": 315,
      "col": 3,
-     "endLine": 313,
+     "endLine": 315,
      "endCol": 6
     },
     {
-     "line": 315,
+     "line": 317,
      "col": 17,
-     "endLine": 315,
+     "endLine": 317,
      "endCol": 20
     },
     {
-     "line": 316,
+     "line": 318,
      "col": 5,
-     "endLine": 316,
+     "endLine": 318,
      "endCol": 8
     }
    ],
    "writes": [
     {
-     "line": 313,
+     "line": 315,
      "col": 3,
-     "endLine": 313,
+     "endLine": 315,
      "endCol": 6
     },
     {
-     "line": 316,
+     "line": 318,
      "col": 5,
-     "endLine": 316,
+     "endLine": 318,
      "endCol": 8
     }
    ],
@@ -1027,29 +1066,29 @@
    "declared": true,
    "uses": [
     {
-     "line": 242,
+     "line": 244,
      "col": 24,
-     "endLine": 242,
+     "endLine": 244,
      "endCol": 29
     },
     {
-     "line": 243,
+     "line": 245,
      "col": 7,
-     "endLine": 243,
+     "endLine": 245,
      "endCol": 12
     }
    ],
    "writes": [
     {
-     "line": 242,
+     "line": 244,
      "col": 24,
-     "endLine": 242,
+     "endLine": 244,
      "endCol": 29
     },
     {
-     "line": 243,
+     "line": 245,
      "col": 7,
-     "endLine": 243,
+     "endLine": 245,
      "endCol": 12
     }
    ],
@@ -1085,23 +1124,23 @@
    "declared": true,
    "uses": [
     {
-     "line": 258,
+     "line": 260,
      "col": 3,
-     "endLine": 258,
+     "endLine": 260,
      "endCol": 9
     },
     {
-     "line": 258,
+     "line": 260,
      "col": 13,
-     "endLine": 258,
+     "endLine": 260,
      "endCol": 19
     }
    ],
    "writes": [
     {
-     "line": 258,
+     "line": 260,
      "col": 3,
-     "endLine": 258,
+     "endLine": 260,
      "endCol": 9
     }
    ],
@@ -1123,23 +1162,23 @@
    "declared": true,
    "uses": [
     {
-     "line": 251,
+     "line": 253,
      "col": 6,
-     "endLine": 251,
+     "endLine": 253,
      "endCol": 9
     },
     {
-     "line": 255,
+     "line": 257,
      "col": 9,
-     "endLine": 255,
+     "endLine": 257,
      "endCol": 12
     }
    ],
    "writes": [
     {
-     "line": 255,
+     "line": 257,
      "col": 9,
-     "endLine": 255,
+     "endLine": 257,
      "endCol": 12
     }
    ],
@@ -1167,17 +1206,17 @@
    "declared": false,
    "uses": [
     {
-     "line": 251,
+     "line": 253,
      "col": 27,
-     "endLine": 251,
+     "endLine": 253,
      "endCol": 35
     }
    ],
    "writes": [
     {
-     "line": 251,
+     "line": 253,
      "col": 27,
-     "endLine": 251,
+     "endLine": 253,
      "endCol": 35
     }
    ]
@@ -1188,23 +1227,23 @@
    "declared": true,
    "uses": [
     {
-     "line": 248,
+     "line": 250,
      "col": 12,
-     "endLine": 248,
+     "endLine": 250,
      "endCol": 14
     },
     {
-     "line": 249,
+     "line": 251,
      "col": 6,
-     "endLine": 249,
+     "endLine": 251,
      "endCol": 8
     }
    ],
    "writes": [
     {
-     "line": 248,
+     "line": 250,
      "col": 12,
-     "endLine": 248,
+     "endLine": 250,
      "endCol": 14
     }
    ],
@@ -1226,17 +1265,17 @@
    "declared": true,
    "uses": [
     {
-     "line": 250,
+     "line": 252,
      "col": 12,
-     "endLine": 250,
+     "endLine": 252,
      "endCol": 14
     }
    ],
    "writes": [
     {
-     "line": 250,
+     "line": 252,
      "col": 12,
-     "endLine": 250,
+     "endLine": 252,
      "endCol": 14
     }
    ],
@@ -1268,41 +1307,41 @@
    "declared": true,
    "uses": [
     {
-     "line": 206,
+     "line": 208,
      "col": 3,
-     "endLine": 206,
+     "endLine": 208,
      "endCol": 9
     },
     {
-     "line": 206,
+     "line": 208,
      "col": 13,
-     "endLine": 206,
+     "endLine": 208,
      "endCol": 19
     },
     {
-     "line": 215,
+     "line": 217,
      "col": 17,
-     "endLine": 215,
+     "endLine": 217,
      "endCol": 23
     },
     {
-     "line": 216,
+     "line": 218,
      "col": 6,
-     "endLine": 216,
+     "endLine": 218,
      "endCol": 12
     }
    ],
    "writes": [
     {
-     "line": 206,
+     "line": 208,
      "col": 3,
-     "endLine": 206,
+     "endLine": 208,
      "endCol": 9
     },
     {
-     "line": 215,
+     "line": 217,
      "col": 17,
-     "endLine": 215,
+     "endLine": 217,
      "endCol": 23
     }
    ],
@@ -1324,29 +1363,29 @@
    "declared": true,
    "uses": [
     {
-     "line": 223,
+     "line": 225,
      "col": 3,
-     "endLine": 223,
+     "endLine": 225,
      "endCol": 10
     },
     {
-     "line": 227,
+     "line": 229,
      "col": 3,
-     "endLine": 227,
+     "endLine": 229,
      "endCol": 10
     }
    ],
    "writes": [
     {
-     "line": 223,
+     "line": 225,
      "col": 3,
-     "endLine": 223,
+     "endLine": 225,
      "endCol": 10
     },
     {
-     "line": 227,
+     "line": 229,
      "col": 3,
-     "endLine": 227,
+     "endLine": 229,
      "endCol": 10
     }
    ],
@@ -1367,17 +1406,17 @@
    "declared": false,
    "uses": [
     {
-     "line": 267,
+     "line": 269,
      "col": 22,
-     "endLine": 267,
+     "endLine": 269,
      "endCol": 30
     }
    ],
    "writes": [
     {
-     "line": 267,
+     "line": 269,
      "col": 22,
-     "endLine": 267,
+     "endLine": 269,
      "endCol": 30
     }
    ]
@@ -1388,59 +1427,59 @@
    "declared": true,
    "uses": [
     {
-     "line": 270,
+     "line": 272,
      "col": 20,
-     "endLine": 270,
+     "endLine": 272,
      "endCol": 21
     },
     {
-     "line": 284,
+     "line": 286,
      "col": 5,
-     "endLine": 284,
+     "endLine": 286,
      "endCol": 6
     },
     {
-     "line": 284,
+     "line": 286,
      "col": 10,
-     "endLine": 284,
+     "endLine": 286,
      "endCol": 11
     },
     {
-     "line": 292,
+     "line": 294,
      "col": 7,
-     "endLine": 292,
+     "endLine": 294,
      "endCol": 8
     },
     {
-     "line": 293,
+     "line": 295,
      "col": 14,
-     "endLine": 293,
+     "endLine": 295,
      "endCol": 15
     },
     {
-     "line": 315,
+     "line": 317,
      "col": 7,
-     "endLine": 315,
+     "endLine": 317,
      "endCol": 8
     }
    ],
    "writes": [
     {
-     "line": 284,
+     "line": 286,
      "col": 5,
-     "endLine": 284,
+     "endLine": 286,
      "endCol": 6
     },
     {
-     "line": 292,
+     "line": 294,
      "col": 7,
-     "endLine": 292,
+     "endLine": 294,
      "endCol": 8
     },
     {
-     "line": 315,
+     "line": 317,
      "col": 7,
-     "endLine": 315,
+     "endLine": 317,
      "endCol": 8
     }
    ],
@@ -1461,23 +1500,23 @@
    "declared": true,
    "uses": [
     {
-     "line": 236,
+     "line": 238,
      "col": 22,
-     "endLine": 236,
+     "endLine": 238,
      "endCol": 27
     },
     {
-     "line": 236,
+     "line": 238,
      "col": 31,
-     "endLine": 236,
+     "endLine": 238,
      "endCol": 36
     }
    ],
    "writes": [
     {
-     "line": 236,
+     "line": 238,
      "col": 31,
-     "endLine": 236,
+     "endLine": 238,
      "endCol": 36
     }
    ],
@@ -1522,9 +1561,17 @@
    "declared": true,
    "uses": [
     {
-     "line": 265,
+     "line": 267,
      "col": 30,
-     "endLine": 265,
+     "endLine": 267,
+     "endCol": 33
+    }
+   ],
+   "writes": [
+    {
+     "line": 267,
+     "col": 30,
+     "endLine": 267,
      "endCol": 33
     }
    ],
@@ -1544,47 +1591,47 @@
    "declared": true,
    "uses": [
     {
-     "line": 240,
+     "line": 242,
      "col": 6,
-     "endLine": 240,
+     "endLine": 242,
      "endCol": 8
     },
     {
-     "line": 240,
+     "line": 242,
      "col": 21,
-     "endLine": 240,
+     "endLine": 242,
      "endCol": 23
     },
     {
-     "line": 241,
+     "line": 243,
      "col": 6,
-     "endLine": 241,
+     "endLine": 243,
      "endCol": 8
     },
     {
-     "line": 241,
+     "line": 243,
      "col": 23,
-     "endLine": 241,
+     "endLine": 243,
      "endCol": 25
     },
     {
-     "line": 243,
+     "line": 245,
      "col": 31,
-     "endLine": 243,
+     "endLine": 245,
      "endCol": 33
     }
    ],
    "writes": [
     {
-     "line": 240,
+     "line": 242,
      "col": 21,
-     "endLine": 240,
+     "endLine": 242,
      "endCol": 23
     },
     {
-     "line": 241,
+     "line": 243,
      "col": 23,
-     "endLine": 241,
+     "endLine": 243,
      "endCol": 25
     }
    ],
@@ -1628,35 +1675,35 @@
    "declared": true,
    "uses": [
     {
-     "line": 314,
+     "line": 316,
      "col": 3,
-     "endLine": 314,
+     "endLine": 316,
      "endCol": 9
     },
     {
-     "line": 317,
+     "line": 319,
      "col": 5,
-     "endLine": 317,
+     "endLine": 319,
      "endCol": 11
     },
     {
-     "line": 317,
+     "line": 319,
      "col": 15,
-     "endLine": 317,
+     "endLine": 319,
      "endCol": 21
     }
    ],
    "writes": [
     {
-     "line": 314,
+     "line": 316,
      "col": 3,
-     "endLine": 314,
+     "endLine": 316,
      "endCol": 9
     },
     {
-     "line": 317,
+     "line": 319,
      "col": 5,
-     "endLine": 317,
+     "endLine": 319,
      "endCol": 11
     }
    ],
@@ -1677,9 +1724,25 @@
    "declared": true,
    "uses": [
     {
-     "line": 249,
+     "line": 251,
      "col": 31,
-     "endLine": 249,
+     "endLine": 251,
+     "endCol": 42
+    }
+   ],
+   "writes": [
+    {
+     "line": 251,
+     "col": 31,
+     "endLine": 251,
+     "endCol": 42
+    }
+   ],
+   "readWrites": [
+    {
+     "line": 251,
+     "col": 31,
+     "endLine": 251,
      "endCol": 42
     }
    ],
@@ -1700,17 +1763,17 @@
    "declared": true,
    "uses": [
     {
-     "line": 249,
+     "line": 251,
      "col": 21,
-     "endLine": 249,
+     "endLine": 251,
      "endCol": 26
     }
    ],
    "writes": [
     {
-     "line": 249,
+     "line": 251,
      "col": 21,
-     "endLine": 249,
+     "endLine": 251,
      "endCol": 26
     }
    ],
@@ -1733,17 +1796,17 @@
    "declared": false,
    "uses": [
     {
-     "line": 249,
+     "line": 251,
      "col": 46,
-     "endLine": 249,
+     "endLine": 251,
      "endCol": 54
     }
    ],
    "writes": [
     {
-     "line": 249,
+     "line": 251,
      "col": 46,
-     "endLine": 249,
+     "endLine": 251,
      "endCol": 54
     }
    ]
@@ -1754,17 +1817,17 @@
    "declared": true,
    "uses": [
     {
-     "line": 320,
+     "line": 322,
      "col": 3,
-     "endLine": 320,
+     "endLine": 322,
      "endCol": 7
     }
    ],
    "writes": [
     {
-     "line": 320,
+     "line": 322,
      "col": 3,
-     "endLine": 320,
+     "endLine": 322,
      "endCol": 7
     }
    ],
@@ -1785,29 +1848,29 @@
    "declared": true,
    "uses": [
     {
-     "line": 215,
+     "line": 217,
      "col": 11,
-     "endLine": 215,
+     "endLine": 217,
      "endCol": 16
     },
     {
-     "line": 257,
+     "line": 259,
      "col": 3,
-     "endLine": 257,
+     "endLine": 259,
      "endCol": 8
     },
     {
-     "line": 257,
+     "line": 259,
      "col": 12,
-     "endLine": 257,
+     "endLine": 259,
      "endCol": 17
     }
    ],
    "writes": [
     {
-     "line": 257,
+     "line": 259,
      "col": 3,
-     "endLine": 257,
+     "endLine": 259,
      "endCol": 8
     }
    ],
@@ -1829,15 +1892,15 @@
    "declared": true,
    "uses": [
     {
-     "line": 224,
+     "line": 226,
      "col": 13,
-     "endLine": 224,
+     "endLine": 226,
      "endCol": 19
     },
     {
-     "line": 225,
+     "line": 227,
      "col": 4,
-     "endLine": 225,
+     "endLine": 227,
      "endCol": 10
     }
    ],
@@ -1859,17 +1922,17 @@
    "declared": true,
    "uses": [
     {
-     "line": 319,
+     "line": 321,
      "col": 3,
-     "endLine": 319,
+     "endLine": 321,
      "endCol": 7
     }
    ],
    "writes": [
     {
-     "line": 319,
+     "line": 321,
      "col": 3,
-     "endLine": 319,
+     "endLine": 321,
      "endCol": 7
     }
    ],
@@ -1890,17 +1953,17 @@
    "declared": true,
    "uses": [
     {
-     "line": 321,
+     "line": 323,
      "col": 3,
-     "endLine": 321,
+     "endLine": 323,
      "endCol": 8
     }
    ],
    "writes": [
     {
-     "line": 321,
+     "line": 323,
      "col": 3,
-     "endLine": 321,
+     "endLine": 323,
      "endCol": 8
     }
    ],
@@ -1921,9 +1984,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 321,
+     "line": 323,
      "col": 18,
-     "endLine": 321,
+     "endLine": 323,
      "endCol": 23
     }
    ],
@@ -1939,28 +2002,65 @@
    "description": "R3: a REAL divisor that is 0"
   },
   {
+   "name": "seven",
+   "type": "REAL",
+   "declared": true,
+   "uses": [
+    {
+     "line": 324,
+     "col": 3,
+     "endLine": 324,
+     "endCol": 8
+    },
+    {
+     "line": 325,
+     "col": 17,
+     "endLine": 325,
+     "endCol": 22
+    }
+   ],
+   "writes": [
+    {
+     "line": 324,
+     "col": 3,
+     "endLine": 324,
+     "endCol": 8
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 189,
+     "col": 5,
+     "endLine": 189,
+     "endCol": 10
+    },
+    "by": "tag"
+   },
+   "description": "R4: 7.5"
+  },
+  {
    "name": "small",
    "type": "SINT",
    "declared": true,
    "uses": [
     {
-     "line": 207,
+     "line": 209,
      "col": 3,
-     "endLine": 207,
+     "endLine": 209,
      "endCol": 8
     },
     {
-     "line": 207,
+     "line": 209,
      "col": 12,
-     "endLine": 207,
+     "endLine": 209,
      "endCol": 17
     }
    ],
    "writes": [
     {
-     "line": 207,
+     "line": 209,
      "col": 3,
-     "endLine": 207,
+     "endLine": 209,
      "endCol": 8
     }
    ],
@@ -1982,17 +2082,17 @@
    "declared": true,
    "uses": [
     {
-     "line": 268,
+     "line": 270,
      "col": 7,
-     "endLine": 268,
+     "endLine": 270,
      "endCol": 13
     }
    ],
    "writes": [
     {
-     "line": 268,
+     "line": 270,
      "col": 7,
-     "endLine": 268,
+     "endLine": 270,
      "endCol": 13
     }
    ],
@@ -2046,69 +2146,69 @@
    "declared": false,
    "uses": [
     {
-     "line": 204,
+     "line": 206,
      "col": 4,
-     "endLine": 204,
+     "endLine": 206,
      "endCol": 13
     },
     {
-     "line": 221,
+     "line": 223,
      "col": 4,
-     "endLine": 221,
+     "endLine": 223,
      "endCol": 13
     },
     {
-     "line": 232,
+     "line": 234,
      "col": 6,
-     "endLine": 232,
+     "endLine": 234,
      "endCol": 15
     },
     {
-     "line": 236,
+     "line": 238,
      "col": 6,
-     "endLine": 236,
+     "endLine": 238,
      "endCol": 15
     },
     {
-     "line": 242,
+     "line": 244,
      "col": 6,
-     "endLine": 242,
+     "endLine": 244,
      "endCol": 15
     },
     {
-     "line": 247,
+     "line": 249,
      "col": 6,
-     "endLine": 247,
+     "endLine": 249,
      "endCol": 15
     },
     {
-     "line": 266,
+     "line": 268,
      "col": 6,
-     "endLine": 266,
+     "endLine": 268,
      "endCol": 15
-    },
-    {
-     "line": 274,
-     "col": 21,
-     "endLine": 274,
-     "endCol": 30
     },
     {
      "line": 276,
-     "col": 23,
+     "col": 21,
      "endLine": 276,
-     "endCol": 32
+     "endCol": 30
     },
     {
      "line": 278,
-     "col": 18,
+     "col": 23,
      "endLine": 278,
+     "endCol": 32
+    },
+    {
+     "line": 280,
+     "col": 18,
+     "endLine": 280,
      "endCol": 27
     },
     {
-     "line": 281,
+     "line": 283,
      "col": 18,
-     "endLine": 281,
+     "endLine": 283,
      "endCol": 27
     }
    ],
@@ -2130,9 +2230,25 @@
    "declared": true,
    "uses": [
     {
-     "line": 248,
+     "line": 250,
      "col": 16,
-     "endLine": 248,
+     "endLine": 250,
+     "endCol": 22
+    }
+   ],
+   "writes": [
+    {
+     "line": 250,
+     "col": 16,
+     "endLine": 250,
+     "endCol": 22
+    }
+   ],
+   "readWrites": [
+    {
+     "line": 250,
+     "col": 16,
+     "endLine": 250,
      "endCol": 22
     }
    ],
@@ -2153,17 +2269,17 @@
    "declared": true,
    "uses": [
     {
-     "line": 261,
+     "line": 263,
      "col": 3,
-     "endLine": 261,
+     "endLine": 263,
      "endCol": 7
     }
    ],
    "writes": [
     {
-     "line": 261,
+     "line": 263,
      "col": 3,
-     "endLine": 261,
+     "endLine": 263,
      "endCol": 7
     }
    ],
@@ -2184,27 +2300,27 @@
    "declared": false,
    "uses": [
     {
-     "line": 212,
+     "line": 214,
      "col": 4,
-     "endLine": 212,
+     "endLine": 214,
      "endCol": 12
     },
     {
-     "line": 228,
+     "line": 230,
      "col": 4,
-     "endLine": 228,
+     "endLine": 230,
      "endCol": 12
     },
     {
-     "line": 279,
+     "line": 281,
      "col": 18,
-     "endLine": 279,
+     "endLine": 281,
      "endCol": 26
     },
     {
-     "line": 322,
+     "line": 326,
      "col": 6,
-     "endLine": 322,
+     "endLine": 326,
      "endCol": 14
     }
    ],
@@ -2225,23 +2341,23 @@
    "declared": true,
    "uses": [
     {
-     "line": 233,
+     "line": 235,
      "col": 21,
-     "endLine": 233,
+     "endLine": 235,
      "endCol": 27
     },
     {
-     "line": 234,
+     "line": 236,
      "col": 6,
-     "endLine": 234,
+     "endLine": 236,
      "endCol": 12
     }
    ],
    "writes": [
     {
-     "line": 233,
+     "line": 235,
      "col": 21,
-     "endLine": 233,
+     "endLine": 235,
      "endCol": 27
     }
    ],
@@ -2269,23 +2385,23 @@
    "declared": true,
    "uses": [
     {
-     "line": 256,
+     "line": 258,
      "col": 3,
-     "endLine": 256,
+     "endLine": 258,
      "endCol": 10
     },
     {
-     "line": 256,
+     "line": 258,
      "col": 14,
-     "endLine": 256,
+     "endLine": 258,
      "endCol": 21
     }
    ],
    "writes": [
     {
-     "line": 256,
+     "line": 258,
      "col": 3,
-     "endLine": 256,
+     "endLine": 258,
      "endCol": 10
     }
    ],
@@ -2329,53 +2445,53 @@
    "declared": true,
    "uses": [
     {
-     "line": 306,
+     "line": 308,
      "col": 8,
-     "endLine": 306,
+     "endLine": 308,
      "endCol": 9
     },
     {
-     "line": 307,
+     "line": 309,
      "col": 11,
-     "endLine": 307,
+     "endLine": 309,
      "endCol": 12
     },
     {
-     "line": 309,
+     "line": 311,
      "col": 5,
-     "endLine": 309,
+     "endLine": 311,
      "endCol": 6
     },
     {
-     "line": 311,
+     "line": 313,
      "col": 3,
-     "endLine": 311,
+     "endLine": 313,
      "endCol": 4
     }
    ],
    "writes": [
     {
-     "line": 306,
+     "line": 308,
      "col": 8,
-     "endLine": 306,
+     "endLine": 308,
      "endCol": 9
     },
     {
-     "line": 307,
+     "line": 309,
      "col": 11,
-     "endLine": 307,
+     "endLine": 309,
      "endCol": 12
     },
     {
-     "line": 309,
+     "line": 311,
      "col": 5,
-     "endLine": 309,
+     "endLine": 311,
      "endCol": 6
     },
     {
-     "line": 311,
+     "line": 313,
      "col": 3,
-     "endLine": 311,
+     "endLine": 313,
      "endCol": 4
     }
    ],
@@ -2395,105 +2511,105 @@
    "declared": true,
    "uses": [
     {
-     "line": 270,
+     "line": 272,
      "col": 30,
-     "endLine": 270,
+     "endLine": 272,
      "endCol": 31
     },
     {
-     "line": 270,
+     "line": 272,
      "col": 39,
-     "endLine": 270,
+     "endLine": 272,
      "endCol": 40
     },
     {
-     "line": 270,
+     "line": 272,
      "col": 48,
-     "endLine": 270,
+     "endLine": 272,
      "endCol": 49
     },
     {
-     "line": 270,
+     "line": 272,
      "col": 57,
-     "endLine": 270,
+     "endLine": 272,
      "endCol": 58
     },
     {
-     "line": 289,
+     "line": 291,
      "col": 12,
-     "endLine": 289,
+     "endLine": 291,
      "endCol": 13
     },
     {
-     "line": 289,
+     "line": 291,
      "col": 22,
-     "endLine": 289,
+     "endLine": 291,
      "endCol": 23
     },
     {
-     "line": 289,
+     "line": 291,
      "col": 32,
-     "endLine": 289,
+     "endLine": 291,
      "endCol": 33
     },
     {
-     "line": 289,
+     "line": 291,
      "col": 42,
-     "endLine": 289,
+     "endLine": 291,
      "endCol": 43
     },
     {
-     "line": 289,
+     "line": 291,
      "col": 51,
-     "endLine": 289,
+     "endLine": 291,
      "endCol": 52
     },
     {
-     "line": 289,
+     "line": 291,
      "col": 60,
-     "endLine": 289,
+     "endLine": 291,
      "endCol": 61
     },
     {
-     "line": 289,
+     "line": 291,
      "col": 68,
-     "endLine": 289,
+     "endLine": 291,
      "endCol": 69
     },
     {
-     "line": 289,
+     "line": 291,
      "col": 77,
-     "endLine": 289,
+     "endLine": 291,
      "endCol": 78
     },
     {
-     "line": 290,
+     "line": 292,
      "col": 16,
-     "endLine": 290,
+     "endLine": 292,
      "endCol": 17
     },
     {
-     "line": 290,
+     "line": 292,
      "col": 25,
-     "endLine": 290,
+     "endLine": 292,
      "endCol": 26
     },
     {
-     "line": 290,
+     "line": 292,
      "col": 35,
-     "endLine": 290,
+     "endLine": 292,
      "endCol": 36
     },
     {
-     "line": 290,
+     "line": 292,
      "col": 44,
-     "endLine": 290,
+     "endLine": 292,
      "endCol": 45
     },
     {
-     "line": 290,
+     "line": 292,
      "col": 55,
-     "endLine": 290,
+     "endLine": 292,
      "endCol": 56
     }
    ],
@@ -2514,35 +2630,35 @@
    "declared": true,
    "uses": [
     {
-     "line": 289,
+     "line": 291,
      "col": 3,
-     "endLine": 289,
+     "endLine": 291,
      "endCol": 4
     },
     {
-     "line": 290,
+     "line": 292,
      "col": 3,
-     "endLine": 290,
+     "endLine": 292,
      "endCol": 4
     },
     {
-     "line": 290,
+     "line": 292,
      "col": 8,
-     "endLine": 290,
+     "endLine": 292,
      "endCol": 9
     }
    ],
    "writes": [
     {
-     "line": 289,
+     "line": 291,
      "col": 3,
-     "endLine": 289,
+     "endLine": 291,
      "endCol": 4
     },
     {
-     "line": 290,
+     "line": 292,
      "col": 3,
-     "endLine": 290,
+     "endLine": 292,
      "endCol": 4
     }
    ],
@@ -2562,9 +2678,9 @@
    "declared": true,
    "uses": [
     {
-     "line": 320,
+     "line": 322,
      "col": 15,
-     "endLine": 320,
+     "endLine": 322,
      "endCol": 19
     }
    ],
@@ -2598,9 +2714,9 @@
    "message": "40000 doesn't fit `w`, an INT (-32768 to 32767): the controller would store -25536 and raise a minor fault",
    "hint": "a value from -32768 to 32767, or a larger type for `w`",
    "span": {
-    "line": 311,
+    "line": 313,
     "col": 8,
-    "endLine": 311,
+    "endLine": 313,
     "endCol": 13
    }
   }
@@ -2609,9 +2725,9 @@
   {
    "name": "ints",
    "span": {
-    "line": 192,
+    "line": 194,
     "col": 8,
-    "endLine": 192,
+    "endLine": 194,
     "endCol": 12
    },
    "via": "call",
@@ -2619,28 +2735,6 @@
   },
   {
    "name": "strings",
-   "span": {
-    "line": 193,
-    "col": 8,
-    "endLine": 193,
-    "endCol": 15
-   },
-   "via": "call",
-   "from": "main"
-  },
-  {
-   "name": "arrays",
-   "span": {
-    "line": 194,
-    "col": 8,
-    "endLine": 194,
-    "endCol": 14
-   },
-   "via": "call",
-   "from": "main"
-  },
-  {
-   "name": "structs",
    "span": {
     "line": 195,
     "col": 8,
@@ -2651,11 +2745,33 @@
    "from": "main"
   },
   {
-   "name": "aois",
+   "name": "arrays",
    "span": {
     "line": 196,
     "col": 8,
     "endLine": 196,
+    "endCol": 14
+   },
+   "via": "call",
+   "from": "main"
+  },
+  {
+   "name": "structs",
+   "span": {
+    "line": 197,
+    "col": 8,
+    "endLine": 197,
+    "endCol": 15
+   },
+   "via": "call",
+   "from": "main"
+  },
+  {
+   "name": "aois",
+   "span": {
+    "line": 198,
+    "col": 8,
+    "endLine": 198,
     "endCol": 12
    },
    "via": "call",
@@ -2663,28 +2779,6 @@
   },
   {
    "name": "forms",
-   "span": {
-    "line": 197,
-    "col": 8,
-    "endLine": 197,
-    "endCol": 13
-   },
-   "via": "call",
-   "from": "main"
-  },
-  {
-   "name": "fbd",
-   "span": {
-    "line": 198,
-    "col": 8,
-    "endLine": 198,
-    "endCol": 11
-   },
-   "via": "call",
-   "from": "main"
-  },
-  {
-   "name": "stmts",
    "span": {
     "line": 199,
     "col": 8,
@@ -2695,11 +2789,33 @@
    "from": "main"
   },
   {
+   "name": "fbd",
+   "span": {
+    "line": 200,
+    "col": 8,
+    "endLine": 200,
+    "endCol": 11
+   },
+   "via": "call",
+   "from": "main"
+  },
+  {
+   "name": "stmts",
+   "span": {
+    "line": 201,
+    "col": 8,
+    "endLine": 201,
+    "endCol": 13
+   },
+   "via": "call",
+   "from": "main"
+  },
+  {
    "name": "rounding",
    "span": {
-    "line": 211,
+    "line": 213,
     "col": 8,
-    "endLine": 211,
+    "endLine": 213,
     "endCol": 16
    },
    "via": "call",
@@ -2708,9 +2824,9 @@
   {
    "name": "lines",
    "span": {
-    "line": 262,
+    "line": 264,
     "col": 8,
-    "endLine": 262,
+    "endLine": 264,
     "endCol": 13
    },
    "via": "call",

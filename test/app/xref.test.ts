@@ -38,6 +38,19 @@ describe("cross reference (6e)", () => {
     ]);
   });
 
+  it("other instructions' destinations are written, in ladder and in ST", () => {
+    const written = (lines: string[]) => xref(lines).filter((x) => x.writes).map((x) => x.name);
+    expect(written(["tag s : STRING", "ladder main", "  rung [AND a 15 b]", "  rung [SQR a c]", "  rung [FLL 0 d 1] [NEG a e] [DTOS a s]", "  rung XIC(go) GSV(WallClockTime,?,CurrentValue,w) AND(a,15,f);", ""])).toEqual(["b", "c", "d", "e", "f", "s", "w"]);
+    expect(written(["tag s1 : STRING", "tag s2 : STRING", "tag s3 : STRING", "st main", "  GSV(WallClockTime, , CurrentValue, w);", "  CONCAT(s1, s2, s3);", "  SWPB(a, REVERSE, c);", "  n := ABS(a);", ""])).toEqual(["c", "n", "s3", "w"]);
+  });
+
+  it("a tag given to an InOut parameter is read, and written if the instruction's logic writes it", () => {
+    const rows = (call: string[]) => xref(["aoi Bump", "  inout N : DINT", "  inout Step_by : DINT", "  st logic", "    N := N + Step_by;", "end", "tag b1 : Bump", "tag total : DINT", "tag by2 : DINT", ...call, ""]);
+    for (const call of [["st main", "  Bump(b1, total, by2);"], ["ladder main", "  rung [Bump b1 total by2]"]]) {
+      expect(rows(call).filter((x) => x.name !== "b1").map((x) => [x.name, x.writes, x.reads])).toEqual([["by2", 0, 1], ["total", 1, 1]]);
+    }
+  });
+
   it("counts reads and writes, and an io tag is declared on its io line", () => {
     const [go] = xref(["io", "  go Local:1:I.Data.0", "end", "sfc seq", "init idle", "-- go", "step b", "-- NOT go -> idle", ""]);
     expect(go).toMatchObject({ name: "go", declared: "io line 2", reads: 2, writes: 0, routines: [{ name: "seq", count: 2 }] });

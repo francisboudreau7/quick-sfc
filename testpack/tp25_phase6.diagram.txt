@@ -152,7 +152,7 @@ called by: main
     w := 0;
   END_CASE;
   w := 40000;  // F7: past an INT (W405 in qSFC): does Studio accept the line?
-  // R1 to R3: answered only by running the program (a controller or an emulator)
+  // R1 to R4: answered only by running the program (a controller or an emulator)
   lim := 3;
   passes := 0;
   FOR n := 1 TO lim DO
@@ -162,6 +162,8 @@ called by: main
   root := SQRT(-4.0);
   quot := 7 / zero;
   rquot := 1.5 / rzero;
+  seven := 7.5;
+  half := TRUNC(seven) / 2;
   IF stop_btn THEN
     RETURN;    // F6
   END_IF;

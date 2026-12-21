@@ -29,6 +29,11 @@ describe("module lines (6d)", () => {
     expect(parse(["st main", "  module := 1;", ""].join("\n")).program.modules).toBeUndefined();
   });
 
+  it("slot 0 is refused for CompactLogix cards only: a ControlLogix controller sits in any slot", () => {
+    expect(codes(["module A 1769-IQ16 slot 0", "module B 5069-IB16 slot 1"])).toEqual(["1:25 E427 slot 0 is a CompactLogix controller's: its I/O cards start at slot 1"]);
+    expect(codes(["module A 1756-IB16 slot 0", "io", "  go Local:0:I.Data.1", "end"])).toEqual([]);
+  });
+
   it("checks the io points against the cards", () => {
     expect(codes([
       "module Discrete_IO 1769-IQ16 slot 1", "module Relays 1769-OW8 slot 2", "module Dup 1769-OB16 slot 2", "module Relays 1769-OB16 slot 3",

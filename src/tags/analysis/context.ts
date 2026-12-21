@@ -2,7 +2,7 @@
  * The state shared by the stages of the tag analysis: what each tag is (records, unified through
  * assignments), the file's namespaces, and what the stages report.
  */
-import { type AoiDecl, type IoEntry, type ProgramNode, type TagType, key, pinnedOperand, walk } from "../../model/ast.js";
+import { type AoiDecl, type AoiParam, type IoEntry, type ProgramNode, type TagType, key, pinnedOperand, walk } from "../../model/ast.js";
 import type { Diagnostic, Span } from "../../model/diagnostics.js";
 import type { Tok } from "../lexer.js";
 import { programTypes, typeTable, type Shape, type TypeTable } from "../../model/structs.js";
@@ -95,6 +95,19 @@ export class TagContext {
   /** The use of `name` at `at` writes it (6e: the cross reference's W). */
   markWrite(name: string, at: { line: number; col: number }): void {
     this.writes.add(`${key(name)}|${at.line}|${at.col}`);
+  }
+
+  /** Tags given to an Add-On Instruction's `inout` and `out` parameters: written if its logic writes the parameter. */
+  readonly passed: Array<{ aoi: string; param: AoiParam; tag: string; at: { line: number; col: number } }> = [];
+  /** Uses that read their tag and write it (an `inout`), keyed as `writes`. */
+  readonly readWrites = new Set<string>();
+  /** Settles `passed`. `written`: each instruction's written parameters; without it (inside an instruction), every one counts as written. */
+  markPassed(written?: ReadonlyMap<string, ReadonlySet<string>>): void {
+    for (const p of this.passed) {
+      if (p.param.usage === "inout" && written && !written.get(p.aoi)?.has(key(p.param.name.text))) continue;
+      this.markWrite(p.tag, p.at);
+      if (p.param.usage === "inout") this.readWrites.add(`${key(p.tag)}|${p.at.line}|${p.at.col}`);
+    }
   }
 
   /** A tag named in the code: a use of it. */

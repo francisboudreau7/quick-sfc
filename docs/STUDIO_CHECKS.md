@@ -52,7 +52,7 @@ Report the import messages and the Verify errors **verbatim** (or a screenshot).
 | T11 | Tags | `p1`: ready 1, speed 1500, faults[2] 7, name P-101, start_t.PRE 3000; `line1`: pumps[1].speed 20, pumps[1].name P-202, count 2 |
 | A1 | Add-On Instructions | **Seal** (rev 1.2, ladder; Starts InOut; locals Was, T), **Scale** (ST; Span default 100.0), **Many**, **Ilk** (rev 1.1) |
 | A2 | Tags | `m1.EnableIn` 1; `lvl.Span` 250; `pumps` 2 elements; Seal's local `T` PRE 3000 |
-| A5 | Tags | `mb` (34 BOOLs, two DINTs in its data): `mb.b01` 1, `mb.b31` 1, `mb.EnableIn` 1, the other b's 0 |
+| A5 | Tags | `mb` (35 BOOLs: 32 inputs, Any, EnableIn, EnableOut; two DINTs in its data): `mb.b01` 1, `mb.b31` 1, `mb.EnableIn` 1, the other b's 0 |
 | T13 | Tags | `ucounts` UDINT 4000000000; `level` USINT 200 |
 | T14 | Data Types → Strings | **STR_16** (16); `label` Feed pump, `snames[1]` Mixer, `st1.name` S-01 |
 | T15 | `ident_msg` → Configure | CIP Generic, service 0E, class 1, instance 1, attribute 1, destination `vendor` |
@@ -78,6 +78,7 @@ Go online, set the program running, then read:
 | R1 | `passes` | 3 (FOR reads its end value once) or 5 (re-reads `lim`)? qSFC assumes 3. |
 | R2 | `root` | SQRT(−4.0): 2.0 (qSFC's guess), NaN, or a fault? |
 | R3 | `quot`, `rquot`, controller faults | `quot` 7 and `rquot` +Inf, with a minor fault type 4 code 4 (qSFC's model, from Rockwell's DIV / MOD help)? |
+| R4 | `half` | TRUNC(7.5) / 2: 3.0 (TRUNC gives a whole number, qSFC's guess) or 3.5? |
 
 ## Older lines still marked UNVERIFIED in the code
 

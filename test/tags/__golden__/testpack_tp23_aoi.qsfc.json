@@ -171,6 +171,22 @@
      "endCol": 42
     }
    ],
+   "writes": [
+    {
+     "line": 49,
+     "col": 31,
+     "endLine": 49,
+     "endCol": 42
+    }
+   ],
+   "readWrites": [
+    {
+     "line": 49,
+     "col": 31,
+     "endLine": 49,
+     "endCol": 42
+    }
+   ],
    "declaredAt": {
     "span": {
      "line": 34,
@@ -254,6 +270,22 @@
    "type": "DINT",
    "declared": true,
    "uses": [
+    {
+     "line": 48,
+     "col": 16,
+     "endLine": 48,
+     "endCol": 22
+    }
+   ],
+   "writes": [
+    {
+     "line": 48,
+     "col": 16,
+     "endLine": 48,
+     "endCol": 22
+    }
+   ],
+   "readWrites": [
     {
      "line": 48,
      "col": 16,

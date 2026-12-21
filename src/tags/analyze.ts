@@ -52,17 +52,27 @@ export function analyzeTags(input: Chart | ProgramNode, nested = false): TagAnal
   checkReferences(ctx);
   const sorted = sortedRecords(ctx);
   const typeOf = decideTypes(ctx, sorted);
+  // each instruction's logic once, at the top (an instruction's own analysis knows the others only as
+  // types); before the report: what the logic writes decides whether a call writes the tags it is given
+  if (nested) ctx.markPassed();
+  else {
+    const written = new Map<string, ReadonlySet<string>>();
+    for (const aoi of program.aois ?? []) {
+      const r = aoiAnalysis(program, aoi);
+      ctx.diags.push(...r.diagnostics);
+      written.set(key(aoi.name.text), r.written);
+    }
+    ctx.markPassed(written);
+  }
   const tags = reportTags(ctx, sorted, typeOf);
-  // each instruction's logic once, at the top (an instruction's own analysis knows the others only as types)
-  if (!nested) for (const aoi of program.aois ?? []) ctx.diags.push(...aoiDiagnostics(program, aoi));
   return { tags, diagnostics: sortDiagnostics(ctx.diags), calls: ctx.calls, outside: ctx.outside };
 }
 
 /**
  * An Add-On Instruction's logic (Phase 6b) is read on its own: its names are its parameters,
- * its local tags, EnableIn and EnableOut, and nothing of the program's (E421).
+ * its local tags, EnableIn and EnableOut, and nothing of the program's (E421). `written`: the names it writes.
  */
-function aoiDiagnostics(program: ProgramNode, aoi: AoiDecl): Diagnostic[] {
+function aoiAnalysis(program: ProgramNode, aoi: AoiDecl): { diagnostics: Diagnostic[]; written: ReadonlySet<string> } {
   const sys = (n: string): TagDecl => ({ name: { text: n, span: aoi.name.span }, type: "BOOL", span: aoi.span });
   const tagDecls: TagDecl[] = [sys("EnableIn"), sys("EnableOut")];
   for (const p of aoi.params) {
@@ -98,5 +108,8 @@ function aoiDiagnostics(program: ProgramNode, aoi: AoiDecl): Diagnostic[] {
     if (c.via === "jsr" && !aoi.routines.some((x) => key(x.name.text) === key(c.name)))
       out.push(error("E421", c.span, `\`${c.name}\` isn't a routine of \`${aoi.name.text}\`: an Add-On Instruction calls only its own routines`));
   }
-  return out;
+  // writing an alias parameter writes the parameter it stands for
+  const written = new Set(r.tags.filter((t) => t.writes?.length).map((t) => key(t.name)));
+  for (const p of aoi.params) if (p.alias !== undefined && written.has(key(p.name.text))) written.add(key(/^\w+/.exec(p.alias)![0]));
+  return { diagnostics: out, written };
 }

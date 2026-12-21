@@ -91,7 +91,7 @@ aoi Scale "Raw counts to engineering units"
     Value := Raw * Span / 27648.0;
 end
 
-aoi Many "A5: 34 BOOLs, packed in two DINTs"
+aoi Many "A5: 35 BOOLs, packed in two DINTs"
   in b00, b01, b02, b03, b04, b05, b06, b07, b08, b09, b10, b11, b12, b13, b14, b15 : BOOL
   in b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31 : BOOL
   out Any : BOOL
@@ -186,6 +186,8 @@ tag zero : DINT   "R3: a divisor that is 0"
 tag quot : DINT   "R3: 7 / zero"
 tag rzero : REAL  "R3: a REAL divisor that is 0"
 tag rquot : REAL  "R3: 1.5 / rzero"
+tag seven : REAL  "R4: 7.5"
+tag half : REAL   "R4: TRUNC(seven) / 2"
 
 // ---- the main routine runs each area every scan
 st main
@@ -309,7 +311,7 @@ st stmts
     w := 0;
   END_CASE;
   w := 40000;  // F7: past an INT (W405 in qSFC): does Studio accept the line?
-  // R1 to R3: answered only by running the program (a controller or an emulator)
+  // R1 to R4: answered only by running the program (a controller or an emulator)
   lim := 3;
   passes := 0;
   FOR n := 1 TO lim DO
@@ -319,6 +321,8 @@ st stmts
   root := SQRT(-4.0);
   quot := 7 / zero;
   rquot := 1.5 / rzero;
+  seven := 7.5;
+  half := TRUNC(seven) / 2;
   IF stop_btn THEN
     RETURN;    // F6
   END_IF;

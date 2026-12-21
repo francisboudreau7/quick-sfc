@@ -10,6 +10,7 @@ import type { TagContext } from "./context.js";
 import { resolvePath } from "../../model/structs.js";
 import { isFloat, isInteger } from "../../model/types.js";
 import { LADDER_FUNCTIONS, LOGIX_FUNCTIONS } from "../../st/expr.js";
+import { WRITTEN_ARGS } from "../../ladder/model.js";
 import { ACTION_MEMBERS, type CallRef, type EvType, MEMBER_BY_KEY, READABLE, type Ref, STEP_MEMBERS, closest, spanOf } from "./shared.js";
 
 /** The members of Logix's TIMER and COUNTER (as Studio's data shows them; a STRING's: LEN, DATA). */
@@ -20,16 +21,7 @@ const OWN_MEMBERS: Readonly<Record<string, readonly string[]>> = {
 
 /** Logix's ST instructions on an FBD structure (6c): the structure each one takes. */
 const FBD_CALLS: Readonly<Record<string, string>> = {
-  tonr: "FBD_TIMER", tofr: "FBD_TIMER", rtor: "FBD_TIMER", ctud: "FBD_COUNTER", osri: "FBD_ONESHOT", osfi: "FBD_ONESHOT",
-};
-
-/**
- * Instructions and the argument they write (6e): a timer's or a counter's instance (`TON(t, …)`),
- * a coil's tag (a rung's neutral text, `OTE(lamp)`), a box's destination (`MOV(src, dest)`).
- */
-const WRITTEN_ARG: Readonly<Record<string, number>> = {
-  ton: 0, tof: 0, rto: 0, ctu: 0, ctd: 0, res: 0, ote: 0, otl: 0, otu: 0, ons: 0, osr: 1, osf: 1,
-  mov: 1, add: 2, sub: 2, mul: 2, div: 2, mod: 2, cpt: 0, clr: 0, cop: 1,
+  TONR: "FBD_TIMER", TOFR: "FBD_TIMER", RTOR: "FBD_TIMER", CTUD: "FBD_COUNTER", OSRI: "FBD_ONESHOT", OSFI: "FBD_ONESHOT",
 };
 
 /** Functions whose argument is a REAL by nature (an angle, a logarithm's argument): evidence for an untyped tag. */
@@ -378,12 +370,15 @@ export class ExprParser {
     const aoi = this.ctx.aois.get(fn);
     // an instruction's instance (a timer, a counter, an FBD structure, an AOI's data) or its
     // destination (a coil's tag, MOV's second argument) is written (6e)
-    const w = aoi || FBD_CALLS[fn] ? 0 : WRITTEN_ARG[fn];
-    const dest = w === undefined ? undefined : this.argStart(w);
-    if (dest && dest.k === "id") this.ctx.markWrite(dest.t, dest);
-    if (aoi) return this.aoiCall(idTok, aoi);
-    if (FBD_CALLS[fn]) return this.fbdCall(idTok, FBD_CALLS[fn]!);
+    // (tables keyed in upper case: a name such as `constructor` can't meet JavaScript's own)
     const up = idTok.t.toUpperCase();
+    const fbd = FBD_CALLS[up];
+    for (const n of aoi || fbd ? [0] : (WRITTEN_ARGS[up] ?? [])) {
+      const dest = this.argStart(n);
+      if (dest && dest.k === "id") this.ctx.markWrite(dest.t, dest);
+    }
+    if (aoi) return this.aoiCall(idTok, aoi);
+    if (fbd) return this.fbdCall(idTok, fbd);
     const math = LOGIX_FUNCTIONS[up] ? up : LADDER_FUNCTIONS[up];
     if (math) return this.mathCall(math);
     if ((fn === "sfr" || fn === "sfp") && target && target.k === "id" && this.isP(this.toks[this.pos + 1], ",")) {
@@ -536,7 +531,10 @@ export class ExprParser {
     }
     while (this.pos < this.toks.length && !this.isP(this.peek(), ")")) {
       const before = this.pos;
-      if (inouts[count - 1]?.type === "MODULE") {
+      const param = inouts[count - 1];
+      const arg = this.peek()!;
+      if (param && param.usage !== "in" && arg.k === "id") this.ctx.passed.push({ aoi: key(name), param, tag: arg.t, at: { line: arg.line, col: arg.col } });
+      if (param?.type === "MODULE") {
         // a MODULE argument is a module's name (an I/O module of the project), not a tag
         while (this.pos < this.toks.length && !this.isP(this.peek(), ",") && !this.isP(this.peek(), ")")) this.pos++;
       } else if (!this.wholeArg()) consumeArg(this.ctx, this.or());

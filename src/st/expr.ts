@@ -38,11 +38,11 @@ const DUR = /^(\d+(?:\.\d+)?)(ms|s|m|h)$/i;
 /**
  * Logix ST's functions (Studio 5000 Logix Designer help, "Use arithmetic operators and functions",
  * read 2026-12-14): one numeric argument each. "same": the argument's type (DINT stays DINT);
- * "real": a REAL. MIN, MAX, LIMIT, SEL, EXP are not among them (Studio refuses them).
+ * "real": a REAL; "whole": a whole number, so `TRUNC(r) / 2` drops the fraction **[Verify]**. MIN, MAX, LIMIT, SEL, EXP are not among them (Studio refuses them).
  */
-export const LOGIX_FUNCTIONS: Readonly<Record<string, "same" | "real">> = {
+export const LOGIX_FUNCTIONS: Readonly<Record<string, "same" | "real" | "whole">> = {
   ABS: "same", ACOS: "real", ASIN: "real", ATAN: "real", COS: "real", DEG: "real", LN: "real",
-  LOG: "real", RAD: "real", SIN: "real", SQRT: "real", TAN: "real", TRUNC: "same",
+  LOG: "real", RAD: "real", SIN: "real", SQRT: "real", TAN: "real", TRUNC: "whole",
 };
 /** A ladder CPT / CMP expression's names for the same functions (the instructions' mnemonics). */
 export const LADDER_FUNCTIONS: Readonly<Record<string, string>> = { ACS: "ACOS", ASN: "ASIN", ATN: "ATAN", SQR: "SQRT", TRN: "TRUNC" };
@@ -391,6 +391,7 @@ export function isIntExpr(e: Expr, env: Env): boolean {
       return isIntExpr(e.a, env);
     case "fn": {
       const f = fnName(e.name);
+      if (f && LOGIX_FUNCTIONS[f] === "whole") return true;
       return !!f && LOGIX_FUNCTIONS[f] === "same" && e.args.length === 1 && isIntExpr(e.args[0]!, env);
     }
     case "bin":

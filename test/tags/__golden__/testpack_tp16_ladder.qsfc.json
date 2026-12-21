@@ -317,6 +317,14 @@
      "endLine": 26,
      "endCol": 22
     }
+   ],
+   "writes": [
+    {
+     "line": 26,
+     "col": 15,
+     "endLine": 26,
+     "endCol": 22
+    }
    ]
   },
   {

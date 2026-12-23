@@ -832,6 +832,12 @@ th[aria-sort] .sort { color: var(--text); }
 }
 .panel-action:hover { color: var(--text); background: var(--surface-2); }
 .panel-action[hidden] { display: none; }
+.tests-btn.err { color: var(--err); }
+.tests-btn.ok { color: var(--ok); }
+.tests-btn[aria-pressed="true"] { background: var(--accent-soft); }
+.test-row.passed .sev { background: transparent; color: var(--ok); }
+.test-row.waiting .sev { background: transparent; color: var(--muted); }
+.test-row.problem .code { color: var(--muted); font-weight: 400; min-width: 44px; text-align: right; }
 .problem-list li { position: relative; }
 .problem-copy {
   position: absolute; right: 8px; top: 4px; border: 1px solid var(--border); background: var(--surface); color: var(--muted);

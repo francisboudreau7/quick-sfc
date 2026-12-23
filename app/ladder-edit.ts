@@ -8,6 +8,8 @@ import { parseLadder } from "../src/ladder/parse.js";
 import type { Diagnostic } from "../src/model/diagnostics.js";
 
 const HEADER = /^\s*(sfc|st|ladder|program|controller)\b(?!\s*[:=])/i;
+/** A `test "…"` block (SPEC §7.8) ends the routine above it. */
+const TEST = /^\s*test\s*"/i;
 const RUNG = /^\s*rung\b/i;
 
 /** For each line: is it in a ladder routine (after `ladder x`, before the next header)? */
@@ -15,6 +17,7 @@ export function ladderMask(lines: readonly string[]): boolean[] {
   let on = false;
   return lines.map((l) => {
     const m = HEADER.exec(l);
+    if (TEST.test(l)) on = false;
     if (m) on = m[1]!.toLowerCase() === "ladder";
     return on && !m;
   });

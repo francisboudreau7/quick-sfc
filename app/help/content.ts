@@ -676,6 +676,17 @@ export const REFERENCE: readonly RefEntry[] = [
     see: ["lines"],
   },
   {
+    id: "tests",
+    group: "Program",
+    title: "Tests",
+    description: "Checks the program in the simulation: each `test` block starts it and says what must happen.",
+    syntax: L('test "name"', "  set level = 80          // a tag's value; alone, 1", "  pulse start_btn         // 1 for one scan", "  wait 5s", "  expect fill AND valve   // a step's name: it is active", "  expect idle within 5s", "end"),
+    example: L("init idle", "-- start_btn", "step fill 5s", "  on valve", "-- fill.done -> idle", "", 'test "fills for 5 s"', "  pulse start_btn", "  expect fill within 1s", "  expect valve", "  expect idle within 6s", "  expect NOT valve", "end"),
+    rules: ["The tests run after each change; **Tests** in the bottom panel gives the results, and `▶ Simulate` replays one up to where it stops.", "`expect` checks now; with `within`, it waits until the condition is true. Leave some margin: a 5 s step ends a scan or two after 5 s.", "`set` and `pulse` lines that follow each other act together, at the next scan (100 ms).", "Tests are never exported, and a failed test doesn't stop the export.", "Command line: `qsfc test file.qsfc` (exit code 1 when one fails)."],
+    problems: ["W900", "W901"],
+    see: ["app"],
+  },
+  {
     id: "rename",
     group: "Program",
     title: "Rename and drafts",

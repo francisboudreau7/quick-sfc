@@ -7,7 +7,10 @@ import type { CompiledRoutine, CompileResult } from "../src/compile.js";
 import type { Graph } from "../src/model/graph.js";
 import { Simulator, type SimTag } from "../src/sim/index.js";
 import { TAG_TYPES } from "../src/model/types.js";
+import type { TestNode } from "../src/model/ast.js";
+import { runTest } from "../src/sim/tests.js";
 import { cell, el, toast, ui } from "./dom.js";
+import { testsShown } from "./tests-panel.js";
 import type { Editor } from "./editor.js";
 import { ICON_PUSH, ICON_TOGGLE, activeLines, clockText, routineLive, traceLines } from "./sim.js";
 import { simView } from "./simview.js";
@@ -154,6 +157,29 @@ function pauseSim(): void {
   ui.simPlay.classList.remove("on");
 }
 
+/** Runs a test (SPEC §7.8) in the simulation on screen, paused where it stops: its failure, or its end. */
+export function simulateTest(test: TestNode): void {
+  startSim();
+  if (!sim) return;
+  pauseSim();
+  sim.reset();
+  // the scan time the tests run with
+  sim.scanMs = 100;
+  ui.simScan.value = "100";
+  const run = runTest(sim, test, false);
+  let r = run.next();
+  while (!r.done) r = run.next();
+  renderSim();
+  toast(r.value.failure ? `Paused at line ${r.value.failure.line}: ${r.value.failure.message.replaceAll("`", "")}` : `${test.name}: passed, paused at its end`, r.value.ok ? undefined : "error", 6000);
+}
+
+/** The trace gives its place to the tests' list. */
+export function hideTrace(): void {
+  if (!sim || !showTrace) return;
+  showTrace = false;
+  renderSimPanels();
+}
+
 /** Redraws everything the simulation touches. */
 export function renderSim(): void {
   const result = host.chart()?.result;
@@ -207,8 +233,11 @@ function liveSwitch(e: MouseEvent | KeyboardEvent): void {
  */
 export function syncTraceShown(): void {
   const open = !ui.problems.classList.contains("collapsed");
-  ui.traceList.hidden = !open || !sim || !showTrace;
-  ui.problemList.hidden = !open || (!!sim && showTrace);
+  const trace = !!sim && showTrace;
+  ui.traceList.hidden = !open || !trace;
+  ui.testList.hidden = !open || trace || !testsShown();
+  ui.testsBtn.setAttribute("aria-pressed", String(!ui.testList.hidden));
+  ui.problemList.hidden = !open || trace || testsShown();
 }
 
 /** Live tags (in place of the tag table) and the trace (in place of the problems). */

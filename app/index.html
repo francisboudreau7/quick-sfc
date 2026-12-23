@@ -217,10 +217,12 @@
       <button type="button" class="panel-toggle" id="problems-toggle" aria-expanded="true" aria-controls="problem-list">
         <span class="chev" aria-hidden="true"></span>Problems <span class="count" id="problem-count">0</span>
       </button>
+      <button type="button" class="panel-action tests-btn" id="tests-btn" aria-pressed="false" title="The file's test blocks, run in the simulation after each change" hidden>Tests</button>
       <button type="button" class="panel-action" id="trace-btn" aria-pressed="false" title="What the simulation did, scan by scan" hidden>Trace</button>
       <button type="button" class="panel-action" id="problems-copy" title="Copy every problem as text (Ctrl+C on a problem copies that one)">Copy all</button>
     </h2>
     <ul class="problem-list" id="problem-list" aria-label="Problems"></ul>
+    <ul class="problem-list" id="test-list" aria-label="Tests" hidden></ul>
     <ol class="trace-list" id="trace-list" aria-label="Simulation trace" hidden></ol>
   </section>
 

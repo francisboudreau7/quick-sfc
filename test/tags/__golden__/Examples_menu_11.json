@@ -1,0 +1,130 @@
+{
+ "tags": [
+  {
+   "name": "alarm",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 18,
+     "col": 8,
+     "endLine": 18,
+     "endCol": 13
+    }
+   ],
+   "writes": [
+    {
+     "line": 18,
+     "col": 8,
+     "endLine": 18,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "level",
+   "type": "DINT",
+   "declared": true,
+   "uses": [
+    {
+     "line": 7,
+     "col": 18,
+     "endLine": 7,
+     "endCol": 23
+    },
+    {
+     "line": 11,
+     "col": 6,
+     "endLine": 11,
+     "endCol": 11
+    },
+    {
+     "line": 16,
+     "col": 20,
+     "endLine": 16,
+     "endCol": 25
+    }
+   ],
+   "declaredAt": {
+    "span": {
+     "line": 3,
+     "col": 5,
+     "endLine": 3,
+     "endCol": 10
+    },
+    "by": "tag"
+   }
+  },
+  {
+   "name": "mixer",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 13,
+     "col": 8,
+     "endLine": 13,
+     "endCol": 13
+    }
+   ],
+   "writes": [
+    {
+     "line": 13,
+     "col": 8,
+     "endLine": 13,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "reset_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 19,
+     "col": 6,
+     "endLine": 19,
+     "endCol": 15
+    }
+   ]
+  },
+  {
+   "name": "start_btn",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 7,
+     "col": 4,
+     "endLine": 7,
+     "endCol": 13
+    }
+   ]
+  },
+  {
+   "name": "valve",
+   "type": "BOOL",
+   "declared": false,
+   "uses": [
+    {
+     "line": 9,
+     "col": 6,
+     "endLine": 9,
+     "endCol": 11
+    }
+   ],
+   "writes": [
+    {
+     "line": 9,
+     "col": 6,
+     "endLine": 9,
+     "endCol": 11
+    }
+   ]
+  }
+ ],
+ "diagnostics": [],
+ "calls": [],
+ "outside": []
+}

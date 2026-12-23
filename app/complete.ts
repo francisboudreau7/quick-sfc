@@ -62,6 +62,8 @@ export interface CompleteOptions {
   explicit?: boolean;
   /** 1-based number of the line, to leave out a tag that is only the word being typed. */
   lineNumber?: number;
+  /** The line is inside a `test … end` block (SPEC §7.8). */
+  inTest?: boolean;
 }
 
 /**
@@ -138,10 +140,21 @@ export const LINE_KEYWORDS: ReadonlyArray<Option> = [
   { label: "program", type: "keyword", apply: "program ", detail: "program name [\"title\"] (before the first routine)" },
   { label: "io", type: "keyword", detail: "io … end: name  Local:1:I.Data.0  [\"description\"] (alias tags)" },
   { label: "controller", type: "keyword", detail: "controller … end: tag lines, an io block, sfc tags (controller-scope tags)" },
+  { label: "test", type: "keyword", apply: "test \"", detail: "test \"name\" … end: set, pulse, wait, expect lines, run in the simulation" },
   { label: "uses", type: "keyword", apply: "uses ", detail: "uses INIT, MainRoutine (main): routines not in this file" },
   { label: "course", type: "keyword", apply: "course \"", detail: "course \"…\": printed in the title block" },
   { label: "author", type: "keyword", apply: "author \"", detail: "author \"…\": printed in the title block" },
 ];
+
+/** The lines of a `test` block (SPEC §7.8). */
+export const TEST_OPTIONS: ReadonlyArray<Option> = [
+  { label: "expect", type: "keyword", apply: "expect ", detail: "expect fill AND valve [within 5s]", boost: 3 },
+  { label: "set", type: "keyword", apply: "set ", detail: "set level = 80 (without a value: 1)", boost: 2 },
+  { label: "pulse", type: "keyword", apply: "pulse ", detail: "pulse start_btn: 1 for one scan", boost: 2 },
+  { label: "wait", type: "keyword", apply: "wait ", detail: "wait 5s: the program runs 5 s", boost: 1 },
+  { label: "end", type: "keyword", detail: "end of the test" },
+];
+const WITHIN_OPTION: Option = { label: "within", type: "keyword", apply: "within ", detail: "within 5s: true at the latest 5 s from now" };
 
 /** `after 5s` in a condition (SPEC §4.4): offered with the condition keywords. */
 export const AFTER_OPTION: Option = {
@@ -335,8 +348,20 @@ export function completeLine(line: string, pos: number, info: CompletionInfo, op
   const lead = /^[ \t]*/.exec(before)![0].length;
   const first = before.slice(lead);
 
+  // the lines of a test (SPEC §7.8)
+  if (opts.inTest) {
+    if (/^\w*$/.test(first) && (first !== "" || opts.explicit)) return { from: lead, to: pos, options: [...TEST_OPTIONS] };
+    if (/^expect\s/i.test(first)) {
+      if (/\s(within|wait)\s+\w*$/i.test(first)) return null;
+      const r = completeST(line, pos, info, opts, "condition");
+      // a step's name alone: it is active
+      return r && { ...r, options: r.options.map((o) => (o.label === "after" ? WITHIN_OPTION : o)) };
+    }
+    if (/^wait\b/i.test(first)) return null;
+  }
+
   // `on` / `set` / `reset` names (SPEC §4.3): tags only, BOOL ones first.
-  const sugarM = /^[ \t]*(?:on|set|reset)[ \t]+(?:[A-Za-z_]\w*[ \t]*,[ \t]*)*(\w*)$/i.exec(before);
+  const sugarM = /^[ \t]*(?:on|set|reset|pulse)[ \t]+(?:[A-Za-z_]\w*[ \t]*,[ \t]*)*(\w*)$/i.exec(before);
   if (sugarM) {
     const typed = sugarM[1]!;
     const from = pos - typed.length;

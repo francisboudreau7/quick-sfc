@@ -358,7 +358,30 @@ export interface ProgramNode {
   types?: TypeDecl[];
   /** `aoi … end` blocks (Phase 6b). */
   aois?: AoiDecl[];
+  /** `test "…" … end` blocks (SPEC §7.8): run in the simulation, never exported. */
+  tests?: TestNode[];
 }
+
+/** `test "fills, then drains" … end` (SPEC §7.8). */
+export interface TestNode {
+  name: string;
+  /** The `test` line. */
+  span: Span;
+  /** Its last line (`end`). */
+  to: number;
+  commands: TestCommand[];
+  /** A line that can't be read (W900) or a name that doesn't exist (W901): the test isn't run. */
+  broken?: number;
+}
+
+export type TestCommand =
+  /** `set level = 80`; without a value, 1. */
+  | { k: "set"; target: SourceText; value?: SourceText; span: Span }
+  /** `pulse start_btn`: 1 for one scan. */
+  | { k: "pulse"; target: SourceText; span: Span }
+  | { k: "wait"; ms: number; span: Span }
+  /** `expect fill within 1s`; without `within`, true now. */
+  | { k: "expect"; cond: SourceText; within?: number; span: Span };
 
 /** Every step name of the program (all SFC routines), as written. */
 export function programStepNames(program: ProgramNode): string[] {

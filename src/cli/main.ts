@@ -3,11 +3,13 @@
  *   qsfc check  <file.qsfc>
  *   qsfc export <file.qsfc> [-o out.L5X] [--program NAME] [--version 32.01]
  *   qsfc show   <file.qsfc>
+ *   qsfc test   <file.qsfc>                (SPEC §7.8: runs its `test` blocks in the simulation)
  *   qsfc tidy   <in.L5X> [-o out.L5X]      (Phase 4a, SPEC §8.6; default out: <in>_tidy.L5X)
  *   qsfc import <in.L5X> [-o out.qsfc] [--program NAME] [--sfc-tags-at-program]   (SPEC §8.7; default out: <in>.qsfc)
  * Exit codes: 0 OK (warnings allowed; tidy: the file was written, even if some routines were
  * skipped; import: the file was written, even with notes), 1 errors in the chart (tidy: no SFC
- * routine could be tidied, nothing written; import: nothing could be imported),
+ * routine could be tidied, nothing written; import: nothing could be imported; test: a test failed,
+ * or the file has none),
  * 2 usage or file error.
  */
 import { readFileSync, writeFileSync } from "node:fs";
@@ -15,12 +17,14 @@ import { basename } from "node:path";
 import { compile, exportL5X, showAscii } from "../compile.js";
 import { formatDiagnostic, hasErrors, type Diagnostic } from "../model/diagnostics.js";
 import { importL5X, type ImportOptions } from "../import/index.js";
+import { runAllTests, timeText } from "../sim/tests.js";
 import { tidyL5X } from "../tidy/index.js";
 
 const USAGE = `usage:
   qsfc check  <file.qsfc>
   qsfc export <file.qsfc> [-o out.L5X] [--program NAME] [--version 32.01]
   qsfc show   <file.qsfc>
+  qsfc test   <file.qsfc>
   qsfc tidy   <in.L5X> [-o out.L5X]
   qsfc import <in.L5X> [-o out.qsfc] [--program NAME] [--sfc-tags-at-program]`;
 
@@ -36,7 +40,7 @@ interface Args {
 
 function parseArgs(argv: string[]): Args | string {
   const [command, ...rest] = argv;
-  if (!command || !["check", "export", "show", "tidy", "import"].includes(command)) return USAGE;
+  if (!command || !["check", "export", "show", "test", "tidy", "import"].includes(command)) return USAGE;
   const args: Partial<Args> = { command };
   for (let i = 0; i < rest.length; i++) {
     const a = rest[i]!;
@@ -85,6 +89,20 @@ export function main(argv: string[]): number {
     report(diagnostics, name);
     if (!hasErrors(diagnostics)) console.error(`${name}: OK`);
     return hasErrors(diagnostics) ? 1 : 0;
+  }
+
+  if (args.command === "test") {
+    const result = compile(source, { fileName: name });
+    report(result.diagnostics, name);
+    if (hasErrors(result.diagnostics)) return 1;
+    const tests = runAllTests(result);
+    for (const t of tests) {
+      console.log(`${t.ok ? "ok  " : "FAIL"} ${t.name} (${timeText(t.ms)})`);
+      if (t.failure) console.log(`     ${name}:${t.failure.line}: ${t.failure.message}`);
+    }
+    const failed = tests.filter((t) => !t.ok).length;
+    console.log(tests.length ? `${tests.length - failed} of ${tests.length} test(s) passed` : "no `test` block in the file");
+    return failed || !tests.length ? 1 : 0;
   }
 
   if (args.command === "show") {

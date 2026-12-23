@@ -148,6 +148,12 @@ function places(result: CompileResult, source: string, k: string): Place[] {
       }
     }
   }
+  for (const t of p.tests ?? []) {
+    for (const c of t.commands) {
+      const code = c.k === "expect" ? [c.cond] : c.k === "wait" ? [] : c.k === "set" && c.value ? [c.target, c.value] : [c.target];
+      for (const s of code) for (const x of codeNames([s], k, false)) add(x.line, x.col);
+    }
+  }
   return [...out.values()].sort((a, b) => a.line - b.line || a.col - b.col);
 }
 
@@ -329,15 +335,16 @@ function different(was: CompileResult, now: CompileResult, target: RenameTarget,
   const err = now.diagnostics.find((d) => d.severity === "error");
   if (err) return `With \`${to}\`, line ${err.span.line} has an error: ${err.message}`;
   const shape = (r: CompileResult): string =>
-    [...r.tags.map((t) => `${t.type} ${t.udt ?? ""} ${t.dims ?? ""} ${t.uses.length} ${t.writes?.length ?? 0} ${t.address !== undefined}`), ...r.calls.map((c) => c.via), ...r.routines.map((x) => `${x.kind} ${x.calls.length}`)].sort().join("\n");
+    [...r.tags.map((t) => `${t.type} ${t.udt ?? ""} ${t.dims ?? ""} ${t.uses.length} ${t.writes?.length ?? 0} ${t.address !== undefined}`), ...r.calls.map((c) => c.via), ...r.routines.map((x) => `${x.kind} ${x.calls.length}`), ...(r.program.tests ?? []).map((t) => `test ${t.commands.length} ${t.broken ?? ""}`)].sort().join("\n");
   const left = key(target.name) !== key(to) && now.tags.some((t) => key(t.name) === key(target.name));
   if (left || shape(was) !== shape(now)) return `\`${to}\` would change the program, not only a name: choose another one`;
   return undefined;
 }
 
 /** `7 places in main, fill_seq`. */
-export function placesText(target: RenameTarget, routines: ReadonlyArray<{ name: string; lines: { from: number; to: number } }>): string {
-  const names = new Set(target.at.map((p) => routines[routineAtLine(routines, p.line)]?.name).filter((n) => n !== undefined));
+export function placesText(target: RenameTarget, routines: ReadonlyArray<{ name: string; lines: { from: number; to: number } }>, tests: ReadonlyArray<{ span: Span; to: number }> = []): string {
+  const inTest = (line: number): boolean => tests.some((t) => line >= t.span.line && line <= t.to);
+  const names = new Set(target.at.map((p) => (inTest(p.line) ? "the tests" : routines[routineAtLine(routines, p.line)]?.name)).filter((n) => n !== undefined));
   const n = plural(target.at.length, "place");
-  return routines.length > 1 && names.size ? `${n} in ${[...names].slice(0, 4).join(", ")}${names.size > 4 ? ` and ${names.size - 4} more` : ""}` : n;
+  return routines.length + (tests.length ? 1 : 0) > 1 && names.size ? `${n} in ${[...names].slice(0, 4).join(", ")}${names.size > 4 ? ` and ${names.size - 4} more` : ""}` : n;
 }

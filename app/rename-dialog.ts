@@ -64,7 +64,7 @@ function check(problem?: string): void {
   const to = ui.renameInput.value.trim();
   const same = to === "" || to === open.target.name;
   const bad = problem ?? (same ? undefined : newNameProblem(open.result, open.target, to));
-  ui.renameInfo.replaceChildren(...message(bad ?? placesText(open.target, open.result.routines)));
+  ui.renameInfo.replaceChildren(...message(bad ?? placesText(open.target, open.result.routines, open.result.program.tests)));
   ui.renameInfo.classList.toggle("bad", !!bad);
   ui.renameInput.setAttribute("aria-invalid", String(!!bad));
   ui.renameGo.disabled = same || !!bad;

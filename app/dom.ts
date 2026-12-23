@@ -44,6 +44,8 @@ export const ui = {
   liveTags: el("live-tags"),
   traceBtn: el<HTMLButtonElement>("trace-btn"),
   traceList: el("trace-list"),
+  testsBtn: el<HTMLButtonElement>("tests-btn"),
+  testList: el("test-list"),
   tagCount: el("tag-count"),
   tagsEmpty: el("tags-empty"),
   tagTable: el<HTMLTableElement>("tag-table"),

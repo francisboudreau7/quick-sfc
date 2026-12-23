@@ -363,3 +363,18 @@ describe("roles (editor colors by role)", () => {
     expect(["init idle", "step fill", "-- go", "select", "|", "end", "parallel", "  on x", "tag x"].map(structureMark)).toEqual(["S0", "S", "T", "|", "|", "|", "=", "", ""]);
   });
 });
+
+describe("test blocks (SPEC §7.8)", () => {
+  const roles = (line: string): string => tokenizeLine(line).map((t) => `${line.slice(t.from, t.to)}:${t.kind}`).join(" ");
+  it("their lines", () => {
+    expect(roles('test "a b" // c')).toBe('test:kw "a b":string // c:comment');
+    expect(roles("  expect fill AND x > 2 within 5s // c")).toBe("expect:kw fill:ident AND:stkw x:ident >:op 2:number within:kw 5s:duration // c:comment");
+    expect(roles("  wait 5s")).toBe("wait:kw 5s:duration");
+    expect(roles("  set level = 80")).toBe("set:kw level:ident =:op 80:number");
+    expect(roles("  pulse go")).toBe("pulse:kw go:ident");
+  });
+  it("ST with those names stays ST", () => {
+    expect(roles("  wait := 1;")).toBe("wait:ident ::=:op 1:number ;:punct".replace("::=", ":="));
+    expect(roles("  test := expect;")).toMatch(/^test:ident/);
+  });
+});

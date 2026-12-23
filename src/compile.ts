@@ -7,6 +7,7 @@ import type { Graph, GStep, TagInfo } from "./model/graph.js";
 import type { L5XPositions } from "./model/positions.js";
 import { parse } from "./parse/index.js";
 import { validateProgram } from "./validate/index.js";
+import { checkTests } from "./validate/tests.js";
 import { routineLabel } from "./validate/program.js";
 import {
   analyzeTags,
@@ -79,6 +80,7 @@ export function compile(source: string, options: CompileOptions = {}): CompileRe
   // SFC logic checks (Phase 4e, W700-W704): warnings, only once the file has no errors
   if (!hasErrors(diagnostics) && !hasErrors(tagResult.diagnostics)) diagnostics.push(...checkLogic(program));
   diagnostics.push(...tagResult.diagnostics);
+  diagnostics.push(...checkTests(program, tagResult.tags));
 
   const routines = describeRoutines(program, tagResult.calls, source, options.fileName ?? "sfc");
   const result: CompileResult = {
@@ -128,6 +130,10 @@ function describeRoutines(program: ProgramNode, calls: CallRef[], source: string
     return { kind: node.kind, name, fromFile: !label, node, lines: { from: firstLine(node), to: lineCount }, calls: [], calledBy: [] };
   });
   for (let i = 0; i + 1 < out.length; i++) out[i]!.lines.to = Math.max(out[i]!.lines.from, out[i + 1]!.lines.from - 1);
+  // a test isn't part of the routine above it (SPEC §7.8)
+  for (const t of program.tests ?? []) {
+    for (const r of out) if (r.lines.from < t.span.line && t.span.line <= r.lines.to) r.lines.to = t.span.line - 1;
+  }
   const byLabel = new Map(out.map((r) => [key(routineLabel(r.node)), r]));
   for (const c of calls) {
     if (c.via === "sfr" || c.via === "sfp") continue;

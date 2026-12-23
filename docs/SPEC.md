@@ -586,6 +586,30 @@ end
 - `sfc tags` lists steps and named transitions whose operand tags are controller tags (a step's action tags go with it); other element tags are program tags, as Studio creates them today. A name that is not a step or transition of the file is E419. The import writes this line so that a project whose SFC tags are controller tags keeps them there; it can also move them to the program (CLI `--sfc-tags-at-program`, the import dialog's check box).
 - **Export:** controller tags are written in the controller's context `<Tags Use="Context">` with the same shapes as program tags. Studio creates them at controller scope when it imports the program (verified with tp15, 2026-11-27: the tags, the I/O aliases and the alias of a step member `fills` → `Step_001.Count`).
 
+### 7.8 Tests (`test` blocks) [2026-12-23]
+```
+test "fills, then drains"
+  pulse start_btn
+  expect fill within 1s
+  expect valve
+  set level = 80
+  expect drain within 2s
+  expect NOT valve
+  wait 5s
+  expect idle
+end
+```
+- A `test "name"` line starts a block that ends with `end`. It ends the routine above it, and is never part of the export. `test` is a keyword only before a quoted name: a tag or a step may be named `test`.
+- The program runs in the simulation (§9.3), each test from its first scan, 100 ms per scan. One line, one command:
+  - `set level = 80`: a tag, an element or a member; the value is an expression. Without a value, 1.
+  - `pulse start_btn`: a BOOL at 1 for one scan.
+  - `wait 5s`: the program runs that long.
+  - `expect condition`: true now. The condition is written as in a transition; a step's name alone means that it is active. `expect condition within 5s`: becomes true at most 5 s from now.
+- `set` and `pulse` lines that follow each other act together at the next scan; the same tag twice in a row takes a scan between the two. An `expect` first lets the program run one scan when something was set since the last one, or when a step has just become active (its actions run from the next scan), so `expect fill within 1s` then `expect valve` sees the step's output.
+- A test stops at its first line that fails. The message gives the value of each name in the condition, the active steps, and, when it came true within 1 s after, how late.
+- A line that can't be read (W900) and an unknown name (W901) are **warnings**: a test never stops the diagram or the export. That test isn't run and counts as failed. A member or an index that doesn't exist is said by the run.
+- The app runs the tests when the text settles (Tests, in the bottom panel); `▶ Simulate` replays one, paused where it stops. `qsfc test file.qsfc` prints the results; exit code 1 when a test fails, when the file has an error or no test.
+
 ## 8. Export to L5X (Studio 5000) [P1]
 
 ### 8.1 File
@@ -831,6 +855,12 @@ fill.qsfc:12:5: error E202: two steps in a row: 'fill' (line 10) and 'check'
 | W800 | `m` is driven by rung 0 and rung 1 ( ) coils: each scan, the last rung wins |
 | W801 | rung 7: a branch has an empty row, a short: power always goes through it, so `a` has no effect (a condition branch only; an empty row in a branch of outputs is not a short) |
 
+**Tests (W9xx)**, §7.8
+| Code | Message (example) |
+|---|---|
+| W900 | `5` has no unit: write `5s` or `5ms` (a line of a `test` block that can't be read, a block without `end`, two tests with one name) |
+| W901 | `fil` is neither a tag nor a step of the program; `fill` is a step: a test can't set it |
+
 **Export (E5xx)**
 | Code | Message (example) |
 |---|---|
@@ -864,7 +894,7 @@ The grammar is line-based. The ordering rules (alternation, branch shapes) are c
 ```
 file        = { line } ;
 line        = blank | comment | program | uses | controller | meta | header | tag_decl | io_block | step
-            | action_line | transition | "select" | "parallel" | "|" | "end" ;
+            | test_block | action_line | transition | "select" | "parallel" | "|" | "end" ;
 
 program     = "program" NAME [ STRING ] ;           (* STRING: the title, §4.5 *)
 meta        = ( "course" | "author" ) STRING ;      (* before the first routine, once each *)
@@ -876,6 +906,9 @@ tag_decl    = "tag" NAME [ ":" TYPE [ value ] ] [ STRING ] ;
 value       = "=" VALUE | DURATION ;                  (* DURATION: TIMER preset, §7.4 *)
 io_block    = "io" { io_line | blank | comment } "end" ;
 io_line     = NAME ADDRESS [ STRING ] ;
+test_block  = "test" STRING { test_line | blank | comment } "end" ;   (* §7.8 *)
+test_line   = "set" TAG_PATH [ "=" EXPRESSION ] | "pulse" TAG_PATH | "wait" DURATION
+            | "expect" CONDITION [ "within" DURATION ] ;
 ADDRESS     = MODULE { ":" WORD } { "." WORD | "[" digits "]" } ;   (* at least one ":", §7.6 *)
             | NAME ( "." WORD | "[" digits "]" ) { "." WORD | "[" digits "]" } ;   (* a tag member *)
 step        = ( "init" | "step" ) NAME [ DURATION ] [ STRING ] ;

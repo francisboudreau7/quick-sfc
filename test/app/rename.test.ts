@@ -149,3 +149,15 @@ describe("rename: what is refused", () => {
     expect(target(["uses other", "st main", "  JSR(other);"], "other").notes[0]).toMatch(/isn't in the file/);
   });
 });
+
+describe("rename: tests", () => {
+  it("the names in `test` blocks too, not the test's name", () => {
+    const lines = [...PROGRAM, 'test "valve, fill"', "  set valve", "  set n = n + 1", "  expect fill AND valve within 2s // valve", "end"];
+    const out = to(lines, "valve", "inlet") as string[];
+    expect(out.slice(PROGRAM.length)).toEqual(['test "valve, fill"', "  set inlet", "  set n = n + 1", "  expect fill AND inlet within 2s // valve", "end"]);
+    expect((to(lines, "fill", "pour") as string[]).at(-2)).toBe("  expect pour AND valve within 2s // valve");
+    const r = compile(lines.join("\n"));
+    expect(placesText(target(lines, "idle"), r.routines, r.program.tests)).toBe("3 places in main, seq");
+    expect(placesText(target(lines, "fill"), r.routines, r.program.tests)).toMatch(/ in main, seq, the tests$/);
+  });
+});

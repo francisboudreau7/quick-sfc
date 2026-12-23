@@ -22,6 +22,7 @@ import type {
   StRoutineNode,
   Sugar,
   TagDecl,
+  TestNode,
   UsesEntry,
   TagType,
   TypeDecl,
@@ -31,7 +32,7 @@ import type {
   TransitionNode,
 } from "../model/ast.js";
 import { IO_ADDRESS_RE, key, TAG_PATH_RE } from "../model/ast.js";
-import { error, sortDiagnostics, type Diagnostic, type Span } from "../model/diagnostics.js";
+import { error, sortDiagnostics, warning, type Diagnostic, type Span } from "../model/diagnostics.js";
 import { checkName, NAME_RE } from "./names.js";
 import { parseLadder, type RawLine } from "../ladder/parse.js";
 import type { LadderRoutineNode } from "../ladder/model.js";
@@ -105,6 +106,9 @@ const AFTER_RE = /(?<![\w.])after[ \t]+(\d\w*)/gi;
 const IO_BREAKERS: ReadonlySet<string> = new Set([
   "program", "sfc", "st", "tag", "init", "step", "select", "parallel", "course", "author", "io", "uses", "controller", "module",
 ]);
+
+/** Lines that end a `test` block without its `end` (W900). */
+const TEST_BREAKERS: ReadonlySet<string> = new Set(["program", "sfc", "st", "ladder", "tag", "aoi", "type", "io", "controller", "uses", "module"]);
 
 interface BufferedLine {
   line: number;
@@ -205,6 +209,8 @@ class Parser {
   private readonly used = new Set<string>();
   /** The open `io` block (SPEC §7.6), if any. */
   private ioBlock: { span: Span; scope?: "controller" } | null = null;
+  /** The open `test` block (SPEC §7.8), if any. */
+  private testBlock: TestNode | null = null;
   /** The open `controller` block (SPEC §7.7), if any. */
   private ctrlBlock: { span: Span } | null = null;
 
@@ -238,8 +244,119 @@ class Parser {
     this.closeController();
     this.closeType();
     this.closeAoi(true);
+    this.closeTest(this.lines.length);
     this.checkStructures();
     this.assignAutoNames();
+  }
+
+  // ---- simulation tests (SPEC §7.8) ------------------------------------------------------
+
+  /** `test "name"`: the lines up to `end` are its commands. A problem in a test is a warning: it stops neither the diagram nor the export. */
+  private testStart(n: number, raw: string, indent: number): void {
+    this.closeRoutine();
+    this.after = "it follows a `test` block: start a routine with `sfc name` before it";
+    const end = contentEnd(raw);
+    const s = readString(raw, skipWs(raw, indent + 4, end), end);
+    this.testBlock = { name: s.value, span: lineSpan(n, indent, end), to: n, commands: [] };
+    (this.program.tests ??= []).push(this.testBlock);
+    if (!s.closed) this.badTest(this.testBlock.span, "the test's name is not closed: add `\"`");
+    else if (skipWs(raw, s.next, end) < end) this.badTest(lineSpan(n, skipWs(raw, s.next, end), end), "unexpected text after the test's name");
+  }
+
+  private closeTest(line: number): void {
+    const b = this.testBlock;
+    if (!b) return;
+    this.badTest(b.span, `\`test "${b.name}"\` is never closed: add \`end\``);
+    b.to = line;
+    this.testBlock = null;
+  }
+
+  private badTest(span: Span, message: string, hint?: string): void {
+    this.diags.push(warning("W900", span, message, hint));
+    this.testBlock!.broken ??= span.line;
+  }
+
+  /** A line of a `test` block; false when it starts something else (the block misses its `end`). */
+  private testLine(n: number, raw: string, indent: number, t: string, word: string | undefined, headerShape: boolean): boolean {
+    const test = this.testBlock!;
+    if (t.trim() === "" || t.startsWith("//")) return true;
+    const end = contentEnd(raw);
+    const span = lineSpan(n, indent, end);
+    if (word === "end") {
+      test.to = n;
+      if (skipWs(raw, indent + 3, end) < end) this.badTest(span, "unexpected text after `end`");
+      this.testBlock = null;
+      return true;
+    }
+    if (word !== undefined && ((TEST_BREAKERS.has(word) && headerShape) || (word === "test" && /^\s*"/.test(t.slice(4))))) {
+      this.closeTest(n - 1);
+      return false;
+    }
+    let from = skipWs(raw, indent + (word?.length ?? 0), end);
+    let to = end;
+    while (to > from && isWs(raw[to - 1])) to--;
+    // the `;` of ST, out of habit
+    if (raw[to - 1] === ";") to--;
+    const text = raw.slice(from, to);
+    const piece = (a: number, b: number): SourceText => {
+      while (a < b && isWs(raw[a])) a++;
+      while (b > a && isWs(raw[b - 1])) b--;
+      return { text: raw.slice(a, b), span: lineSpan(n, a, b) };
+    };
+    const duration = (tok: string, at: number): number | undefined => {
+      const diags: Diagnostic[] = [];
+      const ms = parseDuration(tok, lineSpan(n, at, at + tok.length), diags);
+      if (diags[0]) this.badTest(diags[0].span, diags[0].message);
+      return diags[0] ? undefined : ms;
+    };
+    switch (word) {
+      case "set":
+      case "pulse": {
+        const m = /^([A-Za-z_][\w.]*(?:\[[^\]]*\][\w.]*)*)\s*(.*)$/.exec(text);
+        if (!m) break;
+        const target = piece(from, from + m[1]!.length);
+        if (!m[2]) {
+          test.commands.push({ k: word, target, span });
+          return true;
+        }
+        const op = /^:?=/.exec(m[2])?.[0];
+        if (word === "pulse" || !op) {
+          this.badTest(span, m[2].startsWith(",") ? `one tag per \`${word}\` line` : `unexpected text \`${m[2]}\` after \`${word} ${m[1]}\``,
+            word === "pulse" ? "`pulse start_btn` sets it to 1 for one scan" : "`set level = 80`, or `set start_btn` for 1; lines that follow each other act together");
+          return true;
+        }
+        from = to - m[2].length + op.length;
+        const value = piece(from, to);
+        if (!value.text) break;
+        test.commands.push({ k: "set", target, value, span });
+        return true;
+      }
+      case "wait": {
+        if (!text) break;
+        const ms = duration(text, from);
+        if (ms !== undefined) test.commands.push({ k: "wait", ms, span });
+        return true;
+      }
+      case "expect": {
+        const w = /^(.*\s)?within(?:\s+(\S+))?$/i.exec(text);
+        const cond = piece(from, w ? from + (w[1]?.length ?? 0) : to);
+        if (!cond.text) break;
+        if (!w) {
+          test.commands.push({ k: "expect", cond, span });
+          return true;
+        }
+        if (!w[2]) {
+          this.badTest(span, "`within` needs a duration: `expect fill within 1s`");
+          return true;
+        }
+        const ms = duration(w[2], to - w[2].length);
+        if (ms !== undefined) test.commands.push({ k: "expect", cond, within: ms, span });
+        return true;
+      }
+    }
+    this.badTest(span, "a line of a test is `set x = 80`, `pulse x`, `wait 5s` or `expect condition [within 5s]`",
+      "e.g. `pulse start_btn`, then `expect fill within 1s`; close the test with `end`");
+    return true;
   }
 
   // ---- Add-On Instructions (Phase 6b) -----------------------------------------------------
@@ -699,6 +816,12 @@ class Parser {
     const headerShape = rest.trim() === "" || /^\s+(?![:=])\S/.test(rest) || /^\s*\/\//.test(rest);
     if (this.ioBlock && this.ioLine(n, raw, indent, t, word, headerShape)) return;
     if (this.ctrlBlock && this.controllerLine(n, raw, indent, t, word, headerShape)) return;
+    // a simulation test (SPEC §7.8), after which a routine needs its header
+    if (this.testBlock && this.testLine(n, raw, indent, t, word, headerShape)) return;
+    if (word === "test" && /^\s*"/.test(rest) && !this.aoiBlock) {
+      this.testStart(n, raw, indent);
+      return;
+    }
     // an Add-On Instruction's block (Phase 6b): parameters, then its routines, then `end`
     if (word === "aoi" && headerShape && !this.aoiBlock) {
       this.closeRoutine();

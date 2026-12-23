@@ -77,9 +77,10 @@ import { createHelp } from "./help/view.js";
 import { Simulator } from "../src/sim/index.js";
 import { simDraw } from "./sim.js";
 import { hideMenu, installMenuBar, menuIsOpen } from "./menubar.js";
-import { currentSim, installSimPanel, renderSim, simClick, simRevision, simRoutineShown, startSim, stopSim, syncTraceShown } from "./sim-panel.js";
+import { currentSim, hideTrace, installSimPanel, renderSim, simClick, simRevision, simRoutineShown, simulateTest, startSim, stopSim, syncTraceShown } from "./sim-panel.js";
 import { shouldApplyText, Watcher } from "./watch.js";
 import { DraftKeeper, draftTime, LiveTabs, PING_WAIT, removeDraft, type Draft } from "./drafts.js";
+import { installTestsPanel, testsCompiled } from "./tests-panel.js";
 import { installRenameDialog, openRename } from "./rename-dialog.js";
 import { cell, el, toast, ui } from "./dom.js";
 import { canPickOpen, canPickSave, download, fsWindow, PICKER_TYPES, writeHandle, type FileHandle } from "./files.js";
@@ -277,6 +278,7 @@ function runCompile(fit = false): void {
   }
   const t1 = performance.now();
   editor.setDiagnostics(diagnostics);
+  testsCompiled(result, valid);
   if (selectedProblem && !diagnostics.some((d) => problemKey(d) === selectedProblem)) selectedProblem = undefined;
   renderAll();
   renderDiagram(fit);
@@ -878,8 +880,13 @@ function viewKey(): string {
 
 /** Index of the routine the cursor is in (-1: none). */
 function activeIndex(): number {
-  return doc && result ? routineAtLine(result.routines, cursor.line) : -1;
+  if (!doc || !result) return -1;
+  // in a test (SPEC §7.8), the routine the cursor was in stays on screen
+  if (!result.program.tests?.some((t) => cursor.line >= t.span.line && cursor.line <= t.to)) routineLine = cursor.line;
+  return routineAtLine(result.routines, routineLine);
 }
+/** The cursor's last line outside the tests. */
+let routineLine = 1;
 
 function activeRoutine(): CompiledRoutine | undefined {
   const i = activeIndex();
@@ -1608,6 +1615,15 @@ function setProblemsOpen(open: boolean): void {
   syncTraceShown();
 }
 
+installTestsPanel({
+  goTo: (line) => editor.goTo(line, 1, true),
+  simulate: simulateTest,
+  reveal() {
+    if (!view.problemsOpen) setView({ problemsOpen: true });
+    hideTrace();
+  },
+  shown: syncTraceShown,
+});
 ui.problemsToggle.addEventListener("click", () => setView({ problemsOpen: !view.problemsOpen }));
 ui.problemsCopy.addEventListener("click", () => void copyProblems(orderProblems(diagnostics)));
 

@@ -127,6 +127,9 @@ export const PROBLEM_FIXES: Readonly<Record<string, string>> = {
   E812: L("ladder main", "rung a AND b  ( out )"),
   W800: L("ladder main", "rung | a |  ( m )", "     | b |"),
   W801: L("ladder main", "rung | a |  ( m )", "     | b |"),
+  // ---- tests
+  W900: L("init idle", "-- go -> idle", "", 'test "starts"', "  wait 5s", "end"),
+  W901: L("init idle", "-- go -> idle", "", 'test "starts"', "  expect idle", "end"),
   // ---- export
   E502: L("sfc main", "init idle", "  call example;", "-- go -> idle", "", "st example", "  x := 1;"),
 };

@@ -30,3 +30,14 @@ describe("Examples run in the simulation", () => {
     });
   }
 });
+
+describe("Examples: their tests pass", () => {
+  for (const ex of EXAMPLES.filter((e) => /^test "/m.test(e.source))) {
+    it(ex.label, async () => {
+      const { runAllTests } = await import("../../src/sim/tests.js");
+      const results = runAllTests(compile(ex.source, { fileName: ex.fileName }));
+      expect(results.length).toBeGreaterThan(1);
+      expect(results.filter((r) => !r.ok)).toEqual([]);
+    });
+  }
+});

@@ -52,7 +52,7 @@ export const TOKEN_STYLE: Readonly<Record<TokKind, string>> = {
 };
 
 export const QSFC_KEYWORDS = [
-  "program", "sfc", "st", "ladder", "rung", "call", "tag", "init", "step", "select", "parallel", "end", "course", "author", "io", "uses", "controller", "type",
+  "program", "sfc", "st", "ladder", "rung", "call", "tag", "init", "step", "select", "parallel", "end", "course", "author", "io", "uses", "controller", "type", "test",
 ] as const;
 
 export const ST_KEYWORDS = new Set([
@@ -218,6 +218,7 @@ export type LineKind =
   | "branch"
   | "bar"
   | "end"
+  | "test" // `test "…"`: starts a test block (SPEC §7.8)
   | "action";
 
 /** What the line is, from its first word (SPEC §3.2), with the keyword's position. */
@@ -257,6 +258,9 @@ export function lineKind(line: string): { kind: LineKind; start: number; word?: 
     case "io":
       if (isHeaderShape(t.slice(word!.length))) return { kind: "io", start, word };
       return { kind: "action", start };
+    case "test":
+      // same rule as the parser: only `test "name"`
+      return /^\s*"/.test(t.slice(4)) ? { kind: "test", start, word: word! } : { kind: "action", start };
     case "module":
       // `module Discrete_IO  1769-IQ16  slot 1` (6d), same rule as the parser
       if (/^\s+[A-Za-z_]\w*\s+\S/.test(t.slice(word!.length))) return { kind: "meta", start, word };
@@ -312,9 +316,29 @@ export function sugarOf(line: string): string | undefined {
   return m ? m[1]!.toLowerCase() : undefined;
 }
 
+/** A line of a `test` block (SPEC §7.8), by its shape: none of them is ST. */
+const TEST_LINE = /^(?:(expect|pulse|wait)[ \t]+(?=[\w('])|(set)[ \t]+[\w.[\]]+[ \t]*:?=)/i;
+const WITHIN = /^(.*\s)?(within|wait)([ \t]+)(\d\S*)[ \t]*$/i;
+
 /** Tokens of an action line: a qualifier line, a sugar line, or ST. */
 function actionLine(line: string, start: number, out: Token[]): Token[] {
   const t = line.slice(start);
+  const cmd = TEST_LINE.exec(t);
+  if (cmd) {
+    const end = conditionEnd(line, start);
+    const kw = start + (cmd[1] ?? cmd[2])!.length;
+    out.push({ from: start, to: kw, kind: "kw" });
+    const w = WITHIN.exec(line.slice(start, end));
+    const at0 = w ? start + (w[1]?.length ?? 0) : end;
+    if (!w || w[1]) tokenizeST(line, kw, at0, out);
+    if (w) {
+      if (w[1]) out.push({ from: at0, to: at0 + w[2]!.length, kind: "kw" });
+      const d = at0 + w[2]!.length + w[3]!.length;
+      out.push({ from: d, to: d + w[4]!.length, kind: at(DURATION, w[4]!, 0) === w[4] ? "duration" : "number" });
+    }
+    if (end < line.length) out.push({ from: end, to: line.length, kind: "comment" });
+    return out;
+  }
   const q = QUALIFIER_LINE.exec(t);
   if (q && QUALIFIER_SET.has(q[1]!.toUpperCase())) {
     out.push({ from: start, to: start + q[1]!.length, kind: "kw" });
@@ -334,7 +358,7 @@ function actionLine(line: string, start: number, out: Token[]): Token[] {
 }
 
 /** Line kinds that end an `io` block that has no `end` (the parser reports E206). */
-const IO_BREAKERS: ReadonlySet<LineKind> = new Set(["header", "meta", "io", "tag", "step", "transition", "branch", "bar"]);
+const IO_BREAKERS: ReadonlySet<LineKind> = new Set(["header", "meta", "io", "tag", "step", "transition", "branch", "bar", "test"]);
 
 /**
  * Whether the line after `line` is inside an `io … end` block (SPEC §7.6), given whether `line`
@@ -557,6 +581,7 @@ export function indentAfter(prev: string | undefined, unit = 2): number {
     case "branch":
     case "bar":
     case "io":
+    case "test":
       return width + unit;
     case "header":
       // An ST routine's body is indented like an action; an SFC routine starts at 0.
@@ -587,7 +612,7 @@ export function indentStructure(current: string, above: readonly string[], unit 
     for (const l of above) {
       const k = lineKind(l).kind;
       if (k === "end") depth++;
-      else if (k === "branch" || k === "io") {
+      else if (k === "branch" || k === "io" || k === "test") {
         if (depth === 0) return widthOf(l);
         depth--;
       }
@@ -640,6 +665,7 @@ export function blocksAfter(line: string, stack: BlockStack): BlockStack {
   const { kind, word } = lineKind(line);
   const w = word?.toLowerCase();
   if (kind === "io") return [...stack, "decl"];
+  if (kind === "test") return ["decl"];
   if (kind === "branch") return [...stack, "branch"];
   if (kind === "end") return stack.slice(0, -1);
   // a block left open (E206) closes at a routine header
@@ -647,7 +673,7 @@ export function blocksAfter(line: string, stack: BlockStack): BlockStack {
   return stack;
 }
 
-const ACTION_WORDS = /^(on|set|reset|call|n|s|r|l|d|p)$/i;
+const ACTION_WORDS = /^(on|set|reset|call|expect|pulse|wait|n|s|r|l|d|p)$/i;
 const LOGIC_WORDS = /^(and|or|not|xor|mod|true|false)$/i;
 
 /** The role of one token of `line` (`top`: the innermost open block, for `end`). */
@@ -658,7 +684,7 @@ export function tokenRole(kind: TokKind, text: string, line: string, top?: "decl
       if (text === "|") return "branch";
       const w = text.toLowerCase();
       if (w === "init" || w === "step") return "stepkw";
-      if (w === "after") return "time";
+      if (w === "after" || w === "within") return "time";
       if (w === "select" || w === "parallel") return "branch";
       if (w === "end") return top === "decl" ? "decl" : "branch";
       if (ACTION_WORDS.test(text)) return "action";

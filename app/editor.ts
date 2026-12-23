@@ -80,6 +80,7 @@ const qsfcLanguage = StreamLanguage.define<LineState>({
       const h = headerOf(stream.string);
       state.ladderHere = state.ladderNext && !h;
       if (h) state.ladderNext = h.keyword === "ladder";
+      if (lineKind(stream.string).kind === "test") state.ladderHere = state.ladderNext = false;
     }
     if (stream.sol() || state.line !== stream.string) {
       state.line = stream.string;
@@ -145,6 +146,16 @@ const qsfcIndent = indentService.of((ctx, pos) => {
   return indentStructure(line.text, prev, ctx.unit) ?? indentAfter(prev[0], ctx.unit);
 });
 
+/** Whether line `n` is inside a `test … end` block (SPEC §7.8). */
+function inTest(doc: { line(n: number): { text: string } }, n: number): boolean {
+  for (let i = n - 1; i >= 1; i--) {
+    const k = lineKind(doc.line(i).text).kind;
+    if (k === "test") return true;
+    if (k !== "action" && k !== "blank" && k !== "comment") return false;
+  }
+  return false;
+}
+
 /**
  * Routine header lines (`sfc x`, `st x`) that start a second (or later) routine get a dashed
  * separator above them; a file with one routine looks as before.
@@ -161,8 +172,8 @@ function headerDecorations(view: EditorView): DecorationSet {
     inIo = ioStateAfter(line.text, inIo);
     if (inIo || (wasIo && lineKind(line.text).kind === "end")) continue;
     const h = headerOf(line.text);
-    if (h) {
-      if (h.keyword === "program") continue;
+    if (h || lineKind(line.text).kind === "test") {
+      if (h?.keyword === "program") continue;
       if (seen) b.add(line.from, line.from, headerLine);
       seen = true;
     } else if (!seen && !["blank", "comment", "tag", "meta", "action"].includes(lineKind(line.text).kind)) {
@@ -597,7 +608,7 @@ export function createEditor(parent: HTMLElement, cb: EditorCallbacks, extraKeys
   const source = (ctx: CompletionContext): CompletionResult | null => {
     const line = ctx.state.doc.lineAt(ctx.pos);
     const pos = ctx.pos - line.from;
-    const r = completeLine(line.text, pos, cb.completionInfo(), { explicit: ctx.explicit, lineNumber: line.number });
+    const r = completeLine(line.text, pos, cb.completionInfo(), { explicit: ctx.explicit, lineNumber: line.number, inTest: inTest(ctx.state.doc, line.number) });
     const options: Completion[] = (r?.options ?? []).map((o) => {
       const c: Completion = { label: o.label, type: o.type };
       if (o.detail) c.detail = o.detail;

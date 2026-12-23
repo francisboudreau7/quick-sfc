@@ -172,6 +172,13 @@ export const PROBLEM_GROUPS: readonly ProblemGroup[] = [
     ],
   },
   {
+    title: "Tests",
+    items: [
+      { code: "W900", what: "A line of a `test` block that can't be read, or a block without its `end`: the test isn't run.", fix: "`set x = 80`, `pulse x`, `wait 5s`, `expect condition [within 5s]`, then `end`.", example: L("init idle", "-- go -> idle", "", 'test "starts"', "  wait 5", "end") },
+      { code: "W901", what: "A test names something the program doesn't have, or sets a step.", fix: "Use the program's tags and steps; reach a step through its inputs.", example: L("init idle", "-- go -> idle", "", 'test "starts"', "  expect idel", "end") },
+    ],
+  },
+  {
     title: "Export",
     items: [
       { code: "E501", what: "A bad PLC software revision (command line `--version`).", fix: "Like `32.01`.", example: L("init idle", "-- go -> idle"), exportOnly: true },

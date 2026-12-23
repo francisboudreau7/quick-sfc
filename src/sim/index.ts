@@ -311,6 +311,71 @@ export class Simulator {
     return { value: v, bool: typeof v === "boolean" };
   }
 
+  /**
+   * For the tests (SPEC §7.8): the condition's value now. A step's name alone is whether it is
+   * active. `problem`: a name, a member or an index that doesn't exist, or a condition that is no
+   * Boolean; `values`: what each name in it is, for the message of a failure.
+   */
+  check(e: Expr): { value: Value; values: string[]; problem?: string } {
+    const env = this.env(this.routines[0]!, undefined);
+    const values: string[] = [];
+    const seen = new Set<string>();
+    let problem: string | undefined;
+    const read = (path: string, text: string): void => {
+      if (seen.has(path)) return;
+      seen.add(path);
+      const step = this.stepByName.get(path);
+      if (step) {
+        const s = step.r.steps.get(step.id)!;
+        values.push(`${step.name} is ${s.active ? "active" : "not active"}`);
+        return;
+      }
+      const base = path.slice(0, path.lastIndexOf("."));
+      const known = this.valueOf(path) !== undefined || (/\.(len|data)$/.test(path) && typeof this.tags.get(this.resolve(base))?.value === "string");
+      if (known) values.push(`${text} = ${fmt(env.get(path))}`);
+      else problem ??= `\`${text}\` isn't a tag, a step or a member of one`;
+    };
+    // a step's name alone: `fill` reads `fill.X`
+    const names = (x: Expr): Expr => {
+      switch (x.k) {
+        case "var":
+          read(x.path, x.text);
+          return this.stepByName.has(x.path) ? { ...x, path: `${x.path}.x` } : x;
+        case "elem":
+          x.parts.forEach((p) => typeof p !== "string" && names(p));
+          read(chainPath(x.parts, env).toLowerCase(), chainPath(x.parts, env));
+          return x;
+        case "not":
+        case "neg":
+          return { ...x, a: names(x.a) };
+        case "bin":
+        case "cmp":
+          return { ...x, a: names(x.a), b: names(x.b) };
+        case "fn":
+          return { ...x, args: x.args.map(names) };
+        default:
+          return x;
+      }
+    };
+    const value = evaluate(names(e), env);
+    return problem === undefined ? { value, values } : { value, values, problem };
+  }
+
+  /** Whether a step became active in the last scan: its actions haven't run yet. */
+  justActivated(): boolean {
+    return this.routines.some((r) => [...r.steps.values()].some((s) => s.active && s.fresh));
+  }
+
+  /** Why a test can't set `path` (an element or a member too), or undefined; `boolean`: it must be a BOOL. */
+  cantSet(path: string, boolean = false): string | undefined {
+    const p = this.resolve(path.toLowerCase());
+    const t = this.tags.get(p);
+    const bit = !t && !!this.bitOf(p);
+    if (this.structs.has(p) || (!t && !bit)) return `\`${path}\` can't be set: only a tag, an element or a structure's member can`;
+    if (boolean && t?.type !== "BOOL") return `\`${path}\` is ${t ? `a ${t.type}` : "a bit of a number"}: only a BOOL can be pulsed`;
+    return undefined;
+  }
+
   /** Whether a tag is set by the user (an input). */
   isInput(name: string): boolean {
     return !!this.tags.get(name.toLowerCase())?.input;

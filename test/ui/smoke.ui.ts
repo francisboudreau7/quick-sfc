@@ -599,3 +599,33 @@ test("draft: Discard asks a second click, Later keeps it", async ({ page, contex
   await page.waitForTimeout(700);
   await expect(page.locator("#draft-banner")).toBeHidden();
 });
+
+test("tests: run after a change, a failure goes to its line, Simulate pauses there", async ({ page }) => {
+  const at = SFC.length + 2;
+  await newChart(page, [...SFC, "", 'test "fills"', "  pulse start_btn", "  expect fill within 1s", "  expect valve", "end", 'test "wrong"', "  expect fill within 1s", "end"]);
+  await expect(page.locator("#tests-btn")).toHaveText("✕ Tests: 1 failed");
+  await expect(page.locator("#test-list")).toBeHidden();
+  await page.locator("#tests-btn").click();
+  await expect(page.locator("#problem-list")).toBeHidden();
+  const rows = page.locator("#test-list li");
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(0)).toContainText("fills");
+  await expect(rows.nth(0).locator(".passed")).toHaveCount(1);
+  await expect(rows.nth(1)).toContainText("fill was not true within 1s: fill is not active");
+  await rows.nth(1).locator("button.problem").click();
+  await expect(page.locator("#status-cursor")).toContainText(`Ln ${at + 6},`);
+  // the diagram of the program stays, the export too
+  await expect(page.locator("#stage svg").first()).toBeVisible();
+  expect(await problemCodes(page)).toEqual([]);
+  await rows.nth(0).hover();
+  await page.getByRole("button", { name: "Simulate the test fills" }).click();
+  await expect(page.locator("#sim-play")).toHaveText("▶ Play");
+  await expect(page.locator("#toast")).toContainText("fills: passed");
+  await expect(page.locator("#live-tags .live-active")).toContainText("fill");
+  await expect(page.locator("#trace-list")).toBeVisible();
+  await page.locator("#tests-btn").click();
+  await expect(page.locator("#test-list")).toBeVisible();
+  await expect(page.locator("#trace-list")).toBeHidden();
+  await page.locator("#sim-stop").click();
+  await expect(page.locator("#test-list")).toBeVisible();
+});

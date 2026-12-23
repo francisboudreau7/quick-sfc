@@ -461,6 +461,9 @@ body.resizing-y, body.resizing-y * { cursor: row-resize !important; user-select:
   background: var(--accent-soft); color: var(--text); border-bottom: 1px solid var(--border);
 }
 .watch-banner .btn { margin-left: auto; border-color: var(--border-strong); background: var(--surface); padding: 3px 12px; }
+.draft-banner .btn { margin-left: 0; }
+.draft-banner .btn.primary { background: var(--accent); }
+.draft-banner #draft-text { margin-right: auto; }
 .watch-eye { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); flex: none; animation: pulse 1.6s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: 0.35; } }
 
@@ -768,6 +771,8 @@ body.resizing-y, body.resizing-y * { cursor: row-resize !important; user-select:
   border: 0; background: transparent; color: inherit; font: inherit; text-align: left; padding: 3px 10px 3px 26px; cursor: pointer;
 }
 .xref-use:hover { background: var(--surface-2); }
+.xref-rename { margin: 0 0 8px 12px; border: 0; background: none; color: var(--accent); font: inherit; font-size: 12.5px; cursor: pointer; padding: 2px 4px; border-radius: 4px; }
+.xref-rename:hover { background: var(--surface-2); }
 .xref-kind { font-size: 10px; font-weight: 700; border-radius: 3px; text-align: center; padding: 1px 0; }
 .xref-kind.w { background: var(--warn-soft); color: var(--text); }
 .xref-kind.r { background: var(--surface-2); color: var(--muted); }
@@ -889,6 +894,16 @@ th[aria-sort] .sort { color: var(--text); }
 .confirm p { margin: 0 0 16px; color: var(--muted); }
 .confirm-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
 .confirm-actions .btn:not(.primary):not(.outline) { border-color: var(--border); }
+.rename-dlg { width: 440px; }
+.rename-dlg input { width: 100%; box-sizing: border-box; font: 14px var(--mono); padding: 7px 9px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface); color: var(--text); }
+.rename-dlg input[aria-invalid="true"] { border-color: var(--err); }
+.rename-dlg code { font-family: var(--mono); }
+.rename-dlg #rename-info { margin: 7px 0 12px; min-height: 1.4em; font-size: 13px; }
+.rename-dlg #rename-info.bad { color: var(--err); }
+.rename-dlg ul { margin: 0 0 12px; padding-left: 18px; font-size: 13px; }
+.rename-dlg .rename-hint { font-size: 12px; }
+.rename-dlg .btn.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.rename-dlg .confirm-actions { flex-direction: row-reverse; justify-content: flex-start; }
 .drop-overlay {
   position: fixed; inset: 0; z-index: 50; display: grid; place-items: center;
   background: color-mix(in srgb, var(--bg) 70%, transparent); pointer-events: none;
@@ -1027,6 +1042,8 @@ th[aria-sort] .sort { color: var(--text); }
 /* fixed rows, so hidden rows (watch banner, problems splitter) don't shift the others */
 .app > .toolbar { grid-row: 1; }
 .app > .watch-banner { grid-row: 2; }
+/* one bar at a time: the draft waits while simulating or watching */
+.app:has(> .sim-bar:not([hidden])) > .draft-banner, .app:has(> #watch-banner:not([hidden])) > .draft-banner { display: none; }
 .app > .body { grid-row: 3; }
 .app > #split-problems { grid-row: 4; }
 .app > .problems { grid-row: 5; }

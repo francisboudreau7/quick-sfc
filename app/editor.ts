@@ -494,6 +494,8 @@ export interface EditorCallbacks {
    * is defined, as a 1-based line and column, or undefined.
    */
   definition?(lineText: string, pos: number): { line: number; col: number } | undefined;
+  /** F2: rename the name at the cursor (1-based line and column). */
+  rename?(line: number, col: number): void;
 }
 
 export interface Editor {
@@ -505,6 +507,8 @@ export interface Editor {
   setDiagnostics(diags: readonly Diagnostic[]): void;
   /** Cursor to 1-based line and column; scrolls it into view and focuses the editor. */
   goTo(line: number, col?: number, focus?: boolean): void;
+  /** Replaces the text by as many lines, changing only what differs in each: one change to undo. */
+  changeLines(lines: readonly string[]): void;
   /** Selects from (line, col) to (line, endCol) (1-based, end exclusive) and scrolls it into view. */
   select(line: number, col: number, endCol: number, focus?: boolean): void;
   /** Writes a CodeMirror snippet template on line `line` (1-based), replacing what follows its indentation. */
@@ -659,6 +663,16 @@ export function createEditor(parent: HTMLElement, cb: EditorCallbacks, extraKeys
         ...lintKeymap,
         { key: "Mod-/", run: toggleComment },
         { key: "F12", run: (v) => goToDefinition(v.state.selection.main.head) },
+        {
+          key: "F2",
+          run: (v) => {
+            if (!cb.rename) return false;
+            const head = v.state.selection.main.head;
+            const line = v.state.doc.lineAt(head);
+            cb.rename(line.number, head - line.from + 1);
+            return true;
+          },
+        },
         indentWithTab,
       ]),
       readOnly.of(EditorState.readOnly.of(false)),
@@ -748,6 +762,20 @@ export function createEditor(parent: HTMLElement, cb: EditorCallbacks, extraKeys
       const pos = l.from + Math.min(Math.max(0, col - 1), l.length);
       view.dispatch({ selection: EditorSelection.cursor(pos), effects: EditorView.scrollIntoView(pos, { y: "center" }) });
       if (focus) view.focus();
+    },
+    changeLines(lines) {
+      const changes: Array<{ from: number; to: number; insert: string }> = [];
+      lines.forEach((text, i) => {
+        const l = view.state.doc.line(i + 1);
+        if (l.text === text) return;
+        const max = Math.min(text.length, l.length);
+        let a = 0;
+        while (a < max && text[a] === l.text[a]) a++;
+        let b = 0;
+        while (b < max - a && text[text.length - 1 - b] === l.text[l.length - 1 - b]) b++;
+        changes.push({ from: l.from + a, to: l.to - b, insert: text.slice(a, text.length - b) });
+      });
+      if (changes.length) view.dispatch({ changes, userEvent: "rename" });
     },
     select(line, col, endCol, focus = false) {
       const doc = view.state.doc;

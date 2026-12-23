@@ -696,6 +696,11 @@ Decided 2026-11-30 (questions with examples):
 
 **Not planned:** FBD routines (a graphical language with its own editor and layout; rare in Logix machine code): they stay on the `uses` line; reading them in (view only) could come much later.
 
+### Editor comfort (asked 2026-12-23, from the list of suggestions) ✅ done 2026-12-23
+- **Draft recovery** (app/drafts.ts): unsaved text goes to the browser's storage at most a second after it is typed, one draft per open tab, removed when the file is saved or its changes are discarded. At the next start a bar offers it: Restore (as a new, unsaved file under its name), Discard (two clicks), Later. A starting tab first asks the open ones which drafts are theirs. Watched files keep none (read-only).
+- **Rename everywhere** (app/rename.ts, F2; also F2 on a tag's row and Rename… in the cross reference): tags, steps, named transitions and routines, in every routine, `io` line, jump, `SFR`, `sfc tags` and MESSAGE setup; rungs and `io` / `tag` columns stay lined up; one undo. Refused: a name in use or not valid, a file with errors, and any result that doesn't compile to the same program. Not renamed: comments, descriptions, members, types, Add-On Instructions and their parameters. Checked on every test-pack file: the export is the same but for the name.
+- Not done, from the same list: tests saved with the program (`expect … within …`, `qsfc test`), comparing with an L5X, breakpoints in the simulation.
+
 ### Phase 7: PLCopen XML (planned, not started)
 Export (and later import) the program as **PLCopen TC6 XML**, the open format of Beremiz, OpenPLC, CODESYS and TwinCAT, so qSFC charts can go to other platforms than Studio. Fits File → Export ▸ (and Import ▸).
 - 7a Export: SFC (steps, transitions, divergences, jumps, action blocks with qualifiers), ST bodies, ladder (LD: contacts, coils, power rails; Logix-only boxes as notes), variables with IEC types. Check: open the file in Beremiz (it validates against the TC6 schema) and simulate there.

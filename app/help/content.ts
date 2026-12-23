@@ -676,6 +676,16 @@ export const REFERENCE: readonly RefEntry[] = [
     see: ["lines"],
   },
   {
+    id: "rename",
+    group: "Program",
+    title: "Rename and drafts",
+    description: "Renaming a name everywhere, and getting unsaved work back.",
+    syntax: L("F2   rename the tag, step, transition or routine at the cursor"),
+    rules: ["F2 changes the name everywhere the program writes it; `Rename…` in the Cross reference too.", "Comments, descriptions, members, types and Add-On Instructions keep theirs.", "One Ctrl+Z undoes it.", "Unsaved text is kept in the browser as a draft: after a crash or a closed tab, QuickSFC offers it back at the next start.", "Saving the file, or discarding its changes, removes the draft."],
+    problems: [],
+    see: ["app"],
+  },
+  {
     id: "rung",
     group: "Ladder",
     title: "ladder and rung",

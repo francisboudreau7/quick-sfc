@@ -544,6 +544,8 @@ tag ok : BOOL = 1
 ### 7.5 Live tag list (editor, Phase 3)
 The tag panel and the autocomplete use the same data: every tag with its type, where the type came from (inferred or declared), its description, its I/O address (§7.6), and the lines where it is used. A tag used **once** whose name is very close to an established tag (one used at least twice, declared, or mapped in an `io` block) gets W400, which suggests that name. A tag used once with no such neighbour gets no warning, because in a draft most outputs are written only once.
 
+**Rename (editor, 2026-12-23).** F2 renames the tag, step, named transition or routine at the cursor everywhere the program writes it: names are shared (§3.4), so one name means one thing. Members (`x.fill`), strings, comments, types and Add-On Instructions keep theirs. The new name follows §3.4 and must be free; the result must compile to the same program.
+
 ### 7.6 I/O mapping (`io` block) [Phase 4c]
 ```
 io

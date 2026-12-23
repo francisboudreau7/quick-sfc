@@ -513,3 +513,89 @@ test("cross reference: each tag's uses, read or written; a click goes to the lin
   await page.locator("#tab-tags").click();
   await expect(page.locator("#tag-table")).toBeVisible();
 });
+
+test("rename: F2 renames a tag in every routine, undone by one Ctrl+Z", async ({ page }) => {
+  const lines = ["st main", "  call seq;", "  lamp := valve; // valve", "", ...SFC.map((l) => l.replace("sfc main", "sfc seq"))];
+  await newChart(page, lines);
+  await page.evaluate(() => (window as unknown as { qsfc: { editor: { goTo(l: number, c: number): void } } }).qsfc.editor.goTo(3, 13));
+  await page.keyboard.press("F2");
+  await expect(page.locator("#rename-title")).toHaveText("Rename the tag valve");
+  await expect(page.locator("#rename-info")).toHaveText("2 places in main, seq");
+  // a name in use: said at once, and Enter does nothing
+  await page.locator("#rename-input").fill("fill");
+  await expect(page.locator("#rename-info")).toHaveText(/already a step/);
+  await expect(page.locator("#rename-go")).toBeDisabled();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#rename-dlg")).toBeVisible();
+  await page.locator("#rename-input").fill("fill_valve");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#rename-dlg")).toBeHidden();
+  const text = page.locator("#editor .cm-content");
+  await expect(text).toContainText("lamp := fill_valve; // valve");
+  await expect(text).toContainText("fill_valve := 1;");
+  await expect(page.locator("#tag-body")).toContainText("fill_valve");
+  expect(await problemCodes(page)).toEqual([]);
+  await page.keyboard.press("Control+z");
+  await expect(text).not.toContainText("fill_valve");
+});
+
+test("rename: from the cross reference; not while simulating, not away from a name", async ({ page }) => {
+  await newChart(page, SFC);
+  await page.locator("#tab-xref").click();
+  await page.locator('#xref details[data-tag="valve"] summary').click();
+  await page.getByRole("button", { name: "Rename…" }).click();
+  await page.locator("#rename-input").fill("inlet");
+  await page.locator("#rename-go").click();
+  await expect(page.locator('#xref details[data-tag="inlet"]')).toHaveAttribute("open", "");
+  await page.evaluate(() => (window as unknown as { qsfc: { editor: { goTo(l: number, c: number): void } } }).qsfc.editor.goTo(4, 1));
+  await page.keyboard.press("F2");
+  await expect(page.locator("#toast")).toContainText("isn't a tag");
+  await page.keyboard.press("F5");
+  await page.keyboard.press("F2");
+  await expect(page.locator("#toast")).toContainText("Stop the simulation");
+  await expect(page.locator("#rename-dlg")).toBeHidden();
+});
+
+test("draft: unsaved text of a closed tab is offered back; an open tab's is not", async ({ page, context }) => {
+  await newChart(page, [...SFC, "// my last line"]);
+  await page.waitForTimeout(1200);
+  const second = await context.newPage();
+  await second.goto(APP_URL);
+  await second.waitForTimeout(700);
+  await expect(second.locator("#draft-banner")).toBeHidden(); // the first tab is still open
+  await page.close(); // as a crash: no question asked
+  await second.reload();
+  await expect(second.locator("#draft-text")).toContainText(`untitled.qsfc, ${SFC.length + 1} lines, today`);
+  await second.locator("#draft-restore").click();
+  await expect(second.locator("#editor .cm-content")).toContainText("// my last line");
+  await expect(second.locator("#draft-banner")).toBeHidden();
+  await expect(second.locator("#file-dirty")).toBeVisible();
+  // saved: no draft is left for the next start
+  await second.evaluate(() => {
+    const w = window as unknown as Record<string, unknown>;
+    delete w["showSaveFilePicker"];
+  });
+  const saved = second.waitForEvent("download");
+  await second.keyboard.press("Control+s");
+  await saved;
+  await expect(second.locator("#file-dirty")).toBeHidden();
+  expect(await second.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("qsfc.draft")))).toEqual([]);
+});
+
+test("draft: Discard asks a second click, Later keeps it", async ({ page, context }) => {
+  await context.addInitScript(() => {
+    if (!sessionStorage.getItem("seeded")) localStorage.setItem("qsfc.draft.old", JSON.stringify({ name: "tank.qsfc", text: "sfc tank", time: Date.now() }));
+    sessionStorage.setItem("seeded", "1");
+  });
+  await page.reload();
+  await page.locator("#draft-later").click();
+  await expect(page.locator("#draft-banner")).toBeHidden();
+  await page.reload();
+  await page.locator("#draft-discard").click();
+  await expect(page.locator("#draft-banner")).toBeVisible();
+  await page.getByRole("button", { name: "Discard for good?" }).click();
+  await expect(page.locator("#draft-banner")).toBeHidden();
+  await page.reload();
+  await page.waitForTimeout(700);
+  await expect(page.locator("#draft-banner")).toBeHidden();
+});

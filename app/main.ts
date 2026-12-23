@@ -3,7 +3,7 @@
  * The chart is recompiled ~150 ms after typing stops; on errors the last valid diagram
  * stays, dimmed. Plain DOM plus CodeMirror (app/editor.ts). The markup lives in
  * app/index.html; the pure logic in app/{state,problems,format,highlight,complete,nav,
- * dirty,splitter,watch,tidy,taguse,overview,search,snippets,print}.ts.
+ * dirty,drafts,rename,splitter,watch,tidy,taguse,overview,search,snippets,print}.ts.
  */
 import { compile, exportL5X, routineName, type CompiledRoutine, type CompileResult } from "../src/compile.js";
 import type { Layout } from "../src/layout/index.js";
@@ -79,6 +79,8 @@ import { simDraw } from "./sim.js";
 import { hideMenu, installMenuBar, menuIsOpen } from "./menubar.js";
 import { currentSim, installSimPanel, renderSim, simClick, simRevision, simRoutineShown, startSim, stopSim, syncTraceShown } from "./sim-panel.js";
 import { shouldApplyText, Watcher } from "./watch.js";
+import { DraftKeeper, draftTime, LiveTabs, PING_WAIT, removeDraft, type Draft } from "./drafts.js";
+import { installRenameDialog, openRename } from "./rename-dialog.js";
 import { cell, el, toast, ui } from "./dom.js";
 import { canPickOpen, canPickSave, download, fsWindow, PICKER_TYPES, writeHandle, type FileHandle } from "./files.js";
 import { openTidy, tidyCmd, tidyDebug, installTidyDialog } from "./tidy-dialog.js";
@@ -139,6 +141,24 @@ let xrefFilter: XrefFilter = "all";
 let cursor = { line: 1, col: 1 };
 let watching: { watcher: Watcher; name: string; first: boolean } | undefined;
 let dirty = false;
+/** The browser's storage for the drafts; undefined when it is blocked. */
+const draftStore = (): Storage | undefined => {
+  try {
+    return window.localStorage;
+  } catch {
+    return undefined;
+  }
+};
+/** This tab, among those keeping a draft (app/drafts.ts). */
+const tabId = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+const keeper = new DraftKeeper({
+  store: draftStore,
+  id: tabId,
+  now: () => Date.now(),
+  setTimer: (fn, ms) => window.setTimeout(fn, ms),
+  clearTimer: (id) => window.clearTimeout(id as number),
+  onFail: () => toast("The browser can't keep a draft of this file: save it often", "error", 6000),
+});
 /** Timings of the last compile (ms), for the status bar tooltip and measurements. */
 const perf = { compile: 0, render: 0, total: 0, count: 0 };
 
@@ -192,6 +212,23 @@ const editor = createEditor(ui.editorHost, {
     const steps = sfcCharts(r.program).flatMap(allSteps).map((s) => ({ name: s.name.text, line: s.name.span.line, col: s.name.span.col }));
     return definitionAt(lineText, pos, { routines: r.routines.map((x) => ({ name: x.name, line: x.lines.from })), steps });
   },
+  rename: (line, col) => openRename({ line, col }),
+});
+
+installRenameDialog({
+  file() {
+    flushCompile();
+    return doc && result ? { result, source: editor.getText(), fileName: doc.file.name } : undefined;
+  },
+  locked: () => (currentSim() ? "Stop the simulation to rename" : watching ? "Read-only while watching: rename in your editor" : undefined),
+  apply(lines, from, to) {
+    editor.changeLines(lines);
+    // the picked and expanded tags keep their state under the new name
+    if (selectedTag === key(from)) selectedTag = key(to);
+    if (xrefOpen.delete(key(from))) xrefOpen.add(key(to));
+    runCompile(false);
+  },
+  closed: () => editor.focus(),
 });
 
 function completionInfo(): CompletionInfo {
@@ -517,10 +554,73 @@ function updateDirty(): void {
   document.title = windowTitle(doc?.file.name, dirty);
   ui.fileDirty.hidden = !dirty;
   ui.fileName.textContent = doc?.file.name ?? "";
+  if (dirty) keeper.keep(() => ({ name: doc?.file.name ?? "", text: editor.getText() }));
+  else keeper.drop();
 }
+
+// ---- unsaved work of an earlier session (app/drafts.ts) ----
+
+const tabs = new LiveTabs(draftStore, tabId);
+let orphans: Draft[] = [];
+window.addEventListener("storage", (e) => {
+  tabs.onStorage(e.key, e.newValue);
+  // another tab restored or discarded it
+  const gone = orphans.findIndex((d) => e.key?.endsWith(`.${d.id}`) && e.newValue === null);
+  if (gone >= 0) {
+    orphans.splice(gone, 1);
+    renderDrafts();
+  }
+});
+
+function renderDrafts(): void {
+  const d = orphans[0];
+  ui.draftBanner.hidden = !d;
+  ui.draftDiscard.textContent = "Discard";
+  if (!d) return;
+  const more = orphans.length > 1 ? ` (1 of ${orphans.length})` : "";
+  ui.draftText.replaceChildren("Unsaved work from an earlier session: ", cell("b", d.name || "untitled"), `, ${plural(d.text.split("\n").length, "line")}, ${draftTime(d.time, Date.now())}${more}`);
+}
+
+ui.draftRestore.addEventListener("click", () => {
+  const d = orphans[0];
+  if (!d) return;
+  void confirmDiscard(`restore ${d.name}`).then((ok) => {
+    if (!ok) return;
+    stopWatch(false);
+    setDoc(newFileState(d.name), d.text, undefined, "");
+    // the old draft goes only once this tab keeps the text itself
+    if (keeper.flush()) removeDraft(draftStore(), d.id);
+    orphans = orphans.filter((x) => x !== d);
+    renderDrafts();
+    editor.goTo(1, 1, true);
+    toast(`Restored ${d.name}: not saved yet, Save asks where`);
+  });
+});
+ui.draftDiscard.addEventListener("click", () => {
+  const d = orphans[0];
+  if (!d) return;
+  // a second click: a discarded draft can't be brought back
+  if (ui.draftDiscard.textContent === "Discard") {
+    ui.draftDiscard.textContent = "Discard for good?";
+    return;
+  }
+  removeDraft(draftStore(), d.id);
+  orphans.shift();
+  renderDrafts();
+});
+ui.draftLater.addEventListener("click", () => {
+  orphans = [];
+  renderDrafts();
+});
+
+window.addEventListener("pagehide", () => keeper.flush());
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) keeper.flush();
+});
 
 window.addEventListener("beforeunload", (e) => {
   if (!dirty) return;
+  keeper.flush();
   e.preventDefault();
   e.returnValue = "";
 });
@@ -1136,7 +1236,7 @@ function renderTags(): void {
     tr.classList.add("link");
     if (k === selectedTag) tr.classList.add("sel");
     tr.setAttribute("aria-label", `${t.name}, ${t.type}${t.address ? `, ${t.address}` : ""}, ${plural(t.uses.length, "use")}`);
-    tr.title = `${usesTitle(t)}. Click to show where it is used in the diagram; Enter goes to the next use.`;
+    tr.title = `${usesTitle(t)}. Click to show where it is used in the diagram; Enter goes to the next use, F2 renames it.`;
     const name = cell("td", t.name, "mono name");
     if (!t.declared) name.title = "Not declared: type inferred from its uses";
     if (hasAddr && t.address) name.append(cell("span", t.address, "addr-sub"));
@@ -1219,7 +1319,10 @@ function renderXref(tags: readonly TagInfo[]): void {
       ul.className = "xref-uses";
       if (row.declaredAt) ul.append(useBtn("D", row.declaredAt, "declared", (lines[row.declaredAt.line - 1] ?? "").trim(), row.name.length));
       for (const u of row.uses) ul.append(useBtn(u.write ? "W" : "R", u.span, u.routine || "(file)", u.text, row.name.length));
-      d.append(sum, ul);
+      const ren = cell("button", "Rename…", "xref-rename") as HTMLButtonElement;
+      ren.type = "button";
+      ren.title = `Rename ${row.name} everywhere it is written (F2)`;
+      d.append(sum, ul, ren);
       return d;
     }),
   );
@@ -1251,6 +1354,12 @@ ui.xref.addEventListener(
   },
   true,
 );
+ui.xref.addEventListener("keydown", (e) => {
+  const k = (e.target as Element).closest<HTMLElement>("details[data-tag]")?.dataset["tag"];
+  if (e.key !== "F2" || !k) return;
+  e.preventDefault();
+  openRename({ name: k });
+});
 ui.xref.addEventListener("click", (e) => {
   const t = e.target as Element;
   const f = t.closest<HTMLElement>(".xref-filter");
@@ -1266,6 +1375,10 @@ ui.xref.addEventListener("click", (e) => {
   if (selectedTag !== k) {
     setSelectedTag(k);
     for (const x of ui.xref.querySelectorAll<HTMLElement>("details[data-tag]")) x.classList.toggle("sel", x.dataset["tag"] === selectedTag);
+  }
+  if (t.closest(".xref-rename") && k) {
+    openRename({ name: k });
+    return;
   }
   const b = t.closest<HTMLElement>(".xref-use");
   if (!b) return;
@@ -1378,7 +1491,8 @@ ui.tagBody.addEventListener("keydown", (e) => {
   } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
     const next = (e.key === "ArrowDown" ? tr.nextElementSibling : tr.previousElementSibling) as HTMLElement | null;
     next?.focus();
-  } else return;
+  } else if (e.key === "F2" && k) openRename({ name: k });
+  else return;
   e.preventDefault();
 });
 
@@ -2138,4 +2252,9 @@ applyLayout(false);
 renderAll();
 renderDiagram(false);
 void openFromLink();
+tabs.ask();
+window.setTimeout(() => {
+  orphans = tabs.orphans();
+  renderDrafts();
+}, PING_WAIT);
 window.addEventListener("hashchange", () => void openFromLink());

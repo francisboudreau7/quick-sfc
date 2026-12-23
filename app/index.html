@@ -114,6 +114,13 @@
     <button type="button" class="btn" id="watch-stop">Stop</button>
   </div>
 
+  <div class="watch-banner draft-banner" id="draft-banner" role="region" aria-label="Unsaved work found" hidden>
+    <span id="draft-text"></span>
+    <button type="button" class="btn primary" id="draft-restore" title="Open it as a new, unsaved file">Restore</button>
+    <button type="button" class="btn" id="draft-discard" title="Delete this draft from the browser">Discard</button>
+    <button type="button" class="btn" id="draft-later" title="Keep it: QuickSFC asks again at the next start">Later</button>
+  </div>
+
   <div class="sim-bar" id="sim-bar" role="toolbar" aria-label="Simulation" hidden>
     <b class="sim-title">Simulating</b>
     <button type="button" class="btn" id="sim-play" title="Run in real time, or pause">▶ Play</button>
@@ -245,12 +252,25 @@
     </div>
   </form>
 </dialog>
+<dialog class="confirm rename-dlg" id="rename-dlg" aria-labelledby="rename-title">
+  <form method="dialog">
+    <h2 id="rename-title"></h2>
+    <input type="text" id="rename-input" aria-label="New name" aria-describedby="rename-info" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60">
+    <p id="rename-info" aria-live="polite"></p>
+    <ul id="rename-notes" hidden></ul>
+    <p class="rename-hint">Comments and descriptions keep the old name.<span id="rename-tag-hint"> If the project already has this tag, importing adds the new one beside it.</span></p>
+    <div class="confirm-actions">
+      <button type="submit" class="btn primary" value="rename" id="rename-go">Rename</button>
+      <button type="submit" class="btn" value="cancel" formnovalidate>Cancel</button>
+    </div>
+  </form>
+</dialog>
 <dialog class="confirm about" id="about" aria-labelledby="about-title">
   <form method="dialog">
     <h2 id="about-title">QuickSFC <span id="about-version"></span></h2>
     <p class="about-build" id="about-build"></p>
     <p>A drafting language for IEC 61131-3 Sequential Function Charts, with live diagrams and Studio 5000 L5X export. This single file works offline; nothing you type leaves your computer.</p>
-    <p class="about-keys">F1 cheat sheet · Ctrl+S save · Ctrl+Space complete · F12 or Ctrl+click go to definition · Ctrl+E export L5X · Ctrl+F in the diagram: find · Ctrl+P print</p>
+    <p class="about-keys">F1 cheat sheet · Ctrl+S save · Ctrl+Space complete · F12 or Ctrl+click go to definition · F2 rename everywhere · Ctrl+E export L5X · Ctrl+F in the diagram: find · Ctrl+P print</p>
     <p class="about-note"><strong>Check before use.</strong> The L5X export, import and tidy, and the simulation, may contain errors: a file QuickSFC makes is not guaranteed to be correct or to give a safe project. Review, verify and test the logic in Studio 5000 before using it on any machine.</p>
     <p class="about-note">Studio 5000, Logix and Rockwell Automation are trademarks of Rockwell Automation, Inc. QuickSFC is independent: not affiliated with or endorsed by Rockwell Automation.</p>
     <p class="about-note">MIT License · Copyright © 2026 Francis Boudreau · provided “as is”, without warranty.</p>
